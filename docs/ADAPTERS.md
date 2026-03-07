@@ -1,5 +1,7 @@
 # Adapter Reference
 
+Japanese: [ja/ADAPTERS.md](ja/ADAPTERS.md)
+
 This document defines the runtime adapter boundary in Cortex and records the current runtime status of shipped profiles.
 
 Release-contract and readiness evidence for `0.1` adapter claims lives in [ADAPTER_VALIDATION.md](ADAPTER_VALIDATION.md). This file remains the user-facing runtime status and caveat reference.

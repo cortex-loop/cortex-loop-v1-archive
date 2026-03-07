@@ -1,5 +1,7 @@
 # `0.1` Hardening Intake
 
+Japanese: [ja/HARDENING_INTAKE.md](ja/HARDENING_INTAKE.md)
+
 This file is the active authority for the public `0.1` hardening intake path.
 
 Use this lane for reproducible reports that make Cortex harder to trust,

@@ -10,7 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 ACTIVE_DOCS = [
     ROOT / "CHANGELOG.md",
     ROOT / "README.md",
+    ROOT / "README.ja.md",
     ROOT / "START_HERE.md",
+    ROOT / "START_HERE.ja.md",
     ROOT / "ARCHITECTURE.md",
     ROOT / "MISSION.md",
     ROOT / "SOUL.md",
@@ -19,7 +21,9 @@ ACTIVE_DOCS = [
     ROOT / "CONTRIBUTING.md",
     ROOT / "REPO_WORKFLOW.md",
     ROOT / "SECURITY.md",
+    ROOT / "SECURITY.ja.md",
     ROOT / "SUPPORT.md",
+    ROOT / "SUPPORT.ja.md",
     ROOT / "docs" / "README.md",
     ROOT / "docs" / "ACTIVE_SURFACES.md",
     ROOT / "docs" / "LAUNCH_PLAN.md",
@@ -33,6 +37,14 @@ ACTIVE_DOCS = [
     ROOT / "docs" / "ADAPTER_VALIDATION.md",
     ROOT / "docs" / "AGENT_EVENT_SCHEMA.md",
     ROOT / "docs" / "SECURE_DEFAULTS.md",
+    ROOT / "docs" / "ja" / "README.md",
+    ROOT / "docs" / "ja" / "INSTALL.md",
+    ROOT / "docs" / "ja" / "ALPHA_TESTER_ONBOARDING.md",
+    ROOT / "docs" / "ja" / "HARDENING_INTAKE.md",
+    ROOT / "docs" / "ja" / "TRUST_BOUNDARY.md",
+    ROOT / "docs" / "ja" / "PACK_POLICY.md",
+    ROOT / "docs" / "ja" / "ADAPTERS.md",
+    ROOT / "docs" / "ja" / "SECURE_DEFAULTS.md",
 ]
 
 INTERNAL_ENTRY_DOCS = [
@@ -280,6 +292,35 @@ def test_reading_path_is_indexed_for_new_humans_and_agents() -> None:
     assert "[../SOUL_ADDENDUM.md](../SOUL_ADDENDUM.md)" in docs_index
     assert "[../AGENTS.md](../AGENTS.md)" in docs_index
     assert "[../REPO_WORKFLOW.md](../REPO_WORKFLOW.md)" in docs_index
+
+
+def test_japanese_user_doc_mirrors_are_indexed_and_cross_linked() -> None:
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    start_here = (ROOT / "START_HERE.md").read_text(encoding="utf-8")
+    security = (ROOT / "SECURITY.md").read_text(encoding="utf-8")
+    support = (ROOT / "SUPPORT.md").read_text(encoding="utf-8")
+    docs_index = (ROOT / "docs" / "README.md").read_text(encoding="utf-8")
+    active_surfaces = (ROOT / "docs" / "ACTIVE_SURFACES.md").read_text(encoding="utf-8")
+    readme_ja = (ROOT / "README.ja.md").read_text(encoding="utf-8")
+    start_here_ja = (ROOT / "START_HERE.ja.md").read_text(encoding="utf-8")
+    docs_index_ja = (ROOT / "docs" / "ja" / "README.md").read_text(encoding="utf-8")
+
+    assert "Japanese: [README.ja.md](README.ja.md)" in readme
+    assert "Japanese: [START_HERE.ja.md](START_HERE.ja.md)" in start_here
+    assert "Japanese: [SECURITY.ja.md](SECURITY.ja.md)" in security
+    assert "Japanese: [SUPPORT.ja.md](SUPPORT.ja.md)" in support
+    assert "Japanese user-doc mirrors: [ja/README.md](ja/README.md)" in docs_index
+    assert "## Japanese User-Doc Mirrors" in docs_index
+    assert "Localized user-doc mirrors" in active_surfaces
+    assert "originals remain canonical if translation wording ever drifts" in active_surfaces
+
+    assert "英語の正本: [README.md](README.md)" in readme_ja
+    assert "英語の正本: [START_HERE.md](START_HERE.md)" in start_here_ja
+    assert "英語の正本: [../README.md](../README.md)" in docs_index_ja
+    assert "../../README.ja.md" in docs_index_ja
+    assert "../../START_HERE.ja.md" in docs_index_ja
+    assert "[INSTALL.md](INSTALL.md)" in docs_index_ja
+    assert "[TRUST_BOUNDARY.md](TRUST_BOUNDARY.md)" in docs_index_ja
 
 
 def test_internal_eval_entry_docs_are_explicitly_non_authoritative() -> None:

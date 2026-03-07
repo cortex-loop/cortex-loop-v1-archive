@@ -1,5 +1,7 @@
 # Secure Defaults
 
+Japanese: [ja/SECURE_DEFAULTS.md](ja/SECURE_DEFAULTS.md)
+
 This file is the configuration-default companion to
 [TRUST_BOUNDARY.md](TRUST_BOUNDARY.md). It does not replace the broader trust
 boundary, storage, locality, or pack-review docs.

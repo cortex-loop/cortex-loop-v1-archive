@@ -1,5 +1,7 @@
 # Docs Index
 
+Japanese user-doc mirrors: [ja/README.md](ja/README.md)
+
 Active authority lives in the current product, launch, install, runtime, and maintainer docs listed here. Each active file should have one clear job. Launch doctrine lives in [LAUNCH_PLAN.md](LAUNCH_PLAN.md); install truth and live proof live in [INSTALL.md](INSTALL.md); runtime truth lives in [ADAPTERS.md](ADAPTERS.md) and [ADAPTER_VALIDATION.md](ADAPTER_VALIDATION.md). Archive docs are historical context and non-authoritative unless a document explicitly says otherwise.
 
 ## Active Product Docs
@@ -32,6 +34,19 @@ Active authority lives in the current product, launch, install, runtime, and mai
 | [../SECURITY.md](../SECURITY.md) | Vulnerability reporting policy and repository release-control requirements. |
 | [../SUPPORT.md](../SUPPORT.md) | Public support and issue-routing guidance. |
 | [../CHANGELOG.md](../CHANGELOG.md) | Release history and package-line notes. |
+
+## Japanese User-Doc Mirrors
+
+These files mirror the major user-facing docs in Japanese. If translation drift
+appears, the English originals remain canonical authority.
+
+| Path | Purpose |
+| --- | --- |
+| [../README.ja.md](../README.ja.md) | Japanese product landing page and runtime overview. |
+| [../START_HERE.ja.md](../START_HERE.ja.md) | Japanese first-run path from install to `cortex check`. |
+| [../SECURITY.ja.md](../SECURITY.ja.md) | Japanese security-reporting and release-control guidance. |
+| [../SUPPORT.ja.md](../SUPPORT.ja.md) | Japanese support and issue-routing guidance. |
+| [ja/README.md](ja/README.md) | Japanese docs index for major user-facing references. |
 
 ## Recommended Reading Path
 

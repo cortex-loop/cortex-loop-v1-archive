@@ -1,5 +1,7 @@
 # Alpha Tester Onboarding
 
+Japanese: [ja/ALPHA_TESTER_ONBOARDING.md](ja/ALPHA_TESTER_ONBOARDING.md)
+
 This file is the active onboarding packet for early Cortex evaluators.
 
 It is not a second install authority and it is not the maintainer workflow. Use

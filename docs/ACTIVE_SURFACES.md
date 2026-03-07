@@ -11,6 +11,7 @@ These are the primary maintain/ship surfaces for Cortex as a runtime-agnostic en
 - `cortex_repomap/` (repomap engine implementation)
 - Root product docs (`README.md`, `START_HERE.md`, `ARCHITECTURE.md`, `MISSION.md`, `SOUL.md`, `SOUL_ADDENDUM.md`)
 - Root project-operations docs (`SECURITY.md`, `SUPPORT.md`, `CHANGELOG.md`)
+- Localized user-doc mirrors (`README.ja.md`, `START_HERE.ja.md`, `SECURITY.ja.md`, `SUPPORT.ja.md`, `docs/ja/**`)
 - Root maintainer workflow docs (`CONTRIBUTING.md`, `REPO_WORKFLOW.md`, `AGENTS.md`)
 - Active docs in `docs/` (`README.md`, `ACTIVE_SURFACES.md`, `LAUNCH_PLAN.md`, `INSTALL.md`, `ALPHA_TESTER_ONBOARDING.md`, `LAUNCH_SITE_COPY.md`, `HARDENING_INTAKE.md`, `TRUST_BOUNDARY.md`, `PACK_POLICY.md`, `ADAPTERS.md`, `ADAPTER_VALIDATION.md`, `AGENT_EVENT_SCHEMA.md`, `SECURE_DEFAULTS.md`)
 - Runtime profile templates under `claude/`, `gemini/`, and `openai/`
@@ -42,6 +43,8 @@ Trust-boundary authority lives in `docs/TRUST_BOUNDARY.md`.
 Pack policy authority lives in `docs/PACK_POLICY.md`.
 Runtime posture and runtime proof live in `docs/ADAPTERS.md` and
 `docs/ADAPTER_VALIDATION.md`.
+Japanese user-doc mirrors are active public teaching surfaces, but the English
+originals remain canonical if translation wording ever drifts.
 
 ## 4) Maintainer Research Inputs
 
