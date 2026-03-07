@@ -44,6 +44,12 @@ def _prepare_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     _git(repo, "commit", "-m", "repo: initialize temp repo")
     _git(repo, "remote", "add", "origin", remote.as_uri())
     _git(repo, "push", "-u", "origin", "main")
+    subprocess.run(
+        ["git", f"--git-dir={remote}", "symbolic-ref", "HEAD", "refs/heads/main"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
 
     module = _load_repo_hygiene_module()
     monkeypatch.setenv(module.ROOT_ENV_VAR, str(repo))
