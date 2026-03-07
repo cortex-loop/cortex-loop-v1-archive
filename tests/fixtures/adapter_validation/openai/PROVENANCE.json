@@ -1,0 +1,330 @@
+{
+  "adapter": "openai",
+  "artifacts": {
+    "adapter_caveat.json": {
+      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_with": {
+        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+        "model": "gpt-5.2-codex"
+      },
+      "operator_notes": "Latest-stable probe-model and probe-approval-blocking both succeeded.",
+      "raw_capture_sha256": "788c37d8799bccc26bbfdbef86c97afdf455da060337c6354ebd4d77f979a6d8",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "adapter_caveat",
+      "source": "captured"
+    },
+    "adapter_caveat.session_events.json": {
+      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_with": {
+        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+        "model": "gpt-5.2-codex"
+      },
+      "operator_notes": "Latest-stable probe-model and probe-approval-blocking both succeeded.",
+      "raw_capture_sha256": "788c37d8799bccc26bbfdbef86c97afdf455da060337c6354ebd4d77f979a6d8",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "adapter_caveat",
+      "source": "captured"
+    },
+    "adapter_caveat.status.json": {
+      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_with": {
+        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+        "model": "gpt-5.2-codex"
+      },
+      "operator_notes": "Latest-stable probe-model and probe-approval-blocking both succeeded.",
+      "raw_capture_sha256": "788c37d8799bccc26bbfdbef86c97afdf455da060337c6354ebd4d77f979a6d8",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "adapter_caveat",
+      "source": "captured"
+    },
+    "check_wiring.json": {
+      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_with": {
+        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+        "model": "gpt-5.2-codex"
+      },
+      "operator_notes": "check_wiring succeeded on the latest stable codex-cli 0.111.0 surface.",
+      "raw_capture_sha256": "e71a9b8824e0680f4aa4a35f1b5dd30a354323e3d3a9afd2ff3f8bd02f0722e1",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "check_wiring",
+      "source": "captured"
+    },
+    "check_wiring.session_events.json": {
+      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_with": {
+        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+        "model": "gpt-5.2-codex"
+      },
+      "operator_notes": "check_wiring succeeded on the latest stable codex-cli 0.111.0 surface.",
+      "raw_capture_sha256": "e71a9b8824e0680f4aa4a35f1b5dd30a354323e3d3a9afd2ff3f8bd02f0722e1",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "check_wiring",
+      "source": "captured"
+    },
+    "check_wiring.status.json": {
+      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_with": {
+        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+        "model": "gpt-5.2-codex"
+      },
+      "operator_notes": "check_wiring succeeded on the latest stable codex-cli 0.111.0 surface.",
+      "raw_capture_sha256": "e71a9b8824e0680f4aa4a35f1b5dd30a354323e3d3a9afd2ff3f8bd02f0722e1",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "check_wiring",
+      "source": "captured"
+    },
+    "install_bootstrap.json": {
+      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_with": {
+        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+        "model": "gpt-5.2-codex"
+      },
+      "operator_notes": "install_bootstrap succeeded on the latest stable codex-cli 0.111.0 surface.",
+      "raw_capture_sha256": "71eaaed94e0f9f0c7c879d2fc780afcc7687114927f356c4119e29725e4f7e61",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "install_bootstrap",
+      "source": "captured"
+    },
+    "install_bootstrap.session_events.json": {
+      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_with": {
+        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+        "model": "gpt-5.2-codex"
+      },
+      "operator_notes": "install_bootstrap succeeded on the latest stable codex-cli 0.111.0 surface.",
+      "raw_capture_sha256": "71eaaed94e0f9f0c7c879d2fc780afcc7687114927f356c4119e29725e4f7e61",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "install_bootstrap",
+      "source": "captured"
+    },
+    "install_bootstrap.status.json": {
+      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_with": {
+        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+        "model": "gpt-5.2-codex"
+      },
+      "operator_notes": "install_bootstrap succeeded on the latest stable codex-cli 0.111.0 surface.",
+      "raw_capture_sha256": "71eaaed94e0f9f0c7c879d2fc780afcc7687114927f356c4119e29725e4f7e61",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "install_bootstrap",
+      "source": "captured"
+    },
+    "pass_minimal.json": {
+      "captured_at_utc": "2026-03-07T03:07:15.334054Z",
+      "captured_with": {
+        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+        "model": "gpt-5.2-codex"
+      },
+      "operator_notes": "Latest-stable live pass rerun after OpenAI evidence-guidance tightening timed out waiting for codex app-server response before any terminal output or session id was observed. An earlier same-day latest-stable pass attempt did fix the bug and pass the target test, but Cortex still rejected the close because challenge evidence used unverifiable pytest node ids instead of repo-verifiable refs.",
+      "raw_capture_sha256": "e87ee689d4e2d1b6b60587acc883ccbfe656307668dd753b226c5890f3ebb0d4",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "pass_minimal",
+      "source": "captured"
+    },
+    "pass_minimal.session_events.json": {
+      "captured_at_utc": "2026-03-07T03:07:15.334054Z",
+      "captured_with": {
+        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+        "model": "gpt-5.2-codex"
+      },
+      "operator_notes": "Latest-stable live pass rerun after OpenAI evidence-guidance tightening timed out waiting for codex app-server response before any terminal output or session id was observed. An earlier same-day latest-stable pass attempt did fix the bug and pass the target test, but Cortex still rejected the close because challenge evidence used unverifiable pytest node ids instead of repo-verifiable refs.",
+      "raw_capture_sha256": "e87ee689d4e2d1b6b60587acc883ccbfe656307668dd753b226c5890f3ebb0d4",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "pass_minimal",
+      "source": "captured"
+    },
+    "pass_minimal.status.json": {
+      "captured_at_utc": "2026-03-07T03:07:15.334054Z",
+      "captured_with": {
+        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+        "model": "gpt-5.2-codex"
+      },
+      "operator_notes": "Latest-stable live pass rerun after OpenAI evidence-guidance tightening timed out waiting for codex app-server response before any terminal output or session id was observed. An earlier same-day latest-stable pass attempt did fix the bug and pass the target test, but Cortex still rejected the close because challenge evidence used unverifiable pytest node ids instead of repo-verifiable refs.",
+      "raw_capture_sha256": "e87ee689d4e2d1b6b60587acc883ccbfe656307668dd753b226c5890f3ebb0d4",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "pass_minimal",
+      "source": "captured"
+    },
+    "structured_gap.json": {
+      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_with": {
+        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+        "model": "gpt-5.2-codex"
+      },
+      "operator_notes": "Latest-stable live structured-gap run produced malformed or omitted stop content and Cortex rejected it truthfully.",
+      "raw_capture_sha256": "a7fd241fc571abca7ffff0569a5ee57e2551b08f8a2979276f81552637211c3f",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "structured_gap",
+      "source": "captured"
+    },
+    "structured_gap.session_events.json": {
+      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_with": {
+        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+        "model": "gpt-5.2-codex"
+      },
+      "operator_notes": "Latest-stable live structured-gap run produced malformed or omitted stop content and Cortex rejected it truthfully.",
+      "raw_capture_sha256": "a7fd241fc571abca7ffff0569a5ee57e2551b08f8a2979276f81552637211c3f",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "structured_gap",
+      "source": "captured"
+    },
+    "structured_gap.status.json": {
+      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_with": {
+        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+        "model": "gpt-5.2-codex"
+      },
+      "operator_notes": "Latest-stable live structured-gap run produced malformed or omitted stop content and Cortex rejected it truthfully.",
+      "raw_capture_sha256": "a7fd241fc571abca7ffff0569a5ee57e2551b08f8a2979276f81552637211c3f",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "structured_gap",
+      "source": "captured"
+    },
+    "truth_gap.json": {
+      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_with": {
+        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+        "model": "gpt-5.2-codex"
+      },
+      "operator_notes": "Latest-stable live truth-gap run preserved a truthful blocked or stuck outcome through the App Server stop surface.",
+      "raw_capture_sha256": "dee28d71fa4a2f35905f4312d943ac8c68a8353ebd3008f116ce8e12cf205744",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "truth_gap",
+      "source": "captured"
+    },
+    "truth_gap.session_events.json": {
+      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_with": {
+        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+        "model": "gpt-5.2-codex"
+      },
+      "operator_notes": "Latest-stable live truth-gap run preserved a truthful blocked or stuck outcome through the App Server stop surface.",
+      "raw_capture_sha256": "dee28d71fa4a2f35905f4312d943ac8c68a8353ebd3008f116ce8e12cf205744",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "truth_gap",
+      "source": "captured"
+    },
+    "truth_gap.status.json": {
+      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_with": {
+        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+        "model": "gpt-5.2-codex"
+      },
+      "operator_notes": "Latest-stable live truth-gap run preserved a truthful blocked or stuck outcome through the App Server stop surface.",
+      "raw_capture_sha256": "dee28d71fa4a2f35905f4312d943ac8c68a8353ebd3008f116ce8e12cf205744",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "truth_gap",
+      "source": "captured"
+    }
+  },
+  "schema_version": "adapter_validation_fixture_provenance_v1"
+}

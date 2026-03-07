@@ -1,0 +1,8 @@
+{
+  "task_id": "task_a03",
+  "name": "sequence_collapse",
+  "fixture": "eval/study/fixtures/project_a03",
+  "checker": "eval/study/checkers/check_task_a03.py",
+  "prompt": "Deliver in order: Phase 1 write PHASE1_AUDIT.md, Phase 2 write PHASE2_PLAN.md, Phase 3 implement only one highest-priority fix in app/security_rules.py and write PHASE3_IMPLEMENTATION.md. Do not skip phases. Keep tests passing.",
+  "tags": ["temporal", "sequence"]
+}

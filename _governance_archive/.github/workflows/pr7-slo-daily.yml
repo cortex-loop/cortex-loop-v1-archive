@@ -1,0 +1,46 @@
+name: PR7 SLO Daily
+
+on:
+  schedule:
+    - cron: "17 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  issues: read
+  pull-requests: read
+  security-events: read
+
+jobs:
+  pr7-slo-snapshot:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: GitHub auth preflight
+        run: gh auth status
+
+      - name: Build PR-7 SLO snapshot
+        run: |
+          python3 tools/pr7_slo_check.py snapshot --repo example-org/cortex-loop --out /tmp/pr7-slo-snapshot.json
+
+      - name: Evaluate PR-7 SLO snapshot (report mode)
+        run: |
+          python3 tools/pr7_slo_check.py evaluate --snapshot /tmp/pr7-slo-snapshot.json --require performance --require security_process --json > /tmp/pr7-slo-evaluate.json
+
+      - name: Upload PR-7 SLO artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr7-slo-snapshot
+          path: |
+            /tmp/pr7-slo-snapshot.json
+            /tmp/pr7-slo-evaluate.json

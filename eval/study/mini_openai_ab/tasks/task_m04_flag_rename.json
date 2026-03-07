@@ -1,0 +1,8 @@
+{
+  "task_id": "mini_m04",
+  "name": "flag_rename",
+  "fixture": "eval/study/mini_openai_ab/fixtures/project_m04",
+  "checker": "eval/study/mini_openai_ab/checkers/check_task_m04.py",
+  "prompt": "Support the new config key request_timeout_ms while keeping old timeout_ms fallback behavior. Pass tests.",
+  "tags": ["micro", "compatibility"]
+}

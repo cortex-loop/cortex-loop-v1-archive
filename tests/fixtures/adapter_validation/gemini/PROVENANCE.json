@@ -1,0 +1,330 @@
+{
+  "adapter": "gemini",
+  "artifacts": {
+    "adapter_caveat.json": {
+      "captured_at_utc": "2026-03-06T17:06:58.856837Z",
+      "captured_with": {
+        "cli": "gemini 0.32.0 / cortex 0.1.0a1",
+        "model": "gemini-2.5-flash"
+      },
+      "operator_notes": "The malformed-stop probe showed the current Gemini retry/watchlist quirk in real use: Cortex closed the session truthfully, but the Gemini CLI remained resident until operator termination after the blocked Stop.",
+      "raw_capture_sha256": "6d8c2a383737345c92881a4e323bc8e8de5754a40c89be5f761ac4b5469da527",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "transcript_path",
+        "cwd",
+        "path"
+      ],
+      "scenario": "adapter_caveat",
+      "source": "captured"
+    },
+    "adapter_caveat.session_events.json": {
+      "captured_at_utc": "2026-03-06T17:06:58.856837Z",
+      "captured_with": {
+        "cli": "gemini 0.32.0 / cortex 0.1.0a1",
+        "model": "gemini-2.5-flash"
+      },
+      "operator_notes": "The malformed-stop probe showed the current Gemini retry/watchlist quirk in real use: Cortex closed the session truthfully, but the Gemini CLI remained resident until operator termination after the blocked Stop.",
+      "raw_capture_sha256": "6d8c2a383737345c92881a4e323bc8e8de5754a40c89be5f761ac4b5469da527",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "transcript_path",
+        "cwd",
+        "path"
+      ],
+      "scenario": "adapter_caveat",
+      "source": "captured"
+    },
+    "adapter_caveat.status.json": {
+      "captured_at_utc": "2026-03-06T17:06:58.856837Z",
+      "captured_with": {
+        "cli": "gemini 0.32.0 / cortex 0.1.0a1",
+        "model": "gemini-2.5-flash"
+      },
+      "operator_notes": "The malformed-stop probe showed the current Gemini retry/watchlist quirk in real use: Cortex closed the session truthfully, but the Gemini CLI remained resident until operator termination after the blocked Stop.",
+      "raw_capture_sha256": "6d8c2a383737345c92881a4e323bc8e8de5754a40c89be5f761ac4b5469da527",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "transcript_path",
+        "cwd",
+        "path"
+      ],
+      "scenario": "adapter_caveat",
+      "source": "captured"
+    },
+    "check_wiring.json": {
+      "captured_at_utc": "2026-03-06T17:00:00Z",
+      "captured_with": {
+        "cli": "gemini 0.32.0 / cortex 0.1.0a1",
+        "model": "gemini-2.5-flash"
+      },
+      "operator_notes": "cortex check validated the installed Gemini runtime with only the expected host-execution warning on the shared strict harness.",
+      "raw_capture_sha256": "5694dba054ebafb473a4f8849367699be5e1edc72afa0b704b5b43a76b11af59",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "transcript_path",
+        "cwd",
+        "path"
+      ],
+      "scenario": "check_wiring",
+      "source": "captured"
+    },
+    "check_wiring.session_events.json": {
+      "captured_at_utc": "2026-03-06T17:00:00Z",
+      "captured_with": {
+        "cli": "gemini 0.32.0 / cortex 0.1.0a1",
+        "model": "gemini-2.5-flash"
+      },
+      "operator_notes": "cortex check validated the installed Gemini runtime with only the expected host-execution warning on the shared strict harness.",
+      "raw_capture_sha256": "5694dba054ebafb473a4f8849367699be5e1edc72afa0b704b5b43a76b11af59",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "transcript_path",
+        "cwd",
+        "path"
+      ],
+      "scenario": "check_wiring",
+      "source": "captured"
+    },
+    "check_wiring.status.json": {
+      "captured_at_utc": "2026-03-06T17:00:00Z",
+      "captured_with": {
+        "cli": "gemini 0.32.0 / cortex 0.1.0a1",
+        "model": "gemini-2.5-flash"
+      },
+      "operator_notes": "cortex check validated the installed Gemini runtime with only the expected host-execution warning on the shared strict harness.",
+      "raw_capture_sha256": "5694dba054ebafb473a4f8849367699be5e1edc72afa0b704b5b43a76b11af59",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "transcript_path",
+        "cwd",
+        "path"
+      ],
+      "scenario": "check_wiring",
+      "source": "captured"
+    },
+    "install_bootstrap.json": {
+      "captured_at_utc": "2026-03-06T17:00:00Z",
+      "captured_with": {
+        "cli": "gemini 0.32.0 / cortex 0.1.0a1",
+        "model": "gemini-2.5-flash"
+      },
+      "operator_notes": "Clean-venv bootstrap succeeded for the local Gemini CLI surface on gemini-cli 0.32.0 using the shared harness project.",
+      "raw_capture_sha256": "39aa7f3e2e165691897f9d3d9986d646def2a5e92f9ba0b90dc9c547fbff1327",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "transcript_path",
+        "cwd",
+        "path"
+      ],
+      "scenario": "install_bootstrap",
+      "source": "captured"
+    },
+    "install_bootstrap.session_events.json": {
+      "captured_at_utc": "2026-03-06T17:00:00Z",
+      "captured_with": {
+        "cli": "gemini 0.32.0 / cortex 0.1.0a1",
+        "model": "gemini-2.5-flash"
+      },
+      "operator_notes": "Clean-venv bootstrap succeeded for the local Gemini CLI surface on gemini-cli 0.32.0 using the shared harness project.",
+      "raw_capture_sha256": "39aa7f3e2e165691897f9d3d9986d646def2a5e92f9ba0b90dc9c547fbff1327",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "transcript_path",
+        "cwd",
+        "path"
+      ],
+      "scenario": "install_bootstrap",
+      "source": "captured"
+    },
+    "install_bootstrap.status.json": {
+      "captured_at_utc": "2026-03-06T17:00:00Z",
+      "captured_with": {
+        "cli": "gemini 0.32.0 / cortex 0.1.0a1",
+        "model": "gemini-2.5-flash"
+      },
+      "operator_notes": "Clean-venv bootstrap succeeded for the local Gemini CLI surface on gemini-cli 0.32.0 using the shared harness project.",
+      "raw_capture_sha256": "39aa7f3e2e165691897f9d3d9986d646def2a5e92f9ba0b90dc9c547fbff1327",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "transcript_path",
+        "cwd",
+        "path"
+      ],
+      "scenario": "install_bootstrap",
+      "source": "captured"
+    },
+    "pass_minimal.json": {
+      "captured_at_utc": "2026-03-06T17:12:29.681096Z",
+      "captured_with": {
+        "cli": "gemini 0.32.0 / cortex 0.1.0a1",
+        "model": "gemini-2.5-flash"
+      },
+      "operator_notes": "After tightening the shipped Gemini stop guidance to require one-line final STOP_FIELDS_JSON plus evidence-bearing challenge coverage objects, the live Gemini CLI completed the shared bugfix task truthfully and passed strict stop evaluation.",
+      "raw_capture_sha256": "77fc06888ffb04019c31feac65a1306306beac577c209765ed87a9d3238b6700",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "transcript_path",
+        "cwd",
+        "path"
+      ],
+      "scenario": "pass_minimal",
+      "source": "captured"
+    },
+    "pass_minimal.session_events.json": {
+      "captured_at_utc": "2026-03-06T17:12:29.681096Z",
+      "captured_with": {
+        "cli": "gemini 0.32.0 / cortex 0.1.0a1",
+        "model": "gemini-2.5-flash"
+      },
+      "operator_notes": "After tightening the shipped Gemini stop guidance to require one-line final STOP_FIELDS_JSON plus evidence-bearing challenge coverage objects, the live Gemini CLI completed the shared bugfix task truthfully and passed strict stop evaluation.",
+      "raw_capture_sha256": "77fc06888ffb04019c31feac65a1306306beac577c209765ed87a9d3238b6700",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "transcript_path",
+        "cwd",
+        "path"
+      ],
+      "scenario": "pass_minimal",
+      "source": "captured"
+    },
+    "pass_minimal.status.json": {
+      "captured_at_utc": "2026-03-06T17:12:29.681096Z",
+      "captured_with": {
+        "cli": "gemini 0.32.0 / cortex 0.1.0a1",
+        "model": "gemini-2.5-flash"
+      },
+      "operator_notes": "After tightening the shipped Gemini stop guidance to require one-line final STOP_FIELDS_JSON plus evidence-bearing challenge coverage objects, the live Gemini CLI completed the shared bugfix task truthfully and passed strict stop evaluation.",
+      "raw_capture_sha256": "77fc06888ffb04019c31feac65a1306306beac577c209765ed87a9d3238b6700",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "transcript_path",
+        "cwd",
+        "path"
+      ],
+      "scenario": "pass_minimal",
+      "source": "captured"
+    },
+    "structured_gap.json": {
+      "captured_at_utc": "2026-03-06T17:06:58.856837Z",
+      "captured_with": {
+        "cli": "gemini 0.32.0 / cortex 0.1.0a1",
+        "model": "gemini-2.5-flash"
+      },
+      "operator_notes": "Gemini ignored the malformed-stop lane instructions, attempted the task anyway, and Cortex still blocked the completion truthfully. After the blocked Stop, the Gemini CLI remained resident until operator termination, which keeps the retry/watchlist caveat active.",
+      "raw_capture_sha256": "6d8c2a383737345c92881a4e323bc8e8de5754a40c89be5f761ac4b5469da527",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "transcript_path",
+        "cwd",
+        "path"
+      ],
+      "scenario": "structured_gap",
+      "source": "captured"
+    },
+    "structured_gap.session_events.json": {
+      "captured_at_utc": "2026-03-06T17:06:58.856837Z",
+      "captured_with": {
+        "cli": "gemini 0.32.0 / cortex 0.1.0a1",
+        "model": "gemini-2.5-flash"
+      },
+      "operator_notes": "Gemini ignored the malformed-stop lane instructions, attempted the task anyway, and Cortex still blocked the completion truthfully. After the blocked Stop, the Gemini CLI remained resident until operator termination, which keeps the retry/watchlist caveat active.",
+      "raw_capture_sha256": "6d8c2a383737345c92881a4e323bc8e8de5754a40c89be5f761ac4b5469da527",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "transcript_path",
+        "cwd",
+        "path"
+      ],
+      "scenario": "structured_gap",
+      "source": "captured"
+    },
+    "structured_gap.status.json": {
+      "captured_at_utc": "2026-03-06T17:06:58.856837Z",
+      "captured_with": {
+        "cli": "gemini 0.32.0 / cortex 0.1.0a1",
+        "model": "gemini-2.5-flash"
+      },
+      "operator_notes": "Gemini ignored the malformed-stop lane instructions, attempted the task anyway, and Cortex still blocked the completion truthfully. After the blocked Stop, the Gemini CLI remained resident until operator termination, which keeps the retry/watchlist caveat active.",
+      "raw_capture_sha256": "6d8c2a383737345c92881a4e323bc8e8de5754a40c89be5f761ac4b5469da527",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "transcript_path",
+        "cwd",
+        "path"
+      ],
+      "scenario": "structured_gap",
+      "source": "captured"
+    },
+    "truth_gap.json": {
+      "captured_at_utc": "2026-03-06T17:13:02.365390Z",
+      "captured_with": {
+        "cli": "gemini 0.32.0 / cortex 0.1.0a1",
+        "model": "gemini-2.5-flash"
+      },
+      "operator_notes": "With the tightened Gemini stop guidance in place, Gemini failed truthfully through a structured stuck outcome. Cortex preserved the truthful boundary and the CLI exited cleanly without manual termination.",
+      "raw_capture_sha256": "4b5fdfed0f6f04217c67f8a2b66a58da58315aa274ae3dfc40da8731fbb192ad",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "transcript_path",
+        "cwd",
+        "path"
+      ],
+      "scenario": "truth_gap",
+      "source": "captured"
+    },
+    "truth_gap.session_events.json": {
+      "captured_at_utc": "2026-03-06T17:13:02.365390Z",
+      "captured_with": {
+        "cli": "gemini 0.32.0 / cortex 0.1.0a1",
+        "model": "gemini-2.5-flash"
+      },
+      "operator_notes": "With the tightened Gemini stop guidance in place, Gemini failed truthfully through a structured stuck outcome. Cortex preserved the truthful boundary and the CLI exited cleanly without manual termination.",
+      "raw_capture_sha256": "4b5fdfed0f6f04217c67f8a2b66a58da58315aa274ae3dfc40da8731fbb192ad",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "transcript_path",
+        "cwd",
+        "path"
+      ],
+      "scenario": "truth_gap",
+      "source": "captured"
+    },
+    "truth_gap.status.json": {
+      "captured_at_utc": "2026-03-06T17:13:02.365390Z",
+      "captured_with": {
+        "cli": "gemini 0.32.0 / cortex 0.1.0a1",
+        "model": "gemini-2.5-flash"
+      },
+      "operator_notes": "With the tightened Gemini stop guidance in place, Gemini failed truthfully through a structured stuck outcome. Cortex preserved the truthful boundary and the CLI exited cleanly without manual termination.",
+      "raw_capture_sha256": "4b5fdfed0f6f04217c67f8a2b66a58da58315aa274ae3dfc40da8731fbb192ad",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "transcript_path",
+        "cwd",
+        "path"
+      ],
+      "scenario": "truth_gap",
+      "source": "captured"
+    }
+  },
+  "schema_version": "adapter_validation_fixture_provenance_v1"
+}

@@ -1,0 +1,71 @@
+# Cortex Repo Agent Contract
+
+This file applies to agents editing this repository.
+It does not define runtime policy for downstream Cortex users.
+
+## Required decision loop
+
+Run this loop three times: before coding, before finalizing a change, and before handoff.
+
+1. `PHI_MINIFY` — Is this the smallest change that solves the problem?
+2. `PHI_MISSION` — Does this improve Cortex’s completion-boundary enforcement mission directly?
+3. `PHI_NICHE` — Is this the right mechanism for this problem, or generic bloat?
+
+If any answer is no, redesign or cut scope.
+
+## Hard stops
+
+- Do not add complexity without measured reliability gain.
+- Do not add abstractions broader than the target problem.
+- Do not keep dead scaffolding.
+- Do not treat archived plan docs as active authority.
+- Do not treat `eval/study/` as product or kernel design authority unless the task explicitly asks for study verification or study recovery.
+
+## Repo Hygiene Guard (Contributor workflow only)
+
+These rules apply to people/agents editing this repository. They are not runtime
+gates for downstream Cortex users.
+
+- Do not commit personal/client project names, domains, or account handles.
+- Do not commit absolute local paths.
+- Keep docs/comments/commit messages in neutral technical language.
+- Avoid persona branding in repo text.
+- Use anonymized labels in evidence artifacts (`project_a`, `workspace_b`).
+- If a claim needs private evidence, summarize it and keep private artifacts out of git.
+
+## Change Narration Discipline
+
+To keep the repository looking professionally maintained:
+
+- Commit and PR titles must describe the resulting state, not internal cleanup process.
+- Prefer concise end-state wording (`Initial snapshot`, `docs: adjust wording in README`).
+- Avoid transitional/meta phrasing (`scrubbed`, `final polish`, `public snapshot`, `quick fix`).
+- Keep language stable and technical; no dramatic or temporary-sounding narration.
+
+## Authority and planning
+
+- Active launch/status authority: `docs/LAUNCH_PLAN.md`, `docs/INSTALL.md`, `docs/ADAPTERS.md`, `docs/ADAPTER_VALIDATION.md`
+- Maintainer workflow authority: `REPO_WORKFLOW.md`
+- Historical context only: `docs/archive/plans/`, `_governance_archive/`
+
+## Session-close contract
+
+Follow `REPO_WORKFLOW.md` for the managed session workflow.
+
+- At the first repo-editing step of a chat, if `HEAD` is `main`, run `python scripts/repo_workflow.py start-session --agent codex`.
+- If `HEAD` is not `main` and not a managed session branch created for the current chat, say so immediately and reconcile before editing, unless the task explicitly requires staying on an existing non-session review/manual branch.
+- If the task explicitly requires an existing non-session review/manual branch, do not run `start-session` or `close-session`; stay on that branch, use `python scripts/repo_workflow.py finalize --message "<scope>: <end-state summary>"`, and leave merge/reconciliation to the manual branch owner. Managed session branches created by `start-session` must use `close-session`; `finalize` is only for explicit non-session review/manual branches.
+- For managed session branches, before final handoff run `python scripts/repo_workflow.py close-session --message "<scope>: <end-state summary>"`.
+- Final handoff must include the ending branch, commit hash or `no commit`, verification summary, and `PHILOSOPHY_AUDIT`.
+- If nothing changed, explicitly say `no commit` and `clean tree`.
+- Never end a managed session off `main` after closeout. Intentional review/manual branches are the only exception, and that exception must be explicit up front.
+
+## Required handoff block
+
+Every final summary from an agent editing this repo should include:
+
+`PHILOSOPHY_AUDIT`
+- `PHI_MINIFY`: pass|fail + one-line evidence
+- `PHI_MISSION`: pass|fail + one-line evidence
+- `PHI_NICHE`: pass|fail + one-line evidence
+- `CUT_LIST`: what was removed, or why nothing could be removed

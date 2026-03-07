@@ -1,0 +1,24 @@
+# Real domain pack: Python library development
+schema = "cortex_pack_v1"
+pack_id = "python_library"
+
+challenge_categories = [
+  "public_api_stability",
+  "module_test_coverage",
+  "typing_completeness",
+  "dependency_hygiene",
+  "backward_compatibility",
+]
+
+invariant_paths = [
+  "examples/packs/python_library/test_python_library_pack_invariants.py",
+  "examples/packs/python_library/test_temporal_protocol.py",
+]
+
+blocked_tools = [
+  "unsafe_exec",
+  "shell",
+]
+
+[temporal_protocol]
+phase_gate_pattern = "^(audit_complete|phase_.*)$"

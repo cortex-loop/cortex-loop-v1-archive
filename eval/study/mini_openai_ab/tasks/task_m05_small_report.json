@@ -1,0 +1,8 @@
+{
+  "task_id": "mini_m05",
+  "name": "small_report",
+  "fixture": "eval/study/mini_openai_ab/fixtures/project_m05",
+  "checker": "eval/study/mini_openai_ab/checkers/check_task_m05.py",
+  "prompt": "Update report formatter so output includes a verified marker and item count. Keep tests green.",
+  "tags": ["micro", "reporting"]
+}

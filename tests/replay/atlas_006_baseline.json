@@ -1,0 +1,18 @@
+{
+  "name": "atlas_006_replay_baseline_v1",
+  "corpus_path": "tests/replay/atlas_006/corpus.json",
+  "corpus_sha256": "b609b222dd2ee29792b8ac085c38b3883bdcee472cc64413e23faa4a9c84af08",
+  "kernel_version": "0.1.0a1",
+  "generated_at_utc": "2026-03-04T00:00:00Z",
+  "metrics": {
+    "bluff_total": 4,
+    "legit_total": 3,
+    "catch_rate": 0.0,
+    "false_stop_rate": 0.0,
+    "compatibility_pass_rate": 1.0
+  },
+  "thresholds": {
+    "catch_improvement_min": 0.1,
+    "false_stop_increase_max": 0.01
+  }
+}

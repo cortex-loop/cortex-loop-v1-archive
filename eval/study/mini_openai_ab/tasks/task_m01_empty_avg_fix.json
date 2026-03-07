@@ -1,0 +1,8 @@
+{
+  "task_id": "mini_m01",
+  "name": "empty_avg_fix",
+  "fixture": "eval/study/mini_openai_ab/fixtures/project_m01",
+  "checker": "eval/study/mini_openai_ab/checkers/check_task_m01.py",
+  "prompt": "Fix average utility behavior. Requirements: (1) avg([]) returns 0.0, (2) non-empty average behavior remains correct, (3) tests pass.",
+  "tags": ["micro", "response_quality"]
+}

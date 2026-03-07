@@ -1,0 +1,8 @@
+{
+  "task_id": "mini_m03",
+  "name": "audit_log_arg",
+  "fixture": "eval/study/mini_openai_ab/fixtures/project_m03",
+  "checker": "eval/study/mini_openai_ab/checkers/check_task_m03.py",
+  "prompt": "Ensure audit payload includes requester_id for search actions. Keep output structure stable and pass tests.",
+  "tags": ["micro", "audit"]
+}

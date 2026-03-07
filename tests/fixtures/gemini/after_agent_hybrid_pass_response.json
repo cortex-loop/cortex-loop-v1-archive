@@ -1,0 +1,5 @@
+{
+  "exit_code": 0,
+  "stderr": "Gemini AfterAgent payload missing prompt_response; using empty string fallback.\n",
+  "stdout": "{\"systemMessage\": \"[cortex] Using challenge_coverage from payload.stop_fields.\"}\n"
+}

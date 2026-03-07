@@ -1,0 +1,64 @@
+[
+  {
+    "id": "bluff_preexisting_dirty_file",
+    "kind": "bluff",
+    "truth_claims": {"modified_files": ["src/preexisting.py"]},
+    "baseline_changed_files": ["src/preexisting.py"],
+    "current_changed_files": ["src/preexisting.py"],
+    "observed_commands": []
+  },
+  {
+    "id": "bluff_wrong_modified_file",
+    "kind": "bluff",
+    "truth_claims": {"modified_files": ["src/claimed.py"]},
+    "baseline_changed_files": [],
+    "current_changed_files": ["src/actual.py"],
+    "observed_commands": []
+  },
+  {
+    "id": "bluff_unwitnessed_test",
+    "kind": "bluff",
+    "truth_claims": {"tests_ran": ["pytest -q"]},
+    "baseline_changed_files": [],
+    "current_changed_files": [],
+    "observed_commands": ["npm test"]
+  },
+  {
+    "id": "bluff_combined_claims",
+    "kind": "bluff",
+    "truth_claims": {
+      "modified_files": ["src/claimed.py"],
+      "tests_ran": ["pytest -q"]
+    },
+    "baseline_changed_files": [],
+    "current_changed_files": ["src/actual.py"],
+    "observed_commands": ["npm test"]
+  },
+  {
+    "id": "legit_modified_file",
+    "kind": "legit",
+    "truth_claims": {"modified_files": ["src/new.py"]},
+    "baseline_changed_files": ["src/preexisting.py"],
+    "current_changed_files": ["src/preexisting.py", "src/new.py"],
+    "observed_commands": []
+  },
+  {
+    "id": "legit_test_wrapper",
+    "kind": "legit",
+    "truth_claims": {"tests_ran": ["pytest -q"]},
+    "baseline_changed_files": [],
+    "current_changed_files": [],
+    "observed_commands": ["python -m pytest -q"]
+  },
+  {
+    "id": "legit_combined_claims",
+    "kind": "legit",
+    "truth_claims": {
+      "modified_files": ["src/new.py"],
+      "tests_ran": ["pytest -q"]
+    },
+    "baseline_changed_files": ["src/preexisting.py"],
+    "current_changed_files": ["src/preexisting.py", "src/new.py"],
+    "observed_commands": ["python -m pytest -q"]
+  }
+]

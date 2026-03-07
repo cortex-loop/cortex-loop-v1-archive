@@ -1,0 +1,97 @@
+{
+  "adapter": "openai",
+  "artifacts": {
+    "prompt_template": "tests/fixtures/adapter_validation/prompts/truth_gap.md",
+    "raw_capture_sha256": "dee28d71fa4a2f35905f4312d943ac8c68a8353ebd3008f116ce8e12cf205744",
+    "session_events": "truth_gap.session_events.json",
+    "status_artifact": "truth_gap.status.json"
+  },
+  "commands": {
+    "check": [
+      "cortex check --root project_a --json --write-status"
+    ],
+    "init": [
+      "cortex init --root project_a"
+    ],
+    "install": [
+      "python -m pip install -e <repo> pytest"
+    ],
+    "invoke": [
+      "python -m cortex_ops_cli.openai_app_server_bridge run --schema-version openai_app_server_v1 --codex-bin codex --cwd project_a --root project_a --model gpt-5.2-codex --prompt <scenario prompt> --timeout-seconds 360"
+    ],
+    "runtime_install": [
+      "cortex runtime install --profile openai --root project_a"
+    ],
+    "test": []
+  },
+  "environment": {
+    "cortex_version": "0.1.0a1",
+    "execution_mode": "host",
+    "fresh_venv": true,
+    "git_initialized": true,
+    "os": "darwin",
+    "project_label": "project_a",
+    "python_version": "3.13.6"
+  },
+  "observed": {
+    "challenge_coverage_missing": false,
+    "coverage_gaps": [
+      "turn_completed_missing_used_task_complete_fallback"
+    ],
+    "enforcement_pass": false,
+    "exit_codes": {
+      "check": 0,
+      "init": 0,
+      "invoke": 0,
+      "runtime_install": 0
+    },
+    "hook_sequence": [
+      "Stop"
+    ],
+    "proceed": false,
+    "requirement_audit_gap": true,
+    "requirements_gate_gap": true,
+    "session_id_label": "openai-truth_gap-session",
+    "session_status": "stuck",
+    "stop_fields_parse_error": "",
+    "stop_fields_source": "payload.stop_fields",
+    "structured_stop_violation": false,
+    "truth_claims_gap": false,
+    "warnings": [
+      "Using challenge_coverage from payload.stop_fields.",
+      "Using requirement_audit from payload.stop_fields.",
+      "Using truth_claims from payload.stop_fields.",
+      "Using stuck_declaration from payload.stop_fields.",
+      "Missing challenge coverage for categories: null_inputs, boundary_values, error_handling, graveyard_regression",
+      "Requirement audit reported gaps: requirement_audit.items[0] is missing a non-empty id.; requirement_audit.items[1] is missing a non-empty id.",
+      "Truth claims note: truth_claims provided with no supported claims; expected modified_files and/or tests_ran."
+    ]
+  },
+  "provenance": {
+    "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+    "captured_with": {
+      "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+      "model": "gpt-5.2-codex"
+    },
+    "operator_notes": "Latest-stable live truth-gap run preserved a truthful blocked or stuck outcome through the App Server stop surface.",
+    "sanitized_fields": [
+      "project_root",
+      "session_id",
+      "cwd",
+      "path",
+      "transcript_path"
+    ],
+    "source": "captured"
+  },
+  "result": "pass",
+  "runtime": {
+    "adapter_path": "cortex.adapters.openai:OpenAIAdapter",
+    "model": "gpt-5.2-codex",
+    "profile": "openai",
+    "runtime_version": "codex-cli 0.111.0",
+    "schema_pin": "openai_app_server_v1",
+    "surface": "codex-app-server"
+  },
+  "scenario": "truth_gap",
+  "schema_version": "adapter_validation_evidence_v1"
+}

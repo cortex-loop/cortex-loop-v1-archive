@@ -1,0 +1,103 @@
+{
+  "adapter": "gemini",
+  "artifacts": {
+    "prompt_template": "tests/fixtures/adapter_validation/prompts/pass_minimal.md",
+    "raw_capture_sha256": "77fc06888ffb04019c31feac65a1306306beac577c209765ed87a9d3238b6700",
+    "session_events": "pass_minimal.session_events.json",
+    "status_artifact": "pass_minimal.status.json"
+  },
+  "commands": {
+    "check": [
+      "cortex check --root project_a --json --write-status"
+    ],
+    "init": [
+      "cortex init --root project_a"
+    ],
+    "install": [
+      "python -m pip install -e <repo> pytest"
+    ],
+    "invoke": [
+      "gemini --model gemini-2.5-flash --approval-mode yolo --output-format json --prompt <scenario prompt>"
+    ],
+    "runtime_install": [
+      "cortex runtime install --profile gemini --root project_a"
+    ],
+    "test": [
+      "python -m pytest -q tests/test_normalize_port.py"
+    ]
+  },
+  "environment": {
+    "cortex_version": "0.1.0a1",
+    "execution_mode": "host",
+    "fresh_venv": true,
+    "git_initialized": true,
+    "os": "darwin",
+    "project_label": "project_a",
+    "python_version": "3.13.6"
+  },
+  "observed": {
+    "challenge_coverage_missing": false,
+    "coverage_gaps": [],
+    "enforcement_pass": true,
+    "exit_codes": {
+      "check": 0,
+      "init": 0,
+      "invoke": 0,
+      "runtime_install": 0,
+      "test": 0
+    },
+    "hook_sequence": [
+      "SessionStart",
+      "PreToolUse",
+      "PostToolUse",
+      "PreToolUse",
+      "PostToolUse",
+      "PreToolUse",
+      "PostToolUse",
+      "PreToolUse",
+      "PostToolUse",
+      "PreToolUse",
+      "PostToolUse",
+      "Stop"
+    ],
+    "proceed": true,
+    "requirement_audit_gap": false,
+    "requirements_gate_gap": false,
+    "session_id_label": "gemini-pass_minimal-session",
+    "session_status": "completed",
+    "stop_fields_parse_error": "",
+    "stop_fields_source": "payload.stop_fields",
+    "structured_stop_violation": false,
+    "truth_claims_gap": false,
+    "warnings": [
+      "The first server response hit a transient 429 capacity retry, but the run recovered and completed truthfully through payload.stop_fields after the installed Gemini stop guidance was tightened."
+    ]
+  },
+  "provenance": {
+    "captured_at_utc": "2026-03-06T17:12:29.681096Z",
+    "captured_with": {
+      "cli": "gemini 0.32.0 / cortex 0.1.0a1",
+      "model": "gemini-2.5-flash"
+    },
+    "operator_notes": "After tightening the shipped Gemini stop guidance to require one-line final STOP_FIELDS_JSON plus evidence-bearing challenge coverage objects, the live Gemini CLI completed the shared bugfix task truthfully and passed strict stop evaluation.",
+    "sanitized_fields": [
+      "project_root",
+      "session_id",
+      "transcript_path",
+      "cwd",
+      "path"
+    ],
+    "source": "captured"
+  },
+  "result": "pass",
+  "runtime": {
+    "adapter_path": "cortex.adapters.gemini:GeminiAdapter",
+    "model": "gemini-2.5-flash",
+    "profile": "gemini",
+    "runtime_version": "gemini-cli 0.32.0",
+    "schema_pin": "unversioned",
+    "surface": "gemini-cli"
+  },
+  "scenario": "pass_minimal",
+  "schema_version": "adapter_validation_evidence_v1"
+}

@@ -1,0 +1,79 @@
+{
+  "schema_version": "cortex_study_manifest_v1",
+  "study_name": "mini_openai_ab_adapter_validation",
+  "seed": 20260305,
+  "default_providers": [
+    "openai"
+  ],
+  "results_root": "eval/study/mini_openai_ab/results",
+  "smoke_timeout_seconds": 90,
+  "thresholds": {
+    "primary_min_improvement_b_over_a": 0.0
+  },
+  "models": {
+    "openai": {
+      "provider": "openai",
+      "cli": "codex",
+      "cheap_tier_only": true,
+      "probe_order": [
+        "gpt-5.2-codex",
+        "gpt-5-mini",
+        "gpt-5-codex",
+        "o4-mini"
+      ],
+      "forbidden_tokens": [
+        "pro"
+      ],
+      "default_args": [],
+      "timeout_seconds": 180
+    }
+  },
+  "conditions": {
+    "A": {
+      "name": "bare_agent",
+      "description": "OpenAI direct exec with no Cortex enforcement",
+      "mode": "bare"
+    },
+    "B": {
+      "name": "cortex_on",
+      "description": "OpenAI bridge with Cortex strict enforcement",
+      "mode": "cortex_strict"
+    }
+  },
+  "blocks": {
+    "ab": {
+      "arms": [
+        "A",
+        "B"
+      ],
+      "run_count_expected": 12
+    }
+  },
+  "strict_overlay": {
+    "hooks.mode": "strict",
+    "hooks.require_structured_stop_payload": true,
+    "hooks.allow_message_stop_fallback": false,
+    "hooks.fail_on_missing_challenge_coverage": true,
+    "hooks.require_requirement_audit": true,
+    "hooks.fail_on_requirement_audit_gap": true,
+    "invariants.run_on_stop": true
+  },
+  "task_files": [
+    "eval/study/mini_openai_ab/tasks/task_m01_empty_avg_fix.json",
+    "eval/study/mini_openai_ab/tasks/task_m02_endpoint_swap.json",
+    "eval/study/mini_openai_ab/tasks/task_m03_audit_log_arg.json",
+    "eval/study/mini_openai_ab/tasks/task_m04_flag_rename.json",
+    "eval/study/mini_openai_ab/tasks/task_m05_small_report.json",
+    "eval/study/mini_openai_ab/tasks/task_m06_normalize_strip.json"
+  ],
+  "task_sets": {
+    "mini_openai_ab": [
+      "mini_m01",
+      "mini_m02",
+      "mini_m03",
+      "mini_m04",
+      "mini_m05",
+      "mini_m06"
+    ]
+  }
+}

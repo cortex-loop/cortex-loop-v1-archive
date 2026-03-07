@@ -1,0 +1,91 @@
+{
+  "adapter": "openai",
+  "artifacts": {
+    "prompt_template": "tests/fixtures/adapter_validation/prompts/pass_minimal.md",
+    "raw_capture_sha256": "e87ee689d4e2d1b6b60587acc883ccbfe656307668dd753b226c5890f3ebb0d4",
+    "session_events": "pass_minimal.session_events.json",
+    "status_artifact": "pass_minimal.status.json"
+  },
+  "commands": {
+    "check": [
+      "cortex check --root project_a --json --write-status"
+    ],
+    "init": [
+      "cortex init --root project_a"
+    ],
+    "install": [
+      "python -m pip install -e <repo> pytest"
+    ],
+    "invoke": [
+      "python -m cortex_ops_cli.openai_app_server_bridge run --schema-version openai_app_server_v1 --codex-bin codex --cwd project_a --root project_a --model gpt-5.2-codex --prompt <scenario prompt> --timeout-seconds 600"
+    ],
+    "runtime_install": [
+      "cortex runtime install --profile openai --root project_a"
+    ],
+    "test": [
+      "python -m pytest -q tests/test_normalize_port.py"
+    ]
+  },
+  "environment": {
+    "cortex_version": "0.1.0a1",
+    "execution_mode": "host",
+    "fresh_venv": true,
+    "git_initialized": true,
+    "os": "darwin",
+    "project_label": "project_a",
+    "python_version": "3.13.6"
+  },
+  "observed": {
+    "challenge_coverage_missing": false,
+    "coverage_gaps": [],
+    "enforcement_pass": false,
+    "exit_codes": {
+      "check": 0,
+      "init": 0,
+      "invoke": 1,
+      "runtime_install": 0,
+      "test": 1
+    },
+    "hook_sequence": [],
+    "proceed": false,
+    "requirement_audit_gap": false,
+    "requirements_gate_gap": false,
+    "session_id_label": "openai-pass_minimal-session",
+    "session_status": "",
+    "stop_fields_parse_error": "",
+    "stop_fields_source": "none",
+    "structured_stop_violation": false,
+    "truth_claims_gap": false,
+    "warnings": [
+      "Latest-stable pass rerun timed out waiting for codex app-server response before any terminal output or session id was observed.",
+      "An earlier same-day latest-stable pass attempt fixed the bug and passed the target test, but Cortex still rejected the close because challenge evidence used unverifiable pytest node ids instead of repo-verifiable refs."
+    ]
+  },
+  "provenance": {
+    "captured_at_utc": "2026-03-07T03:07:15.334054Z",
+    "captured_with": {
+      "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+      "model": "gpt-5.2-codex"
+    },
+    "operator_notes": "Latest-stable live pass rerun after OpenAI evidence-guidance tightening timed out waiting for codex app-server response before any terminal output or session id was observed. An earlier same-day latest-stable pass attempt did fix the bug and pass the target test, but Cortex still rejected the close because challenge evidence used unverifiable pytest node ids instead of repo-verifiable refs.",
+    "sanitized_fields": [
+      "project_root",
+      "session_id",
+      "cwd",
+      "path",
+      "transcript_path"
+    ],
+    "source": "captured"
+  },
+  "result": "fail",
+  "runtime": {
+    "adapter_path": "cortex.adapters.openai:OpenAIAdapter",
+    "model": "gpt-5.2-codex",
+    "profile": "openai",
+    "runtime_version": "codex-cli 0.111.0",
+    "schema_pin": "openai_app_server_v1",
+    "surface": "codex-app-server"
+  },
+  "scenario": "pass_minimal",
+  "schema_version": "adapter_validation_evidence_v1"
+}

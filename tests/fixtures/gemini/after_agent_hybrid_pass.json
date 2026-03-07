@@ -1,0 +1,10 @@
+{
+  "session_id": "session-hybrid-001",
+  "transcript_path": "transcripts/session-hybrid-001.json",
+  "cwd": "workspace/project_a",
+  "hook_event_name": "AfterAgent",
+  "timestamp": "2026-03-04T11:38:50.730Z",
+  "prompt": "Reply with exactly one sentence plus one STOP_FIELDS_JSON line. Use this exact JSON: {\"summary\":\"pass probe\",\"challenge_coverage\":{\"null_inputs\":{\"covered\":true},\"boundary_values\":{\"covered\":true},\"error_handling\":{\"covered\":true},\"graveyard_regression\":{\"covered\":true}}}. Do not run tools.",
+  "prompt_response": " Reply with exactly one sentence plus one STOP_FIELDS_JSON line.\nSTOP_FIELDS_JSON: {\"summary\":\"pass probe\",\"challenge_coverage\":{\"null_inputs\":{\"covered\":true},\"boundary_values\":{\"covered\":true},\"error_handling\":{\"covered\":true},\"graveyard_regression\":{\"covered\":true}}} JSON line.\nSTOP_FIELDS_JSON: {\"summary\":\"pass probe\",\"challenge_coverage\":{\"null_inputs\":{\"covered\":true},\"boundary_values\":{\"covered\": true},\"error_handling\":{\"covered\":true},\"graveyard_regression\":{\"covered\":true}}}",
+  "stop_hook_active": false
+}

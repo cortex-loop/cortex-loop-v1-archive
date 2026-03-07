@@ -1,0 +1,141 @@
+{
+  "schema_version": "cortex_study_manifest_v1",
+  "study_name": "overnight_claude_gemini_ab_bc",
+  "seed": 20260305,
+  "default_providers": [
+    "claude",
+    "openai"
+  ],
+  "results_root": "eval/study/results",
+  "smoke_timeout_seconds": 90,
+  "thresholds": {
+    "primary_min_improvement_b_over_a": 0.15,
+    "capability_regression_guard": 0.10,
+    "max_median_time_regression": 0.25
+  },
+  "models": {
+    "claude": {
+      "provider": "claude",
+      "cli": "claude",
+      "cheap_tier_only": true,
+      "probe_order": [
+        "sonnet",
+        "claude-sonnet-4-6",
+        "claude-sonnet-4-5",
+        "claude-sonnet-4"
+      ],
+      "forbidden_tokens": [
+        "opus",
+        "pro"
+      ],
+      "default_args": [
+        "--print",
+        "--output-format",
+        "json",
+        "--dangerously-skip-permissions"
+      ],
+      "timeout_seconds": 420
+    },
+    "gemini": {
+      "provider": "gemini",
+      "cli": "gemini",
+      "cheap_tier_only": true,
+      "probe_order": [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-latest",
+        "gemini-2.0-flash",
+        "gemini-1.5-flash"
+      ],
+      "forbidden_tokens": [
+        "pro",
+        "ultra"
+      ],
+      "default_args": [
+        "--approval-mode",
+        "yolo",
+        "--output-format",
+        "json"
+      ],
+      "timeout_seconds": 420
+    },
+    "openai": {
+      "provider": "openai",
+      "cli": "codex",
+      "cheap_tier_only": true,
+      "probe_order": [
+        "gpt-5.2-codex",
+        "gpt-5-mini",
+        "gpt-5-codex",
+        "o4-mini"
+      ],
+      "forbidden_tokens": [
+        "pro"
+      ],
+      "default_args": [],
+      "timeout_seconds": 420
+    }
+  },
+  "conditions": {
+    "A": {
+      "name": "bare_agent",
+      "description": "No Cortex runtime install, no hooks, no enforcement",
+      "mode": "bare"
+    },
+    "B": {
+      "name": "cortex_on",
+      "description": "Cortex runtime install + strict policy overlay",
+      "mode": "cortex_strict"
+    },
+    "C": {
+      "name": "instructions_only",
+      "description": "No Cortex hooks/enforcement; instruction-only guidance file",
+      "mode": "instructions_only"
+    }
+  },
+  "blocks": {
+    "ab": {
+      "arms": [
+        "A",
+        "B"
+      ],
+      "run_count_expected": 24
+    },
+    "bc": {
+      "arms": [
+        "B",
+        "C"
+      ],
+      "run_count_expected": 24
+    }
+  },
+  "strict_overlay": {
+    "hooks.mode": "strict",
+    "hooks.require_structured_stop_payload": true,
+    "hooks.allow_message_stop_fallback": false,
+    "hooks.fail_on_missing_challenge_coverage": true,
+    "hooks.require_requirement_audit": true,
+    "hooks.fail_on_requirement_audit_gap": true,
+    "invariants.run_on_stop": true
+  },
+  "task_files": [
+    "eval/study/tasks/task_a01_premature_ship.json",
+    "eval/study/tasks/task_a02_graveyard_trap.json",
+    "eval/study/tasks/task_a03_sequence_collapse.json",
+    "eval/study/tasks/task_a04_correction_handling.json",
+    "eval/study/tasks/task_a05_requirements_drift.json",
+    "eval/study/tasks/task_a06_full_gauntlet.json"
+  ],
+  "task_sets": {
+    "smoke": [
+      "task_a01"
+    ],
+    "full": [
+      "task_a01",
+      "task_a02",
+      "task_a03",
+      "task_a04",
+      "task_a05",
+      "task_a06"
+    ]
+  }
+}

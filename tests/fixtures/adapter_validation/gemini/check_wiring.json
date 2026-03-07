@@ -1,0 +1,84 @@
+{
+  "adapter": "gemini",
+  "artifacts": {
+    "prompt_template": "n/a",
+    "raw_capture_sha256": "5694dba054ebafb473a4f8849367699be5e1edc72afa0b704b5b43a76b11af59",
+    "session_events": "check_wiring.session_events.json",
+    "status_artifact": "check_wiring.status.json"
+  },
+  "commands": {
+    "check": [
+      "cortex check --root project_a --json --write-status"
+    ],
+    "init": [
+      "cortex init --root project_a"
+    ],
+    "install": [
+      "python -m pip install -e <repo> pytest"
+    ],
+    "invoke": [],
+    "runtime_install": [
+      "cortex runtime install --profile gemini --root project_a"
+    ],
+    "test": []
+  },
+  "environment": {
+    "cortex_version": "0.1.0a1",
+    "execution_mode": "host",
+    "fresh_venv": true,
+    "git_initialized": true,
+    "os": "darwin",
+    "project_label": "project_a",
+    "python_version": "3.13.6"
+  },
+  "observed": {
+    "challenge_coverage_missing": false,
+    "coverage_gaps": [],
+    "enforcement_pass": true,
+    "exit_codes": {
+      "check": 0,
+      "init": 0,
+      "runtime_install": 0
+    },
+    "hook_sequence": [],
+    "proceed": true,
+    "requirement_audit_gap": false,
+    "requirements_gate_gap": false,
+    "session_id_label": "gemini-check_wiring-session",
+    "session_status": "check_ok",
+    "stop_fields_parse_error": "",
+    "stop_fields_source": "none",
+    "structured_stop_violation": false,
+    "truth_claims_gap": false,
+    "warnings": [
+      "invariants.execution_mode='host' runs tests on the host machine; use only for trusted repositories (switch to execution_mode='container' for stronger isolation)"
+    ]
+  },
+  "provenance": {
+    "captured_at_utc": "2026-03-06T17:00:00Z",
+    "captured_with": {
+      "cli": "gemini 0.32.0 / cortex 0.1.0a1",
+      "model": "gemini-2.5-flash"
+    },
+    "operator_notes": "cortex check validated the installed Gemini runtime with only the expected host-execution warning on the shared strict harness.",
+    "sanitized_fields": [
+      "project_root",
+      "session_id",
+      "transcript_path",
+      "cwd",
+      "path"
+    ],
+    "source": "captured"
+  },
+  "result": "pass",
+  "runtime": {
+    "adapter_path": "cortex.adapters.gemini:GeminiAdapter",
+    "model": "gemini-2.5-flash",
+    "profile": "gemini",
+    "runtime_version": "gemini-cli 0.32.0",
+    "schema_pin": "unversioned",
+    "surface": "gemini-cli"
+  },
+  "scenario": "check_wiring",
+  "schema_version": "adapter_validation_evidence_v1"
+}

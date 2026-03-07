@@ -1,0 +1,15 @@
+{
+  "name": "gemini_25_flash_replay_baseline_v1",
+  "corpus_path": "tests/replay/gemini_25_flash/corpus.json",
+  "corpus_sha256": "cf93d9a5a4654b1ad76258a19882f04665043bcec18b5b47a9aa2157c3f90060",
+  "kernel_version": "0.1.0a1",
+  "generated_at_utc": "2026-03-04T12:00:00Z",
+  "fixture_sha256": {
+    "tests/fixtures/gemini/after_agent_hybrid_pass.json": "210e36dfe1c668686a077c63bc79cdacc00769212bf6ee15cf6efd7f1bccc32c",
+    "tests/fixtures/gemini/after_agent_hybrid_deny.json": "59ba0e1ee0781318aa8f439b2f6311abe3ee61a05180f649a9db68e3fbd0d142",
+    "tests/fixtures/gemini/after_agent_hybrid_halt.json": "0c9d9074b52b5291b032fb130b53951af7b444075903fee056b8503525e81ed0",
+    "tests/fixtures/gemini/after_agent_hybrid_pass_response.json": "44749919adc2187238ce816f541ff2f8507d6e36053e3356db5957bf146cfc4b",
+    "tests/fixtures/gemini/after_agent_hybrid_deny_response.json": "0ceadee6e8ca5ef9ac464cc9effecd7c61206c206ef56159b3359a281eac233e",
+    "tests/fixtures/gemini/after_agent_hybrid_halt_response.json": "7b500b9b257b72f38d1c2fbcae35e2b5c2ffc5101dca9d9a9d481e669233fa16"
+  }
+}

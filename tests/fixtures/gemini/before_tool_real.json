@@ -1,0 +1,12 @@
+{
+  "cwd": "workspace/project_a",
+  "hook_event_name": "BeforeTool",
+  "session_id": "c88041dd-a585-4f7e-9f1e-49ba78309f4f",
+  "timestamp": "2026-03-04T10:12:40.627Z",
+  "tool_input": {
+    "command": "cd project_a && wrangler init project_a --type=web --template=worker-javascript",
+    "description": "Initialize a Worker project with a starter template for project_a."
+  },
+  "tool_name": "run_shell_command",
+  "transcript_path": "transcripts/session-2026-03-04T10-12-c88041dd.json"
+}

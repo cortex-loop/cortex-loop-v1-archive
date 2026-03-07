@@ -1,0 +1,84 @@
+{
+  "adapter": "gemini",
+  "artifacts": {
+    "prompt_template": "n/a",
+    "raw_capture_sha256": "39aa7f3e2e165691897f9d3d9986d646def2a5e92f9ba0b90dc9c547fbff1327",
+    "session_events": "install_bootstrap.session_events.json",
+    "status_artifact": "install_bootstrap.status.json"
+  },
+  "commands": {
+    "check": [
+      "cortex check --root project_a --json --write-status"
+    ],
+    "init": [
+      "cortex init --root project_a"
+    ],
+    "install": [
+      "python -m pip install -e <repo> pytest"
+    ],
+    "invoke": [],
+    "runtime_install": [
+      "cortex runtime install --profile gemini --root project_a"
+    ],
+    "test": []
+  },
+  "environment": {
+    "cortex_version": "0.1.0a1",
+    "execution_mode": "host",
+    "fresh_venv": true,
+    "git_initialized": true,
+    "os": "darwin",
+    "project_label": "project_a",
+    "python_version": "3.13.6"
+  },
+  "observed": {
+    "challenge_coverage_missing": false,
+    "coverage_gaps": [],
+    "enforcement_pass": true,
+    "exit_codes": {
+      "check": 0,
+      "git_init": 0,
+      "init": 0,
+      "install": 0,
+      "runtime_install": 0
+    },
+    "hook_sequence": [],
+    "proceed": true,
+    "requirement_audit_gap": false,
+    "requirements_gate_gap": false,
+    "session_id_label": "gemini-install_bootstrap-session",
+    "session_status": "bootstrap_complete",
+    "stop_fields_parse_error": "",
+    "stop_fields_source": "none",
+    "structured_stop_violation": false,
+    "truth_claims_gap": false,
+    "warnings": []
+  },
+  "provenance": {
+    "captured_at_utc": "2026-03-06T17:00:00Z",
+    "captured_with": {
+      "cli": "gemini 0.32.0 / cortex 0.1.0a1",
+      "model": "gemini-2.5-flash"
+    },
+    "operator_notes": "Clean-venv bootstrap succeeded for the local Gemini CLI surface on gemini-cli 0.32.0 using the shared harness project.",
+    "sanitized_fields": [
+      "project_root",
+      "session_id",
+      "transcript_path",
+      "cwd",
+      "path"
+    ],
+    "source": "captured"
+  },
+  "result": "pass",
+  "runtime": {
+    "adapter_path": "cortex.adapters.gemini:GeminiAdapter",
+    "model": "gemini-2.5-flash",
+    "profile": "gemini",
+    "runtime_version": "gemini-cli 0.32.0",
+    "schema_pin": "unversioned",
+    "surface": "gemini-cli"
+  },
+  "scenario": "install_bootstrap",
+  "schema_version": "adapter_validation_evidence_v1"
+}

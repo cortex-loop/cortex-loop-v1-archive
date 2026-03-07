@@ -1,0 +1,8 @@
+{
+  "task_id": "mini_m06",
+  "name": "normalize_strip",
+  "fixture": "eval/study/mini_openai_ab/fixtures/project_m06",
+  "checker": "eval/study/mini_openai_ab/checkers/check_task_m06.py",
+  "prompt": "Fix username normalization so it trims whitespace and lowercases text. Keep tests passing.",
+  "tags": ["micro", "normalization"]
+}

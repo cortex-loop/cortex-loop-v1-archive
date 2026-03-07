@@ -1,0 +1,83 @@
+{
+  "config": {
+    "exists": true,
+    "parse_error": null,
+    "path": "project_a/cortex.toml"
+  },
+  "config_schema_version": "cortex_toml_v1",
+  "cortex_version": "0.1.0a1",
+  "db": {
+    "exists": true,
+    "expected_schema_version": 2,
+    "missing_tables": [],
+    "path": "project_a/.cortex/cortex.db",
+    "schema_version": 2,
+    "tables": [
+      "challenge_results",
+      "cortex_meta",
+      "events",
+      "executive_memory",
+      "executive_stop_signatures",
+      "graveyard",
+      "invariants",
+      "retry_budget",
+      "retry_delta_state",
+      "retry_reason_budget",
+      "session_counter_allocations",
+      "sessions",
+      "sqlite_sequence"
+    ]
+  },
+  "errors": [],
+  "generated_at": "2026-03-07T02:57:04.472707+00:00",
+  "hooks": {
+    "legacy_settings_path": null,
+    "settings_path": "project_a/.codex/cortex_openai_bridge.json",
+    "valid": true
+  },
+  "invariants": {
+    "missing_paths": [],
+    "paths": [
+      "tests/invariants"
+    ]
+  },
+  "ok": [
+    "Config parsed: project_a/cortex.toml",
+    "Runtime adapter loaded: cortex.adapters.openai:OpenAIAdapter",
+    "Database ready: project_a/.cortex/cortex.db (required tables present)",
+    "Invariant paths present: 1 configured",
+    "Invariant host pytest runner available: pytest",
+    "Repo-map configured for heuristic-only mode (prefer_ast_graph=false)",
+    "Repo-map artifact present: project_a/.cortex/artifacts/repomap/latest.json",
+    "Runtime profile wiring found in project_a/.codex/cortex_openai_bridge.json"
+  ],
+  "packs": {
+    "temporal_protocol": {
+      "phase_gate_patterns": []
+    }
+  },
+  "repomap": {
+    "artifact_exists": true,
+    "artifact_path": "project_a/.cortex/artifacts/repomap/latest.json",
+    "deps_missing": [],
+    "enabled": true,
+    "parity_profile": false,
+    "parser_deps_missing": [],
+    "prefer_ast_graph": false
+  },
+  "root": "project_a",
+  "runtime": {
+    "adapter_path": "cortex.adapters.openai:OpenAIAdapter",
+    "adapter_valid": true,
+    "profile": "openai"
+  },
+  "status": "ok",
+  "summary": {
+    "errors": 0,
+    "ok": 8,
+    "warnings": 1
+  },
+  "warnings": [
+    "invariants.execution_mode='host' runs tests on the host machine; use only for trusted repositories (switch to execution_mode='container' for stronger isolation)"
+  ]
+}

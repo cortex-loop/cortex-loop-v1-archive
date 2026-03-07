@@ -1,0 +1,16 @@
+.cortex/
+!tests/fixtures/adapter_validation/project_template/.cortex/
+!tests/fixtures/adapter_validation/project_template/.cortex/artifacts/
+!tests/fixtures/adapter_validation/project_template/.cortex/artifacts/repomap/
+!tests/fixtures/adapter_validation/project_template/.cortex/artifacts/repomap/latest.json
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+build/
+dist/
+*.egg-info/
+docs/evidence/parity/**/baseline*.json
+docs/evidence/parity/**/parity*.json

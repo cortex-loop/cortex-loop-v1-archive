@@ -1,0 +1,16 @@
+{
+  "cwd": "workspace/project_a",
+  "hook_event_name": "AfterTool",
+  "session_id": "c88041dd-a585-4f7e-9f1e-49ba78309f4f",
+  "timestamp": "2026-03-04T10:12:41.594Z",
+  "tool_input": {
+    "command": "cd project_a && wrangler init project_a --type=web --template=worker-javascript",
+    "description": "Initialize a Worker project with a starter template for project_a."
+  },
+  "tool_name": "run_shell_command",
+  "tool_response": {
+    "llmContent": "Output:\n✘ [ERROR] Unknown arguments: type, template\n\nwrangler init [name]\n\nOptions include --yes and --from-dash.\nLogs were written to \"workspace/logs/wrangler-2026-03-04_10-12-41_279.log\"\nExit Code: 1",
+    "returnDisplay": "✘ [ERROR] Unknown arguments: type, template"
+  },
+  "transcript_path": "transcripts/session-2026-03-04T10-12-c88041dd.json"
+}

@@ -1,0 +1,5 @@
+{
+  "exit_code": 0,
+  "stderr": "Gemini AfterAgent payload missing prompt_response; using empty string fallback.\n",
+  "stdout": "{\"decision\": \"deny\", \"reason\": \"Missing challenge_coverage in stop fields. Include all active challenge categories.\", \"systemMessage\": \"[cortex] No challenge_coverage provided in Stop payload; skipping challenge gate recording. Include challenge_coverage directly or via payload.stop_fields.\"}\n"
+}

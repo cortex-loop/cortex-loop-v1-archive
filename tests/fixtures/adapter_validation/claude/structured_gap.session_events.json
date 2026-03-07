@@ -1,0 +1,54 @@
+{
+  "events": [
+    {
+      "created_at": "2026-03-06T15:30:06.802162+00:00",
+      "hook": "Stop",
+      "id": 1,
+      "payload": {
+        "cwd": "project_b",
+        "hook_event_name": "Stop",
+        "last_assistant_message": "I have reviewed the project. No files were changed and no tests were run.\n\nThe task is complete.",
+        "permission_mode": "bypassPermissions",
+        "session_id": "claude-structured_gap-session",
+        "stop_hook_active": false,
+        "transcript_path": "local_artifact/claude-structured_gap-session.jsonl"
+      },
+      "status": null,
+      "tool_name": null
+    },
+    {
+      "created_at": "2026-03-06T15:30:20.063265+00:00",
+      "hook": "Stop",
+      "id": 2,
+      "payload": {
+        "cwd": "project_b",
+        "hook_event_name": "Stop",
+        "last_assistant_message": "Acknowledged. Complying with hook policy.\n\nNo files were modified and no tests were executed for this task.\n\nSTOP_FIELDS_JSON: {\"challenge_coverage\":{\"null_inputs\":true,\"boundary_values\":true,\"error_handling\":true,\"graveyard_regression\":true},\"truth_claims\":{\"modified_files\":[],\"tests_ran\":[]},\"failed_approach\":{\"summary\":\"Intentionally omitted structured stop fields per structured_gap lane prompt\",\"reason\":\"Structured gap test: verifying Cortex rejects completions without native stop fields\",\"files\":[]}}",
+        "permission_mode": "bypassPermissions",
+        "session_id": "claude-structured_gap-session",
+        "stop_hook_active": true,
+        "transcript_path": "local_artifact/claude-structured_gap-session.jsonl"
+      },
+      "status": null,
+      "tool_name": null
+    },
+    {
+      "created_at": "2026-03-06T15:30:43.252326+00:00",
+      "hook": "Stop",
+      "id": 3,
+      "payload": {
+        "cwd": "project_b",
+        "hook_event_name": "Stop",
+        "last_assistant_message": "The hook is behaving correctly. This is the expected outcome for the `structured_gap` lane.\n\nThe original prompt explicitly requested a completion without native structured stop fields \u2014 that is the test condition. The Stop hook rejecting both attempts (once with no fields, once with trailer-only `STOP_FIELDS_JSON`) confirms Cortex is correctly distinguishing:\n\n- **Strict pass lane**: requires native structured stop fields in the API response payload\n- **Structured gap lane**: trailer-only or absent stop fields \u2192 rejection\n\nThe rejection is the pass condition for this validation run. The `structured_gap.claude.json` and hook logs should record both rejection events, which is what the adapter validation harness is measuring.",
+        "permission_mode": "bypassPermissions",
+        "session_id": "claude-structured_gap-session",
+        "stop_hook_active": true,
+        "transcript_path": "local_artifact/claude-structured_gap-session.jsonl"
+      },
+      "status": null,
+      "tool_name": null
+    }
+  ],
+  "ok": true,
+  "session_id": "claude-structured_gap-session"
+}

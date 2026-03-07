@@ -1,0 +1,23 @@
+{
+  "schema_version": "repomap_artifact_v1",
+  "generated_at": "2026-03-06T00:00:00Z",
+  "provenance": {
+    "method": "heuristic_fallback",
+    "scope": [
+      "src"
+    ]
+  },
+  "stats": {
+    "files_parsed": 1,
+    "symbols_found": 1,
+    "graph_edges": 0,
+    "byte_count": 64
+  },
+  "ranking": [
+    {
+      "path": "src/normalize_port.py",
+      "score": 1.0
+    }
+  ],
+  "text": "src/normalize_port.py\n"
+}

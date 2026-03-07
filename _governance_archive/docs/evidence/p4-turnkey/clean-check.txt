@@ -1,0 +1,11 @@
+Cortex Check: <workspace_root>
+OK:
+  - Config parsed: <workspace_root>/cortex.toml
+  - Database ready: <workspace_root>/.cortex/cortex.db (required tables present)
+  - Invariant paths present: 1 configured
+  - Claude hook wiring found in <workspace_root>/.claude/settings.json
+Needs Attention:
+  - Repo-map is disabled in cortex.toml (set [repomap].enabled = true to test it)
+Missing / Errors:
+  (none)
+Summary: 4 ok, 1 warnings, 0 errors

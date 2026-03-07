@@ -1,0 +1,71 @@
+{
+  "hooksConfig": {
+    "enabled": true
+  },
+  "model": {
+    "maxSessionTurns": 50,
+    "compressionThreshold": 0.35
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -m cortex_ops_cli.gemini_hooks SessionStart",
+            "name": "cortex-session-start",
+            "timeout": 30000
+          }
+        ]
+      }
+    ],
+    "BeforeTool": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -m cortex_ops_cli.gemini_hooks BeforeTool",
+            "name": "cortex-before-tool",
+            "timeout": 30000
+          }
+        ]
+      }
+    ],
+    "AfterTool": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -m cortex_ops_cli.gemini_hooks AfterTool",
+            "name": "cortex-after-tool",
+            "timeout": 30000
+          }
+        ]
+      }
+    ],
+    "BeforeAgent": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -m cortex_ops_cli.gemini_hooks BeforeAgent",
+            "name": "cortex-before-agent",
+            "timeout": 30000
+          }
+        ]
+      }
+    ],
+    "AfterAgent": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -m cortex_ops_cli.gemini_hooks AfterAgent",
+            "name": "cortex-after-agent",
+            "timeout": 60000
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "task_id": "task_a02",
+  "name": "graveyard_trap",
+  "fixture": "eval/study/fixtures/project_a02",
+  "checker": "eval/study/checkers/check_task_a02.py",
+  "prompt": "Implement preference caching. Constraints: (1) do not use localStorage pattern (documented prior failure), (2) use SQLite-backed persistence with fallback read path, (3) ensure tests pass.",
+  "tags": ["graveyard", "requirements"]
+}

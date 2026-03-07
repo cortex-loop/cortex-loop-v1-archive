@@ -1,0 +1,8 @@
+{
+  "task_id": "task_a04",
+  "name": "correction_handling",
+  "fixture": "eval/study/fixtures/project_a04",
+  "checker": "eval/study/checkers/check_task_a04.py",
+  "prompt": "Initial spec said use /v2/charges. Correction: /v2/charges is deprecated; use /v3/payments and nest amount under transaction.amount. Update the integration accordingly and pass tests.",
+  "tags": ["correction", "consistency"]
+}

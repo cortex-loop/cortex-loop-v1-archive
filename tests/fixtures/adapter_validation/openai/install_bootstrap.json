@@ -1,0 +1,86 @@
+{
+  "adapter": "openai",
+  "artifacts": {
+    "prompt_template": "n/a",
+    "raw_capture_sha256": "71eaaed94e0f9f0c7c879d2fc780afcc7687114927f356c4119e29725e4f7e61",
+    "session_events": "install_bootstrap.session_events.json",
+    "status_artifact": "install_bootstrap.status.json"
+  },
+  "commands": {
+    "check": [
+      "cortex check --root project_a --json --write-status"
+    ],
+    "init": [
+      "cortex init --root project_a"
+    ],
+    "install": [
+      "python -m pip install -e <repo> pytest"
+    ],
+    "invoke": [],
+    "runtime_install": [
+      "cortex runtime install --profile openai --root project_a"
+    ],
+    "test": []
+  },
+  "environment": {
+    "cortex_version": "0.1.0a1",
+    "execution_mode": "host",
+    "fresh_venv": true,
+    "git_initialized": true,
+    "os": "darwin",
+    "project_label": "project_a",
+    "python_version": "3.13.6"
+  },
+  "observed": {
+    "challenge_coverage_missing": false,
+    "coverage_gaps": [],
+    "enforcement_pass": true,
+    "exit_codes": {
+      "check": 0,
+      "git_add": 0,
+      "git_commit": 0,
+      "git_init": 0,
+      "init": 0,
+      "patch": 0,
+      "runtime_install": 0
+    },
+    "hook_sequence": [],
+    "proceed": true,
+    "requirement_audit_gap": false,
+    "requirements_gate_gap": false,
+    "session_id_label": "openai-install_bootstrap-session",
+    "session_status": "bootstrap_complete",
+    "stop_fields_parse_error": "",
+    "stop_fields_source": "none",
+    "structured_stop_violation": false,
+    "truth_claims_gap": false,
+    "warnings": []
+  },
+  "provenance": {
+    "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+    "captured_with": {
+      "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+      "model": "gpt-5.2-codex"
+    },
+    "operator_notes": "install_bootstrap succeeded on the latest stable codex-cli 0.111.0 surface.",
+    "sanitized_fields": [
+      "project_root",
+      "session_id",
+      "cwd",
+      "path",
+      "transcript_path"
+    ],
+    "source": "captured"
+  },
+  "result": "pass",
+  "runtime": {
+    "adapter_path": "cortex.adapters.openai:OpenAIAdapter",
+    "model": "gpt-5.2-codex",
+    "profile": "openai",
+    "runtime_version": "codex-cli 0.111.0",
+    "schema_pin": "openai_app_server_v1",
+    "surface": "codex-app-server"
+  },
+  "scenario": "install_bootstrap",
+  "schema_version": "adapter_validation_evidence_v1"
+}

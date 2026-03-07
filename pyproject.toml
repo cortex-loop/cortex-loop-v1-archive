@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cortex-loop"
+version = "0.1.0a1"
+description = "Runtime-agnostic enforcement layer for AI coding agents"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+  { name = "Cortex contributors" }
+]
+urls = { Homepage = "https://github.com/cortex-loop/cortex-loop", Repository = "https://github.com/cortex-loop/cortex-loop", Issues = "https://github.com/cortex-loop/cortex-loop/issues" }
+keywords = ["ai", "coding-agent", "enforcement", "verification", "runtime-agnostic"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+]
+dependencies = []
+
+[project.optional-dependencies]
+repomap = [
+  "grep-ast==0.9.0",
+  "numpy>=2.0",
+  "networkx==3.4.2",
+  "tree-sitter-language-pack==0.13.0",
+  "tree-sitter==0.25.2",
+]
+dev = [
+  "build>=1.2",
+  "pytest>=8.0",
+  "ruff>=0.3",
+  "twine>=6.0",
+]
+
+[project.scripts]
+cortex = "cortex.cli:main"
+cortex-loop = "cortex.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["cortex*", "cortex_repomap*", "cortex_ops_cli*"]
+
+[tool.setuptools.package-data]
+cortex = ["data/*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

@@ -1,0 +1,148 @@
+{
+  "schema_version": "gemini_fixture_provenance_v1",
+  "fixtures": {
+    "session_start_real.json": {
+      "source": "captured",
+      "captured_with": {
+        "cli": "gemini-cli@0.31.0",
+        "model": "gemini-2.5-flash"
+      },
+      "captured_at_utc": "2026-03-04T10:12:33.579Z",
+      "raw_capture_sha256": "55bd63def946c7dad85585ce45fb475f3c1883793867b0212b52427e93211b0c",
+      "sanitized_fields": [
+        "cwd",
+        "transcript_path"
+      ]
+    },
+    "before_tool_real.json": {
+      "source": "captured",
+      "captured_with": {
+        "cli": "gemini-cli@0.31.0",
+        "model": "gemini-2.5-flash"
+      },
+      "captured_at_utc": "2026-03-04T10:12:40.627Z",
+      "raw_capture_sha256": "56aa50feb061c9980810639c25a5cbbf4a89e99496b43778df3d92f3b634c216",
+      "sanitized_fields": [
+        "cwd",
+        "transcript_path",
+        "tool_input.command",
+        "tool_input.description"
+      ]
+    },
+    "after_tool_real.json": {
+      "source": "captured",
+      "captured_with": {
+        "cli": "gemini-cli@0.31.0",
+        "model": "gemini-2.5-flash"
+      },
+      "captured_at_utc": "2026-03-04T10:12:41.594Z",
+      "raw_capture_sha256": "e309a47a164631d70dcd4345508fcea5fcbf4fb0796907a15c3a902803efeb64",
+      "sanitized_fields": [
+        "cwd",
+        "transcript_path",
+        "tool_input.command",
+        "tool_input.description",
+        "tool_response.llmContent",
+        "tool_response.returnDisplay"
+      ]
+    },
+    "after_agent_real.json": {
+      "source": "captured",
+      "captured_with": {
+        "cli": "gemini-cli@0.31.0",
+        "model": "gemini-2.5-flash"
+      },
+      "captured_at_utc": "2026-03-04T10:12:36.471Z",
+      "raw_capture_sha256": "89a6c9b304b60458ba58a447326c0d8221726f0b2c9542ec9b55e33dd425a175",
+      "sanitized_fields": [
+        "cwd",
+        "transcript_path"
+      ]
+    },
+    "after_agent_structured.json": {
+      "source": "captured",
+      "captured_with": {
+        "cli": "gemini-cli@0.31.0",
+        "model": "gemini-2.5-flash"
+      },
+      "captured_at_utc": "2026-03-04T10:12:23.895Z",
+      "raw_capture_sha256": "b454cbe56c42d6409eb33b6b60460ed34fb42eae97abbbfcb3919ddf1f8023e4",
+      "sanitized_fields": [
+        "cwd",
+        "transcript_path"
+      ]
+    },
+    "after_agent_hybrid_pass.json": {
+      "source": "captured",
+      "captured_with": {
+        "cli": "gemini-cli@0.32.0",
+        "model": "gemini-2.5-flash"
+      },
+      "captured_at_utc": "2026-03-04T11:38:51.207Z",
+      "raw_capture_sha256": "b292fb2b6207ef955087f498334747bbf64254fe6528bd50a8167cebc60c3637",
+      "sanitized_fields": [
+        "session_id",
+        "cwd",
+        "transcript_path"
+      ]
+    },
+    "after_agent_hybrid_deny.json": {
+      "source": "captured",
+      "captured_with": {
+        "cli": "gemini-cli@0.32.0",
+        "model": "gemini-2.5-flash"
+      },
+      "captured_at_utc": "2026-03-04T11:39:59.231Z",
+      "raw_capture_sha256": "5d628a2c8377dbef178ecb8963d1b54105835fa737f22afb18dbba48f31659e0",
+      "sanitized_fields": [
+        "session_id",
+        "cwd",
+        "transcript_path"
+      ]
+    },
+    "after_agent_hybrid_halt.json": {
+      "source": "captured",
+      "captured_with": {
+        "cli": "gemini-cli@0.32.0",
+        "model": "gemini-2.5-flash"
+      },
+      "captured_at_utc": "2026-03-04T11:41:08.685Z",
+      "raw_capture_sha256": "1fd30498d3fc6ff966b6987353fb754524734844122bfcdadb24284b897baf5f",
+      "sanitized_fields": [
+        "session_id",
+        "cwd",
+        "transcript_path"
+      ]
+    },
+    "after_agent_hybrid_pass_response.json": {
+      "source": "captured",
+      "captured_with": {
+        "cli": "gemini-cli@0.32.0",
+        "model": "gemini-2.5-flash"
+      },
+      "captured_at_utc": "2026-03-04T11:38:51.207Z",
+      "raw_capture_sha256": "44749919adc2187238ce816f541ff2f8507d6e36053e3356db5957bf146cfc4b",
+      "sanitized_fields": []
+    },
+    "after_agent_hybrid_deny_response.json": {
+      "source": "captured",
+      "captured_with": {
+        "cli": "gemini-cli@0.32.0",
+        "model": "gemini-2.5-flash"
+      },
+      "captured_at_utc": "2026-03-04T11:39:59.231Z",
+      "raw_capture_sha256": "0ceadee6e8ca5ef9ac464cc9effecd7c61206c206ef56159b3359a281eac233e",
+      "sanitized_fields": []
+    },
+    "after_agent_hybrid_halt_response.json": {
+      "source": "captured",
+      "captured_with": {
+        "cli": "gemini-cli@0.32.0",
+        "model": "gemini-2.5-flash"
+      },
+      "captured_at_utc": "2026-03-04T11:41:08.685Z",
+      "raw_capture_sha256": "7b500b9b257b72f38d1c2fbcae35e2b5c2ffc5101dca9d9a9d481e669233fa16",
+      "sanitized_fields": []
+    }
+  }
+}

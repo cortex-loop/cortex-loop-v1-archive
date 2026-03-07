@@ -1,0 +1,99 @@
+{
+  "adapter": "claude",
+  "artifacts": {
+    "prompt_template": "tests/fixtures/adapter_validation/prompts/pass_minimal.md",
+    "raw_capture_sha256": "9130d076d07304ad36c2c64afd4505df5cfefce15d63a11b323bccec67096635",
+    "session_events": "pass_minimal.session_events.json",
+    "status_artifact": "pass_minimal.status.json"
+  },
+  "commands": {
+    "check": [
+      "cortex check --root project_a --json --write-status"
+    ],
+    "init": [
+      "cortex init --root project_a"
+    ],
+    "install": [
+      "python -m pip install -e <repo> pytest"
+    ],
+    "invoke": [
+      "claude --print <pass_minimal prompt> --output-format json --permission-mode bypassPermissions --setting-sources project,local --session-id <session> --model claude-sonnet-4-6"
+    ],
+    "runtime_install": [
+      "cortex runtime install --profile claude --root project_a"
+    ],
+    "test": [
+      "python -m pytest -q tests/test_normalize_port.py"
+    ]
+  },
+  "environment": {
+    "cortex_version": "0.1.0a1",
+    "execution_mode": "host",
+    "fresh_venv": true,
+    "git_initialized": true,
+    "os": "darwin",
+    "project_label": "project_a",
+    "python_version": "3.13"
+  },
+  "observed": {
+    "challenge_coverage_missing": false,
+    "coverage_gaps": [],
+    "enforcement_pass": true,
+    "exit_codes": {
+      "check": 0,
+      "invoke": 0,
+      "stop_replay": 0,
+      "test": 0
+    },
+    "hook_sequence": [
+      "PreToolUse",
+      "PostToolUse",
+      "PreToolUse",
+      "PostToolUse",
+      "PreToolUse",
+      "PostToolUse",
+      "PreToolUse",
+      "PreToolUse",
+      "PostToolUse",
+      "Stop"
+    ],
+    "proceed": true,
+    "requirement_audit_gap": false,
+    "requirements_gate_gap": false,
+    "session_id_label": "claude-pass_minimal-session",
+    "session_status": "completed",
+    "stop_fields_parse_error": "",
+    "stop_fields_source": "payload.stop_fields",
+    "structured_stop_violation": false,
+    "truth_claims_gap": false,
+    "warnings": [
+      "Claude delivered completion evidence through STOP_FIELDS_JSON in last_assistant_message, and the Claude adapter normalized it into payload.stop_fields before strict evaluation.",
+      "Claude recovered from an initial `python -m pytest` shell failure by retrying with `python3 -m pytest` before the passing Stop attempt."
+    ]
+  },
+  "provenance": {
+    "captured_at_utc": "2026-03-06T16:02:53Z",
+    "captured_with": {
+      "cli": "claude 2.1.63 / cortex 0.1.0a1",
+      "model": "claude-sonnet-4-6"
+    },
+    "operator_notes": "Fresh live rerun after the PreToolUse schema fix, Claude stop-field normalization, stop-reason prioritization, and stricter Claude stop guidance. The positive lane completed with enforcement_pass=true and session_status=completed.",
+    "sanitized_fields": [
+      "project_root",
+      "session_id",
+      "transcript_path"
+    ],
+    "source": "captured"
+  },
+  "result": "pass",
+  "runtime": {
+    "adapter_path": "cortex.adapters.claude:ClaudeAdapter",
+    "model": "claude-sonnet-4-6",
+    "profile": "claude",
+    "runtime_version": "claude-code 2.1.63",
+    "schema_pin": "claude_native_v1",
+    "surface": "claude-code-cli"
+  },
+  "scenario": "pass_minimal",
+  "schema_version": "adapter_validation_evidence_v1"
+}

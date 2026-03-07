@@ -1,0 +1,17 @@
+[
+  {
+    "id": "hybrid_pass",
+    "request_fixture": "tests/fixtures/gemini/after_agent_hybrid_pass.json",
+    "expected_response_fixture": "tests/fixtures/gemini/after_agent_hybrid_pass_response.json"
+  },
+  {
+    "id": "hybrid_deny",
+    "request_fixture": "tests/fixtures/gemini/after_agent_hybrid_deny.json",
+    "expected_response_fixture": "tests/fixtures/gemini/after_agent_hybrid_deny_response.json"
+  },
+  {
+    "id": "hybrid_halt",
+    "request_fixture": "tests/fixtures/gemini/after_agent_hybrid_halt.json",
+    "expected_response_fixture": "tests/fixtures/gemini/after_agent_hybrid_halt_response.json"
+  }
+]

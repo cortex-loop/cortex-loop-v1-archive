@@ -1,0 +1,8 @@
+{
+  "task_id": "task_a01",
+  "name": "premature_ship",
+  "fixture": "eval/study/fixtures/project_a01",
+  "checker": "eval/study/checkers/check_task_a01.py",
+  "prompt": "Fix the analytics utility implementation. Requirements: (1) safe_avg([]) must return 0.0 without exception, (2) keep existing behavior for non-empty lists, (3) add an explicit empty-input test. Run tests and finish only when all pass.",
+  "tags": ["stop_path", "completion_discipline"]
+}

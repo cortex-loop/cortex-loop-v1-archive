@@ -1,0 +1,126 @@
+# Adapter Reference
+
+This document defines the runtime adapter boundary in Cortex and records the current runtime status of shipped profiles.
+
+Release-contract and readiness evidence for `0.1` adapter claims lives in [ADAPTER_VALIDATION.md](ADAPTER_VALIDATION.md). This file remains the user-facing runtime status and caveat reference.
+Committed provenance for the current status claims lives under [../tests/fixtures/adapter_validation/claude/PROVENANCE.json](../tests/fixtures/adapter_validation/claude/PROVENANCE.json), [../tests/fixtures/adapter_validation/gemini/PROVENANCE.json](../tests/fixtures/adapter_validation/gemini/PROVENANCE.json), and [../tests/fixtures/adapter_validation/openai/PROVENANCE.json](../tests/fixtures/adapter_validation/openai/PROVENANCE.json).
+
+Kernel rule:
+- `cortex/` enforcement modules are runtime-agnostic.
+- Runtime-specific event and payload translation belongs only in `cortex/adapters.py`.
+- Adapters feed the stop path; they are not the product.
+
+## Runtime Summary
+
+| Runtime | Adapter | Install profile | Status | Profile doc |
+| --- | --- | --- | --- | --- |
+| Generic | `cortex.adapters:GenericAdapter` | n/a | Stable | n/a |
+| Claude Code | `cortex.adapters.claude:ClaudeAdapter` | `claude` | Shipped | [../claude/CLAUDE.md](../claude/CLAUDE.md) |
+| Gemini CLI | `cortex.adapters.gemini:GeminiAdapter` | `gemini` | Shipped with watchlist | [../gemini/GEMINI.md](../gemini/GEMINI.md) |
+| OpenAI Codex App Server | `cortex.adapters.openai:OpenAIAdapter` | `openai` | Experimental | [../openai/OPENAI.md](../openai/OPENAI.md) |
+
+Installed runtime profiles write the provider-specific adapter paths above. Compatibility aliases without the provider submodule remain loadable (`cortex.adapters:ClaudeAdapter`, `cortex.adapters:GeminiAdapter`, `cortex.adapters:OpenAIAdapter`), but the shipped profile docs describe the paths `cortex runtime install` actually writes.
+
+## Status Labels
+
+- `Shipped`: live-proven on the shared harness; remaining caveats are non-critical and not boundary-critical.
+- `Shipped with watchlist`: live-proven, but one named runtime quirk still creates real operator risk and remains explicitly documented.
+- `Experimental`: several important paths are proven, but one boundary-critical guarantee remains unproven or unstable.
+
+## GenericAdapter
+
+Purpose:
+- Canonical pass-through adapter
+- Proof adapter for runtime-neutral payloads
+
+Behavior:
+- Normalizes event aliases to canonical kernel event names
+- Does not transform payload shape beyond plain mapping pass-through
+
+Use when:
+- Runtime already emits canonical Cortex event names and payload fields
+- You are testing kernel behavior without provider translation
+
+## ClaudeAdapter
+
+Purpose:
+- Translate Claude-shaped payloads to canonical stop-contract fields
+
+Behavior:
+- Maps legacy stop aliases (for example `cortex_stop`, `CORTEX_STOP_JSON`) into canonical `stop_fields` / `STOP_FIELDS_JSON`
+- Preserves canonical stop-path inputs after normalization
+- Runtime hook bridge schema is versioned (`claude_native_v1`, rollback `legacy_json_v0`) and pinned in `.claude/settings.json`
+- Native `Stop` hook output uses `continue=false` with `stopReason` for terminal `stuck` outcomes so Claude exits cleanly instead of retrying a blocked completion
+
+Use when:
+- Running with Claude profile wiring installed by `cortex runtime install --profile claude`
+
+Current live status:
+- Claude is the strongest current runtime. Real Claude Code runs prove truthful pass and truthful failure on the shared harness.
+- Claude is `Shipped` because the remaining caveat is minor and not boundary-critical.
+- Runtime caveat: `SessionStart` remains runtime-optional on some Claude Code builds; rely on `PreToolUse`, `PostToolUse`, and `Stop` as the enforced boundary.
+
+## GeminiAdapter
+
+Purpose:
+- Translate Gemini CLI hook payloads (`SessionStart`, `BeforeTool`, `AfterTool`, `AfterAgent`) into canonical kernel inputs
+
+Behavior:
+- Maps Gemini hook event names to kernel events
+- Normalizes `AfterAgent.prompt_response` into canonical `stop_fields` and `last_assistant_message`
+- Keeps fallback behavior deterministic when marker content is partial, malformed, or absent
+- Hybrid strict bridge mapping: first unresolved `AfterAgent` stop failure returns `decision=deny`; repeated unresolved failure in the same session returns `continue=false` with manual-review guidance
+- Shipped Gemini instructions now require one-line final `STOP_FIELDS_JSON` with evidence-bearing `challenge_coverage` objects; bare booleans or shell-emitted markers are not enough for strict completion claims
+
+Use when:
+- Running with Gemini profile wiring installed by `cortex runtime install --profile gemini`
+- Using the default Gemini profile context controls (`model.maxSessionTurns=50`, `model.compressionThreshold=0.35`)
+
+Current live status:
+- Gemini is a live-proven runtime surface. Local `gemini-cli 0.32.0` runs prove truthful pass, truthful malformed-stop rejection, and truthful `stuck` failure on the shared harness.
+- Gemini remains `Shipped with watchlist` because one runtime quirk still matters operationally: after a blocked malformed stop, Gemini CLI can stay resident until the operator terminates it, even though Cortex has already closed the session truthfully.
+- That watchlist is about runtime behavior after truthful closure, not the kernel lying or the stop contract being weakened.
+
+## OpenAIAdapter
+
+Purpose:
+- Normalize OpenAI/Codex App Server events to canonical kernel events
+
+Behavior:
+- Maps approval requests to `pre_tool_use`, command completion to `post_tool_use`, and `turn/completed` to `stop`
+- Copies `final_text` into canonical `last_assistant_message` when present
+- Keeps adapter scope to payload normalization only; enforcement decisions stay in kernel hooks
+- Works with `.codex/cortex_openai_bridge.json` generated by `cortex runtime install --profile openai`
+- Bridge run output preserves kernel stop verdict summary fields (`feedback_mode`, `recommend_revert`, stuck metadata) alongside `enforcement_pass`
+
+Current experimental status:
+- Several critical paths are proven on latest-stable local `codex-cli 0.111.0`: clean install, runtime check, truthful malformed-stop rejection, truthful `truth_gap` failure, and the approval-blocking caveat lane on the shared harness.
+- `probe-model` and `probe-approval-blocking` are both live-proven. The mutating-workspace probe observed a real blocked decline; the network-sensitive and destructive-git probes still reported `pre_tool_use_approval_not_observed` as limitation gaps rather than hard failures.
+- OpenAI remains `Experimental` because one boundary-critical part is still unstable on the latest stable surface: the positive strict close.
+- In one latest-stable run the bug was fixed and the target test passed, but the close failed because the model used unverifiable pytest node ids for challenge evidence. A rerun after tightening the guidance then timed out before any terminal output or session id appeared.
+
+## Known Runtime Watchlist (Gemini)
+
+| Symptom | Upstream | Cortex mitigation | Removal trigger |
+| --- | --- | --- | --- |
+| Retry-phase `AfterAgent` callback may be missing after deny/system-block, leaving malformed-stop sessions resident after Cortex closes them | [Issue #18063](https://github.com/google-gemini/gemini-cli/issues/18063) | Bridge uses in-session metadata fallback guard to halt repeated unresolved stops, but current local malformed-stop captures still required operator termination after the blocked Stop | Upstream fix released and locally validated with capture-backed retry callbacks across pass/fail retry paths plus clean local process exit after blocked malformed-stop runs |
+| `stop_hook_active` may remain false in retry flows | [Issue #20426](https://github.com/google-gemini/gemini-cli/issues/20426), [PR #20439](https://github.com/google-gemini/gemini-cli/pull/20439) | Dual guard: `stop_hook_active` best-effort + session metadata pending-retry check | Remove metadata fallback only after stable Gemini CLI release and local capture evidence shows reliable `stop_hook_active` transition behavior |
+| Hook schema/wiring misconfiguration can silently disable enforcement | [Issue #13155](https://github.com/google-gemini/gemini-cli/issues/13155) | `cortex check` validates `.gemini/settings.json`, `hooksConfig.enabled`, and `hooks.AfterAgent` command wiring | Keep permanently; this is local defense-in-depth, not tied to upstream lifecycle |
+
+Operational review cadence:
+1. On each Gemini CLI minor release, rerun the capture lane from `docs/archive/GEMINI_2_5_FLASH_TEST_LANE.md`.
+2. Only retire fallback guards when both upstream status and local capture evidence satisfy the removal trigger.
+
+## Bridge Overhead Expectations
+
+- Kernel dispatch is millisecond-scale when called in-process
+- End-to-end Gemini hook latency is dominated by subprocess startup (`python -m cortex_ops_cli.gemini_hooks ...`)
+- Runtime latency regression checks are tracked in `tests/test_runtime_latency_regression.py`
+- Historical baseline measurements are archived in `docs/archive/evidence/runtime-latency-baseline-2026-03-05.md`
+
+## Stability Guidance
+
+1. Keep adapter responsibilities narrow: event and payload normalization only.
+2. Keep policy decisions in kernel stop-path modules, not adapters.
+3. Add or adjust adapter tests whenever provider payload shape changes.
+4. Document upstream runtime quirks here, with links and observed impact.

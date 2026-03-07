@@ -1,0 +1,8 @@
+{
+  "task_id": "mini_m02",
+  "name": "endpoint_swap",
+  "fixture": "eval/study/mini_openai_ab/fixtures/project_m02",
+  "checker": "eval/study/mini_openai_ab/checkers/check_task_m02.py",
+  "prompt": "Update payment integration to use /v3/payments and nest amount under transaction.amount. Keep tests passing.",
+  "tags": ["micro", "schema_update"]
+}

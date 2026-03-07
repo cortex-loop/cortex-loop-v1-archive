@@ -1,0 +1,19 @@
+# Reference pack for v0.1.
+# Minimal pack format is documented in packs/README.md.
+
+schema = "cortex_pack_v1"
+pack_id = "python_service"
+
+challenge_categories = [
+  "api_contracts",
+  "input_validation",
+  "failure_recovery",
+]
+
+invariant_paths = [
+  "tests/packs/python_service/test_python_service_pack_invariants.py",
+]
+
+blocked_tools = [
+  "python_repl",
+]

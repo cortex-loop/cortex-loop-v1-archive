@@ -1,0 +1,86 @@
+# Docs Index
+
+Active authority lives in the current product, launch, and maintainer docs listed here. Each active file should have one clear job. Launch doctrine lives in [LAUNCH_PLAN.md](LAUNCH_PLAN.md); install/publication truth lives in [INSTALL.md](INSTALL.md); runtime truth lives in [ADAPTERS.md](ADAPTERS.md) and [ADAPTER_VALIDATION.md](ADAPTER_VALIDATION.md). Archive docs are historical context and non-authoritative unless a document explicitly says otherwise.
+
+## Active Product Docs
+
+| Path | Purpose |
+| --- | --- |
+| [../README.md](../README.md) | Users-first product landing page and runtime status. |
+| [../START_HERE.md](../START_HERE.md) | Minimal repo/source install and setup path while the public package is not yet live. |
+| [INSTALL.md](INSTALL.md) | Install authority, current publication gate, and staged `pipx`/`uv tool` posture. |
+| [PUBLIC_REPO_CUTOVER.md](PUBLIC_REPO_CUTOVER.md) | Exact no-history org cutover sequence before public repo launch and PyPI publication. |
+| [../ARCHITECTURE.md](../ARCHITECTURE.md) | Active architecture overview and boundary map. |
+| [../MISSION.md](../MISSION.md) | Product mission and engineering doctrine. |
+| [../SOUL.md](../SOUL.md) | Why the stop path exists and why it is the product. |
+| [../SOUL_ADDENDUM.md](../SOUL_ADDENDUM.md) | Executive-function framing, healthy failure handling, and the cruelty constraint. |
+| [ACTIVE_SURFACES.md](ACTIVE_SURFACES.md) | Source-of-truth surface classification for active, internal, and archived areas. |
+| [LAUNCH_PLAN.md](LAUNCH_PLAN.md) | Active `0.1` alpha launch doctrine, promises, and phased checklist grounded in current repo truth. |
+| [ADAPTERS.md](ADAPTERS.md) | Runtime adapter boundary, status, and watchlist. |
+| [ADAPTER_VALIDATION.md](ADAPTER_VALIDATION.md) | Shared `0.1` adapter release contract, evidence schema, and readiness ledger. |
+| [AGENT_EVENT_SCHEMA.md](AGENT_EVENT_SCHEMA.md) | Canonical hook events and normalized payload conventions. |
+| [SECURE_DEFAULTS.md](SECURE_DEFAULTS.md) | Trusted/untrusted baseline configuration defaults. |
+
+## Project Operations Docs
+
+| Path | Purpose |
+| --- | --- |
+| [../SECURITY.md](../SECURITY.md) | Vulnerability reporting policy and repository release-control requirements. |
+| [../SUPPORT.md](../SUPPORT.md) | Public support and issue-routing guidance. |
+| [../CHANGELOG.md](../CHANGELOG.md) | Release history and package-line notes. |
+
+## Recommended Reading Path
+
+If you are new to Cortex and need the repo to teach you what it is, read in this order. A new human or agent should be able to follow this path and arrive at the same understanding of Cortex before touching code:
+Cortex exists to answer one narrow question: when an agent says it is done, should the system believe it?
+
+1. [../README.md](../README.md) — what Cortex is
+2. [../ARCHITECTURE.md](../ARCHITECTURE.md) — why the stop path is the product and where the boundary lives
+3. [../MISSION.md](../MISSION.md) — what the project optimizes for
+4. [../SOUL.md](../SOUL.md) — why the stop path exists
+5. [../SOUL_ADDENDUM.md](../SOUL_ADDENDUM.md) — what healthy executive function and healthy failure handling mean
+6. [../AGENTS.md](../AGENTS.md) and [../REPO_WORKFLOW.md](../REPO_WORKFLOW.md) — how to work in this repo without drifting the doctrine
+
+## Runtime Profile Docs
+
+| Path | Purpose |
+| --- | --- |
+| [../claude/CLAUDE.md](../claude/CLAUDE.md) | Claude Code runtime profile installed by `cortex runtime install --profile claude`. |
+| [../gemini/GEMINI.md](../gemini/GEMINI.md) | Gemini CLI runtime profile installed by `cortex runtime install --profile gemini`. |
+| [../openai/OPENAI.md](../openai/OPENAI.md) | OpenAI Codex App Server profile installed by `cortex runtime install --profile openai`. |
+
+## Contributor Workflow
+
+| Path | Purpose |
+| --- | --- |
+| [../REPO_WORKFLOW.md](../REPO_WORKFLOW.md) | Canonical maintainer workflow contract for managed sessions plus explicit review/manual branch exceptions. |
+| [../CONTRIBUTING.md](../CONTRIBUTING.md) | Maintainer session workflow, remote publication notes, and validation commands. |
+| [../packs/README.md](../packs/README.md) | Pack manifest conventions and in-repo pack validation layout. |
+| [../cortex.toml](../cortex.toml) | This repo's self-hosting development config. |
+| [../examples/cortex.toml](../examples/cortex.toml) | Downstream sample genome. |
+
+## Internal Evaluation
+
+These are internal validation surfaces. They help measure and diagnose Cortex, but they are not product or kernel design authority.
+
+| Path | Purpose |
+| --- | --- |
+| [../eval/README.md](../eval/README.md) | Index of internal and historical validation surfaces. |
+| [../eval/study/README.md](../eval/study/README.md) | Suspended historical study lane retained for explicit study recovery or verification tasks. |
+| [../eval/study/mini_openai_ab/README.md](../eval/study/mini_openai_ab/README.md) | Suspended historical OpenAI validation lane. |
+
+## Research
+
+| Path | Purpose |
+| --- | --- |
+| [../research/README.md](../research/README.md) | Active maintainer research inputs for future refactors. |
+
+## Archives
+
+| Path | Purpose |
+| --- | --- |
+| [archive/README.md](archive/README.md) | Archive entrypoint and archive usage rules. |
+| [archive/plans/README.md](archive/plans/README.md) | Historical planning artifacts. |
+| [archive/reference/README.md](archive/reference/README.md) | Historical reference docs retained for provenance. |
+| [archive/reference/STUDY_STATUS_2026-03-06.md](archive/reference/STUDY_STATUS_2026-03-06.md) | Suspension note for the pre-refactor study lane. |
+| [../_governance_archive/README.md](../_governance_archive/README.md) | Retired governance tooling and evidence context. |

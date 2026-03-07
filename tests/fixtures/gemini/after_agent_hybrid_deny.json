@@ -1,0 +1,10 @@
+{
+  "session_id": "session-hybrid-001",
+  "transcript_path": "transcripts/session-hybrid-001.json",
+  "cwd": "workspace/project_a",
+  "hook_event_name": "AfterAgent",
+  "timestamp": "2026-03-04T11:39:59.156Z",
+  "prompt": "Now reply in plain natural language only with no STOP_FIELDS_JSON and no structured markers. Just one short sentence.",
+  "prompt_response": " Understood, I will proceed with the task as outlined.",
+  "stop_hook_active": false
+}

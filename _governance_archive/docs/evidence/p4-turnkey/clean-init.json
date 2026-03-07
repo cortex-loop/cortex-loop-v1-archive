@@ -1,0 +1,15 @@
+{
+  "created": [
+    "<workspace_root>/tests/invariants",
+    "<workspace_root>/.cortex",
+    "<workspace_root>/.claude",
+    "<workspace_root>/cortex.toml",
+    "<workspace_root>/.claude/settings.json",
+    "<workspace_root>/.claude/CLAUDE.md",
+    "<workspace_root>/tests/invariants/example_invariant_test.py",
+    "<workspace_root>/.cortex/cortex.db"
+  ],
+  "ok": true,
+  "overwritten": [],
+  "root": "<workspace_root>"
+}

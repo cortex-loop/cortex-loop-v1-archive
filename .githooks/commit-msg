@@ -1,0 +1,2 @@
+#!/bin/sh
+python3 scripts/repo_workflow.py lint-commit-msg "$1"

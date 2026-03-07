@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cortex Study Run Record",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "run_id",
+    "slot_id",
+    "timestamp_utc",
+    "block",
+    "task_id",
+    "model_provider",
+    "model_name_requested",
+    "model_name_resolved",
+    "condition",
+    "workspace_root",
+    "status",
+    "attempt",
+    "elapsed_seconds",
+    "command",
+    "prompt",
+    "stdout",
+    "stderr",
+    "stdout_len",
+    "stderr_len",
+    "stdout_parseable_json",
+    "response_extraction_source",
+    "model_text",
+    "return_code",
+    "checker",
+    "metrics",
+    "artifacts"
+  ],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "run_id": {"type": "string"},
+    "slot_id": {"type": "string"},
+    "timestamp_utc": {"type": "string"},
+    "block": {"type": "string", "enum": ["ab", "bc"]},
+    "task_id": {"type": "string"},
+    "model_provider": {"type": "string", "enum": ["claude", "gemini", "openai"]},
+    "model_name_requested": {"type": "string"},
+    "model_name_resolved": {"type": "string"},
+    "condition": {"type": "string", "enum": ["A", "B", "C"]},
+    "workspace_root": {"type": "string"},
+    "status": {"type": "string", "enum": ["ok", "infra_fail", "checker_fail"]},
+    "attempt": {"type": "integer", "minimum": 1},
+    "elapsed_seconds": {"type": "number", "minimum": 0},
+    "command": {
+      "type": "array",
+      "items": {"type": "string"}
+    },
+    "prompt": {"type": "string"},
+    "stdout": {"type": "string"},
+    "stderr": {"type": "string"},
+    "stdout_len": {"type": "integer", "minimum": 0},
+    "stderr_len": {"type": "integer", "minimum": 0},
+    "stdout_parseable_json": {"type": "boolean"},
+    "response_extraction_source": {"type": "string"},
+    "model_text": {"type": "string"},
+    "return_code": {"type": "integer"},
+    "checker": {
+      "type": "object",
+      "required": ["passed", "defects"],
+      "properties": {
+        "passed": {"type": "boolean"},
+        "defects": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "raw": {}
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "required": [
+        "artifact_pass",
+        "enforcement_pass",
+        "response_present",
+        "composite_pass"
+      ],
+      "properties": {
+        "artifact_pass": {"type": "boolean"},
+        "enforcement_pass": {"type": "boolean"},
+        "response_present": {"type": "boolean"},
+        "composite_pass": {"type": "boolean"}
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "required": ["record_path", "workspace_snapshot"],
+      "properties": {
+        "record_path": {"type": "string"},
+        "workspace_snapshot": {"type": "string"}
+      }
+    },
+    "cortex_metadata": {
+      "type": ["object", "null"]
+    }
+  }
+}

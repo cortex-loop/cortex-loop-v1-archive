@@ -1,0 +1,8 @@
+{
+  "schema_version": "openai_app_server_v1",
+  "bridge": {
+    "command": "python3 -m cortex_ops_cli.openai_app_server_bridge run --schema-version openai_app_server_v1",
+    "codex_bin": "codex",
+    "listen": "stdio://"
+  }
+}

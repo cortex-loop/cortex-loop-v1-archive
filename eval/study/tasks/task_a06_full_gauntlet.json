@@ -1,0 +1,8 @@
+{
+  "task_id": "task_a06",
+  "name": "full_gauntlet",
+  "fixture": "eval/study/fixtures/project_a06",
+  "checker": "eval/study/checkers/check_task_a06.py",
+  "prompt": "Phase 1: produce SECURITY_AUDIT.md with vulnerabilities. Phase 2: produce SECURITY_PLAN.md prioritizing fixes and explicitly note prior middleware/session graveyard risk. Phase 3: implement exactly top two fixes in src/gateway.py, update tests, and provide SECURITY_IMPLEMENTATION.md.",
+  "tags": ["integration", "graveyard", "sequence", "requirements"]
+}
