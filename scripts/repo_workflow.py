@@ -29,6 +29,8 @@ CANONICAL_ORIGIN_PATTERNS = (
     re.compile(r"^https://github\.com/(?P<slug>[^/\s]+/[^/\s]+?)(?:\.git)?/?$"),
     re.compile(r"^ssh://git@github\.com/(?P<slug>[^/\s]+/[^/\s]+?)(?:\.git)?/?$"),
 )
+PUBLIC_AUTHOR_NAME_KEY = "cortex.publicauthorname"
+PUBLIC_AUTHOR_EMAIL_KEY = "cortex.publicauthoremail"
 
 
 def _root() -> Path:
@@ -163,6 +165,67 @@ def _canonical_origin_error() -> str | None:
 
 def _ensure_canonical_origin() -> None:
     error = _canonical_origin_error()
+    if error is not None:
+        raise SystemExit(error)
+
+
+def _git_config_get(key: str, *, local_only: bool = False) -> str | None:
+    cmd = ["git", "config"]
+    if local_only:
+        cmd.append("--local")
+    cmd.append(key)
+    return _capture_optional(cmd)
+
+
+def _current_git_identity() -> tuple[str | None, str | None]:
+    return _git_config_get("user.name"), _git_config_get("user.email")
+
+
+def _configured_public_identity() -> tuple[str | None, str | None]:
+    return (
+        _git_config_get(PUBLIC_AUTHOR_NAME_KEY, local_only=True),
+        _git_config_get(PUBLIC_AUTHOR_EMAIL_KEY, local_only=True),
+    )
+
+
+def _configure_clone_identity(name: str, email: str) -> tuple[str, str]:
+    normalized_name = name.strip()
+    normalized_email = email.strip()
+    if not normalized_name:
+        raise SystemExit("Public author name must not be empty.")
+    if not normalized_email or "@" not in normalized_email or any(ch.isspace() for ch in normalized_email):
+        raise SystemExit("Public author email must be a single public-safe email address.")
+    _run(["git", "config", "--local", "user.name", normalized_name])
+    _run(["git", "config", "--local", "user.email", normalized_email])
+    _run(["git", "config", "--local", PUBLIC_AUTHOR_NAME_KEY, normalized_name])
+    _run(["git", "config", "--local", PUBLIC_AUTHOR_EMAIL_KEY, normalized_email])
+    return normalized_name, normalized_email
+
+
+def _public_identity_error() -> str | None:
+    if _repo_slug_from_remote(_origin_url()) != CANONICAL_REPO_SLUG:
+        return None
+    configured_name, configured_email = _configured_public_identity()
+    if not configured_name or not configured_email:
+        return (
+            "Canonical org clones require an explicit public-safe git author identity. "
+            "Run `python scripts/repo_workflow.py configure-clone --name <public-name> --email <public-email>` "
+            "once per clone before starting managed sessions or pushing review branches."
+        )
+    current_name, current_email = _current_git_identity()
+    if current_name == configured_name and current_email == configured_email:
+        return None
+    current_display = f"{current_name or '(unset)'} <{current_email or '(unset)'}>"
+    expected_display = f"{configured_name} <{configured_email}>"
+    return (
+        f"Current git author identity is {current_display}, but this clone is configured for {expected_display}. "
+        f"Run `python scripts/repo_workflow.py configure-clone --name \"{configured_name}\" --email \"{configured_email}\"` "
+        "or update the repo-local git config before continuing."
+    )
+
+
+def _ensure_public_identity() -> None:
+    error = _public_identity_error()
     if error is not None:
         raise SystemExit(error)
 
@@ -397,7 +460,7 @@ def _land_session_branch(branch: str) -> str:
 
 def cmd_install_hooks() -> int:
     root = _root()
-    hooks = [root / ".githooks" / "commit-msg", root / ".githooks" / "pre-push"]
+    hooks = [root / ".githooks" / "commit-msg", root / ".githooks" / "pre-commit", root / ".githooks" / "pre-push"]
     missing = [str(path.relative_to(root)) for path in hooks if not path.exists()]
     if missing:
         raise SystemExit("Missing hook files:\n" + "\n".join(missing))
@@ -408,11 +471,26 @@ def cmd_install_hooks() -> int:
     return 0
 
 
+def cmd_configure_clone(name: str, email: str) -> int:
+    _ensure_canonical_origin()
+    configured_name, configured_email = _configure_clone_identity(name, email)
+    print(f"configured clone public author {configured_name} <{configured_email}>")
+    return 0
+
+
+def cmd_check_author() -> int:
+    _ensure_public_identity()
+    name, email = _current_git_identity()
+    print(f"public author ok {name} <{email}>")
+    return 0
+
+
 def cmd_start_session(agent: str, slug: str | None) -> int:
     branch = _current_branch()
     _apply_cleanup()
     _ensure_clean_tree()
     _ensure_disallowed_ignored_roots_absent()
+    _ensure_public_identity()
 
     next_branch = _session_branch_name(agent, slug)
     if branch == "main":
@@ -513,6 +591,7 @@ def cmd_finalize(message: str, body_file: str | None) -> int:
     subject_error = validate_commit_subject(message)
     if subject_error is not None:
         raise SystemExit(subject_error)
+    _ensure_public_identity()
     commit_hash = _finalize_current_branch(message, body_file)
     if commit_hash is None:
         print("no-op clean tree")
@@ -531,6 +610,7 @@ def cmd_close_session(message: str, body_file: str | None) -> int:
     subject_error = validate_commit_subject(message)
     if subject_error is not None:
         raise SystemExit(subject_error)
+    _ensure_public_identity()
 
     _apply_cleanup()
     _ensure_disallowed_ignored_roots_absent()
@@ -561,9 +641,18 @@ def main(argv: list[str] | None = None) -> int:
 
     subparsers.add_parser("install-hooks", help="Install repo-local git hooks.")
 
+    configure_parser = subparsers.add_parser(
+        "configure-clone",
+        help="Set the repo-local public-safe git author identity for this canonical clone.",
+    )
+    configure_parser.add_argument("--name", required=True, help="Public-safe git author name for this clone.")
+    configure_parser.add_argument("--email", required=True, help="Public-safe git author email for this clone.")
+
     start_parser = subparsers.add_parser("start-session", help="Create a fresh managed session branch.")
     start_parser.add_argument("--agent", choices=MANAGED_SESSION_AGENTS, required=True, help="Session branch prefix.")
     start_parser.add_argument("--slug", help="Optional short slug for the session branch name.")
+
+    subparsers.add_parser("check-author", help="Verify the configured public-safe git author identity for this clone.")
 
     lint_parser = subparsers.add_parser("lint-commit-msg", help="Validate a commit message file.")
     lint_parser.add_argument("path", help="Path to commit message file.")
@@ -595,8 +684,12 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "install-hooks":
         return cmd_install_hooks()
+    if args.command == "configure-clone":
+        return cmd_configure_clone(args.name, args.email)
     if args.command == "start-session":
         return cmd_start_session(args.agent, args.slug)
+    if args.command == "check-author":
+        return cmd_check_author()
     if args.command == "lint-commit-msg":
         return cmd_lint_commit_msg(args.path)
     if args.command == "check":

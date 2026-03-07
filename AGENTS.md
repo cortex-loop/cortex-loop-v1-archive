@@ -55,6 +55,7 @@ Follow `REPO_WORKFLOW.md` for the managed session workflow.
 - Canonical development and release repo: `github.com/cortex-loop/cortex-loop`.
 - The personal `howaeri/cortex-loop` repo is archive-only and is not a default editing target.
 - If the clone `origin` is not the canonical org repo, stop immediately unless the task explicitly targets archive recovery or historical reference.
+- If the canonical clone public identity is not configured or does not match the repo-local `configure-clone` values, stop immediately and fix that before editing.
 - Before the first repo-editing step of a chat, make sure local `main` is reconciled with `origin/main`. If it is not, run `python scripts/repo_workflow.py sync-main` or reconcile manually before editing.
 - At the first repo-editing step of a chat, if `HEAD` is `main` and local `main` matches `origin/main`, run `python scripts/repo_workflow.py start-session --agent codex`.
 - If tracked edits already exist on `main`, do not keep working there. Either discard them and restart from synced `main`, or move them immediately to an explicit manual branch and use `python scripts/repo_workflow.py finalize --message "<scope>: <end-state summary>"`.

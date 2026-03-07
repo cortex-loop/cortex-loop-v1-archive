@@ -73,6 +73,16 @@ Install local hooks once per clone:
 python scripts/repo_workflow.py install-hooks
 ```
 
+Configure the repo-local public-safe git author identity once per canonical
+clone:
+
+```bash
+python scripts/repo_workflow.py configure-clone --name "<public-name>" --email "<public-email>"
+```
+
+Use a public-safe identity here, usually your GitHub noreply email rather than
+private or employer email.
+
 Start a fresh managed work session from clean `main`:
 
 ```bash
@@ -107,17 +117,19 @@ python scripts/repo_workflow.py close-session --message "docs: tighten workflow 
 ## Session workflow
 
 1. Start from clean `main` that matches `origin/main`.
-2. If needed, run `python scripts/repo_workflow.py sync-main`.
-3. Run `python scripts/repo_workflow.py start-session --agent <codex|claude|maint> [--slug <text>]`.
-4. Do the work on the managed session branch.
-5. End the session with `python scripts/repo_workflow.py close-session --message "<scope>: <end-state summary>"`.
-6. After `close-session` succeeds, the repo is back on clean local `main` and the session branch is gone.
-7. Push the landed local `main` commit to a temporary review branch, open the PR, then reconcile local `main` with `python scripts/repo_workflow.py sync-main --adopt-origin` after the PR merges.
+2. If this is a new canonical clone, run `python scripts/repo_workflow.py configure-clone --name "<public-name>" --email "<public-email>"` once.
+3. If needed, run `python scripts/repo_workflow.py sync-main`.
+4. Run `python scripts/repo_workflow.py start-session --agent <codex|claude|maint> [--slug <text>]`.
+5. Do the work on the managed session branch.
+6. End the session with `python scripts/repo_workflow.py close-session --message "<scope>: <end-state summary>"`.
+7. After `close-session` succeeds, the repo is back on clean local `main` and the session branch is gone.
+8. Push the landed local `main` commit to a temporary review branch, open the PR, then reconcile local `main` with `python scripts/repo_workflow.py sync-main --adopt-origin` after the PR merges.
 
 `start-session` rules:
 
 - Always creates a fresh managed session branch.
 - Refuses unless `origin` points at `github.com/cortex-loop/cortex-loop`.
+- Refuses unless the canonical clone has an explicit repo-local public-safe git author identity configured with `configure-clone`.
 - Refuses unless local `main` tracks `origin/main` and exactly matches it.
 - If run on `main`, it creates the new branch immediately.
 - If run on an already-merged managed session branch, it deletes that old branch and creates a fresh one.
@@ -148,6 +160,7 @@ python scripts/repo_workflow.py finalize --message "docs: preserve manual branch
 
 - If the session branch is empty, it switches to `main`, deletes the branch, and prints `no-op clean tree`.
 - If tracked files changed, it runs cleanup, verification, creates the commit, fast-forwards local `main`, deletes the branch, and prints the landed commit hash.
+- Refuses if the current git author identity no longer matches the repo-local public-safe identity configured for the canonical clone.
 - If `main` moved and a fast-forward is no longer possible, it switches back to the session branch and refuses deletion.
 - After a successful close, local `main` is intentionally ahead of `origin/main` until you publish the review branch or deliberately abandon that landed local history.
 
@@ -171,6 +184,7 @@ Intentional review/manual branch workflow:
 For AI agents:
 
 - If the clone `origin` is not the canonical org repo, stop immediately unless the task explicitly targets archive recovery or historical reference.
+- If the canonical clone public identity is not configured or does not match the repo-local `configure-clone` values, stop immediately and fix that before editing.
 - Before the first repo-editing step of a chat, make sure local `main` is reconciled with `origin/main`.
 - At the first repo-editing step of a chat, if `HEAD` is `main` and local `main` matches `origin/main`, run `start-session --agent codex`.
 - If tracked edits already exist on `main`, do not keep working there. Either discard them and restart from synced `main`, or move them immediately to an explicit manual branch and use `finalize`.
@@ -314,3 +328,9 @@ Repo admin settings should match this contract:
 - require MFA for privileged maintainers
 - keep workflow permissions read-only by default
 - use environment-gated Trusted Publishing for PyPI release
+
+Local canonical-clone setup should also match this contract:
+
+- `python scripts/repo_workflow.py install-hooks`
+- `python scripts/repo_workflow.py configure-clone --name "<public-name>" --email "<public-email>"`
+- `git config user.name` and `git config user.email` should match the configured public-safe identity

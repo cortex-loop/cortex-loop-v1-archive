@@ -67,7 +67,8 @@ def test_repo_workflow_parses_canonical_org_remote_forms() -> None:
 def test_hooks_call_repo_hygiene_script_and_are_executable() -> None:
     hooks = {
         "commit-msg": "lint-commit-msg",
-        "pre-push": "check",
+        "pre-commit": "check-author",
+        "pre-push": "check-author",
     }
     for name, token in hooks.items():
         path = ROOT / ".githooks" / name
@@ -76,6 +77,7 @@ def test_hooks_call_repo_hygiene_script_and_are_executable() -> None:
         assert token in text
         mode = path.stat().st_mode
         assert mode & stat.S_IXUSR
+    assert "python3 scripts/repo_workflow.py check" in (ROOT / ".githooks" / "pre-push").read_text(encoding="utf-8")
 
 
 def test_ci_uses_repo_hygiene_check_phases() -> None:
@@ -94,6 +96,7 @@ def test_workflow_surfaces_reference_start_and_close_session() -> None:
         assert "start-session" in text
         assert "close-session" in text
         assert "sync-main" in text
+        assert "configure-clone" in text
     assert "close-session" in pr_template
 
 
@@ -128,11 +131,14 @@ def test_workflow_docs_define_canonical_org_repo_and_release_boundary() -> None:
     assert "github.com/cortex-loop/cortex-loop" in repo_hygiene
     assert "howaeri/cortex-loop" in repo_hygiene
     assert "archive-only" in repo_hygiene
+    assert "public-safe git author identity" in repo_hygiene
     assert "Only explicit release-prep work may" in repo_hygiene
     assert "GitHub Release" in repo_hygiene
     assert "clone `origin` is not the canonical org repo" in agents
+    assert "configure-clone" in agents
     assert "Do not bump package versions" in agents
     assert "Use a fresh local clone of `github.com/cortex-loop/cortex-loop`" in contributing
+    assert "public-safe git author identity" in contributing
     assert "Only explicit release-prep work may" in contributing
     assert "ordinary change" in pr_template
     assert "release-prep" in pr_template
@@ -164,6 +170,7 @@ def test_finalize_accepts_existing_non_session_branch(
 ) -> None:
     module = _load_repo_hygiene_module()
     monkeypatch.setattr(module, "_current_branch", lambda: "codex/exec-function-evolution-v2")
+    monkeypatch.setattr(module, "_ensure_public_identity", lambda: None)
     monkeypatch.setattr(module, "_finalize_current_branch", lambda message, body_file: "abc123")
 
     rc = module.cmd_finalize("docs: tighten workflow wording", None)

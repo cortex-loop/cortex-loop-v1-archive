@@ -56,6 +56,11 @@ def _prepare_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     return repo, remote, module
 
 
+def _set_public_identity(repo: Path) -> None:
+    _git(repo, "config", "--local", "cortex.publicauthorname", "Cortex Test")
+    _git(repo, "config", "--local", "cortex.publicauthoremail", "cortex@example.com")
+
+
 def _allow_noncanonical_origin(monkeypatch: pytest.MonkeyPatch, module) -> None:
     monkeypatch.setattr(module, "_ensure_canonical_origin", lambda: None)
 
@@ -130,6 +135,59 @@ def test_start_session_refuses_noncanonical_origin(tmp_path: Path, monkeypatch: 
 
     with pytest.raises(SystemExit, match="not the canonical repo"):
         module.cmd_start_session("codex", "wrong-origin")
+
+    assert _git_output(repo, "branch", "--show-current") == "main"
+
+
+def test_check_author_refuses_when_canonical_clone_identity_is_not_configured(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _repo, _remote, module = _prepare_repo(tmp_path, monkeypatch)
+    monkeypatch.setattr(module, "_origin_url", lambda: "https://github.com/cortex-loop/cortex-loop.git")
+
+    with pytest.raises(SystemExit, match="configure-clone"):
+        module.cmd_check_author()
+
+
+def test_check_author_refuses_when_current_identity_differs_from_configured_identity(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo, _remote, module = _prepare_repo(tmp_path, monkeypatch)
+    monkeypatch.setattr(module, "_origin_url", lambda: "https://github.com/cortex-loop/cortex-loop.git")
+    _set_public_identity(repo)
+    _git(repo, "config", "user.name", "Wrong Name")
+
+    with pytest.raises(SystemExit, match="configured for Cortex Test <cortex@example.com>"):
+        module.cmd_check_author()
+
+
+def test_configure_clone_sets_repo_local_public_identity(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    repo, _remote, module = _prepare_repo(tmp_path, monkeypatch)
+    monkeypatch.setattr(module, "_origin_url", lambda: "https://github.com/cortex-loop/cortex-loop.git")
+    _git(repo, "config", "user.name", "Wrong Name")
+    _git(repo, "config", "user.email", "wrong@example.com")
+
+    module.cmd_configure_clone("Public Name", "public@example.com")
+
+    assert _git_output(repo, "config", "user.name") == "Public Name"
+    assert _git_output(repo, "config", "user.email") == "public@example.com"
+    assert _git_output(repo, "config", "--local", "cortex.publicauthorname") == "Public Name"
+    assert _git_output(repo, "config", "--local", "cortex.publicauthoremail") == "public@example.com"
+    assert capsys.readouterr().out.strip() == "configured clone public author Public Name <public@example.com>"
+
+
+def test_start_session_refuses_when_canonical_public_identity_missing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo, _remote, module = _prepare_repo(tmp_path, monkeypatch)
+    monkeypatch.setattr(module, "_origin_url", lambda: "https://github.com/cortex-loop/cortex-loop.git")
+    monkeypatch.setattr(module, "_fetch_origin", lambda: None)
+    monkeypatch.setattr(module, "_main_origin_state", lambda: "synced")
+
+    with pytest.raises(SystemExit, match="configure-clone"):
+        module.cmd_start_session("codex", "identity-missing")
 
     assert _git_output(repo, "branch", "--show-current") == "main"
 

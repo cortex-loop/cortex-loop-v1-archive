@@ -40,7 +40,15 @@ Preferred setup:
 python scripts/repo_workflow.py install-hooks
 ```
 
-2. Make sure local `main` is clean and reconciled with `origin/main`:
+2. Configure the repo-local public-safe git author identity once per canonical clone:
+
+```bash
+python scripts/repo_workflow.py configure-clone --name "<public-name>" --email "<public-email>"
+```
+
+Use a public-safe identity here, usually your GitHub noreply email rather than a private or employer email.
+
+3. Make sure local `main` is clean and reconciled with `origin/main`:
 
 ```bash
 python scripts/repo_workflow.py sync-main
@@ -48,20 +56,20 @@ python scripts/repo_workflow.py sync-main
 
 If you accidentally changed tracked files on `main` before starting a session, do not keep working there. Either discard the accidental edit and return to synced `main`, or move it immediately to an explicit manual branch such as `maint/manual-task-name` and finish with `python scripts/repo_workflow.py finalize --message "<scope>: <end-state summary>"`.
 
-3. Start work from synced `main`:
+4. Start work from synced `main`:
 
 ```bash
 python scripts/repo_workflow.py start-session --agent maint --slug task-name
 ```
 
-4. Implement the smallest change that makes the failing test or bug reproduction pass.
-5. End the session and return the repo to clean local `main`:
+5. Implement the smallest change that makes the failing test or bug reproduction pass.
+6. End the session and return the repo to clean local `main`:
 
 ```bash
 python scripts/repo_workflow.py close-session --message "docs: tighten workflow wording"
 ```
 
-6. Publish the landed local `main` commit for review:
+7. Publish the landed local `main` commit for review:
 
 ```bash
 git push origin HEAD:refs/heads/review/<slug>
@@ -69,13 +77,13 @@ git push origin HEAD:refs/heads/review/<slug>
 
 Open a PR from `review/<slug>` to `main`.
 
-7. After the PR is merged, reconcile local `main` to the protected org branch:
+8. After the PR is merged, reconcile local `main` to the protected org branch:
 
 ```bash
 python scripts/repo_workflow.py sync-main --adopt-origin
 ```
 
-8. Run the canonical repo verification command any time you want a clean-tree check without closing the session:
+9. Run the canonical repo verification command any time you want a clean-tree check without closing the session:
 
 ```bash
 python scripts/repo_workflow.py check
@@ -84,6 +92,8 @@ python scripts/repo_workflow.py check
 `finalize` still exists for intentional review/manual branch work, but it is not the normal path. Managed session branches created by `start-session` must use `close-session`; `finalize` is only for explicit existing non-session review/manual branches. If a task explicitly requires staying on one of those branches, follow the manual-branch exception in `REPO_WORKFLOW.md`; otherwise use `start-session` and `close-session`.
 
 Scratch or exploratory work that is not ready for the canonical repo belongs in a disposable clone or an explicitly manual branch, not on canonical local `main`.
+
+The managed-session workflow and the installed hooks will refuse commits or pushes if the canonical clone git identity no longer matches the repo-local `configure-clone` values.
 
 ## Release boundary
 
