@@ -84,7 +84,7 @@ def test_compute_stop_outcome_marks_failed_challenges_without_parsing_payload_sh
     assert verdict.feedback_mode == "normal"
 
 
-def test_compute_stop_outcome_marks_loop_feedback_mode_without_changing_policy() -> None:
+def test_compute_stop_outcome_marks_reconsider_feedback_mode_from_reconsider_required() -> None:
     verdict = compute_stop_outcome(
         mode="strict",
         fail_on_missing_challenge_coverage=True,
@@ -97,7 +97,7 @@ def test_compute_stop_outcome_marks_loop_feedback_mode_without_changing_policy()
         requirements_gate_gap=False,
         requirement_audit_missing=False,
         structured_stop_violation=False,
-        loop_detected=True,
+        reconsider_required=True,
     )
     assert verdict.session_status == "failed_challenges"
     assert verdict.recommend_revert is True

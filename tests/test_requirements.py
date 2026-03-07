@@ -19,7 +19,7 @@ def test_evaluate_requirement_audit_missing_payload_when_required(tmp_path: Path
         witness=None,
     )
     assert result.report is None
-    assert result.details is None
+    assert result.details == {"ok": False, "gap_entries": ["R1:missing"]}
     assert result.missing is True
     assert result.gap is False
     assert result.diagnostics[0]["gap_characterization"] == "comprehension_gap"

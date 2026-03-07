@@ -31,7 +31,8 @@ from .stop_policy import compute_stop_outcome
 from .stop_signals import (
     build_objective_gap_signature,
     build_stop_attempt_signature,
-    classify_strategy_alignment,
+    classify_objective_gap_state,
+    normalize_objective_gap_signature,
     stop_attempt_similarity,
 )
 from .store import SQLiteStore
@@ -67,10 +68,10 @@ class StopPathOutcome:
     stop_attempt_signature: dict[str, Any]
     loop_detected: bool
     loop_similarity: float | None
-    strategy_alignment: str
+    objective_gap_state: str | None
     objective_gap_unchanged_attempts: int
     objective_gap_signature: dict[str, list[str]]
-    strategy_reason: str
+    objective_gap_reason: str
 
 
 class StopPathRunner:
@@ -293,9 +294,20 @@ class StopPathRunner:
             requirements_gate_gap=requirements_gate_gap,
             requirement_audit_missing=requirement_audit.missing,
             structured_stop_violation=structured_stop_violation,
-            loop_detected=loop_detected,
+            reconsider_required=False,
             stuck_declared=stop_contract.stuck_declaration is not None,
         )
+        if (
+            verdict.session_status != "completed"
+            and verdict.session_status != "stuck"
+            and not any(objective_gap_signature.values())
+        ):
+            objective_gap_signature = normalize_objective_gap_signature(
+                {
+                    **objective_gap_signature,
+                    "contract": [*objective_gap_signature.get("contract", []), "unknown_stop_failure"],
+                }
+            )
         previous_objective_gap_signature = (
             session_meta.get("objective_gap_signature")
             if isinstance(session_meta.get("objective_gap_signature"), Mapping)
@@ -308,16 +320,32 @@ class StopPathRunner:
             ),
             default=0,
         )
-        strategy_alignment, objective_gap_unchanged_attempts, strategy_reason = classify_strategy_alignment(
+        objective_gap_state, objective_gap_unchanged_attempts, objective_gap_reason = classify_objective_gap_state(
             previous_signature=previous_objective_gap_signature,
             previous_attempts=previous_unchanged_attempts,
             current_signature=objective_gap_signature,
             session_status=verdict.session_status,
             stuck_declared=stop_contract.stuck_declaration is not None,
         )
+        reconsider_required = objective_gap_state in {"stagnant", "misaligned"}
+        verdict = compute_stop_outcome(
+            mode=self.genome.hooks.mode,
+            fail_on_missing_challenge_coverage=self.genome.hooks.fail_on_missing_challenge_coverage,
+            fail_on_requirement_audit_gap=self.genome.hooks.fail_on_requirement_audit_gap,
+            require_requirement_audit=self.genome.hooks.require_requirement_audit,
+            challenge_ok=challenge_ok,
+            invariant_ok=invariant_ok,
+            invariant_recommend_revert=bool(invariant_report and invariant_report.recommend_revert),
+            missing_challenge_coverage=missing_challenge_coverage,
+            requirements_gate_gap=requirements_gate_gap,
+            requirement_audit_missing=requirement_audit.missing,
+            structured_stop_violation=structured_stop_violation,
+            reconsider_required=reconsider_required,
+            stuck_declared=stop_contract.stuck_declaration is not None,
+        )
         if verdict.session_status != "completed":
-            if strategy_alignment in {"stagnant", "misaligned"}:
-                warnings.append(strategy_reason)
+            if objective_gap_state in {"stagnant", "misaligned"}:
+                warnings.append(objective_gap_reason)
                 if loop_detected:
                     warnings.append(
                         "Local stop attempt still resembles the previous failed Stop while the unresolved objective gap remains unchanged."
@@ -349,10 +377,10 @@ class StopPathRunner:
             stop_attempt_signature=stop_attempt_signature,
             loop_detected=loop_detected,
             loop_similarity=loop_similarity,
-            strategy_alignment=strategy_alignment,
+            objective_gap_state=objective_gap_state,
             objective_gap_unchanged_attempts=objective_gap_unchanged_attempts,
             objective_gap_signature=objective_gap_signature,
-            strategy_reason=strategy_reason,
+            objective_gap_reason=objective_gap_reason,
         )
 
     @staticmethod
@@ -386,7 +414,9 @@ class StopPathRunner:
             ),
             "invariant_ok": invariant_ok,
             "requirement_audit_ok": (
-                None if requirement_audit.details is None else requirement_audit.details["ok"]
+                None
+                if not isinstance(requirement_audit.details, Mapping)
+                else requirement_audit.details.get("ok")
             ),
             "requirement_audit_diagnostics": requirement_audit.diagnostics,
             "requirement_audit_missing": requirement_audit.missing,
@@ -411,10 +441,10 @@ class StopPathRunner:
             "stop_attempt_signature": outcome.stop_attempt_signature,
             "loop_detected": outcome.loop_detected,
             "loop_similarity": outcome.loop_similarity,
-            "strategy_alignment": outcome.strategy_alignment,
+            "objective_gap_state": outcome.objective_gap_state,
             "objective_gap_unchanged_attempts": outcome.objective_gap_unchanged_attempts,
             "objective_gap_signature": outcome.objective_gap_signature,
-            "strategy_reason": outcome.strategy_reason,
+            "objective_gap_reason": outcome.objective_gap_reason,
             "executive_last_stop_signature": executive_signature,
             "executive_memory_recorded": bool(executive_record),
             "executive_memory_record_id": None if executive_record is None else executive_record["id"],
@@ -457,10 +487,10 @@ class StopPathRunner:
             "stop_attempt_signature": outcome.stop_attempt_signature,
             "loop_detected": outcome.loop_detected,
             "loop_similarity": outcome.loop_similarity,
-            "strategy_alignment": outcome.strategy_alignment,
+            "objective_gap_state": outcome.objective_gap_state,
             "objective_gap_unchanged_attempts": outcome.objective_gap_unchanged_attempts,
             "objective_gap_signature": outcome.objective_gap_signature,
-            "strategy_reason": outcome.strategy_reason,
+            "objective_gap_reason": outcome.objective_gap_reason,
             "recommend_revert": outcome.recommend_revert,
             "proceed": outcome.proceed,
         }
