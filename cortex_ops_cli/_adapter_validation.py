@@ -71,9 +71,12 @@ def copy_project_template(*, repo_root: Path, root: Path) -> None:
 def apply_strict_harness_patch(config_path: Path) -> None:
     text = config_path.read_text(encoding="utf-8")
     for old, new in _CONFIG_REPLACEMENTS:
-        if old not in text:
-            raise ValueError(f"missing expected config token: {old}")
-        text = text.replace(old, new, 1)
+        if old in text:
+            text = text.replace(old, new, 1)
+            continue
+        if new in text:
+            continue
+        raise ValueError(f"missing expected config token: {old}")
     config_path.write_text(text, encoding="utf-8")
 
 

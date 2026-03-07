@@ -52,16 +52,6 @@ def _run(
     return result
 
 
-def _set_trusted_host_baseline(config_path: Path) -> None:
-    text = config_path.read_text(encoding="utf-8")
-    updated = (
-        text.replace('trust_profile = "untrusted"', 'trust_profile = "trusted"', 1)
-        .replace('execution_mode = "container"', 'execution_mode = "host"', 1)
-    )
-    assert updated != text
-    config_path.write_text(updated, encoding="utf-8")
-
-
 @pytest.fixture(scope="session")
 def wheel_path(tmp_path_factory: pytest.TempPathFactory) -> Path:
     dist_dir = tmp_path_factory.mktemp("install-surface-wheel")
@@ -99,9 +89,12 @@ def _assert_install_flow(bin_dir: Path, env: dict[str, str], tmp_path: Path) -> 
     _assert_version_binary(cortex_loop, env)
 
     project = tmp_path / "project"
-    _run([str(cortex), "init", "--root", str(project)], env=env)
-    _set_trusted_host_baseline(project / "cortex.toml")
-    _run([str(cortex), "runtime", "install", "--profile", "claude", "--root", str(project)], env=env)
+    init = _run(
+        [str(cortex), "init", "--root", str(project), "--profile", "claude"],
+        env=env,
+    )
+    assert "This command only writes files under the target project root." in init.stdout
+    assert "Runtime profile: claude" in init.stdout
     check = _run([str(cortex), "check", "--root", str(project)], env=env)
     assert "Runtime adapter loaded: cortex.adapters.claude:ClaudeAdapter" in check.stdout
     assert "Missing / Errors:\n  (none)" in check.stdout
@@ -126,7 +119,6 @@ def test_pipx_install_surface_proves_local_wheel(wheel_path: Path, tmp_path: Pat
     )
 
     _run([str(pipx), "install", str(wheel_path)], env=env)
-    _run([str(pipx), "inject", "cortex-loop", "pytest"], env=env)
     _assert_install_flow(tool_root / "bin", env, tmp_path)
     _run([str(pipx), "uninstall", "cortex-loop"], env=env)
     assert not (tool_root / "bin" / "cortex").exists()
@@ -150,7 +142,7 @@ def test_uv_tool_install_surface_proves_local_wheel(wheel_path: Path, tmp_path: 
         }
     )
 
-    _run([str(uv), "tool", "install", "--with", "pytest", str(wheel_path)], env=env)
+    _run([str(uv), "tool", "install", str(wheel_path)], env=env)
     _assert_install_flow(tool_root / "bin", env, tmp_path)
     _run([str(uv), "tool", "uninstall", "cortex-loop"], env=env)
     assert not (tool_root / "bin" / "cortex").exists()

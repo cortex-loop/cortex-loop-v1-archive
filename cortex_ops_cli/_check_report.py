@@ -104,7 +104,8 @@ def collect_check_report(
                 err.append(
                     "Missing runtime adapter config: set [runtime].adapter = "
                     '"module.path:ClassName" (for example cortex.adapters.claude:ClaudeAdapter '
-                    "or cortex.adapters.gemini:GeminiAdapter)."
+                    "or cortex.adapters.gemini:GeminiAdapter), or run "
+                    "`cortex runtime install --profile claude` for the default first-run path."
                 )
             else:
                 try:
@@ -206,9 +207,7 @@ def collect_check_report(
                     f"{genome.repomap.artifact_path} (run `cortex repomap --root {root}`)"
                 )
         else:
-            warn.append(
-                "Repo-map is disabled in cortex.toml (set [repomap].enabled = true to test it)"
-            )
+            ok.append("Repo-map is disabled in cortex.toml (optional)")
 
     adapter_path = str(check_data["runtime"]["adapter_path"] or "")
     if adapter_path in CLAUDE_ADAPTER_ALIASES and bool(check_data["runtime"]["adapter_valid"]):
@@ -401,18 +400,17 @@ def _check_invariant_execution_mode(
         if has_configured_bin:
             ok.append(f"Invariant host pytest runner available: {pytest_bin}")
         elif find_spec("pytest") is not None:
-            warn.append(
-                f"invariants.pytest_bin='{pytest_bin}' is unavailable; host mode will fallback "
-                "to 'python -m pytest' when invariants run"
+            ok.append(
+                f"Invariant host pytest runner available via 'python -m pytest' fallback "
+                f"(configured pytest_bin='{pytest_bin}' not found)"
             )
         else:
             err.append(
                 f"invariants.execution_mode='host' but pytest is unavailable "
                 f"(configured pytest_bin='{pytest_bin}' not found and python -m pytest not installed)"
             )
-        warn.append(
-            "invariants.execution_mode='host' runs tests on the host machine; use only for "
-            "trusted repositories (switch to execution_mode='container' for stronger isolation)"
+        ok.append(
+            "Trusted local baseline active: invariants.execution_mode='host' runs tests on this machine"
         )
         return
     engine = genome.invariants.container_engine.strip()

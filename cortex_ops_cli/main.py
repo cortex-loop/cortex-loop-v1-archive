@@ -73,6 +73,26 @@ def _build_parser() -> argparse.ArgumentParser:
     init = subparsers.add_parser("init", help="Bootstrap a new project with cortex.toml and storage")
     init.add_argument("--root", default=".", help="Target project root (default: current directory)")
     init.add_argument(
+        "--json",
+        action="store_true",
+        help="Emit machine-readable JSON output instead of human-readable setup text",
+    )
+    init.add_argument(
+        "--baseline",
+        choices=["trusted-local", "untrusted-container"],
+        default="trusted-local",
+        help=(
+            "Starter validation baseline. "
+            "'trusted-local' writes the local host baseline for a repo you trust; "
+            "'untrusted-container' writes the stricter container baseline."
+        ),
+    )
+    init.add_argument(
+        "--profile",
+        choices=["claude", "gemini", "openai"],
+        help="Optional runtime profile to install during init",
+    )
+    init.add_argument(
         "--force",
         action="store_true",
         help="Overwrite an existing cortex.toml in the target root",
@@ -193,6 +213,11 @@ def _build_parser() -> argparse.ArgumentParser:
         required=True,
         help="Runtime profile name",
     )
+    runtime_install.add_argument(
+        "--json",
+        action="store_true",
+        help="Emit machine-readable JSON output instead of human-readable setup text",
+    )
     runtime_install.add_argument("--force", action="store_true", help="Overwrite existing runtime wiring files")
 
     hook = subparsers.add_parser("hook", help="Invoke a Cortex hook entrypoint")
@@ -210,8 +235,10 @@ def _build_parser() -> argparse.ArgumentParser:
 
 def _run_init(args: argparse.Namespace) -> int:
     root = Path(args.root).resolve()
+    baseline_name = str(args.baseline).strip() or "trusted-local"
+    baseline = _starter_baseline(baseline_name)
     managed_files = {
-        root / "cortex.toml": _starter_config_toml(),
+        root / "cortex.toml": _starter_config_toml(baseline_name),
         root / "tests" / "invariants" / "example_invariant_test.py": _starter_invariant_test(),
     }
     created: list[str] = []
@@ -248,20 +275,42 @@ def _run_init(args: argparse.Namespace) -> int:
     store = SQLiteStore(db_path)
     store.initialize()
 
-    print(
-        json.dumps(
-            {
-                "ok": True,
-                "root": str(root),
-                "created": created,
-                "overwritten": overwritten,
-                "skipped": skipped,
-                "runtime_profile": None,
-            },
-            indent=2,
-            sort_keys=True,
-        )
-    )
+    runtime_result: dict[str, Any] | None = None
+    if args.profile:
+        runtime_result = _install_runtime_profile(root=root, profile=args.profile, force=args.force)
+
+    payload: dict[str, Any] = {
+        "ok": True,
+        "root": str(root),
+        "created": created,
+        "overwritten": overwritten,
+        "skipped": skipped,
+        "scope": "project-local",
+        "writes_only_under_root": True,
+        "scope_note": (
+            "The cortex CLI is already installed on this machine. "
+            "This command only writes files under the target project root."
+        ),
+        "baseline": {
+            "name": baseline_name,
+            "trust_profile": baseline["trust_profile"],
+            "execution_mode": baseline["execution_mode"],
+            "why": baseline["why"],
+        },
+        "next_steps": (
+            ["cortex check"]
+            if runtime_result is not None
+            else ["cortex runtime install --profile claude", "cortex check"]
+        ),
+        "runtime_profile": str(args.profile).strip().lower() if args.profile else None,
+    }
+    if runtime_result is not None:
+        payload["runtime_install"] = runtime_result
+
+    if args.json:
+        print(json.dumps(payload, indent=2, sort_keys=True))
+    else:
+        _print_init_summary(payload)
     return 0
 
 
@@ -328,6 +377,15 @@ def _run_runtime_install(args: argparse.Namespace) -> int:
         print(f"Unsupported runtime profile: {profile}", file=sys.stderr)
         return 1
 
+    payload = _install_runtime_profile(root=root, profile=profile, force=bool(args.force))
+    if args.json:
+        print(json.dumps(payload, indent=2, sort_keys=True))
+    else:
+        _print_runtime_install_summary(payload)
+    return 0
+
+
+def _install_runtime_profile(*, root: Path, profile: str, force: bool) -> dict[str, Any]:
     runtime_dir, managed_files, adapter_path = runtime_profile_install_spec(
         root=root,
         profile=profile,
@@ -343,7 +401,7 @@ def _run_runtime_install(args: argparse.Namespace) -> int:
     runtime_dir.mkdir(parents=True, exist_ok=True)
     for path, content in managed_files.items():
         if path.exists():
-            if args.force:
+            if force:
                 overwritten.append(str(path))
                 path.write_text(content, encoding="utf-8")
             else:
@@ -354,23 +412,65 @@ def _run_runtime_install(args: argparse.Namespace) -> int:
 
     config_path = root / "cortex.toml"
     config_status = set_runtime_adapter(config_path, adapter_path)
+    return {
+        "ok": True,
+        "root": str(root),
+        "profile": profile,
+        "adapter": adapter_path,
+        "config_status": config_status,
+        "created": created,
+        "overwritten": overwritten,
+        "skipped": skipped,
+    }
+
+
+def _print_paths_section(title: str, paths: list[str]) -> None:
+    print(f"{title}:")
+    if not paths:
+        print("  (none)")
+        return
+    for path in paths:
+        print(f"  - {path}")
+
+
+def _print_init_summary(payload: dict[str, Any]) -> None:
+    baseline = payload["baseline"]
+    print(f"Cortex Init: {payload['root']}")
+    print(payload["scope_note"])
     print(
-        json.dumps(
-            {
-                "ok": True,
-                "root": str(root),
-                "profile": profile,
-                "adapter": adapter_path,
-                "config_status": config_status,
-                "created": created,
-                "overwritten": overwritten,
-                "skipped": skipped,
-            },
-            indent=2,
-            sort_keys=True,
-        )
+        "Baseline: "
+        f"{baseline['name']} "
+        f"(trust_profile={baseline['trust_profile']}, execution_mode={baseline['execution_mode']})"
     )
-    return 0
+    print(f"Why: {baseline['why']}")
+    _print_paths_section("Created", list(payload.get("created", [])))
+    _print_paths_section("Overwritten", list(payload.get("overwritten", [])))
+    _print_paths_section("Skipped", list(payload.get("skipped", [])))
+    runtime_profile = payload.get("runtime_profile")
+    if runtime_profile:
+        print(f"Runtime profile: {runtime_profile}")
+        runtime_install = payload.get("runtime_install")
+        if isinstance(runtime_install, dict):
+            print(f"Runtime adapter: {runtime_install.get('adapter')}")
+            print(f"Runtime config status: {runtime_install.get('config_status')}")
+            _print_paths_section("Runtime files created", list(runtime_install.get("created", [])))
+            _print_paths_section(
+                "Runtime files overwritten", list(runtime_install.get("overwritten", []))
+            )
+            _print_paths_section("Runtime files skipped", list(runtime_install.get("skipped", [])))
+    _print_paths_section("Next", list(payload.get("next_steps", [])))
+
+
+def _print_runtime_install_summary(payload: dict[str, Any]) -> None:
+    print(f"Cortex Runtime Install: {payload['root']}")
+    print(f"Profile: {payload['profile']}")
+    print(f"Adapter: {payload['adapter']}")
+    print(f"Config status: {payload['config_status']}")
+    _print_paths_section("Created", list(payload.get("created", [])))
+    _print_paths_section("Overwritten", list(payload.get("overwritten", [])))
+    _print_paths_section("Skipped", list(payload.get("skipped", [])))
+    print("Next:")
+    print("  - cortex check")
 
 
 def _collect_project_report(root: Path) -> dict[str, Any]:
@@ -734,20 +834,37 @@ def _run_hook(args: argparse.Namespace) -> int:
     return 0
 
 
-def _starter_config_toml() -> str:
-    return """# Cortex project configuration (starter)
+def _starter_baseline(name: str) -> dict[str, str]:
+    baselines = {
+        "trusted-local": {
+            "trust_profile": "trusted",
+            "execution_mode": "host",
+            "why": "Default local baseline for a repository you trust on this machine.",
+        },
+        "untrusted-container": {
+            "trust_profile": "untrusted",
+            "execution_mode": "container",
+            "why": "Stricter local boundary for repositories you do not fully trust.",
+        },
+    }
+    return baselines.get(name, baselines["trusted-local"])
+
+
+def _starter_config_toml(baseline_name: str = "trusted-local") -> str:
+    baseline = _starter_baseline(baseline_name)
+    return f"""# Cortex project configuration (starter)
 
 [project]
 name = "your-project"
 type = "generic"
 root = "."
-trust_profile = "untrusted"
+trust_profile = "{baseline["trust_profile"]}"
 
 [invariants]
 suite_paths = ["tests/invariants"]
 pytest_bin = "pytest"
 run_on_stop = true
-execution_mode = "container"
+execution_mode = "{baseline["execution_mode"]}"
 container_engine = "docker"
 container_image = "python:3.11-slim"
 container_workdir = "/workspace"

@@ -12,7 +12,7 @@ from cortex.core import CortexKernel
 def test_full_cortex_session_lifecycle(tmp_path: Path, capsys) -> None:
     project_root = tmp_path / "testing-project"
 
-    rc = cortex_cli.main(["init", "--root", str(project_root)])
+    rc = cortex_cli.main(["init", "--root", str(project_root), "--json"])
     assert rc == 0
     init_out = capsys.readouterr().out
     init_result = json.loads(init_out)

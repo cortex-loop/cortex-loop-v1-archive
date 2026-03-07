@@ -17,9 +17,8 @@ from cortex.store import SQLiteStore
 from cortex_ops_cli import _adapter_validation as adapter_validation
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-HOST_EXECUTION_WARNING = (
-    "invariants.execution_mode='host' runs tests on the host machine; use only for "
-    "trusted repositories (switch to execution_mode='container' for stronger isolation)"
+HOST_EXECUTION_OK = (
+    "Trusted local baseline active: invariants.execution_mode='host' runs tests on this machine"
 )
 
 
@@ -37,13 +36,6 @@ def _bootstrap_runtime_project(root: Path, capsys) -> None:
     _init_kernel_project(root, capsys)
     assert cortex_cli.main(["runtime", "install", "--profile", "claude", "--root", str(root)]) == 0
     _ = capsys.readouterr()
-    cfg_path = root / "cortex.toml"
-    cfg_path.write_text(
-        cfg_path.read_text(encoding="utf-8")
-        .replace('trust_profile = "untrusted"', 'trust_profile = "trusted"', 1)
-        .replace('execution_mode = "container"', 'execution_mode = "host"', 1),
-        encoding="utf-8",
-    )
 
 def _bootstrap_adapter_validation_project(root: Path, capsys, *, profile: str) -> None:
     adapter_validation.bootstrap_project(
@@ -155,12 +147,22 @@ def test_cortex_loop_alias_binary_executes_version() -> None:
 
 def test_init_creates_turnkey_files(tmp_path: Path, capsys) -> None:
     root = tmp_path / "new-project"
-    rc = cortex_cli.main(["init", "--root", str(root)])
+    rc = cortex_cli.main(["init", "--root", str(root), "--json"])
     assert rc == 0
 
     result = json.loads(capsys.readouterr().out)
     assert result["ok"] is True
     assert result["runtime_profile"] is None
+    assert result["scope"] == "project-local"
+    assert result["writes_only_under_root"] is True
+    assert "only writes files under the target project root" in result["scope_note"]
+    assert result["baseline"]["name"] == "trusted-local"
+    assert result["baseline"]["trust_profile"] == "trusted"
+    assert result["baseline"]["execution_mode"] == "host"
+    assert result["next_steps"] == [
+        "cortex runtime install --profile claude",
+        "cortex check",
+    ]
     assert (root / "cortex.toml").exists()
     assert (root / ".cortex" / "cortex.db").exists()
     assert (root / "tests" / "invariants" / "example_invariant_test.py").exists()
@@ -179,8 +181,8 @@ def test_init_creates_turnkey_files(tmp_path: Path, capsys) -> None:
     assert "require_evidence_for_passed_requirement = true" in starter_cfg
     assert "require_structured_stop_payload = true" in starter_cfg
     assert "allow_message_stop_fallback = false" in starter_cfg
-    assert 'trust_profile = "untrusted"' in starter_cfg
-    assert 'execution_mode = "container"' in starter_cfg
+    assert 'trust_profile = "trusted"' in starter_cfg
+    assert 'execution_mode = "host"' in starter_cfg
     assert "parity_profile = false" in starter_cfg
     assert "[runtime]" in starter_cfg
     assert 'adapter = ""' in starter_cfg
@@ -193,11 +195,61 @@ def test_init_creates_turnkey_files(tmp_path: Path, capsys) -> None:
     assert "context_max_tokens = 300" in starter_cfg
 
 
+def test_init_supports_explicit_untrusted_container_baseline(tmp_path: Path, capsys) -> None:
+    root = tmp_path / "untrusted-project"
+    rc = cortex_cli.main(
+        ["init", "--root", str(root), "--baseline", "untrusted-container", "--json"]
+    )
+    assert rc == 0
+
+    result = json.loads(capsys.readouterr().out)
+    assert result["baseline"]["name"] == "untrusted-container"
+    assert result["baseline"]["trust_profile"] == "untrusted"
+    assert result["baseline"]["execution_mode"] == "container"
+
+    starter_cfg = (root / "cortex.toml").read_text(encoding="utf-8")
+    assert 'trust_profile = "untrusted"' in starter_cfg
+    assert 'execution_mode = "container"' in starter_cfg
+
+
+def test_init_defaults_to_human_readable_output(tmp_path: Path, capsys) -> None:
+    root = tmp_path / "human-readable-init"
+    rc = cortex_cli.main(["init", "--root", str(root)])
+    assert rc == 0
+
+    out = capsys.readouterr().out
+    assert f"Cortex Init: {root}" in out
+    assert "This command only writes files under the target project root." in out
+    assert "Baseline: trusted-local (trust_profile=trusted, execution_mode=host)" in out
+    assert "Next:" in out
+    assert "cortex runtime install --profile claude" in out
+    assert "cortex check" in out
+
+
+def test_init_can_install_runtime_profile_in_one_step(tmp_path: Path, capsys) -> None:
+    root = tmp_path / "init-with-profile"
+    rc = cortex_cli.main(["init", "--root", str(root), "--profile", "claude"])
+    assert rc == 0
+
+    out = capsys.readouterr().out
+    assert f"Cortex Init: {root}" in out
+    assert "Runtime profile: claude" in out
+    assert "Runtime adapter: cortex.adapters.claude:ClaudeAdapter" in out
+    assert "Runtime config status:" in out
+    assert "Next:" in out
+    assert "cortex check" in out
+    assert "cortex runtime install --profile claude" not in out.split("Next:")[-1]
+    assert (root / ".claude" / "settings.json").exists()
+    assert "cortex.adapters.claude:ClaudeAdapter" in (root / "cortex.toml").read_text(encoding="utf-8")
+
+
 def test_runtime_install_creates_claude_profile_and_updates_adapter(tmp_path: Path, capsys) -> None:
     root = tmp_path / "runtime-profile-project"
     _init_kernel_project(root, capsys)
 
-    rc = cortex_cli.main(["runtime", "install", "--profile", "claude", "--root", str(root)])
+    rc = cortex_cli.main(
+        ["runtime", "install", "--profile", "claude", "--root", str(root), "--json"]
+    )
     out = capsys.readouterr().out
     assert rc == 0
     result = json.loads(out)
@@ -222,7 +274,9 @@ def test_runtime_install_creates_gemini_profile_and_updates_adapter(tmp_path: Pa
     root = tmp_path / "runtime-gemini-project"
     _init_kernel_project(root, capsys)
 
-    rc = cortex_cli.main(["runtime", "install", "--profile", "gemini", "--root", str(root)])
+    rc = cortex_cli.main(
+        ["runtime", "install", "--profile", "gemini", "--root", str(root), "--json"]
+    )
     out = capsys.readouterr().out
     assert rc == 0
     result = json.loads(out)
@@ -252,7 +306,9 @@ def test_runtime_install_creates_openai_profile_and_updates_adapter(tmp_path: Pa
     root = tmp_path / "runtime-openai-project"
     _init_kernel_project(root, capsys)
 
-    rc = cortex_cli.main(["runtime", "install", "--profile", "openai", "--root", str(root)])
+    rc = cortex_cli.main(
+        ["runtime", "install", "--profile", "openai", "--root", str(root), "--json"]
+    )
     out = capsys.readouterr().out
     assert rc == 0
     result = json.loads(out)
@@ -273,6 +329,22 @@ def test_runtime_install_creates_openai_profile_and_updates_adapter(tmp_path: Pa
     assert "repo-verifiable evidence tokens" in openai_md
     assert "Do not use pytest node ids" in openai_md
     assert "cortex.adapters.openai:OpenAIAdapter" in (root / "cortex.toml").read_text(encoding="utf-8")
+
+
+def test_runtime_install_defaults_to_human_readable_output(tmp_path: Path, capsys) -> None:
+    root = tmp_path / "runtime-human-readable"
+    _init_kernel_project(root, capsys)
+
+    rc = cortex_cli.main(["runtime", "install", "--profile", "claude", "--root", str(root)])
+    assert rc == 0
+
+    out = capsys.readouterr().out
+    assert f"Cortex Runtime Install: {root}" in out
+    assert "Profile: claude" in out
+    assert "Adapter: cortex.adapters.claude:ClaudeAdapter" in out
+    assert "Config status:" in out
+    assert "Next:" in out
+    assert "cortex check" in out
 
 
 def test_check_errors_when_runtime_adapter_is_unset(tmp_path: Path, capsys) -> None:
@@ -711,7 +783,9 @@ def test_runtime_install_is_idempotent_without_force_and_overwrites_with_force(
     claude_md = root / ".claude" / "CLAUDE.md"
     claude_md.write_text("modified\n", encoding="utf-8")
 
-    rc = cortex_cli.main(["runtime", "install", "--profile", "claude", "--root", str(root)])
+    rc = cortex_cli.main(
+        ["runtime", "install", "--profile", "claude", "--root", str(root), "--json"]
+    )
     out = capsys.readouterr().out
     assert rc == 0
     result = json.loads(out)
@@ -719,7 +793,7 @@ def test_runtime_install_is_idempotent_without_force_and_overwrites_with_force(
     assert claude_md.read_text(encoding="utf-8") == "modified\n"
 
     rc = cortex_cli.main(
-        ["runtime", "install", "--profile", "claude", "--root", str(root), "--force"]
+        ["runtime", "install", "--profile", "claude", "--root", str(root), "--force", "--json"]
     )
     out = capsys.readouterr().out
     assert rc == 0
@@ -765,20 +839,15 @@ def test_check_reports_human_readable_summary(tmp_path: Path, capsys) -> None:
     assert "Config parsed:" in out
     assert "Database ready:" in out
     assert "Runtime profile wiring found" in out
-    assert "Repo-map is disabled in cortex.toml" in out
+    assert "Repo-map is disabled in cortex.toml (optional)" in out
+    assert HOST_EXECUTION_OK in out
 
 
-def test_check_warns_when_host_pytest_bin_missing_but_module_fallback_available(
+def test_check_accepts_host_pytest_module_fallback_without_warning(
     tmp_path: Path, capsys, monkeypatch
 ) -> None:
     root = tmp_path / "host-mode-fallback-project"
     _bootstrap_runtime_project(root, capsys)
-
-    cfg_path = root / "cortex.toml"
-    text = cfg_path.read_text(encoding="utf-8")
-    text = text.replace('trust_profile = "untrusted"', 'trust_profile = "trusted"', 1)
-    text = text.replace('execution_mode = "container"', 'execution_mode = "host"', 1)
-    cfg_path.write_text(text, encoding="utf-8")
 
     monkeypatch.setattr(cortex_cli.shutil, "which", lambda _name: None)
     monkeypatch.setattr(cortex_cli.importlib.util, "find_spec", lambda name: object() if name == "pytest" else None)
@@ -786,7 +855,8 @@ def test_check_warns_when_host_pytest_bin_missing_but_module_fallback_available(
     rc = cortex_cli.main(["check", "--root", str(root)])
     out = capsys.readouterr().out
     assert rc == 0
-    assert "invariants.pytest_bin='pytest' is unavailable; host mode will fallback to 'python -m pytest'" in out
+    assert "Invariant host pytest runner available via 'python -m pytest' fallback" in out
+    assert "Needs Attention:\n  (none)" in out
 
 
 def test_check_errors_when_host_pytest_is_unavailable(
@@ -794,12 +864,6 @@ def test_check_errors_when_host_pytest_is_unavailable(
 ) -> None:
     root = tmp_path / "host-mode-no-pytest-project"
     _bootstrap_runtime_project(root, capsys)
-
-    cfg_path = root / "cortex.toml"
-    text = cfg_path.read_text(encoding="utf-8")
-    text = text.replace('trust_profile = "untrusted"', 'trust_profile = "trusted"', 1)
-    text = text.replace('execution_mode = "container"', 'execution_mode = "host"', 1)
-    cfg_path.write_text(text, encoding="utf-8")
 
     monkeypatch.setattr(cortex_cli.shutil, "which", lambda _name: None)
     monkeypatch.setattr(cortex_cli.importlib.util, "find_spec", lambda _name: None)
@@ -869,7 +933,8 @@ def test_adapter_validation_harness_bootstrap_supports_strict_check_json(
     assert report["repomap"]["enabled"] is True
     assert report["repomap"]["prefer_ast_graph"] is False
     assert report["repomap"]["artifact_exists"] is True
-    assert report["warnings"] == [HOST_EXECUTION_WARNING]
+    assert report["warnings"] == []
+    assert HOST_EXECUTION_OK in report["ok"]
     assert report["status_artifact"] == str(root / ".cortex" / "status.json")
     assert (root / ".git").exists()
 
@@ -968,7 +1033,7 @@ def test_adapter_validation_evidence_helper_writes_sanitized_bundle(
             "truth_claims_gap": False,
             "requirements_gate_gap": False,
             "coverage_gaps": [],
-            "warnings": [HOST_EXECUTION_WARNING],
+            "warnings": [],
         },
         "artifacts": {
             "prompt_template": "tests/fixtures/adapter_validation/prompts/pass_minimal.md",

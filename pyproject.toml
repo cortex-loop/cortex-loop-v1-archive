@@ -23,7 +23,9 @@ classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
 ]
-dependencies = []
+dependencies = [
+  "pytest>=8.0",
+]
 
 [project.optional-dependencies]
 repomap = [
@@ -35,7 +37,6 @@ repomap = [
 ]
 dev = [
   "build>=1.2",
-  "pytest>=8.0",
   "ruff>=0.3",
   "twine>=6.0",
 ]

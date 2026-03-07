@@ -22,6 +22,8 @@ earlier tag-only alpha lane; package-version authority lives in
 ### Changed
 - Starter config and examples default to structured stop payload enforcement (`require_structured_stop_payload = true`).
 - Host-mode invariant execution now emits explicit trust-boundary warning in setup checks.
+- `cortex init` now defaults to the trusted-local baseline, explains that it only writes inside the target project, and can install a runtime profile in the same command.
+- Plain first-run package installs now carry `pytest`, so the trusted-local path can reach a truthful first `cortex check` without extra tool-surface injection.
 
 ## [0.1.0a1] - 2026-03-07
 
