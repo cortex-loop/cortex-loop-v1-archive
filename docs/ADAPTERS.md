@@ -108,15 +108,14 @@ Current experimental status:
 | Hook schema/wiring misconfiguration can silently disable enforcement | [Issue #13155](https://github.com/google-gemini/gemini-cli/issues/13155) | `cortex check` validates `.gemini/settings.json`, `hooksConfig.enabled`, and `hooks.AfterAgent` command wiring | Keep permanently; this is local defense-in-depth, not tied to upstream lifecycle |
 
 Operational review cadence:
-1. On each Gemini CLI minor release, rerun the capture lane from `docs/archive/GEMINI_2_5_FLASH_TEST_LANE.md`.
-2. Only retire fallback guards when both upstream status and local capture evidence satisfy the removal trigger.
+1. On each Gemini CLI minor release, rerun the shared adapter validation lane and refresh the live fixture/provenance set under `tests/fixtures/adapter_validation/gemini/` if the result changes.
+2. Only retire fallback guards when both upstream status and current live fixture evidence satisfy the removal trigger.
 
 ## Bridge Overhead Expectations
 
 - Kernel dispatch is millisecond-scale when called in-process
 - End-to-end Gemini hook latency is dominated by subprocess startup (`python -m cortex_ops_cli.gemini_hooks ...`)
 - Runtime latency regression checks are tracked in `tests/test_runtime_latency_regression.py`
-- Historical baseline measurements are archived in `docs/archive/evidence/runtime-latency-baseline-2026-03-05.md`
 
 ## Stability Guidance
 

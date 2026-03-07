@@ -5,6 +5,8 @@ Cortex setup.
 
 Install, update, uninstall, and live proof details live in
 [docs/INSTALL.md](docs/INSTALL.md).
+If you want the guided evaluator packet rather than the bare command path, use
+[docs/ALPHA_TESTER_ONBOARDING.md](docs/ALPHA_TESTER_ONBOARDING.md).
 
 ## 1) Install Cortex
 

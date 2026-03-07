@@ -155,6 +155,7 @@ Target surfaces:
 
 - `README.md`
 - `START_HERE.md`
+- `docs/LAUNCH_SITE_COPY.md`
 - `docs/ADAPTERS.md`
 - `claude/CLAUDE.md`
 - `gemini/GEMINI.md`
@@ -176,12 +177,15 @@ the same story.
 Cortex will make the first-run path feel like an intentional CLI install rather
 than Python-environment guesswork.
 
-Current repo gap:
+Current repo state:
 
-- [README.md](../README.md) and [START_HERE.md](../START_HERE.md) now teach the
+- [README.md](../README.md) and [START_HERE.md](../START_HERE.md) teach the
   live `pipx`-first public install path
-- trusted-host quickstarts still need the explicit `pytest` add-on step on the
-  promoted tool surfaces
+- [INSTALL.md](INSTALL.md) records live package truth, update/uninstall
+  commands, and live install proof
+- [ALPHA_TESTER_ONBOARDING.md](ALPHA_TESTER_ONBOARDING.md) and
+  [LAUNCH_SITE_COPY.md](LAUNCH_SITE_COPY.md) keep evaluator and launch-site
+  teaching on the same install story
 
 Launch posture:
 
@@ -200,7 +204,8 @@ Target surfaces:
 
 - `README.md`
 - `START_HERE.md`
-- alpha tester onboarding
+- `docs/ALPHA_TESTER_ONBOARDING.md`
+- `docs/LAUNCH_SITE_COPY.md`
 - launch-site quickstart
 
 Proof path:

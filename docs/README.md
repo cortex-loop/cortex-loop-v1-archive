@@ -8,6 +8,8 @@ Active authority lives in the current product, launch, install, runtime, and mai
 | --- | --- |
 | [../README.md](../README.md) | Users-first product landing page and runtime status. |
 | [../START_HERE.md](../START_HERE.md) | Minimal public package install and setup path. |
+| [ALPHA_TESTER_ONBOARDING.md](ALPHA_TESTER_ONBOARDING.md) | Guided evaluator path from install to a truthful first `cortex check`. |
+| [LAUNCH_SITE_COPY.md](LAUNCH_SITE_COPY.md) | Repo-controlled authority for launch-site runtime and quickstart copy. |
 | [INSTALL.md](INSTALL.md) | Install authority, live package truth, and verified `pipx`/`uv tool` posture. |
 | [../ARCHITECTURE.md](../ARCHITECTURE.md) | Active architecture overview and boundary map. |
 | [../MISSION.md](../MISSION.md) | Product mission and engineering doctrine. |

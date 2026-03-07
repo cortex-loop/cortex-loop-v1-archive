@@ -24,6 +24,8 @@ ACTIVE_DOCS = [
     ROOT / "docs" / "ACTIVE_SURFACES.md",
     ROOT / "docs" / "LAUNCH_PLAN.md",
     ROOT / "docs" / "INSTALL.md",
+    ROOT / "docs" / "ALPHA_TESTER_ONBOARDING.md",
+    ROOT / "docs" / "LAUNCH_SITE_COPY.md",
     ROOT / "docs" / "ADAPTERS.md",
     ROOT / "docs" / "ADAPTER_VALIDATION.md",
     ROOT / "docs" / "AGENT_EVENT_SCHEMA.md",
@@ -412,6 +414,38 @@ def test_install_authority_teaches_staged_install_truth() -> None:
     _assert_install_update_uninstall_triplet(install)
 
 
+def test_onboarding_and_launch_site_copy_track_live_install_truth() -> None:
+    docs_index = (ROOT / "docs" / "README.md").read_text(encoding="utf-8")
+    active_surfaces = (ROOT / "docs" / "ACTIVE_SURFACES.md").read_text(encoding="utf-8")
+    onboarding = (ROOT / "docs" / "ALPHA_TESTER_ONBOARDING.md").read_text(encoding="utf-8")
+    site_copy = (ROOT / "docs" / "LAUNCH_SITE_COPY.md").read_text(encoding="utf-8")
+
+    assert "[ALPHA_TESTER_ONBOARDING.md](ALPHA_TESTER_ONBOARDING.md)" in docs_index
+    assert "[LAUNCH_SITE_COPY.md](LAUNCH_SITE_COPY.md)" in docs_index
+    assert "Alpha-tester onboarding authority lives in `docs/ALPHA_TESTER_ONBOARDING.md`." in active_surfaces
+    assert "Launch-site runtime/install authority lives in `docs/LAUNCH_SITE_COPY.md`." in active_surfaces
+
+    assert "pipx install cortex-loop" in onboarding
+    assert "uv tool install cortex-loop" in onboarding
+    assert "cortex init" in onboarding
+    assert "cortex runtime install --profile claude" in onboarding
+    assert "cortex check" in onboarding
+    assert "pipx inject cortex-loop pytest" in onboarding
+    assert "uv tool install --with pytest cortex-loop" in onboarding
+    assert "docs/archive/" not in onboarding
+
+    assert "| Claude Code | `Shipped` |" in site_copy
+    assert "| Gemini CLI | `Shipped with watchlist` |" in site_copy
+    assert "| OpenAI Codex App Server | `Experimental` |" in site_copy
+    assert "pipx install cortex-loop" in site_copy
+    assert "uv tool install cortex-loop" in site_copy
+    assert "cortex init" in site_copy
+    assert "cortex runtime install --profile claude" in site_copy
+    assert "cortex check" in site_copy
+    assert "ADAPTER_VALIDATION.md" in site_copy
+    assert "docs/archive/" not in site_copy
+
+
 def test_first_contact_install_docs_stay_truthful_before_public_flip() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     start_here = (ROOT / "START_HERE.md").read_text(encoding="utf-8")
@@ -457,6 +491,8 @@ def test_release_truth_and_publish_policy_are_explicit() -> None:
     assert "Do not use or document long-lived PyPI API tokens as the primary path." in workflow
     assert "latest alpha tag" not in security
     assert "latest published package line" in security
+
+
 def test_public_repo_cutover_is_archived_not_active_authority() -> None:
     docs_index = (ROOT / "docs" / "README.md").read_text(encoding="utf-8")
     active_surfaces = (ROOT / "docs" / "ACTIVE_SURFACES.md").read_text(encoding="utf-8")

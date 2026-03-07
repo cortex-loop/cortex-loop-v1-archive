@@ -57,6 +57,8 @@ cortex check
 
 Install, update, uninstall, and live proof details live in
 [docs/INSTALL.md](docs/INSTALL.md).
+Guided evaluator onboarding lives in
+[docs/ALPHA_TESTER_ONBOARDING.md](docs/ALPHA_TESTER_ONBOARDING.md).
 
 For a first evaluation, keep `claude`. Use `gemini` when you want the shipped
 watchlist surface. Use `openai` only when you are explicitly evaluating the
