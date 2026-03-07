@@ -106,7 +106,7 @@ Behavior:
 - `final_text` があれば canonical `last_assistant_message` に写す
 - adapter の責務は payload normalization までに留め、enforcement decision は kernel hook 側に残す
 - `cortex runtime install --profile openai` が生成する `.codex/cortex_openai_bridge.json` と組み合わせて動く
-- bridge run output には `enforcement_pass` と並んで、kernel stop verdict summary field（`feedback_mode`, `recommend_revert`, stuck metadata）が残る
+- bridge run output には `enforcement_pass` と並んで、kernel stop verdict summary field（`feedback_mode`, `recommend_revert`, strategy-alignment metadata, stuck metadata）が残る
 
 Current experimental status:
 

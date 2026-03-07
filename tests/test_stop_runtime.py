@@ -104,6 +104,13 @@ def _sample_stop_outcome() -> StopPathOutcome:
         },
         loop_detected=True,
         loop_similarity=0.91,
+        strategy_alignment="aligned",
+        objective_gap_unchanged_attempts=0,
+        objective_gap_signature={
+            "requirements": ["REQ-1:fail"],
+            "truth_claims": ["modified_files:unverified"],
+        },
+        strategy_reason="Truthful stuck outcome ended retry escalation for this unresolved gap.",
     )
 
 
@@ -121,6 +128,8 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert metadata["requirements_gate_gap"] is True
     assert metadata["stuck_declared"] is True
     assert metadata["feedback_mode"] == "stuck"
+    assert metadata["strategy_alignment"] == "aligned"
+    assert metadata["objective_gap_unchanged_attempts"] == 0
     assert metadata["stop_fields_source"] == "payload.stop_fields"
     assert metadata["executive_last_stop_signature"] == "sig-1"
     assert metadata["executive_memory_recorded"] is True
@@ -141,5 +150,7 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     assert response["feedback_mode"] == "stuck"
     assert response["loop_detected"] is True
     assert response["loop_similarity"] == 0.91
+    assert response["strategy_alignment"] == "aligned"
+    assert response["objective_gap_unchanged_attempts"] == 0
     assert response["recommend_revert"] is False
     assert response["proceed"] is False

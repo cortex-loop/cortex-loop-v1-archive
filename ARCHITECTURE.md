@@ -26,8 +26,8 @@ flowchart LR
 
 - `cortex/core.py` keeps the public kernel entrypoint, event dispatch, and session lifecycle orchestration.
 - `cortex/stop_contract.py` parses and normalizes completion-time claims into a canonical stop contract.
-- `cortex/stop_runtime.py` assembles stop-time evidence, diagnostics, persistence metadata, and response payloads.
-- `cortex/stop_signals.py` owns loop-signal normalization and stop-attempt similarity calculations.
+- `cortex/stop_runtime.py` assembles stop-time evidence, diagnostics, persistence metadata, and response payloads, including deterministic escalation when the unresolved objective gap stays unchanged across failed stops.
+- `cortex/stop_signals.py` owns loop-signal normalization, unresolved-objective-gap signatures, and strategic-escalation helper logic.
 - `cortex/stop_policy.py` stays pure and decides verdicts only from already-assembled signals.
 
 ## Public Interfaces

@@ -295,6 +295,9 @@ def test_run_mode_preserves_stuck_stop_semantics(
                     "proceed": False,
                     "recommend_revert": False,
                     "feedback_mode": "stuck",
+                    "strategy_alignment": "aligned",
+                    "objective_gap_unchanged_attempts": 0,
+                    "strategy_reason": "Truthful stuck outcome ended retry escalation for this unresolved gap.",
                     "stuck_declared": True,
                     "stuck_declaration": {
                         "check": "truth_claims",
@@ -343,6 +346,8 @@ def test_run_mode_preserves_stuck_stop_semantics(
     assert out["proceed"] is False
     assert out["recommend_revert"] is False
     assert out["feedback_mode"] == "stuck"
+    assert out["strategy_alignment"] == "aligned"
+    assert out["objective_gap_unchanged_attempts"] == 0
     assert out["stuck_declared"] is True
     assert out["stuck_declaration"]["check"] == "truth_claims"
     assert out["warnings"] == ["Truth claims reported gaps: src/claimed.py was not observed."]
@@ -418,11 +423,14 @@ def test_run_mode_preserves_reconsider_approach_feedback(
                     "proceed": False,
                     "recommend_revert": True,
                     "feedback_mode": "reconsider_approach",
+                    "strategy_alignment": "misaligned",
+                    "objective_gap_unchanged_attempts": 3,
+                    "strategy_reason": "Unresolved objective gap is unchanged across 3+ failed stops; reassess the goal, mechanism, and whether the current path is actually solving the task.",
                     "requirement_audit_gap": True,
                     "truth_claims_gap": False,
                     "requirements_gate_gap": True,
                     "warnings": [
-                        "Stop attempt is highly similar to the previous failed Stop; reconsider the approach instead of refining the same attempt."
+                        "Unresolved objective gap is unchanged across 3+ failed stops; reassess the goal, mechanism, and whether the current path is actually solving the task."
                     ],
                 }
             return {"proceed": True}
@@ -464,11 +472,13 @@ def test_run_mode_preserves_reconsider_approach_feedback(
     assert out["proceed"] is False
     assert out["recommend_revert"] is True
     assert out["feedback_mode"] == "reconsider_approach"
+    assert out["strategy_alignment"] == "misaligned"
+    assert out["objective_gap_unchanged_attempts"] == 3
     assert out["requirement_audit_gap"] is True
     assert out["truth_claims_gap"] is False
     assert out["requirements_gate_gap"] is True
     assert out["warnings"] == [
-        "Stop attempt is highly similar to the previous failed Stop; reconsider the approach instead of refining the same attempt."
+        "Unresolved objective gap is unchanged across 3+ failed stops; reassess the goal, mechanism, and whether the current path is actually solving the task."
     ]
 
 
