@@ -1,0 +1,85 @@
+name: Hardening report
+description: Report a reproducible launch-surface problem in install, trust, onboarding, or public teaching
+labels: [hardening]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template for reproducible `0.1` hardening reports. Do not use it for private security issues.
+  - type: input
+    id: summary
+    attributes:
+      label: Summary
+      description: One-line description of the hardening gap
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Launch surface
+      description: Which public surface is failing or unclear?
+      options:
+        - Install or update path
+        - First-run onboarding
+        - Runtime status or caveat wording
+        - Trust boundary
+        - Packs or extensions
+        - Launch-site copy
+        - Other launch surface
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction steps
+      description: Exact commands, files, and sequence used
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected truthful behavior
+      description: What should a new evaluator or skeptical engineer learn or see?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior or point of confusion
+      description: What broke, contradicted another surface, or required hidden knowledge?
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: Include Cortex version, Python version, OS, runtime profile, trust profile, and execution mode when relevant
+      placeholder: |
+        cortex==...
+        python==...
+        os==...
+        runtime==...
+        trust_profile==...
+        execution_mode==...
+    validations:
+      required: true
+  - type: textarea
+    id: proof
+    attributes:
+      label: Validation output
+      description: Include `cortex --version`, `cortex-loop --version`, `cortex check`, and any other relevant output
+    validations:
+      required: true
+  - type: dropdown
+    id: first_check_blocker
+    attributes:
+      label: Does this block a truthful first `cortex check`?
+      options:
+        - "Yes"
+        - "No"
+    validations:
+      required: true

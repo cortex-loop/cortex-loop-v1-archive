@@ -82,6 +82,12 @@ After the first truthful `cortex check`, the next useful branch is:
 2. optionally add one relevant pack under `[packs].paths`
 3. rerun `cortex check`
 
+## If This Path Breaks
+
+If the promoted install path, first-run path, runtime truth, trust boundary, or
+pack onboarding path breaks in a reproducible way, use the public hardening
+lane in [HARDENING_INTAKE.md](HARDENING_INTAKE.md).
+
 ## Authority Links
 
 - package/install truth: [INSTALL.md](INSTALL.md)
@@ -90,3 +96,4 @@ After the first truthful `cortex check`, the next useful branch is:
 - trust boundary: [TRUST_BOUNDARY.md](TRUST_BOUNDARY.md)
 - runtime truth: [ADAPTERS.md](ADAPTERS.md)
 - pack policy and author path: [PACK_POLICY.md](PACK_POLICY.md)
+- public `0.1` hardening intake: [HARDENING_INTAKE.md](HARDENING_INTAKE.md)

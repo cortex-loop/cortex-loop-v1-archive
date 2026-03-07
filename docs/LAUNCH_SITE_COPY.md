@@ -1,12 +1,43 @@
 # Launch Site Copy
 
-This file is the repo-controlled authority for external launch-site runtime,
-quickstart, trust, and extension copy.
+This file is the repo-controlled authority for external launch-site product,
+runtime, install, extension, trust, and hardening-intake copy.
 
 The site must not say more than this file and the linked proof surfaces can
 support.
 
-## Runtime Status
+## What Cortex Is
+
+Site-facing truth:
+
+- Cortex is a runtime-agnostic enforcement layer for AI coding agents.
+- The stop path is the product.
+- Cortex does not trust summaries at the completion boundary; it turns "done"
+  into a claim the system can prove or deny.
+
+Proof path:
+
+- [../README.md](../README.md)
+- [../MISSION.md](../MISSION.md)
+- [../SOUL.md](../SOUL.md)
+
+## How It Works
+
+Site-facing truth:
+
+1. the runtime signals that the agent believes the task is done
+2. Cortex normalizes that stop claim through the runtime adapter boundary
+3. the kernel checks challenge coverage, invariant results, and the stop-policy
+   evidence boundary
+4. the session closes only when the evidence supports the claim
+
+Proof path:
+
+- [../ARCHITECTURE.md](../ARCHITECTURE.md)
+- [AGENT_EVENT_SCHEMA.md](AGENT_EVENT_SCHEMA.md)
+- [../README.md](../README.md)
+
+## Runtime Support Today
 
 | Runtime | Status | Site-facing truth |
 | --- | --- | --- |
@@ -26,20 +57,25 @@ Runtime proof path:
 - [ADAPTER_VALIDATION.md](ADAPTER_VALIDATION.md)
 - committed provenance under `tests/fixtures/adapter_validation/`
 
-## Quickstart
+## Installation
 
 Default public install:
 
 ```bash
 pipx install cortex-loop
-cortex init
-cortex runtime install --profile claude
 ```
 
 Supported advanced alternative:
 
 ```bash
 uv tool install cortex-loop
+```
+
+### First Check Path
+
+```bash
+cortex init
+cortex runtime install --profile claude
 ```
 
 Before `cortex check`, choose the baseline that matches the machine:
@@ -59,37 +95,18 @@ Then run:
 cortex check
 ```
 
-Quickstart proof path:
+After the first truthful check, the next simple branch is:
+
+1. choose another runtime if you are evaluating runtime asymmetry
+2. optionally add one relevant pack
+3. rerun `cortex check`
+
+Install proof path:
 
 - [INSTALL.md](INSTALL.md)
 - [../START_HERE.md](../START_HERE.md)
+- [ALPHA_TESTER_ONBOARDING.md](ALPHA_TESTER_ONBOARDING.md)
 - [SECURE_DEFAULTS.md](SECURE_DEFAULTS.md)
-
-## Trust Boundary
-
-Site-facing truth:
-
-- Cortex executes local hook entrypoints, local invariant suites, and optional
-  local containerized invariant runs.
-- Cortex stores local enforcement artifacts under `.cortex/` plus the runtime
-  wiring files written by `cortex runtime install`.
-- Cortex does not upload `.cortex` state or hook/session artifacts by itself.
-- Host invariant execution is acceptable only for trusted repositories.
-- Untrusted repositories should stay on the container baseline.
-
-Important boundary:
-
-- the runtime you install may contact its own vendor
-- the container engine may pull images
-- package managers may contact package indexes
-
-Those are not a separate Cortex telemetry path.
-
-Trust proof path:
-
-- [TRUST_BOUNDARY.md](TRUST_BOUNDARY.md)
-- [SECURE_DEFAULTS.md](SECURE_DEFAULTS.md)
-- [../SECURITY.md](../SECURITY.md)
 
 ## Packs And Extensions
 
@@ -107,3 +124,38 @@ Extension proof path:
 
 - [../packs/README.md](../packs/README.md)
 - [PACK_POLICY.md](PACK_POLICY.md)
+
+## Why Trust It
+
+Site-facing truth:
+
+- Cortex states what it executes, what it stores, what stays local, and what it
+  never uploads by itself.
+- Host invariant execution is acceptable only for trusted repositories.
+- Untrusted repositories should stay on the container baseline.
+- Official packs are reviewed by a maintainer; local/private packs are a user
+  trust decision.
+- Public `0.1` hardening reports use a dedicated reproducible intake path.
+
+### Trust Boundary
+
+- Cortex executes local hook entrypoints, local invariant suites, and optional
+  local containerized invariant runs.
+- Cortex stores local enforcement artifacts under `.cortex/` plus the runtime
+  wiring files written by `cortex runtime install`.
+- Cortex does not upload `.cortex` state or hook/session artifacts by itself.
+
+Important boundary:
+
+- the runtime you install may contact its own vendor
+- the container engine may pull images
+- package managers may contact package indexes
+
+Those are not a separate Cortex telemetry path.
+
+Trust proof path:
+
+- [TRUST_BOUNDARY.md](TRUST_BOUNDARY.md)
+- [SECURE_DEFAULTS.md](SECURE_DEFAULTS.md)
+- [../SECURITY.md](../SECURITY.md)
+- [HARDENING_INTAKE.md](HARDENING_INTAKE.md)

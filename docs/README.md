@@ -9,7 +9,8 @@ Active authority lives in the current product, launch, install, runtime, and mai
 | [../README.md](../README.md) | Users-first product landing page and runtime status. |
 | [../START_HERE.md](../START_HERE.md) | Minimal public package install and setup path. |
 | [ALPHA_TESTER_ONBOARDING.md](ALPHA_TESTER_ONBOARDING.md) | Guided evaluator path from install to a truthful first `cortex check`. |
-| [LAUNCH_SITE_COPY.md](LAUNCH_SITE_COPY.md) | Repo-controlled authority for launch-site runtime and quickstart copy. |
+| [LAUNCH_SITE_COPY.md](LAUNCH_SITE_COPY.md) | Repo-controlled authority for launch-site product, runtime, install, extension, trust, and hardening-intake copy. |
+| [HARDENING_INTAKE.md](HARDENING_INTAKE.md) | Public `0.1` hardening intake process for reproducible launch-surface reports. |
 | [INSTALL.md](INSTALL.md) | Install authority, live package truth, and verified `pipx`/`uv tool` posture. |
 | [TRUST_BOUNDARY.md](TRUST_BOUNDARY.md) | Launch-facing trust posture for execution, locality, storage, and non-upload boundaries. |
 | [PACK_POLICY.md](PACK_POLICY.md) | Active `0.1` pack policy, official-review meaning, and pack-author checklist. |

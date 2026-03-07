@@ -26,6 +26,7 @@ ACTIVE_DOCS = [
     ROOT / "docs" / "INSTALL.md",
     ROOT / "docs" / "ALPHA_TESTER_ONBOARDING.md",
     ROOT / "docs" / "LAUNCH_SITE_COPY.md",
+    ROOT / "docs" / "HARDENING_INTAKE.md",
     ROOT / "docs" / "TRUST_BOUNDARY.md",
     ROOT / "docs" / "PACK_POLICY.md",
     ROOT / "docs" / "ADAPTERS.md",
@@ -425,8 +426,10 @@ def test_onboarding_and_launch_site_copy_track_live_install_truth() -> None:
 
     assert "[ALPHA_TESTER_ONBOARDING.md](ALPHA_TESTER_ONBOARDING.md)" in docs_index
     assert "[LAUNCH_SITE_COPY.md](LAUNCH_SITE_COPY.md)" in docs_index
+    assert "[HARDENING_INTAKE.md](HARDENING_INTAKE.md)" in docs_index
     assert "Alpha-tester onboarding authority lives in `docs/ALPHA_TESTER_ONBOARDING.md`." in active_surfaces
-    assert "Launch-site runtime/install authority lives in `docs/LAUNCH_SITE_COPY.md`." in active_surfaces
+    assert "Launch-site public-teaching authority lives in `docs/LAUNCH_SITE_COPY.md`." in active_surfaces
+    assert "Public hardening intake authority lives in `docs/HARDENING_INTAKE.md`." in active_surfaces
 
     assert "pipx install cortex-loop" in onboarding
     assert "uv tool install cortex-loop" in onboarding
@@ -435,8 +438,13 @@ def test_onboarding_and_launch_site_copy_track_live_install_truth() -> None:
     assert "cortex check" in onboarding
     assert "pipx inject cortex-loop pytest" in onboarding
     assert "uv tool install --with pytest cortex-loop" in onboarding
+    assert "HARDENING_INTAKE.md" in onboarding
     assert "docs/archive/" not in onboarding
 
+    assert "## What Cortex Is" in site_copy
+    assert "## How It Works" in site_copy
+    assert "## Runtime Support Today" in site_copy
+    assert "## Installation" in site_copy
     assert "| Claude Code | `Shipped` |" in site_copy
     assert "| Gemini CLI | `Shipped with watchlist` |" in site_copy
     assert "| OpenAI Codex App Server | `Experimental` |" in site_copy
@@ -445,7 +453,10 @@ def test_onboarding_and_launch_site_copy_track_live_install_truth() -> None:
     assert "cortex init" in site_copy
     assert "cortex runtime install --profile claude" in site_copy
     assert "cortex check" in site_copy
+    assert "## Packs And Extensions" in site_copy
+    assert "## Why Trust It" in site_copy
     assert "ADAPTER_VALIDATION.md" in site_copy
+    assert "HARDENING_INTAKE.md" in site_copy
     assert "docs/archive/" not in site_copy
 
 
@@ -486,10 +497,38 @@ def test_trust_boundary_and_pack_policy_are_active_authority() -> None:
     assert "session-events" in pack_policy
 
     assert "[../docs/PACK_POLICY.md](../docs/PACK_POLICY.md)" in packs_readme
-    assert "## Trust Boundary" in site_copy
+    assert "### Trust Boundary" in site_copy
     assert "## Packs And Extensions" in site_copy
     assert "TRUST_BOUNDARY.md" in site_copy
     assert "PACK_POLICY.md" in site_copy
+
+
+def test_public_hardening_intake_process_is_live() -> None:
+    docs_index = (ROOT / "docs" / "README.md").read_text(encoding="utf-8")
+    active_surfaces = (ROOT / "docs" / "ACTIVE_SURFACES.md").read_text(encoding="utf-8")
+    support = (ROOT / "SUPPORT.md").read_text(encoding="utf-8")
+    intake = (ROOT / "docs" / "HARDENING_INTAKE.md").read_text(encoding="utf-8")
+    template = (ROOT / ".github" / "ISSUE_TEMPLATE" / "hardening_report.yml").read_text(encoding="utf-8")
+    site_copy = (ROOT / "docs" / "LAUNCH_SITE_COPY.md").read_text(encoding="utf-8")
+
+    assert "[HARDENING_INTAKE.md](HARDENING_INTAKE.md)" in docs_index
+    assert "Public hardening intake authority lives in `docs/HARDENING_INTAKE.md`." in active_surfaces
+    assert "Launch hardening and first-run truth issues" in support
+    assert "`cortex --version`" in support
+    assert "`cortex-loop --version`" in support
+    assert "runtime profile" in support
+    assert "trust profile and execution mode when relevant" in support
+    assert "Use This Intake For" in intake
+    assert "Do Not Use This Intake For" in intake
+    assert "Required Report Shape" in intake
+    assert "Maintainer Handling" in intake
+    assert "[../SECURITY.md](../SECURITY.md)" in intake
+    assert "Use the GitHub issue chooser and select the `Hardening report` template." in intake
+    assert "name: Hardening report" in template
+    assert "description: Report a reproducible launch-surface problem" in template
+    assert "launch surface" in template.lower()
+    assert "Does this block a truthful first `cortex check`?" in template
+    assert "HARDENING_INTAKE.md" in site_copy
 
 
 def test_first_contact_install_docs_stay_truthful_before_public_flip() -> None:
