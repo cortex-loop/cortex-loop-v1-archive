@@ -106,6 +106,10 @@ def _capture(cmd: list[str], *, cwd: Path | None = None) -> str:
 
 
 def _current_branch() -> str:
+    # Test harnesses pin a temporary repo root via ROOT_ENV_VAR; in that mode the
+    # checked-out branch of the temp repo is authoritative, not the outer CI env.
+    if os.environ.get(ROOT_ENV_VAR):
+        return _capture(["git", "branch", "--show-current"]).strip()
     for env_var in ("GITHUB_HEAD_REF", "GITHUB_REF_NAME"):
         value = str(os.environ.get(env_var) or "").strip()
         if value:
