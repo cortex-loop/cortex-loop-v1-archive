@@ -24,7 +24,7 @@ def compute_stop_outcome(
     requirements_gate_gap: bool,
     requirement_audit_missing: bool,
     structured_stop_violation: bool,
-    loop_detected: bool = False,
+    reconsider_required: bool = False,
     stuck_declared: bool = False,
 ) -> StopVerdict:
     strict_mode = mode == "strict"
@@ -72,7 +72,7 @@ def compute_stop_outcome(
         session_status=base_status,
         recommend_revert=recommend_revert,
         proceed=not recommend_revert,
-        feedback_mode="reconsider_approach" if base_status != "completed" and loop_detected else "normal",
+        feedback_mode="reconsider_approach" if base_status != "completed" and reconsider_required else "normal",
     )
 
 

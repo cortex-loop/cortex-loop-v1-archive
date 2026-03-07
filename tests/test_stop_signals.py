@@ -6,7 +6,7 @@ from cortex.requirements import RequirementAuditEvaluation
 from cortex.stop_signals import (
     build_objective_gap_signature,
     build_stop_attempt_signature,
-    classify_strategy_alignment,
+    classify_objective_gap_state,
     objective_gap_materially_changed,
     stop_attempt_similarity,
 )
@@ -53,7 +53,7 @@ def test_build_stop_attempt_signature_normalizes_commands_and_files() -> None:
     }
 
 
-def test_build_objective_gap_signature_ignores_local_activity_and_prose() -> None:
+def test_build_objective_gap_signature_uses_canonical_shape_and_ignores_prose() -> None:
     challenge_report = ChallengeReport(
         active_categories=["boundary_values"],
         custom_paths=[],
@@ -78,6 +78,7 @@ def test_build_objective_gap_signature_ignores_local_activity_and_prose() -> Non
         details={
             "ok": False,
             "missing_required_ids": [],
+            "gap_entries": ["TEST:evidence_unverified"],
             "errors": ["requirement 'TEST' evidence is unverified: command not observed: pytest -q"],
         },
         gap=True,
@@ -101,8 +102,9 @@ def test_build_objective_gap_signature_ignores_local_activity_and_prose() -> Non
         required_requirement_ids=["TEST"],
         truth_claims_report={
             "ok": False,
+            "gap_entries": ["modified_files:src/app.py:unverified", "tests_ran:pytest:unverified"],
             "modified_files_unverified": ["src/app.py"],
-            "tests_ran_unverified": [],
+            "tests_ran_unverified": ["pytest -q"],
             "errors": ["truth_claims.modified_files not observed in repository changes: src/app.py"],
         },
         truth_claims_gap=True,
@@ -124,6 +126,7 @@ def test_build_objective_gap_signature_ignores_local_activity_and_prose() -> Non
             details={
                 "ok": False,
                 "missing_required_ids": [],
+                "gap_entries": ["TEST:evidence_unverified"],
                 "errors": ["requirement 'TEST' evidence is unverified: command not observed: python -m pytest -q"],
             },
             gap=True,
@@ -134,9 +137,10 @@ def test_build_objective_gap_signature_ignores_local_activity_and_prose() -> Non
         required_requirement_ids=["TEST"],
         truth_claims_report={
             "ok": False,
-            "modified_files_unverified": ["src/other.py"],
-            "tests_ran_unverified": [],
-            "errors": ["truth_claims.modified_files not observed in repository changes: src/other.py"],
+            "gap_entries": ["modified_files:src/app.py:unverified", "tests_ran:pytest:unverified"],
+            "modified_files_unverified": ["src/app.py"],
+            "tests_ran_unverified": ["python -m pytest -q"],
+            "errors": ["truth_claims.modified_files not observed in repository changes: src/app.py"],
         },
         truth_claims_gap=True,
         invariant_report=InvariantReport(configured_paths=[], results=[], diagnostics=[], ok=True),
@@ -144,9 +148,14 @@ def test_build_objective_gap_signature_ignores_local_activity_and_prose() -> Non
 
     assert first == second
     assert first == {
+        "contract": [],
         "challenges": ["boundary_values:uncovered"],
-        "requirements": ["TEST:unverified"],
-        "truth_claims": ["modified_files:unverified"],
+        "requirements": ["TEST:evidence_unverified"],
+        "truth_claims": [
+            "modified_files:src/app.py:unverified",
+            "tests_ran:pytest:unverified",
+        ],
+        "invariants": [],
     }
 
 
@@ -157,24 +166,24 @@ def test_objective_gap_materially_changes_when_failure_class_changes() -> None:
     assert objective_gap_materially_changed(previous, current) is True
 
 
-def test_classify_strategy_alignment_uses_unchanged_gap_escalation_thresholds() -> None:
+def test_classify_objective_gap_state_uses_unchanged_gap_escalation_thresholds() -> None:
     signature = {"requirements": ["TEST:fail"]}
 
-    first = classify_strategy_alignment(
+    first = classify_objective_gap_state(
         previous_signature=None,
         previous_attempts=0,
         current_signature=signature,
         session_status="failed_requirements",
         stuck_declared=False,
     )
-    second = classify_strategy_alignment(
+    second = classify_objective_gap_state(
         previous_signature=signature,
         previous_attempts=1,
         current_signature=signature,
         session_status="failed_requirements",
         stuck_declared=False,
     )
-    third = classify_strategy_alignment(
+    third = classify_objective_gap_state(
         previous_signature=signature,
         previous_attempts=2,
         current_signature=signature,
@@ -183,9 +192,9 @@ def test_classify_strategy_alignment_uses_unchanged_gap_escalation_thresholds() 
     )
 
     assert first == (
-        "aligned",
+        "moved",
         1,
-        "Unresolved objective gap identified; first failed stop for this gap.",
+        "Unresolved objective gap identified; this failed stop is the first observation of this gap or a materially changed version of it.",
     )
     assert second == (
         "stagnant",
@@ -256,3 +265,36 @@ def test_build_objective_gap_signature_tracks_invariant_failure_replacement_as_m
     )
 
     assert objective_gap_materially_changed(first, second) is True
+
+
+def test_build_objective_gap_signature_always_includes_all_top_level_keys() -> None:
+    signature = build_objective_gap_signature(
+        stop_source="payload.stop_fields",
+        stop_fields_fallback_used=False,
+        structured_stop_violation=False,
+        strict_message_fallback_violation=False,
+        challenge_report=None,
+        challenge_diagnostics=[],
+        missing_challenge_coverage=False,
+        requirement_audit_payload=None,
+        requirement_audit=RequirementAuditEvaluation(
+            report=None,
+            details=None,
+            gap=False,
+            missing=False,
+            diagnostics=[],
+            warnings=[],
+        ),
+        required_requirement_ids=[],
+        truth_claims_report=None,
+        truth_claims_gap=False,
+        invariant_report=None,
+    )
+
+    assert signature == {
+        "contract": [],
+        "challenges": [],
+        "requirements": [],
+        "truth_claims": [],
+        "invariants": [],
+    }
