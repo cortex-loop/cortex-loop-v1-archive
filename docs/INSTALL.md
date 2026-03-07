@@ -2,65 +2,21 @@
 
 This file is the active install authority for Cortex.
 
-It owns the current package-publication truth, the staged public install
-posture, update and uninstall commands, and the proof gate for flipping the
-first-contact docs.
+It owns the live package-publication truth, the promoted public install
+posture, update and uninstall commands, and the install proof record.
 
 ## Current Package Availability
 
-As of 2026-03-07, `cortex-loop` is not yet published on PyPI.
+As of 2026-03-07, `cortex-loop 0.1.0a1` is published on PyPI.
 
 Current checks:
 
-- `python3 -m pip index versions cortex-loop` returns no matching distribution
-- `https://pypi.org/simple/cortex-loop/` returns `404`
+- `python3 -m pip index versions --pre cortex-loop` returns `0.1.0a1`
+- `https://pypi.org/project/cortex-loop/0.1.0a1/` resolves to the live project page
 
-That means the public default does not flip yet. `README.md` and
-`START_HERE.md` should stay on truthful repo or source paths until live package
-publication is proven.
+`README.md` and `START_HERE.md` now promote the public install path.
 
-The public flip also stays blocked until the release surface is finalized:
-
-- the GitHub repo home is final
-- the release workflow uses GitHub OIDC Trusted Publishing
-- the publish lane is configured from that final repo identity
-
-The exact no-history org cutover sequence for that repo-home finalization lives
-in [PUBLIC_REPO_CUTOVER.md](PUBLIC_REPO_CUTOVER.md).
-
-## Current Truthful Repo Evaluation Path
-
-From a repo checkout:
-
-```bash
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install . pytest
-cortex init
-cortex runtime install --profile claude
-```
-
-Before `cortex check`, choose the baseline that matches the repository:
-
-- Trusted local repo: set `project.trust_profile = "trusted"` and
-  `invariants.execution_mode = "host"` in `cortex.toml`.
-- Untrusted or container baseline: keep the defaults and ensure `docker` is on
-  `PATH`.
-
-Then run:
-
-```bash
-cortex check
-```
-
-References:
-
-- [../START_HERE.md](../START_HERE.md)
-- [SECURE_DEFAULTS.md](SECURE_DEFAULTS.md)
-
-## Public Install Posture After Publication Proof
-
-Cortex flips to this public posture only after live PyPI publication is proven.
+## Public Install Posture
 
 Default path:
 
@@ -88,6 +44,27 @@ For a trusted-host `cortex check` without Docker on the promoted tool surfaces:
 - `pipx inject cortex-loop pytest`
 - `uv tool install --with pytest cortex-loop`
 
+Before `cortex check`, choose the baseline that matches the repository:
+
+- Trusted local repo: set `project.trust_profile = "trusted"` and
+  `invariants.execution_mode = "host"` in `cortex.toml`.
+- Untrusted or container baseline: keep the defaults and ensure `docker` is on
+  `PATH`.
+
+Then run:
+
+```bash
+cortex check
+```
+
+Source-checkout maintainer path:
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install . pytest
+```
+
 ## PATH Troubleshooting
 
 - If `pipx` installs but the shell cannot find `cortex`, run
@@ -102,16 +79,27 @@ For a trusted-host `cortex check` without Docker on the promoted tool surfaces:
   directories, validates `cortex --version`, `cortex-loop --version`,
   `cortex init`, `cortex runtime install --profile claude`, trusted-host
   `cortex check`, and uninstall cleanup.
-- Live-index proof: pending. The public default does not flip until
-  `pipx install cortex-loop` and `uv tool install cortex-loop` both succeed
-  against the live index and are recorded here with version and date.
+- Live-index proof: complete on 2026-03-07 for `cortex-loop 0.1.0a1`.
+  Verified commands:
+  - `pipx install cortex-loop`
+  - `pipx inject cortex-loop pytest`
+  - `cortex --version`
+  - `cortex-loop --version`
+  - `cortex init`
+  - `cortex runtime install --profile claude`
+  - trusted-host `cortex check`
+  - `pipx upgrade cortex-loop`
+  - `pipx uninstall cortex-loop`
+  - `uv tool install cortex-loop`
+  - `uv tool install --with pytest cortex-loop`
+  - `uv tool upgrade cortex-loop`
+  - `uv tool uninstall cortex-loop`
 
-## Publication Gate Requirements
+## Release Controls In Force
 
-Before the public install path flips, all of the following must be true:
+The current release surface is:
 
-- GitHub repo home is final. If Cortex is moving into an organization, complete
-  the transfer before configuring PyPI publication.
+- GitHub repo home finalized at `cortex-loop/cortex-loop`
 - GitHub release controls are hardened:
   - protected `main`
   - CI required before merge
@@ -125,13 +113,3 @@ Before the public install path flips, all of the following must be true:
   - read-only defaults for CI/build jobs
   - `id-token: write` only on the publish job
 - No long-lived PyPI API token path is documented or used.
-
-## Tier 2 Gate
-
-When PyPI publication exists, record:
-
-- verified package version
-- verification date
-- exact live commands run
-
-Until then, this file is the staging authority, not a release claim.

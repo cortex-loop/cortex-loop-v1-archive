@@ -1,15 +1,15 @@
 # Docs Index
 
-Active authority lives in the current product, launch, and maintainer docs listed here. Each active file should have one clear job. Launch doctrine lives in [LAUNCH_PLAN.md](LAUNCH_PLAN.md); install/publication truth lives in [INSTALL.md](INSTALL.md); runtime truth lives in [ADAPTERS.md](ADAPTERS.md) and [ADAPTER_VALIDATION.md](ADAPTER_VALIDATION.md). Archive docs are historical context and non-authoritative unless a document explicitly says otherwise.
+Active authority lives in the current product, launch, install, runtime, and maintainer docs listed here. Each active file should have one clear job. Launch doctrine lives in [LAUNCH_PLAN.md](LAUNCH_PLAN.md); install truth and live proof live in [INSTALL.md](INSTALL.md); runtime truth lives in [ADAPTERS.md](ADAPTERS.md) and [ADAPTER_VALIDATION.md](ADAPTER_VALIDATION.md). Archive docs are historical context and non-authoritative unless a document explicitly says otherwise.
 
 ## Active Product Docs
 
 | Path | Purpose |
 | --- | --- |
 | [../README.md](../README.md) | Users-first product landing page and runtime status. |
-| [../START_HERE.md](../START_HERE.md) | Minimal repo/source install and setup path while the public package is not yet live. |
-| [INSTALL.md](INSTALL.md) | Install authority, current publication gate, and staged `pipx`/`uv tool` posture. |
-| [PUBLIC_REPO_CUTOVER.md](PUBLIC_REPO_CUTOVER.md) | Exact no-history org cutover sequence before public repo launch and PyPI publication. |
+| [../START_HERE.md](../START_HERE.md) | Minimal public package install and setup path. |
+| [INSTALL.md](INSTALL.md) | Install authority, live package truth, and verified `pipx`/`uv tool` posture. |
+| [PUBLIC_REPO_CUTOVER.md](PUBLIC_REPO_CUTOVER.md) | Historical no-history public-repo cutover record. |
 | [../ARCHITECTURE.md](../ARCHITECTURE.md) | Active architecture overview and boundary map. |
 | [../MISSION.md](../MISSION.md) | Product mission and engineering doctrine. |
 | [../SOUL.md](../SOUL.md) | Why the stop path exists and why it is the product. |

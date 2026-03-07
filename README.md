@@ -25,21 +25,26 @@ Detailed runtime release evidence lives in [docs/ADAPTER_VALIDATION.md](docs/ADA
 
 ## Quickstart
 
-As of 2026-03-07, `cortex-loop` is not yet published on PyPI. Until live
-package publication is proven, the truthful first-run path is from a repo
-checkout:
+Default public install:
 
 ```bash
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install . pytest
+pipx install cortex-loop
 cortex init
 cortex runtime install --profile claude
 ```
 
-Before `cortex check`, choose the baseline that matches the repository:
+Supported advanced alternative:
 
-- trusted local repo: switch `cortex.toml` to the trusted-host baseline in
+```bash
+uv tool install cortex-loop
+```
+
+Before `cortex check`, choose the baseline that matches the repository or the
+machine you are using:
+
+- trusted local repo without Docker: add `pytest` to the promoted tool surface
+  (`pipx inject cortex-loop pytest` or `uv tool install --with pytest
+  cortex-loop`) and switch `cortex.toml` to the trusted-host baseline in
   [docs/SECURE_DEFAULTS.md](docs/SECURE_DEFAULTS.md)
 - untrusted or container baseline: keep the defaults and ensure Docker is on
   `PATH`
@@ -50,8 +55,8 @@ Then run:
 cortex check
 ```
 
-The staged public install posture, update and uninstall commands, and the PyPI
-publication gate live in [docs/INSTALL.md](docs/INSTALL.md).
+Install, update, uninstall, and live proof details live in
+[docs/INSTALL.md](docs/INSTALL.md).
 
 For a first evaluation, keep `claude`. Use `gemini` when you want the shipped
 watchlist surface. Use `openai` only when you are explicitly evaluating the

@@ -1,20 +1,24 @@
 # Start Here
 
-This is the shortest truthful path from a repo checkout to a working Cortex
-installation while the public package is not yet live on PyPI.
+This is the shortest truthful path from a live package install to a working
+Cortex setup.
 
-The staged public install posture and publication gate live in
+Install, update, uninstall, and live proof details live in
 [docs/INSTALL.md](docs/INSTALL.md).
 
-## 1) Install from this repo checkout
+## 1) Install Cortex
 
 ```bash
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install . pytest
+pipx install cortex-loop
 ```
 
 Expected: `cortex --version` prints a version string.
+
+Supported advanced alternative:
+
+```bash
+uv tool install cortex-loop
+```
 
 ## 2) Initialize project-local state
 
@@ -69,8 +73,14 @@ Full status and evidence:
 
 ## 4) Choose validation baseline
 
-For a trusted local repository without Docker, switch `cortex.toml` to the
-trusted-host baseline by changing these existing values:
+For a trusted local repository without Docker, first add `pytest` to the tool
+surface:
+
+- `pipx inject cortex-loop pytest`
+- `uv tool install --with pytest cortex-loop`
+
+Then switch `cortex.toml` to the trusted-host baseline by changing these
+existing values:
 
 - `trust_profile = "untrusted"` -> `trust_profile = "trusted"`
 - `execution_mode = "container"` -> `execution_mode = "host"`
@@ -107,4 +117,6 @@ Expected: JSON response with the same `session_id` and a session-start report pa
 - [docs/README.md](docs/README.md)
 - [docs/ADAPTERS.md](docs/ADAPTERS.md)
 
-If you are maintaining Cortex itself rather than installing it into another project, continue with [CONTRIBUTING.md](CONTRIBUTING.md).
+If you are maintaining Cortex itself from a source checkout rather than
+installing the published package into another project, continue with
+[CONTRIBUTING.md](CONTRIBUTING.md).

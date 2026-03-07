@@ -397,13 +397,15 @@ def test_install_authority_teaches_staged_install_truth() -> None:
     install = (ROOT / "docs" / "INSTALL.md").read_text(encoding="utf-8")
 
     assert "[INSTALL.md](INSTALL.md)" in docs_index
-    assert "As of 2026-03-07, `cortex-loop` is not yet published on PyPI." in install
-    assert "`python3 -m pip index versions cortex-loop`" in install
-    assert "`https://pypi.org/simple/cortex-loop/`" in install
+    assert "As of 2026-03-07, `cortex-loop 0.1.0a1` is published on PyPI." in install
+    assert "`python3 -m pip index versions --pre cortex-loop`" in install
+    assert "`https://pypi.org/project/cortex-loop/0.1.0a1/`" in install
     assert "Local-artifact proof: complete." in install
-    assert "Live-index proof: pending." in install
+    assert "Live-index proof: complete on 2026-03-07 for `cortex-loop 0.1.0a1`." in install
     assert "pipx install cortex-loop" in install
     assert "uv tool install cortex-loop" in install
+    assert "pipx inject cortex-loop pytest" in install
+    assert "uv tool install --with pytest cortex-loop" in install
     assert "pipx ensurepath" in install
     assert "uv tool update-shell" in install
     _assert_install_update_uninstall_triplet(install)
@@ -414,16 +416,21 @@ def test_first_contact_install_docs_stay_truthful_before_public_flip() -> None:
     start_here = (ROOT / "START_HERE.md").read_text(encoding="utf-8")
     install = (ROOT / "docs" / "INSTALL.md").read_text(encoding="utf-8")
 
-    for text in (readme, start_here, install):
+    for text in (readme, start_here):
         lowered = text.lower()
         assert "homebrew" not in lowered
         assert "brew install" not in lowered
-        _assert_install_update_uninstall_triplet(text)
+    lowered = install.lower()
+    assert "homebrew" not in lowered
+    assert "brew install" not in lowered
+    _assert_install_update_uninstall_triplet(install)
 
     assert "pip install cortex-loop" not in readme
     assert "pip install cortex-loop" not in start_here
-    assert "not yet published on PyPI" in readme
-    assert "not yet live on PyPI" in start_here
+    assert "pipx install cortex-loop" in readme
+    assert "pipx install cortex-loop" in start_here
+    assert "not yet published on PyPI" not in readme
+    assert "not yet live on PyPI" not in start_here
 
 
 def test_release_truth_and_publish_policy_are_explicit() -> None:
@@ -434,8 +441,9 @@ def test_release_truth_and_publish_policy_are_explicit() -> None:
 
     assert "0.1.0a1` pre-1.0 package line" in changelog
     assert "Historical repository tag `v0.1.0-alpha.1` is archival provenance" in changelog
-    assert "the GitHub repo home is final" in install
-    assert "GitHub OIDC Trusted Publishing" in install
+    assert "GitHub repo home finalized at `cortex-loop/cortex-loop`" in install
+    assert "PyPI publication runs through `.github/workflows/publish.yml`" in install
+    assert "OIDC Trusted Publishing" in install
     assert "If the repository is moving from a personal account into an organization" in workflow
     assert "Public package publication must use GitHub OIDC Trusted Publishing." in workflow
     assert "Do not use or document long-lived PyPI API tokens as the primary path." in workflow

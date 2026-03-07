@@ -21,7 +21,7 @@ earlier tag-only alpha lane; package-version authority lives in
 - Starter config and examples default to structured stop payload enforcement (`require_structured_stop_payload = true`).
 - Host-mode invariant execution now emits explicit trust-boundary warning in setup checks.
 
-## [0.1.0a1] - 2026-02-27
+## [0.1.0a1] - 2026-03-07
 
 ### Added
 - Initial alpha kernel loop with hook lifecycle integration.

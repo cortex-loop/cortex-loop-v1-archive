@@ -178,10 +178,10 @@ than Python-environment guesswork.
 
 Current repo gap:
 
-- [README.md](../README.md) and [START_HERE.md](../START_HERE.md) still need a
-  staged source-install path because `cortex-loop` is not yet live on PyPI
-- the public `pipx` flip remains blocked on final GitHub repo identity and
-  live-index proof
+- [README.md](../README.md) and [START_HERE.md](../START_HERE.md) now teach the
+  live `pipx`-first public install path
+- trusted-host quickstarts still need the explicit `pytest` add-on step on the
+  promoted tool surfaces
 
 Launch posture:
 
@@ -387,8 +387,8 @@ Why second:
 
 Action checklist:
 
-- Keep `README.md` and `START_HERE.md` on truthful repo/source install wording
-  until live PyPI publication exists.
+- Keep `README.md` and `START_HERE.md` on the live `pipx`-first public install
+  wording now that PyPI publication exists.
 - Make `docs/INSTALL.md` the install authority for:
   - current package-availability truth
   - staged `pipx`-first public posture
@@ -402,8 +402,8 @@ Action checklist:
   migration sequence.
 - Require the public publish lane to use GitHub OIDC Trusted Publishing with
   least-privilege workflow permissions rather than a long-lived API token path.
-- Flip the first-contact docs to `pipx` only after live-index proof exists for
-  both `pipx` and `uv tool`.
+- Done on 2026-03-07: first-contact docs flipped after live-index proof
+  existed for both `pipx` and `uv tool`.
 - Keep Homebrew deferred in launch-facing docs unless a separate decision is
   made to own that packaging surface seriously.
 - Make the first-run path linear:
