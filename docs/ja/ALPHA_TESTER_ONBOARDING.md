@@ -4,7 +4,7 @@
 
 この日本語版は、初期評価者向け onboarding packet のミラーです。差分が出た場合は英語版を正本とします。
 
-これは second install authority ではなく、maintainer workflow でもありません。package truth、update / uninstall command、live install proof は [INSTALL.md](INSTALL.md)、いちばん短い bare command path は [../../START_HERE.ja.md](../../START_HERE.ja.md) を使ってください。
+これは second install authority ではなく、maintainer workflow でもありません。package truth、update / uninstall command、live install proof は [INSTALL.md](INSTALL.md)、いちばん短い bare command path は [START_HERE.md](START_HERE.md) を使ってください。
 
 ## この導線で目指す状態
 
@@ -86,7 +86,7 @@ promoted install path、first-run path、runtime truth、trust boundary、pack o
 ## 参照先
 
 - package / install truth: [INSTALL.md](INSTALL.md)
-- 最短の first-run path: [../../START_HERE.ja.md](../../START_HERE.ja.md)
+- 最短の first-run path: [START_HERE.md](START_HERE.md)
 - trusted vs untrusted default: [SECURE_DEFAULTS.md](SECURE_DEFAULTS.md)
 - trust boundary: [TRUST_BOUNDARY.md](TRUST_BOUNDARY.md)
 - runtime truth: [ADAPTERS.md](ADAPTERS.md)

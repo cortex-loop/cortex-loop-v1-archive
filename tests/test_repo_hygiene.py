@@ -14,16 +14,12 @@ ALLOWED_ROOT_MARKDOWN = {
     "CONTRIBUTING.md",
     "MISSION.md",
     "README.md",
-    "README.ja.md",
     "REPO_WORKFLOW.md",
     "SECURITY.md",
-    "SECURITY.ja.md",
     "SOUL.md",
     "SOUL_ADDENDUM.md",
     "START_HERE.md",
-    "START_HERE.ja.md",
     "SUPPORT.md",
-    "SUPPORT.ja.md",
 }
 
 TRACKED_JUNK_PATTERNS = (

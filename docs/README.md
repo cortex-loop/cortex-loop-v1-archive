@@ -42,11 +42,11 @@ appears, the English originals remain canonical authority.
 
 | Path | Purpose |
 | --- | --- |
-| [../README.ja.md](../README.ja.md) | Japanese product landing page and runtime overview. |
-| [../START_HERE.ja.md](../START_HERE.ja.md) | Japanese first-run path from install to `cortex check`. |
-| [../SECURITY.ja.md](../SECURITY.ja.md) | Japanese security-reporting and release-control guidance. |
-| [../SUPPORT.ja.md](../SUPPORT.ja.md) | Japanese support and issue-routing guidance. |
 | [ja/README.md](ja/README.md) | Japanese docs index for major user-facing references. |
+| [ja/OVERVIEW.md](ja/OVERVIEW.md) | Japanese product landing page and runtime overview. |
+| [ja/START_HERE.md](ja/START_HERE.md) | Japanese first-run path from install to `cortex check`. |
+| [ja/SECURITY.md](ja/SECURITY.md) | Japanese security-reporting and release-control guidance. |
+| [ja/SUPPORT.md](ja/SUPPORT.md) | Japanese support and issue-routing guidance. |
 
 ## Recommended Reading Path
 

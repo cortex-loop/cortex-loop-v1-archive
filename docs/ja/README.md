@@ -12,8 +12,8 @@ Cortex が答えようとしている問いはひとつだけです。
 
 新しく入ってきた人がまず読むなら、この順番が最短です。
 
-1. [../../README.ja.md](../../README.ja.md)
-2. [../../START_HERE.ja.md](../../START_HERE.ja.md)
+1. [OVERVIEW.md](OVERVIEW.md)
+2. [START_HERE.md](START_HERE.md)
 3. [INSTALL.md](INSTALL.md)
 4. [TRUST_BOUNDARY.md](TRUST_BOUNDARY.md)
 5. [ADAPTERS.md](ADAPTERS.md)
@@ -23,8 +23,8 @@ Cortex が答えようとしている問いはひとつだけです。
 
 | Path | 役割 |
 | --- | --- |
-| [../../README.ja.md](../../README.ja.md) | Cortex が何で、何をしないかを最初に伝える入口です。 |
-| [../../START_HERE.ja.md](../../START_HERE.ja.md) | install から truthful first `cortex check` までの最短導線です。 |
+| [OVERVIEW.md](OVERVIEW.md) | Cortex が何で、何をしないかを最初に伝える入口です。 |
+| [START_HERE.md](START_HERE.md) | install から truthful first `cortex check` までの最短導線です。 |
 | [INSTALL.md](INSTALL.md) | install authority、更新・削除コマンド、公開 package の事実、live proof をまとめた面です。 |
 | [TRUST_BOUNDARY.md](TRUST_BOUNDARY.md) | Cortex が何を実行し、何を保存し、何を自動では upload しないかを説明します。 |
 | [SECURE_DEFAULTS.md](SECURE_DEFAULTS.md) | trusted / untrusted baseline の設定値を短く整理した companion doc です。 |
@@ -32,8 +32,8 @@ Cortex が答えようとしている問いはひとつだけです。
 | [ALPHA_TESTER_ONBOARDING.md](ALPHA_TESTER_ONBOARDING.md) | 初期評価者向けに、install から first check までをもう少し丁寧に案内します。 |
 | [HARDENING_INTAKE.md](HARDENING_INTAKE.md) | public `0.1` hardening report の入口です。 |
 | [PACK_POLICY.md](PACK_POLICY.md) | `0.1` pack policy、official review の意味、pack author path をまとめます。 |
-| [../../SUPPORT.ja.md](../../SUPPORT.ja.md) | public support と issue routing の案内です。 |
-| [../../SECURITY.ja.md](../../SECURITY.ja.md) | private security reporting と release controls の案内です。 |
+| [SUPPORT.md](SUPPORT.md) | public support と issue routing の案内です。 |
+| [SECURITY.md](SECURITY.md) | private security reporting と release controls の案内です。 |
 
 ## 英語のまま参照する深い資料
 

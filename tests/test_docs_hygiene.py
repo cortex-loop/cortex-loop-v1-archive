@@ -10,9 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ACTIVE_DOCS = [
     ROOT / "CHANGELOG.md",
     ROOT / "README.md",
-    ROOT / "README.ja.md",
     ROOT / "START_HERE.md",
-    ROOT / "START_HERE.ja.md",
     ROOT / "ARCHITECTURE.md",
     ROOT / "MISSION.md",
     ROOT / "SOUL.md",
@@ -21,9 +19,7 @@ ACTIVE_DOCS = [
     ROOT / "CONTRIBUTING.md",
     ROOT / "REPO_WORKFLOW.md",
     ROOT / "SECURITY.md",
-    ROOT / "SECURITY.ja.md",
     ROOT / "SUPPORT.md",
-    ROOT / "SUPPORT.ja.md",
     ROOT / "docs" / "README.md",
     ROOT / "docs" / "ACTIVE_SURFACES.md",
     ROOT / "docs" / "LAUNCH_PLAN.md",
@@ -38,6 +34,8 @@ ACTIVE_DOCS = [
     ROOT / "docs" / "AGENT_EVENT_SCHEMA.md",
     ROOT / "docs" / "SECURE_DEFAULTS.md",
     ROOT / "docs" / "ja" / "README.md",
+    ROOT / "docs" / "ja" / "OVERVIEW.md",
+    ROOT / "docs" / "ja" / "START_HERE.md",
     ROOT / "docs" / "ja" / "INSTALL.md",
     ROOT / "docs" / "ja" / "ALPHA_TESTER_ONBOARDING.md",
     ROOT / "docs" / "ja" / "HARDENING_INTAKE.md",
@@ -45,6 +43,8 @@ ACTIVE_DOCS = [
     ROOT / "docs" / "ja" / "PACK_POLICY.md",
     ROOT / "docs" / "ja" / "ADAPTERS.md",
     ROOT / "docs" / "ja" / "SECURE_DEFAULTS.md",
+    ROOT / "docs" / "ja" / "SECURITY.md",
+    ROOT / "docs" / "ja" / "SUPPORT.md",
 ]
 
 INTERNAL_ENTRY_DOCS = [
@@ -301,8 +301,8 @@ def test_japanese_user_doc_mirrors_are_indexed_and_cross_linked() -> None:
     support = (ROOT / "SUPPORT.md").read_text(encoding="utf-8")
     docs_index = (ROOT / "docs" / "README.md").read_text(encoding="utf-8")
     active_surfaces = (ROOT / "docs" / "ACTIVE_SURFACES.md").read_text(encoding="utf-8")
-    readme_ja = (ROOT / "README.ja.md").read_text(encoding="utf-8")
-    start_here_ja = (ROOT / "START_HERE.ja.md").read_text(encoding="utf-8")
+    overview_ja = (ROOT / "docs" / "ja" / "OVERVIEW.md").read_text(encoding="utf-8")
+    start_here_ja = (ROOT / "docs" / "ja" / "START_HERE.md").read_text(encoding="utf-8")
     docs_index_ja = (ROOT / "docs" / "ja" / "README.md").read_text(encoding="utf-8")
 
     assert "Japanese: [README.ja.md](README.ja.md)" not in readme
@@ -314,11 +314,11 @@ def test_japanese_user_doc_mirrors_are_indexed_and_cross_linked() -> None:
     assert "Localized user-doc mirrors" in active_surfaces
     assert "originals remain canonical if translation wording ever drifts" in active_surfaces
 
-    assert "英語の正本: [README.md](README.md)" in readme_ja
-    assert "英語の正本: [START_HERE.md](START_HERE.md)" in start_here_ja
+    assert "英語の正本: [../../README.md](../../README.md)" in overview_ja
+    assert "英語の正本: [../../START_HERE.md](../../START_HERE.md)" in start_here_ja
     assert "英語の正本: [../README.md](../README.md)" in docs_index_ja
-    assert "../../README.ja.md" in docs_index_ja
-    assert "../../START_HERE.ja.md" in docs_index_ja
+    assert "[OVERVIEW.md](OVERVIEW.md)" in docs_index_ja
+    assert "[START_HERE.md](START_HERE.md)" in docs_index_ja
     assert "[INSTALL.md](INSTALL.md)" in docs_index_ja
     assert "[TRUST_BOUNDARY.md](TRUST_BOUNDARY.md)" in docs_index_ja
 

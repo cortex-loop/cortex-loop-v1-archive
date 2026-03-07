@@ -1,10 +1,10 @@
 # Start Here
 
-英語の正本: [START_HERE.md](START_HERE.md)
+英語の正本: [../../START_HERE.md](../../START_HERE.md)
 
 この日本語版は、公開パッケージのインストールから動く Cortex 設定までの最短導線を日本語でたどるためのミラーです。差分が出た場合は英語版を正本とします。
 
-インストール・更新・アンインストール・live proof の詳細は [docs/ja/INSTALL.md](docs/ja/INSTALL.md) にあります。最短コマンド列ではなく、評価者向けの案内から入りたい場合は [docs/ja/ALPHA_TESTER_ONBOARDING.md](docs/ja/ALPHA_TESTER_ONBOARDING.md) を使ってください。
+インストール・更新・アンインストール・live proof の詳細は [INSTALL.md](INSTALL.md) にあります。最短コマンド列ではなく、評価者向けの案内から入りたい場合は [ALPHA_TESTER_ONBOARDING.md](ALPHA_TESTER_ONBOARDING.md) を使ってください。
 
 ## 1) Cortex を入れる
 
@@ -72,8 +72,8 @@ cortex runtime install --profile openai
 
 詳細な状態と証跡:
 
-- [docs/ja/ADAPTERS.md](docs/ja/ADAPTERS.md)
-- [docs/ADAPTER_VALIDATION.md](docs/ADAPTER_VALIDATION.md)
+- [ADAPTERS.md](ADAPTERS.md)
+- [../ADAPTER_VALIDATION.md](../ADAPTER_VALIDATION.md)
 
 ## 4) validation baseline を選ぶ
 
@@ -91,7 +91,7 @@ untrusted または container baseline を使うなら、デフォルトのま�
 
 参照:
 
-- [docs/ja/SECURE_DEFAULTS.md](docs/ja/SECURE_DEFAULTS.md)
+- [SECURE_DEFAULTS.md](SECURE_DEFAULTS.md)
 
 ## 5) enforcement wiring を検証する
 
@@ -113,8 +113,8 @@ printf '{"session_id":"demo-session","objective":"verify hook path"}' | cortex h
 
 ## 7) 次に読む
 
-- [docs/ja/README.md](docs/ja/README.md)
-- [docs/ja/INSTALL.md](docs/ja/INSTALL.md)
-- [docs/ja/TRUST_BOUNDARY.md](docs/ja/TRUST_BOUNDARY.md)
+- [README.md](README.md)
+- [INSTALL.md](INSTALL.md)
+- [TRUST_BOUNDARY.md](TRUST_BOUNDARY.md)
 
-公開パッケージを別プロジェクトへ入れるのではなく、Cortex 自体の source checkout を保守する場合は [CONTRIBUTING.md](CONTRIBUTING.md) に進んでください。
+公開パッケージを別プロジェクトへ入れるのではなく、Cortex 自体の source checkout を保守する場合は [../../CONTRIBUTING.md](../../CONTRIBUTING.md) に進んでください。

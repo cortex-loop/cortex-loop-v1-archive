@@ -1,6 +1,6 @@
-![cortex-loop banner](docs/assets/cortex-loop-banner.webp)
+![cortex-loop banner](../assets/cortex-loop-banner.webp)
 
-英語の正本: [README.md](README.md)
+英語の正本: [../../README.md](../../README.md)
 
 この日本語版は、主要なユーザー向け導線を日本語でたどれるようにしたミラーです。表現や更新に差が出た場合は、英語版を正本とします。
 
@@ -26,7 +26,7 @@ Cortex が目指しているのは、いちばん楽な道がそのままベス�
 - `Shipped with watchlist`: live-proven だが、1 件の明示的なランタイム癖が実際の運用リスクとして残っています。
 - `Experimental`: 重要な経路はいくつか検証済みだが、境界に関わる重要な保証が 1 つまだ不安定または未証明です。
 
-詳細なランタイム証跡は [docs/ADAPTER_VALIDATION.md](docs/ADAPTER_VALIDATION.md) と、[tests/fixtures/adapter_validation/claude/PROVENANCE.json](tests/fixtures/adapter_validation/claude/PROVENANCE.json)、[tests/fixtures/adapter_validation/gemini/PROVENANCE.json](tests/fixtures/adapter_validation/gemini/PROVENANCE.json)、[tests/fixtures/adapter_validation/openai/PROVENANCE.json](tests/fixtures/adapter_validation/openai/PROVENANCE.json) にあります。
+詳細なランタイム証跡は [../ADAPTER_VALIDATION.md](../ADAPTER_VALIDATION.md) と、[../../tests/fixtures/adapter_validation/claude/PROVENANCE.json](../../tests/fixtures/adapter_validation/claude/PROVENANCE.json)、[../../tests/fixtures/adapter_validation/gemini/PROVENANCE.json](../../tests/fixtures/adapter_validation/gemini/PROVENANCE.json)、[../../tests/fixtures/adapter_validation/openai/PROVENANCE.json](../../tests/fixtures/adapter_validation/openai/PROVENANCE.json) にあります。
 
 ## 最短導線
 
@@ -51,7 +51,7 @@ uv tool install cortex-loop
     - `pipx inject cortex-loop pytest`
     - `uv tool install --with pytest cortex-loop`
   - そのうえで `cortex.toml` を trusted-host baseline に切り替えます
-    - 詳細は [docs/ja/SECURE_DEFAULTS.md](docs/ja/SECURE_DEFAULTS.md)
+    - 詳細は [SECURE_DEFAULTS.md](SECURE_DEFAULTS.md)
 - untrusted または container baseline:
   - デフォルトのまま使い
   - `docker` が `PATH` にあることを確認します
@@ -62,17 +62,17 @@ uv tool install cortex-loop
 cortex check
 ```
 
-インストール・更新・アンインストール・live proof の詳細は [docs/ja/INSTALL.md](docs/ja/INSTALL.md) にあります。評価者向けの案内は [docs/ja/ALPHA_TESTER_ONBOARDING.md](docs/ja/ALPHA_TESTER_ONBOARDING.md)、trust boundary と pack review posture は [docs/ja/TRUST_BOUNDARY.md](docs/ja/TRUST_BOUNDARY.md) と [docs/ja/PACK_POLICY.md](docs/ja/PACK_POLICY.md) にまとめています。
+インストール・更新・アンインストール・live proof の詳細は [INSTALL.md](INSTALL.md) にあります。評価者向けの案内は [ALPHA_TESTER_ONBOARDING.md](ALPHA_TESTER_ONBOARDING.md)、trust boundary と pack review posture は [TRUST_BOUNDARY.md](TRUST_BOUNDARY.md) と [PACK_POLICY.md](PACK_POLICY.md) にまとめています。
 
 最初の評価は `claude` のまま始めるのがいちばん素直です。`gemini` は shipped-with-watchlist の面を確認したいときに、`openai` は experimental surface を明示的に評価したいときに使ってください。
 
 ## Cortex が強制するもの
 
-- stop claim の正規化と strict payload handling ([tests/test_stop_contract.py](tests/test_stop_contract.py))
-- active category に対する challenge coverage ([tests/test_challenges.py](tests/test_challenges.py))
-- モデル出力の外側で動く invariant execution ([tests/test_invariants.py](tests/test_invariants.py))
-- 決定論的な verdict policy ([tests/test_stop_policy.py](tests/test_stop_policy.py))
-- session 単位の failure memory と retry control ([tests/test_retry.py](tests/test_retry.py), [tests/test_graveyard.py](tests/test_graveyard.py))
+- stop claim の正規化と strict payload handling ([../../tests/test_stop_contract.py](../../tests/test_stop_contract.py))
+- active category に対する challenge coverage ([../../tests/test_challenges.py](../../tests/test_challenges.py))
+- モデル出力の外側で動く invariant execution ([../../tests/test_invariants.py](../../tests/test_invariants.py))
+- 決定論的な verdict policy ([../../tests/test_stop_policy.py](../../tests/test_stop_policy.py))
+- session 単位の failure memory と retry control ([../../tests/test_retry.py](../../tests/test_retry.py), [../../tests/test_graveyard.py](../../tests/test_graveyard.py))
 
 ## Cortex がやらないこと
 
@@ -82,11 +82,11 @@ cortex check
 
 ## 次に読む
 
-1. [START_HERE.ja.md](START_HERE.ja.md)
-2. [docs/ja/INSTALL.md](docs/ja/INSTALL.md)
-3. [docs/ja/TRUST_BOUNDARY.md](docs/ja/TRUST_BOUNDARY.md)
-4. [docs/ja/README.md](docs/ja/README.md)
-5. [SUPPORT.ja.md](SUPPORT.ja.md)
+1. [START_HERE.md](START_HERE.md)
+2. [INSTALL.md](INSTALL.md)
+3. [TRUST_BOUNDARY.md](TRUST_BOUNDARY.md)
+4. [README.md](README.md)
+5. [SUPPORT.md](SUPPORT.md)
 
 ## リポジトリの境界
 

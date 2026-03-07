@@ -11,7 +11,7 @@
 - 何がローカルに留まるか
 - Cortex 自身は何を upload しないか
 
-脆弱性の報告や release controls については [../../SECURITY.ja.md](../../SECURITY.ja.md) を見てください。trusted / untrusted baseline の推奨設定は [SECURE_DEFAULTS.md](SECURE_DEFAULTS.md)、official pack review の意味と local/private pack の境界は [PACK_POLICY.md](PACK_POLICY.md) にあります。
+脆弱性の報告や release controls については [SECURITY.md](SECURITY.md) を見てください。trusted / untrusted baseline の推奨設定は [SECURE_DEFAULTS.md](SECURE_DEFAULTS.md)、official pack review の意味と local/private pack の境界は [PACK_POLICY.md](PACK_POLICY.md) にあります。
 
 ## Cortex が実行するもの
 
@@ -114,7 +114,7 @@ local/private pack はサポートされていますが、Cortex はそれを re
 
 ## Proof path
 
-- [../../SECURITY.ja.md](../../SECURITY.ja.md)
+- [SECURITY.md](SECURITY.md)
 - [SECURE_DEFAULTS.md](SECURE_DEFAULTS.md)
 - [PACK_POLICY.md](PACK_POLICY.md)
 - [../AGENT_EVENT_SCHEMA.md](../AGENT_EVENT_SCHEMA.md)

@@ -1,6 +1,6 @@
 # Security Policy
 
-英語の正本: [SECURITY.md](SECURITY.md)
+英語の正本: [../../SECURITY.md](../../SECURITY.md)
 
 この日本語版は、脆弱性報告とリリース制御に関する主要案内のミラーです。差分が出た場合は英語版を正本とします。
 
@@ -48,7 +48,7 @@ Cortex は現在 alpha です。security fix は、可能な範囲で最新の `
 
 長寿命の PyPI API token を primary path として使わないでください。
 
-launch-facing な trust posture は [docs/ja/TRUST_BOUNDARY.md](docs/ja/TRUST_BOUNDARY.md) にあります。このファイルは security reporting と release controls に集中させています。
+launch-facing な trust posture は [TRUST_BOUNDARY.md](TRUST_BOUNDARY.md) にあります。このファイルは security reporting と release controls に集中させています。
 
 ## Security boundary と注意点
 

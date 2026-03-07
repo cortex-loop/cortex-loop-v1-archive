@@ -24,7 +24,7 @@ GitHub issue chooser から `Hardening report` template を選んでください
 ## この intake を使わないもの
 
 - private security vulnerability
-  - [../../SECURITY.ja.md](../../SECURITY.ja.md) と private advisory path を使ってください
+  - [SECURITY.md](SECURITY.md) と private advisory path を使ってください
 - feature proposal
   - feature request template を使ってください
 - downstream integration help や一般的な使い方の質問
@@ -71,7 +71,7 @@ GitHub issue chooser から `Hardening report` template を選んでください
 
 ## 関連 surface
 
-- [../../SUPPORT.ja.md](../../SUPPORT.ja.md)
+- [SUPPORT.md](SUPPORT.md)
 - [ALPHA_TESTER_ONBOARDING.md](ALPHA_TESTER_ONBOARDING.md)
 - [../LAUNCH_SITE_COPY.md](../LAUNCH_SITE_COPY.md)
 - [TRUST_BOUNDARY.md](TRUST_BOUNDARY.md)
