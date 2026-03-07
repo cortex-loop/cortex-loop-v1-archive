@@ -34,8 +34,9 @@ Cortex が目指しているのは、いちばん楽な道がそのままベス�
 
 ```bash
 pipx install cortex-loop
-cortex init
-cortex runtime install --profile claude
+cd my-project
+cortex init --profile claude
+cortex check
 ```
 
 対応している上級者向け代替:
@@ -44,23 +45,16 @@ cortex runtime install --profile claude
 uv tool install cortex-loop
 ```
 
-`cortex check` の前に、使うマシンとリポジトリに合った baseline を選んでください。
+`pipx install cortex-loop` は、Cortex CLI をユーザー環境に 1 回入れる
+だけです。`cortex init --profile claude` は、Cortex を適用したい
+プロジェクトフォルダの中で実行し、その project root の中にだけ
+ファイルを書き込みます。
 
-- Docker を使わない trusted なローカルリポジトリ:
-  - `pytest` を tool surface に追加します
-    - `pipx inject cortex-loop pytest`
-    - `uv tool install --with pytest cortex-loop`
-  - そのうえで `cortex.toml` を trusted-host baseline に切り替えます
-    - 詳細は [SECURE_DEFAULTS.md](SECURE_DEFAULTS.md)
-- untrusted または container baseline:
-  - デフォルトのまま使い
-  - `docker` が `PATH` にあることを確認します
-
-その後で:
-
-```bash
-cortex check
-```
+標準の first-run path は `trusted-local` baseline です。つまり、最初の
+`cortex check` は Docker なしで、そのままローカルマシン上の trusted
+repo に対して動きます。より厳しい local container path が必要なら、
+`cortex init --baseline untrusted-container --profile claude` を使い、
+`docker` が `PATH` にあることを確認してください。
 
 インストール・更新・アンインストール・live proof の詳細は [INSTALL.md](INSTALL.md) にあります。評価者向けの案内は [ALPHA_TESTER_ONBOARDING.md](ALPHA_TESTER_ONBOARDING.md)、trust boundary と pack review posture は [TRUST_BOUNDARY.md](TRUST_BOUNDARY.md) と [PACK_POLICY.md](PACK_POLICY.md) にまとめています。
 

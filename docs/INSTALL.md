@@ -39,23 +39,38 @@ Advanced or manual paths:
 - raw `pip install`
 - source checkout installs for maintainers or local evaluation
 
-For a trusted-host `cortex check` without Docker on the promoted tool surfaces:
+`pipx install cortex-loop` or `uv tool install cortex-loop` installs the Cortex
+CLI once for your user account. It does not write anything into the current
+project yet.
 
-- `pipx inject cortex-loop pytest`
-- `uv tool install --with pytest cortex-loop`
-
-Before `cortex check`, choose the baseline that matches the repository:
-
-- Trusted local repo: set `project.trust_profile = "trusted"` and
-  `invariants.execution_mode = "host"` in `cortex.toml`.
-- Untrusted or container baseline: keep the defaults and ensure `docker` is on
-  `PATH`.
-
-Then run:
+First-run path in a project you trust on this machine:
 
 ```bash
+cd my-project
+cortex init --profile claude
 cortex check
 ```
+
+`cortex init --profile claude` writes only inside that project root, sets the
+trusted-local baseline, and wires the strongest current runtime in one command.
+
+If you want the stricter local container path instead:
+
+```bash
+cortex init --baseline untrusted-container --profile claude
+```
+
+Then ensure `docker` is on `PATH`.
+
+Runtime prerequisites still matter:
+
+- Claude Code: `claude` or `claude-code` should be installed and signed in
+- Gemini CLI: `gemini` should be installed and signed in
+- OpenAI Codex App Server: the bridge/runtime surface should be installed and reachable
+
+If `cortex check` warns that your Python project is falling back to the Cortex
+CLI's own test environment, activate the project's real environment or set
+`[invariants].pytest_bin`.
 
 Source-checkout maintainer path:
 
@@ -80,23 +95,8 @@ python -m pip install . pytest
 - Local-artifact proof: complete. [../tests/test_install_surfaces.py](../tests/test_install_surfaces.py)
   builds a local wheel, proves `pipx` and `uv tool` installs in isolated tool
   directories, validates `cortex --version`, `cortex-loop --version`,
-  `cortex init`, `cortex runtime install --profile claude`, trusted-host
-  `cortex check`, and uninstall cleanup.
+  `cortex init --profile claude`, `cortex check`, and uninstall cleanup.
 - Live-index proof: complete on 2026-03-07 for `cortex-loop 0.1.0a1`.
-  Verified commands:
-  - `pipx install cortex-loop`
-  - `pipx inject cortex-loop pytest`
-  - `cortex --version`
-  - `cortex-loop --version`
-  - `cortex init`
-  - `cortex runtime install --profile claude`
-  - trusted-host `cortex check`
-  - `pipx upgrade cortex-loop`
-  - `pipx uninstall cortex-loop`
-  - `uv tool install cortex-loop`
-  - `uv tool install --with pytest cortex-loop`
-  - `uv tool upgrade cortex-loop`
-  - `uv tool uninstall cortex-loop`
 
 ## Release Controls In Force
 

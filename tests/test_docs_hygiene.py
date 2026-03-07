@@ -452,8 +452,11 @@ def test_install_authority_teaches_staged_install_truth() -> None:
     assert "Live-index proof: complete on 2026-03-07 for `cortex-loop 0.1.0a1`." in install
     assert "pipx install cortex-loop" in install
     assert "uv tool install cortex-loop" in install
-    assert "pipx inject cortex-loop pytest" in install
-    assert "uv tool install --with pytest cortex-loop" in install
+    assert "installs the Cortex" in install
+    assert "CLI once for your user account" in install
+    assert "cortex init --profile claude" in install
+    assert "cortex check" in install
+    assert "trusted-local baseline" in install
     assert "pipx ensurepath" in install
     assert "uv tool update-shell" in install
     _assert_install_update_uninstall_triplet(install)
@@ -474,11 +477,10 @@ def test_onboarding_and_launch_site_copy_track_live_install_truth() -> None:
 
     assert "pipx install cortex-loop" in onboarding
     assert "uv tool install cortex-loop" in onboarding
-    assert "cortex init" in onboarding
-    assert "cortex runtime install --profile claude" in onboarding
+    assert "cortex init --profile claude" in onboarding
     assert "cortex check" in onboarding
-    assert "pipx inject cortex-loop pytest" in onboarding
-    assert "uv tool install --with pytest cortex-loop" in onboarding
+    assert "trusted-local" in onboarding
+    assert "runtime CLI is missing" in onboarding
     assert "HARDENING_INTAKE.md" in onboarding
     assert "docs/archive/" not in onboarding
 
@@ -491,9 +493,11 @@ def test_onboarding_and_launch_site_copy_track_live_install_truth() -> None:
     assert "| OpenAI Codex App Server | `Experimental` |" in site_copy
     assert "pipx install cortex-loop" in site_copy
     assert "uv tool install cortex-loop" in site_copy
-    assert "cortex init" in site_copy
-    assert "cortex runtime install --profile claude" in site_copy
+    assert "cortex init --profile claude" in site_copy
     assert "cortex check" in site_copy
+    assert "trusted-local" in site_copy
+    assert "`pipx` or `uv` must already" in site_copy
+    assert "installed and on `PATH`." in site_copy
     assert "## Packs And Extensions" in site_copy
     assert "## Why Trust It" in site_copy
     assert "ADAPTER_VALIDATION.md" in site_copy

@@ -38,25 +38,36 @@ uv tool uninstall cortex-loop
 - raw `pip install`
 - maintainer や local evaluation 向けの source checkout install
 
-Docker を使わない trusted-host `cortex check` を promoted tool surface で走らせる場合:
+`pipx install cortex-loop` や `uv tool install cortex-loop` は、Cortex CLI を
+ユーザー環境に 1 回インストールするだけで、まだ今のプロジェクトには何も
+書き込みません。
 
-- `pipx inject cortex-loop pytest`
-- `uv tool install --with pytest cortex-loop`
-
-`cortex check` の前に、使うリポジトリに合った baseline を選んでください。
-
-- trusted local repo:
-  - `cortex.toml` で `project.trust_profile = "trusted"` にする
-  - `invariants.execution_mode = "host"` にする
-- untrusted または container baseline:
-  - デフォルトのまま使う
-  - `docker` が `PATH` にあることを確認する
-
-その後で:
+このマシンで trusted な project に対して最初の check を行う基本経路:
 
 ```bash
+cd my-project
+cortex init --profile claude
 cortex check
 ```
+
+`cortex init --profile claude` は、その project root の中にだけファイルを書き込み、
+`trusted-local` baseline を選び、Claude wiring までを 1 コマンドで行います。
+
+より厳しい local container path が必要なら:
+
+```bash
+cortex init --baseline untrusted-container --profile claude
+```
+
+その場合は `docker` が `PATH` にあることを確認してください。
+
+runtime 側の前提も残ります:
+
+- Claude Code: `claude` または `claude-code` がインストールされ、利用可能であること
+- Gemini CLI: `gemini` がインストールされ、利用可能であること
+- OpenAI Codex App Server: bridge / runtime surface がインストールされ、到達可能であること
+
+Python project で `cortex check` が Cortex 側の fallback test runner を使っていると警告した場合は、project の実際の environment を activate するか、`[invariants].pytest_bin` を設定してください。
 
 source checkout での maintainer path:
 
@@ -68,26 +79,14 @@ python -m pip install . pytest
 
 ## PATH troubleshooting
 
+- shell が `pipx: command not found` と `uv: command not found` を返す場合は、まだどちらの tool surface も入っていません。先にどちらかをインストールしてから戻ってください。
 - `pipx` で入れたのに shell から `cortex` が見つからない場合は `pipx ensurepath` を実行してください。
 - `uv tool` で入れたのに shell から `cortex` が見つからない場合は `uv tool update-shell` を実行してください。
 
 ## Proof status
 
-- Local-artifact proof: 完了済み。[../../tests/test_install_surfaces.py](../../tests/test_install_surfaces.py) で local wheel を build し、isolated tool directories で `pipx` と `uv tool` を検証しています。`cortex --version`, `cortex-loop --version`, `cortex init`, `cortex runtime install --profile claude`, trusted-host `cortex check`, uninstall cleanup まで含みます。
-- Live-index proof: `cortex-loop 0.1.0a1` に対して 2026-03-07 に完了済み。検証したコマンドは:
-  - `pipx install cortex-loop`
-  - `pipx inject cortex-loop pytest`
-  - `cortex --version`
-  - `cortex-loop --version`
-  - `cortex init`
-  - `cortex runtime install --profile claude`
-  - trusted-host `cortex check`
-  - `pipx upgrade cortex-loop`
-  - `pipx uninstall cortex-loop`
-  - `uv tool install cortex-loop`
-  - `uv tool install --with pytest cortex-loop`
-  - `uv tool upgrade cortex-loop`
-  - `uv tool uninstall cortex-loop`
+- Local-artifact proof: 完了済み。[../../tests/test_install_surfaces.py](../../tests/test_install_surfaces.py) で local wheel を build し、isolated tool directories で `pipx` と `uv tool` を検証しています。`cortex --version`, `cortex-loop --version`, `cortex init --profile claude`, `cortex check`, uninstall cleanup まで含みます。
+- Live-index proof: `cortex-loop 0.1.0a1` に対して 2026-03-07 に完了済みです。
 
 ## 有効な release controls
 

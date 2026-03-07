@@ -93,6 +93,14 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Optional runtime profile to install during init",
     )
     init.add_argument(
+        "--allow-nonproject-root",
+        action="store_true",
+        help=(
+            "Allow initialization in a general-purpose directory such as your home folder. "
+            "Use only when you intentionally want Cortex files written there."
+        ),
+    )
+    init.add_argument(
         "--force",
         action="store_true",
         help="Overwrite an existing cortex.toml in the target root",
@@ -235,6 +243,10 @@ def _build_parser() -> argparse.ArgumentParser:
 
 def _run_init(args: argparse.Namespace) -> int:
     root = Path(args.root).resolve()
+    root_guard_message = _init_root_guard_message(root)
+    if root_guard_message and not bool(args.allow_nonproject_root):
+        print(root_guard_message, file=sys.stderr)
+        return 1
     baseline_name = str(args.baseline).strip() or "trusted-local"
     baseline = _starter_baseline(baseline_name)
     managed_files = {
@@ -848,6 +860,64 @@ def _starter_baseline(name: str) -> dict[str, str]:
         },
     }
     return baselines.get(name, baselines["trusted-local"])
+
+
+def _init_root_guard_message(root: Path) -> str | None:
+    if (root / "cortex.toml").exists():
+        return None
+    if _has_project_boundary_marker(root):
+        return None
+    if _directory_is_effectively_empty(root):
+        return None
+    if not _looks_like_general_purpose_directory(root):
+        return None
+    return (
+        f"Refusing to initialize Cortex in {root} because this looks like a general-purpose directory, "
+        "not a project root. `cortex init` writes local Cortex files into the target directory. "
+        "Move into your project folder first, or rerun with `--allow-nonproject-root` if you "
+        "really intend to initialize here."
+    )
+
+
+def _has_project_boundary_marker(root: Path) -> bool:
+    markers = (
+        ".git",
+        "pyproject.toml",
+        "package.json",
+        "pnpm-workspace.yaml",
+        "requirements.txt",
+        "setup.py",
+        "setup.cfg",
+        "Cargo.toml",
+        "go.mod",
+        "Gemfile",
+        "Pipfile",
+        "poetry.lock",
+        "uv.lock",
+    )
+    return any((root / marker).exists() for marker in markers)
+
+
+def _directory_is_effectively_empty(root: Path) -> bool:
+    try:
+        entries = [path.name for path in root.iterdir()]
+    except OSError:
+        return False
+    ignorable = {".DS_Store"}
+    return all(name in ignorable for name in entries)
+
+
+def _looks_like_general_purpose_directory(root: Path) -> bool:
+    root = root.resolve()
+    home = Path.home().resolve()
+    if root == home:
+        return True
+    if root == Path(root.anchor):
+        return True
+    for relative in ("Desktop", "Documents", "Downloads"):
+        if root == (home / relative):
+            return True
+    return False
 
 
 def _starter_config_toml(baseline_name: str = "trusted-local") -> str:

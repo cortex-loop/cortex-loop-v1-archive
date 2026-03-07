@@ -424,8 +424,8 @@ Action checklist:
 - Keep Homebrew deferred in launch-facing docs unless a separate decision is
   made to own that packaging surface seriously.
 - Make the first-run path linear:
-  install -> `cortex init` -> `cortex runtime install --profile <runtime>` ->
-  `cortex check`
+  install -> move into the project folder ->
+  `cortex init --profile <runtime>` -> `cortex check`
 - Ensure the default runtime in quickstarts matches the current strongest
   runtime story without implying exclusivity.
 

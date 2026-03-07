@@ -30,35 +30,34 @@ pipx install cortex-loop
 uv tool install cortex-loop
 ```
 
-2. project を初期化する:
+shell が `pipx: command not found` と `uv: command not found` を返す場合は、
+先にどちらかの tool surface をインストールしてから、この導線に戻ってください。
+
+2. Cortex を適用したい project のフォルダへ移動し、初期化と Claude の wiring を 1 コマンドで行う:
 
 ```bash
-cortex init
+cortex init --profile claude
 ```
 
-3. いちばん強い現行ランタイムから始める:
+3. 最初の check を走らせる:
 
-```bash
-cortex runtime install --profile claude
-```
-
-4. validation baseline を選ぶ:
-
-- Docker を使わない trusted local repository:
-  - `pipx inject cortex-loop pytest`
-  - `uv tool install --with pytest cortex-loop`
-  - `cortex.toml` で `trust_profile = "trusted"` と `execution_mode = "host"` に切り替える
-- untrusted または container baseline:
-  - デフォルトのまま使う
-  - `docker` が `PATH` にあることを確認する
-
-5. check を走らせる:
-
-```bash
 cortex check
 ```
 
-選んだ baseline が満たされていれば、truthful pass signal として `Missing / Errors: (none)` が返ります。
+標準の local path は `trusted-local` baseline です。つまり、最初の check はこのマシン上でその project に対して動きます。
+
+より厳しい local container path が必要なら、代わりに次を使ってください:
+
+```bash
+cortex init --baseline untrusted-container --profile claude
+```
+
+その場合は `docker` が `PATH` にあることを確認してください。
+
+4. もし check がまだ注意を返すなら:
+
+- runtime CLI が見つからない場合は、その runtime をインストールまたはログインしてから `cortex check` をやり直す
+- Python project で Cortex 側の fallback test runner を使っていると出た場合は、project の実際の environment を activate するか、`[invariants].pytest_bin` を設定する
 
 ## Runtime choice
 

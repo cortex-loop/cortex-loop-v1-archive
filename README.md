@@ -29,8 +29,9 @@ Default public install:
 
 ```bash
 pipx install cortex-loop
-cortex init
-cortex runtime install --profile claude
+cd my-project
+cortex init --profile claude
+cortex check
 ```
 
 Supported advanced alternative:
@@ -39,21 +40,15 @@ Supported advanced alternative:
 uv tool install cortex-loop
 ```
 
-Before `cortex check`, choose the baseline that matches the repository or the
-machine you are using:
+`pipx install cortex-loop` installs the CLI once for your user account.
+`cortex init --profile claude` must be run inside the project folder you want
+Cortex to govern; it writes only under that project root.
 
-- trusted local repo without Docker: add `pytest` to the promoted tool surface
-  (`pipx inject cortex-loop pytest` or `uv tool install --with pytest
-  cortex-loop`) and switch `cortex.toml` to the trusted-host baseline in
-  [docs/SECURE_DEFAULTS.md](docs/SECURE_DEFAULTS.md)
-- untrusted or container baseline: keep the defaults and ensure Docker is on
-  `PATH`
-
-Then run:
-
-```bash
-cortex check
-```
+Default first-run behavior uses the trusted-local baseline, so the first
+`cortex check` can pass on a normal local repo without Docker. If you want the
+stricter local container path instead, initialize with
+`cortex init --baseline untrusted-container --profile claude` and ensure Docker
+is on `PATH`.
 
 Install, update, uninstall, and live proof details live in
 [docs/INSTALL.md](docs/INSTALL.md).

@@ -12,6 +12,8 @@
 pipx install cortex-loop
 ```
 
+このコマンドは、Cortex CLI をユーザー環境に 1 回インストールします。
+
 期待される状態: `cortex --version` がバージョン文字列を返します。
 
 対応している上級者向け代替:
@@ -20,12 +22,17 @@ pipx install cortex-loop
 uv tool install cortex-loop
 ```
 
-## 2) プロジェクト単位の state を初期化する
+shell が `pipx: command not found` と `uv: command not found` を返す場合は、
+先にどちらかの tool surface をインストールしてから戻ってください。
 
-使いたいプロジェクトディレクトリで実行します:
+## 2) 対象のプロジェクトフォルダへ移動する
+
+この先のコマンドは、Cortex を適用したいプロジェクトディレクトリの中で実行します。
+
+## 3) project-local state と runtime を 1 コマンドで初期化する
 
 ```bash
-cortex init
+cortex init --profile claude
 ```
 
 生成される想定ファイル:
@@ -33,28 +40,11 @@ cortex init
 - `cortex.toml`
 - `.cortex/cortex.db`
 - `tests/invariants/example_invariant_test.py`
+- `.claude/settings.json`
+- `.claude/CLAUDE.md`
 
-## 3) ランタイム profile を 1 つ入れる
-
-最初の評価では Claude Code から始めてください:
-
-```bash
-cortex runtime install --profile claude
-```
-
-他のランタイム surface:
-
-Gemini CLI (`Shipped with watchlist`):
-
-```bash
-cortex runtime install --profile gemini
-```
-
-OpenAI Codex App Server (`Experimental`):
-
-```bash
-cortex runtime install --profile openai
-```
+もし誤って home や `Documents` のような汎用ディレクトリで `cortex init` を
+走らせると、今の Cortex は `--allow-nonproject-root` を付けない限り拒否します。
 
 期待される状態: runtime profile files が書き込まれ、`cortex.toml` の `[runtime].adapter` が設定されます。
 
@@ -75,35 +65,37 @@ cortex runtime install --profile openai
 - [ADAPTERS.md](ADAPTERS.md)
 - [../ADAPTER_VALIDATION.md](../ADAPTER_VALIDATION.md)
 
-## 4) validation baseline を選ぶ
-
-Docker を使わない trusted なローカルリポジトリで動かす場合は、まず `pytest` を tool surface に追加します:
-
-- `pipx inject cortex-loop pytest`
-- `uv tool install --with pytest cortex-loop`
-
-その上で `cortex.toml` の既存値を次のように切り替えます:
-
-- `trust_profile = "untrusted"` -> `trust_profile = "trusted"`
-- `execution_mode = "container"` -> `execution_mode = "host"`
-
-untrusted または container baseline を使うなら、デフォルトのままにして `docker` が `PATH` にあることを確認してください。
-
-参照:
-
-- [SECURE_DEFAULTS.md](SECURE_DEFAULTS.md)
-
-## 5) enforcement wiring を検証する
+## 4) 最初の check を走らせる
 
 ```bash
 cortex check
 ```
 
+`cortex init --profile claude` は、標準で `trusted-local` baseline を選びます。
+つまり最初の check は、このマシン上で、その project に対して Docker なしで動きます。
+
+より厳しい local container path が必要なら、代わりに次を使ってください:
+
+```bash
+cortex init --baseline untrusted-container --profile claude
+```
+
+その場合は `docker` が `PATH` にあることを確認してください。
+
+参照:
+
+- [SECURE_DEFAULTS.md](SECURE_DEFAULTS.md)
+
 選んだ baseline が満たされていれば、truthful な pass signal として `Missing / Errors: (none)` が返ります。
 
-default の untrusted/container baseline のまま Docker を使わない場合は、container engine が使えるようになるまで `cortex check` は truthfully fail します。
+もし runtime CLI が見つからないと表示されたら、その runtime をインストールまたはログインしてから `cortex check` をやり直してください。Python project で Cortex 側の fallback test runner を使っていると警告が出たら、project の実際の environment を activate するか、`[invariants].pytest_bin` を設定してください。
 
-## 6) 任意の smoke call
+別の runtime をあとから試す場合:
+
+- `cortex runtime install --profile gemini`
+- `cortex runtime install --profile openai`
+
+## 5) 任意の smoke call
 
 ```bash
 printf '{"session_id":"demo-session","objective":"verify hook path"}' | cortex hook session-start
@@ -111,7 +103,7 @@ printf '{"session_id":"demo-session","objective":"verify hook path"}' | cortex h
 
 期待される状態: 同じ `session_id` を含む JSON response と、session-start report payload が返ります。
 
-## 7) 次に読む
+## 6) 次に読む
 
 - [README.md](README.md)
 - [INSTALL.md](INSTALL.md)

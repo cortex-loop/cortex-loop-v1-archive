@@ -78,25 +78,59 @@ def _assert_version_binary(binary: Path, env: dict[str, str]) -> None:
     assert result.stdout.strip().startswith("cortex ")
 
 
+def _command_candidates(name: str) -> list[str]:
+    if sys.platform.startswith("win"):
+        return [f"{name}.exe", f"{name}.cmd", f"{name}.bat", name]
+    return [name]
+
+
+def _resolve_installed_command(*, bin_dir: Path, name: str) -> Path:
+    for candidate in _command_candidates(name):
+        resolved = bin_dir / candidate
+        if resolved.exists():
+            return resolved
+    pytest.fail(f"expected installed command '{name}' under {bin_dir}")
+
+
+def _assert_command_removed(*, bin_dir: Path, name: str) -> None:
+    for candidate in _command_candidates(name):
+        assert not (bin_dir / candidate).exists()
+
+
+def _write_runtime_stub(*, bin_dir: Path, name: str) -> Path:
+    if sys.platform.startswith("win"):
+        stub = bin_dir / f"{name}.cmd"
+        stub.write_text("@echo off\r\necho cortex runtime stub\r\n", encoding="utf-8")
+        return stub
+    stub = bin_dir / name
+    stub.write_text("#!/bin/sh\necho cortex runtime stub\n", encoding="utf-8")
+    stub.chmod(0o755)
+    return stub
+
+
 def _assert_install_flow(bin_dir: Path, env: dict[str, str], tmp_path: Path) -> None:
-    suffix = ".exe" if sys.platform.startswith("win") else ""
-    cortex = bin_dir / f"cortex{suffix}"
-    cortex_loop = bin_dir / f"cortex-loop{suffix}"
-    assert cortex.exists()
-    assert cortex_loop.exists()
+    cortex = _resolve_installed_command(bin_dir=bin_dir, name="cortex")
+    cortex_loop = _resolve_installed_command(bin_dir=bin_dir, name="cortex-loop")
 
     _assert_version_binary(cortex, env)
     _assert_version_binary(cortex_loop, env)
+    _write_runtime_stub(bin_dir=bin_dir, name="claude")
 
     project = tmp_path / "project"
+    project.mkdir(parents=True)
     init = _run(
-        [str(cortex), "init", "--root", str(project), "--profile", "claude"],
+        [str(cortex), "init", "--profile", "claude"],
         env=env,
+        cwd=project,
     )
     assert "This command only writes files under the target project root." in init.stdout
     assert "Runtime profile: claude" in init.stdout
-    check = _run([str(cortex), "check", "--root", str(project)], env=env)
+    assert (project / "cortex.toml").exists()
+    assert (project / ".claude" / "settings.json").exists()
+    check = _run([str(cortex), "check"], env=env, cwd=project)
     assert "Runtime adapter loaded: cortex.adapters.claude:ClaudeAdapter" in check.stdout
+    assert "Claude Code CLI found on PATH:" in check.stdout
+    assert "Needs Attention:\n  (none)" in check.stdout
     assert "Missing / Errors:\n  (none)" in check.stdout
 
 
@@ -121,8 +155,8 @@ def test_pipx_install_surface_proves_local_wheel(wheel_path: Path, tmp_path: Pat
     _run([str(pipx), "install", str(wheel_path)], env=env)
     _assert_install_flow(tool_root / "bin", env, tmp_path)
     _run([str(pipx), "uninstall", "cortex-loop"], env=env)
-    assert not (tool_root / "bin" / "cortex").exists()
-    assert not (tool_root / "bin" / "cortex-loop").exists()
+    _assert_command_removed(bin_dir=tool_root / "bin", name="cortex")
+    _assert_command_removed(bin_dir=tool_root / "bin", name="cortex-loop")
 
 
 def test_uv_tool_install_surface_proves_local_wheel(wheel_path: Path, tmp_path: Path) -> None:
@@ -145,5 +179,5 @@ def test_uv_tool_install_surface_proves_local_wheel(wheel_path: Path, tmp_path: 
     _run([str(uv), "tool", "install", str(wheel_path)], env=env)
     _assert_install_flow(tool_root / "bin", env, tmp_path)
     _run([str(uv), "tool", "uninstall", "cortex-loop"], env=env)
-    assert not (tool_root / "bin" / "cortex").exists()
-    assert not (tool_root / "bin" / "cortex-loop").exists()
+    _assert_command_removed(bin_dir=tool_root / "bin", name="cortex")
+    _assert_command_removed(bin_dir=tool_root / "bin", name="cortex-loop")

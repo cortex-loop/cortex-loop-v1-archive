@@ -8,7 +8,7 @@ import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
 
 from .genome import HooksConfig, InvariantsConfig
 from .store import SQLiteStore
@@ -50,6 +50,14 @@ class InvariantReport:
             "had_errors": self.had_errors,
             "recommend_revert": self.recommend_revert,
         }
+
+
+@dataclass(slots=True)
+class PytestRunnerResolution:
+    command_prefix: list[str]
+    source: str
+    detail: str
+    isolated_from_project: bool = False
 
 
 class InvariantRunner:
@@ -223,23 +231,13 @@ class InvariantRunner:
         ]
 
     def _host_pytest_command(self, *, path: Path, extra_args: list[str]) -> list[str]:
-        configured = str(self.config.pytest_bin).strip() or "pytest"
-        configured_path = Path(configured).expanduser()
-        if configured_path.is_absolute() and configured_path.exists():
-            return [str(configured_path), str(path), *extra_args]
-        if any(sep in configured for sep in ("/", "\\")):
-            repo_relative = (self.repo_root / configured_path).resolve()
-            if repo_relative.exists():
-                return [str(repo_relative), str(path), *extra_args]
-            if configured_path.exists():
-                return [str(configured_path.resolve()), str(path), *extra_args]
-        elif shutil.which(configured):
-            return [configured, str(path), *extra_args]
-        if importlib.util.find_spec("pytest") is not None:
-            return [sys.executable, "-m", "pytest", str(path), *extra_args]
-        raise ValueError(
-            f"Configured pytest_bin '{configured}' is unavailable and fallback 'python -m pytest' is not installed."
+        resolution = resolve_host_pytest_runner(
+            repo_root=self.repo_root,
+            configured_pytest_bin=self.config.pytest_bin,
+            which=shutil.which,
+            find_spec=importlib.util.find_spec,
         )
+        return [*resolution.command_prefix, str(path), *extra_args]
 
     def _container_suite_path(self, path: Path, suite_path: str) -> str:
         try:
@@ -256,3 +254,147 @@ def _invariant_diagnostic(result: InvariantCaseResult) -> dict[str, Any]:
     if result.status == "error":
         return {"evidence_found": [result.stderr[:200]] if result.stderr else [result.test_path], "evidence_expected": [f"invariant '{result.test_path}' to run successfully"], "gap_description": f"Invariant '{result.test_path}' could not execute cleanly.", "gap_characterization": "execution_gap", "distance_signal": "moderate"}
     return {"evidence_found": [result.test_path], "evidence_expected": [f"invariant '{result.test_path}' to pass"], "gap_description": f"Invariant '{result.test_path}' failed.", "gap_characterization": "execution_gap", "distance_signal": "close"}
+
+
+def resolve_host_pytest_runner(
+    *,
+    repo_root: Path,
+    configured_pytest_bin: str,
+    which: Callable[[str], str | None] = shutil.which,
+    find_spec: Callable[[str], object | None] = importlib.util.find_spec,
+    env: dict[str, str] | None = None,
+    python_executable: str | None = None,
+) -> PytestRunnerResolution:
+    repo_root = repo_root.resolve()
+    env = env or os.environ
+    python_executable = python_executable or sys.executable
+    configured = str(configured_pytest_bin).strip() or "pytest"
+    configured_path = Path(configured).expanduser()
+
+    if configured_path.is_absolute() and configured_path.exists():
+        return PytestRunnerResolution(
+            command_prefix=[str(configured_path.resolve())],
+            source="configured-path",
+            detail=str(configured_path.resolve()),
+        )
+    if any(sep in configured for sep in ("/", "\\")):
+        repo_relative = (repo_root / configured_path).resolve()
+        if repo_relative.exists():
+            return PytestRunnerResolution(
+                command_prefix=[str(repo_relative)],
+                source="configured-path",
+                detail=str(repo_relative),
+            )
+        if configured_path.exists():
+            return PytestRunnerResolution(
+                command_prefix=[str(configured_path.resolve())],
+                source="configured-path",
+                detail=str(configured_path.resolve()),
+            )
+
+    project_candidate = _resolve_project_pytest_candidate(repo_root=repo_root, command_name=configured)
+    if project_candidate is not None:
+        return project_candidate
+
+    active_venv_candidate = _resolve_active_venv_pytest_candidate(
+        command_name=configured,
+        env=env,
+    )
+    if active_venv_candidate is not None:
+        return active_venv_candidate
+
+    discovered = which(configured)
+    if discovered:
+        discovered_path = Path(discovered).resolve()
+        if not _path_uses_current_python_prefix(discovered_path):
+            return PytestRunnerResolution(
+                command_prefix=[str(discovered_path)],
+                source="path-binary",
+                detail=str(discovered_path),
+            )
+
+    if find_spec("pytest") is not None:
+        return PytestRunnerResolution(
+            command_prefix=[python_executable, "-m", "pytest"],
+            source="cortex-cli-python",
+            detail=f"{python_executable} -m pytest",
+            isolated_from_project=True,
+        )
+    raise ValueError(
+        f"Configured pytest_bin '{configured}' is unavailable and no project or shell pytest runner was found."
+    )
+
+
+def _resolve_project_pytest_candidate(*, repo_root: Path, command_name: str) -> PytestRunnerResolution | None:
+    candidate_names = _command_name_candidates(command_name)
+    for venv_dir in (repo_root / ".venv", repo_root / "venv"):
+        binary_dir = _venv_binary_dir(venv_dir)
+        if binary_dir is None:
+            continue
+        for name in candidate_names:
+            candidate = binary_dir / name
+            if candidate.exists():
+                return PytestRunnerResolution(
+                    command_prefix=[str(candidate.resolve())],
+                    source="project-venv-binary",
+                    detail=str(candidate.resolve()),
+                )
+    return None
+
+
+def _resolve_active_venv_pytest_candidate(
+    *,
+    command_name: str,
+    env: dict[str, str],
+) -> PytestRunnerResolution | None:
+    venv_root_token = str(env.get("VIRTUAL_ENV") or "").strip()
+    if not venv_root_token:
+        return None
+    binary_dir = _venv_binary_dir(Path(venv_root_token))
+    if binary_dir is None:
+        return None
+    for name in _command_name_candidates(command_name):
+        candidate = binary_dir / name
+        if candidate.exists():
+            return PytestRunnerResolution(
+                command_prefix=[str(candidate.resolve())],
+                source="active-venv-binary",
+                detail=str(candidate.resolve()),
+            )
+    return None
+
+
+def _venv_binary_dir(venv_root: Path) -> Path | None:
+    for relative in ("bin", "Scripts"):
+        candidate = venv_root / relative
+        if candidate.exists():
+            return candidate
+    return None
+
+
+def _command_name_candidates(command_name: str) -> list[str]:
+    token = str(command_name).strip() or "pytest"
+    names = [token]
+    if token == "pytest":
+        names.extend(["pytest.exe", "pytest-script.py"])
+    elif token.endswith(".exe"):
+        names.append(token[:-4])
+    else:
+        names.append(f"{token}.exe")
+    deduped: list[str] = []
+    seen: set[str] = set()
+    for name in names:
+        if name in seen:
+            continue
+        seen.add(name)
+        deduped.append(name)
+    return deduped
+
+
+def _path_uses_current_python_prefix(path: Path) -> bool:
+    prefix = Path(sys.prefix).resolve()
+    try:
+        path.relative_to(prefix)
+    except ValueError:
+        return False
+    return True

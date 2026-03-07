@@ -253,6 +253,38 @@ def test_runner_host_mode_falls_back_to_python_module_pytest(
     assert env["CORTEX_PROJECT_ROOT"] == str(tmp_path.resolve())
 
 
+def test_runner_host_mode_prefers_project_local_venv_pytest(
+    tmp_path: Path, pytest_bin: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    test_file = tmp_path / "tests" / "invariants" / "test_pass.py"
+    test_file.parent.mkdir(parents=True)
+    test_file.write_text("def test_ok():\n    assert 1 == 1\n", encoding="utf-8")
+    local_pytest = tmp_path / ".venv" / "bin" / "pytest"
+    local_pytest.parent.mkdir(parents=True)
+    local_pytest.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+    local_pytest.chmod(0o755)
+
+    runner, _ = _runner(tmp_path, pytest_bin)
+    runner.config.suite_paths = [str(test_file.relative_to(tmp_path))]
+    runner.config.pytest_bin = "pytest"
+
+    monkeypatch.setattr(shutil, "which", lambda _name: None)
+    monkeypatch.setattr(importlib.util, "find_spec", lambda name: object() if name == "pytest" else None)
+    observed: dict[str, object] = {}
+
+    def _fake_run(cmd, **kwargs):  # noqa: ANN001
+        observed["cmd"] = cmd
+        return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+    monkeypatch.setattr(subprocess, "run", _fake_run)
+    report = runner.run("sess-1", extra_pytest_args=["-q"])
+
+    assert report.ok is True
+    cmd = observed["cmd"]
+    assert isinstance(cmd, list)
+    assert cmd[0] == str(local_pytest.resolve())
+
+
 def test_runner_host_mode_errors_when_pytest_unavailable(
     tmp_path: Path, pytest_bin: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -269,7 +301,7 @@ def test_runner_host_mode_errors_when_pytest_unavailable(
     report = runner.run("sess-1", extra_pytest_args=["-q"])
     assert report.ok is False
     assert report.results[0].status == "error"
-    assert "python -m pytest" in report.results[0].stderr
+    assert "no project or shell pytest runner was found" in report.results[0].stderr
 
 
 def test_runner_blocks_host_mode_for_untrusted_profile(tmp_path: Path, pytest_bin: str) -> None:

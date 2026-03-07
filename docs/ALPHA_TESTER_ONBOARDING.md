@@ -34,37 +34,36 @@ uv tool install cortex-loop
 If the shell says `pipx: command not found` and `uv: command not found`,
 install one of those tool surfaces first, then return to this path.
 
-2. Initialize the project:
+2. Move into the project you want to govern, then initialize Cortex and the
+strongest current runtime in one command:
 
 ```bash
-cortex init
+cortex init --profile claude
 ```
 
-3. Start with the strongest current runtime:
-
-```bash
-cortex runtime install --profile claude
-```
-
-4. Choose a validation baseline:
-
-- trusted local repository without Docker:
-  - `pipx inject cortex-loop pytest`
-  - `uv tool install --with pytest cortex-loop`
-  - switch `trust_profile = "trusted"` and `execution_mode = "host"` in
-    `cortex.toml`
-- untrusted or container baseline:
-  - keep the defaults
-  - ensure `docker` is on `PATH`
-
-5. Run the check:
+3. Run the first check:
 
 ```bash
 cortex check
 ```
 
-Expected truthful pass signal once the chosen baseline is satisfied:
-`Missing / Errors: (none)`.
+The default local path is `trusted-local`, so the first check runs on this
+machine without Docker.
+
+If you want the stricter local container path instead, initialize with:
+
+```bash
+cortex init --baseline untrusted-container --profile claude
+```
+
+Then make sure `docker` is on `PATH`.
+
+4. If the check still needs attention:
+
+- if the runtime CLI is missing, install or sign in to that runtime and rerun
+  `cortex check`
+- if a Python project warns that Cortex is using its own fallback test runner,
+  activate the project's real environment or set `[invariants].pytest_bin`
 
 ## Runtime Choice
 

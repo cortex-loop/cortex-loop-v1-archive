@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 import shutil
 import sqlite3
 import subprocess
@@ -13,6 +14,7 @@ from typing import Any
 from cortex import __version__
 from cortex.adapters import load_adapter
 from cortex.genome import GENOME_SCHEMA_VERSION, load_genome
+from cortex.invariants import resolve_host_pytest_runner
 from cortex.store import DB_SCHEMA_VERSION
 from cortex_ops_cli._runtime_profiles import (
     CLAUDE_ADAPTER_ALIASES,
@@ -229,6 +231,12 @@ def collect_check_report(
             if not settings_errors:
                 check_data["hooks"]["valid"] = True
                 ok.append(f"Runtime profile wiring found in {settings_path}")
+                _check_runtime_surface(
+                    profile="claude",
+                    ok=ok,
+                    warn=warn,
+                    which=which,
+                )
                 if legacy_settings_path and legacy_settings_path.exists():
                     warn.append(
                         "Legacy runtime settings also present at "
@@ -250,6 +258,12 @@ def collect_check_report(
             if not settings_errors:
                 check_data["hooks"]["valid"] = True
                 ok.append(f"Runtime profile wiring found in {settings_path}")
+                _check_runtime_surface(
+                    profile="gemini",
+                    ok=ok,
+                    warn=warn,
+                    which=which,
+                )
     elif adapter_path in OPENAI_ADAPTER_ALIASES and bool(check_data["runtime"]["adapter_valid"]):
         check_data["runtime"]["profile"] = "openai"
         settings_path = resolve_openai_bridge_profile_path(root)
@@ -388,27 +402,47 @@ def _check_invariant_execution_mode(
             )
             return
         pytest_bin = str(genome.invariants.pytest_bin).strip() or "pytest"
-        pytest_path = Path(pytest_bin).expanduser()
-        has_configured_bin = False
-        if pytest_path.is_absolute():
-            has_configured_bin = pytest_path.exists()
-        elif any(sep in pytest_bin for sep in ("/", "\\")):
-            has_configured_bin = (root / pytest_path).exists() or pytest_path.exists()
-        else:
-            has_configured_bin = which(pytest_bin) is not None
-
-        if has_configured_bin:
-            ok.append(f"Invariant host pytest runner available: {pytest_bin}")
-        elif find_spec("pytest") is not None:
-            ok.append(
-                f"Invariant host pytest runner available via 'python -m pytest' fallback "
-                f"(configured pytest_bin='{pytest_bin}' not found)"
+        try:
+            resolution = resolve_host_pytest_runner(
+                repo_root=root,
+                configured_pytest_bin=pytest_bin,
+                which=which,
+                find_spec=find_spec,
+                env=os.environ,
             )
-        else:
+        except ValueError:
             err.append(
                 f"invariants.execution_mode='host' but pytest is unavailable "
-                f"(configured pytest_bin='{pytest_bin}' not found and python -m pytest not installed)"
+                f"(configured pytest_bin='{pytest_bin}' not found, no project-local runner was found, "
+                "and the Cortex CLI fallback is unavailable)"
             )
+        else:
+            if resolution.source == "configured-path":
+                ok.append(f"Invariant host pytest runner available: {resolution.detail}")
+            elif resolution.source == "project-venv-binary":
+                ok.append(
+                    "Invariant host pytest runner available from project environment: "
+                    f"{resolution.detail}"
+                )
+            elif resolution.source == "active-venv-binary":
+                ok.append(
+                    "Invariant host pytest runner available from active virtual environment: "
+                    f"{resolution.detail}"
+                )
+            elif resolution.isolated_from_project:
+                if _looks_like_python_project(root):
+                    warn.append(
+                        "Invariant host pytest runner is coming from the Cortex CLI environment, "
+                        "not a project environment. Project plugins or dependencies may be invisible; "
+                        "activate the project virtualenv or set [invariants].pytest_bin."
+                    )
+                else:
+                    ok.append(
+                        "Invariant host pytest runner available via Cortex CLI fallback for starter checks: "
+                        f"{resolution.detail}"
+                    )
+            else:
+                ok.append(f"Invariant host pytest runner available on PATH: {resolution.detail}")
         ok.append(
             "Trusted local baseline active: invariants.execution_mode='host' runs tests on this machine"
         )
@@ -439,6 +473,50 @@ def _check_invariant_execution_mode(
             f"invariants.execution_mode='container' but container engine '{engine}' is not on PATH; "
             f"install '{engine}' or switch to execution_mode='host'"
         )
+
+
+def _check_runtime_surface(
+    *,
+    profile: str,
+    ok: list[str],
+    warn: list[str],
+    which: Callable[[str], str | None],
+) -> None:
+    if profile == "claude":
+        for candidate in ("claude", "claude-code"):
+            resolved = which(candidate)
+            if resolved:
+                ok.append(f"Claude Code CLI found on PATH: {resolved}")
+                return
+        warn.append(
+            "Claude runtime profile is wired, but no Claude Code CLI was found on PATH. "
+            "Install/sign in to Claude Code before expecting hooked sessions to run."
+        )
+        return
+    if profile == "gemini":
+        resolved = which("gemini")
+        if resolved:
+            ok.append(f"Gemini CLI found on PATH: {resolved}")
+            return
+        warn.append(
+            "Gemini runtime profile is wired, but no Gemini CLI was found on PATH. "
+            "Install/sign in to Gemini CLI before expecting hooked sessions to run."
+        )
+
+
+def _looks_like_python_project(root: Path) -> bool:
+    markers = (
+        "pyproject.toml",
+        "requirements.txt",
+        "requirements-dev.txt",
+        "setup.py",
+        "setup.cfg",
+        "tox.ini",
+        "Pipfile",
+        "poetry.lock",
+        "uv.lock",
+    )
+    return any((root / marker).exists() for marker in markers)
 
 
 def _repomap_dependency_status() -> list[str]:

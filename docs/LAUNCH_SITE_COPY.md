@@ -74,26 +74,25 @@ uv tool install cortex-loop
 ### First Check Path
 
 ```bash
-cortex init
-cortex runtime install --profile claude
-```
-
-Before `cortex check`, choose the baseline that matches the machine:
-
-- trusted local repository without Docker:
-  - `pipx inject cortex-loop pytest`
-  - `uv tool install --with pytest cortex-loop`
-  - switch `trust_profile = "trusted"` and `execution_mode = "host"` in
-    `cortex.toml`
-- untrusted or container baseline:
-  - keep the defaults
-  - ensure `docker` is on `PATH`
-
-Then run:
-
-```bash
+cortex init --profile claude
 cortex check
 ```
+
+Site-facing clarity requirements:
+
+- The install step must say that the CLI is installed on the computer, not just
+  in the current project folder.
+- The init step must say that it runs inside the current project folder and
+  writes only there.
+- The default first-run path must say that `trusted-local` is the starter
+  baseline.
+- A short hover/explanatory surface should say that `pipx` or `uv` must already
+  be installed and on `PATH`.
+- A short hover/explanatory surface should say that stricter local isolation is
+  available through `cortex init --baseline untrusted-container --profile claude`
+  and Docker.
+- A short hover/explanatory surface should say that runtime CLIs still need to
+  be installed and signed in.
 
 After the first truthful check, the next simple branch is:
 

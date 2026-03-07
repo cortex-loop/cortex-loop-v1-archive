@@ -20,6 +20,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 HOST_EXECUTION_OK = (
     "Trusted local baseline active: invariants.execution_mode='host' runs tests on this machine"
 )
+NONPROJECT_ROOT_GUARD = "looks like a general-purpose directory, not a project root"
 
 
 def _init_kernel_project(root: Path, capsys) -> None:
@@ -47,13 +48,23 @@ def _bootstrap_adapter_validation_project(root: Path, capsys, *, profile: str) -
     _ = capsys.readouterr()
 
 
-def _mock_check_binaries(monkeypatch: pytest.MonkeyPatch, *, include_codex: bool = False) -> None:
+def _mock_check_binaries(
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    include_codex: bool = False,
+    include_claude: bool = False,
+    include_gemini: bool = False,
+) -> None:
     real_which = cortex_cli.shutil.which
     real_run = subprocess.run
 
     def _fake_which(token: str) -> str | None:
         if token == "pytest":
             return "/usr/local/bin/pytest"
+        if include_claude and token in {"claude", "claude-code"}:
+            return "/usr/local/bin/claude"
+        if include_gemini and token == "gemini":
+            return "/usr/local/bin/gemini"
         if include_codex and token == "codex":
             return "/usr/local/bin/codex"
         return real_which(token)
@@ -224,6 +235,44 @@ def test_init_defaults_to_human_readable_output(tmp_path: Path, capsys) -> None:
     assert "Next:" in out
     assert "cortex runtime install --profile claude" in out
     assert "cortex check" in out
+
+
+def test_init_refuses_home_like_directory_without_project_markers(tmp_path: Path, capsys) -> None:
+    root = tmp_path / "Documents"
+    root.mkdir()
+    (root / "notes.txt").write_text("not a repo\n", encoding="utf-8")
+    original_home = cortex_cli.Path.home
+    cortex_cli.Path.home = classmethod(lambda cls: tmp_path)  # type: ignore[method-assign]
+
+    try:
+        rc = cortex_cli.main(["init", "--root", str(root)])
+        err = capsys.readouterr().err
+    finally:
+        cortex_cli.Path.home = original_home  # type: ignore[method-assign]
+
+    assert rc == 1
+    assert NONPROJECT_ROOT_GUARD in err
+    assert "--allow-nonproject-root" in err
+    assert not (root / "cortex.toml").exists()
+
+
+def test_init_allows_home_like_directory_when_explicitly_overridden(tmp_path: Path, capsys) -> None:
+    root = tmp_path / "Desktop"
+    root.mkdir()
+    (root / "scratch.txt").write_text("notes\n", encoding="utf-8")
+    original_home = cortex_cli.Path.home
+    cortex_cli.Path.home = classmethod(lambda cls: tmp_path)  # type: ignore[method-assign]
+
+    try:
+        rc = cortex_cli.main(["init", "--root", str(root), "--allow-nonproject-root", "--json"])
+        out = capsys.readouterr().out
+    finally:
+        cortex_cli.Path.home = original_home  # type: ignore[method-assign]
+
+    assert rc == 0
+    payload = json.loads(out)
+    assert payload["ok"] is True
+    assert (root / "cortex.toml").exists()
 
 
 def test_init_can_install_runtime_profile_in_one_step(tmp_path: Path, capsys) -> None:
@@ -509,11 +558,14 @@ def test_check_warns_when_openai_codex_version_below_tested_baseline(
     assert "below tested baseline 0.111.0" in out
 
 
-def test_check_with_runtime_installed_gemini_profile_passes(tmp_path: Path, capsys) -> None:
+def test_check_with_runtime_installed_gemini_profile_passes(
+    tmp_path: Path, capsys, monkeypatch: pytest.MonkeyPatch
+) -> None:
     root = tmp_path / "runtime-gemini-check-project"
     _init_kernel_project(root, capsys)
     assert cortex_cli.main(["runtime", "install", "--profile", "gemini", "--root", str(root)]) == 0
     _ = capsys.readouterr()
+    _mock_check_binaries(monkeypatch, include_gemini=True)
 
     rc = cortex_cli.main(["check", "--root", str(root)])
     out = capsys.readouterr().out
@@ -825,9 +877,12 @@ def test_init_and_check_write_only_under_explicit_root(
     assert all((tmp_path / rel).is_relative_to(root) for rel in created)
 
 
-def test_check_reports_human_readable_summary(tmp_path: Path, capsys) -> None:
+def test_check_reports_human_readable_summary(
+    tmp_path: Path, capsys, monkeypatch: pytest.MonkeyPatch
+) -> None:
     root = tmp_path / "checked-project"
     _bootstrap_runtime_project(root, capsys)
+    _mock_check_binaries(monkeypatch, include_claude=True)
 
     rc = cortex_cli.main(["check", "--root", str(root)])
     out = capsys.readouterr().out
@@ -849,13 +904,17 @@ def test_check_accepts_host_pytest_module_fallback_without_warning(
     root = tmp_path / "host-mode-fallback-project"
     _bootstrap_runtime_project(root, capsys)
 
-    monkeypatch.setattr(cortex_cli.shutil, "which", lambda _name: None)
+    monkeypatch.setattr(
+        cortex_cli.shutil,
+        "which",
+        lambda name: "/usr/local/bin/claude" if name in {"claude", "claude-code"} else None,
+    )
     monkeypatch.setattr(cortex_cli.importlib.util, "find_spec", lambda name: object() if name == "pytest" else None)
 
     rc = cortex_cli.main(["check", "--root", str(root)])
     out = capsys.readouterr().out
     assert rc == 0
-    assert "Invariant host pytest runner available via 'python -m pytest' fallback" in out
+    assert "Invariant host pytest runner available via Cortex CLI fallback for starter checks" in out
     assert "Needs Attention:\n  (none)" in out
 
 
@@ -865,7 +924,11 @@ def test_check_errors_when_host_pytest_is_unavailable(
     root = tmp_path / "host-mode-no-pytest-project"
     _bootstrap_runtime_project(root, capsys)
 
-    monkeypatch.setattr(cortex_cli.shutil, "which", lambda _name: None)
+    monkeypatch.setattr(
+        cortex_cli.shutil,
+        "which",
+        lambda name: "/usr/local/bin/claude" if name in {"claude", "claude-code"} else None,
+    )
     monkeypatch.setattr(cortex_cli.importlib.util, "find_spec", lambda _name: None)
 
     rc = cortex_cli.main(["check", "--root", str(root)])
@@ -917,7 +980,12 @@ def test_adapter_validation_harness_bootstrap_supports_strict_check_json(
     profile: str,
 ) -> None:
     root = tmp_path / f"adapter-validation-{profile}"
-    _mock_check_binaries(monkeypatch, include_codex=(profile == "openai"))
+    _mock_check_binaries(
+        monkeypatch,
+        include_codex=(profile == "openai"),
+        include_claude=(profile == "claude"),
+        include_gemini=(profile == "gemini"),
+    )
 
     _bootstrap_adapter_validation_project(root, capsys, profile=profile)
 
@@ -948,6 +1016,43 @@ def test_adapter_validation_harness_bootstrap_supports_strict_check_json(
     assert "fail_on_missing_challenge_coverage = true" in cfg_text
     assert "require_requirement_audit = true" in cfg_text
     assert "fail_on_requirement_audit_gap = true" in cfg_text
+
+
+def test_check_warns_when_claude_runtime_cli_is_missing(tmp_path: Path, capsys, monkeypatch) -> None:
+    root = tmp_path / "runtime-claude-cli-missing"
+    _bootstrap_runtime_project(root, capsys)
+
+    def _fake_which(name: str) -> str | None:
+        if name == "pytest":
+            return "/usr/local/bin/pytest"
+        return None
+
+    monkeypatch.setattr(cortex_cli.shutil, "which", _fake_which)
+
+    rc = cortex_cli.main(["check", "--root", str(root)])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "Claude runtime profile is wired, but no Claude Code CLI was found on PATH." in out
+
+
+def test_check_warns_when_python_project_only_has_isolated_pytest_fallback(
+    tmp_path: Path, capsys, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tmp_path / "python-project-fallback"
+    _bootstrap_runtime_project(root, capsys)
+    (root / "pyproject.toml").write_text("[project]\nname = 'demo'\nversion = '0.0.1'\n", encoding="utf-8")
+
+    monkeypatch.setattr(
+        cortex_cli.shutil,
+        "which",
+        lambda name: "/usr/local/bin/claude" if name in {"claude", "claude-code"} else None,
+    )
+    monkeypatch.setattr(cortex_cli.importlib.util, "find_spec", lambda name: object() if name == "pytest" else None)
+
+    rc = cortex_cli.main(["check", "--root", str(root)])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "Invariant host pytest runner is coming from the Cortex CLI environment" in out
 
 
 def test_adapter_validation_evidence_helper_writes_sanitized_bundle(
