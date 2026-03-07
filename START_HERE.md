@@ -1,7 +1,5 @@
 # Start Here
 
-Japanese: [START_HERE.ja.md](START_HERE.ja.md)
-
 This is the shortest truthful path from a live package install to a working
 Cortex setup.
 

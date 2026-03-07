@@ -1,7 +1,5 @@
 # Trust Boundary
 
-Japanese: [ja/TRUST_BOUNDARY.md](ja/TRUST_BOUNDARY.md)
-
 This file is the launch-facing trust posture for local Cortex evaluation.
 
 It answers four narrow questions:

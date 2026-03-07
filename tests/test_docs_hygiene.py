@@ -305,10 +305,10 @@ def test_japanese_user_doc_mirrors_are_indexed_and_cross_linked() -> None:
     start_here_ja = (ROOT / "START_HERE.ja.md").read_text(encoding="utf-8")
     docs_index_ja = (ROOT / "docs" / "ja" / "README.md").read_text(encoding="utf-8")
 
-    assert "Japanese: [README.ja.md](README.ja.md)" in readme
-    assert "Japanese: [START_HERE.ja.md](START_HERE.ja.md)" in start_here
-    assert "Japanese: [SECURITY.ja.md](SECURITY.ja.md)" in security
-    assert "Japanese: [SUPPORT.ja.md](SUPPORT.ja.md)" in support
+    assert "Japanese: [README.ja.md](README.ja.md)" not in readme
+    assert "Japanese: [START_HERE.ja.md](START_HERE.ja.md)" not in start_here
+    assert "Japanese: [SECURITY.ja.md](SECURITY.ja.md)" not in security
+    assert "Japanese: [SUPPORT.ja.md](SUPPORT.ja.md)" not in support
     assert "Japanese user-doc mirrors: [ja/README.md](ja/README.md)" in docs_index
     assert "## Japanese User-Doc Mirrors" in docs_index
     assert "Localized user-doc mirrors" in active_surfaces

@@ -1,7 +1,5 @@
 # Support
 
-Japanese: [SUPPORT.ja.md](SUPPORT.ja.md)
-
 ## Where to Ask What
 
 - Usage/integration questions: GitHub Discussions (preferred)

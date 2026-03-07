@@ -1,7 +1,5 @@
 # Security Policy
 
-Japanese: [SECURITY.ja.md](SECURITY.ja.md)
-
 ## Supported Versions
 
 Cortex is currently in alpha. Security fixes will be applied to the latest

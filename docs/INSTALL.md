@@ -1,7 +1,5 @@
 # Install
 
-Japanese: [ja/INSTALL.md](ja/INSTALL.md)
-
 This file is the active install authority for Cortex.
 
 It owns the live package-publication truth, the promoted public install

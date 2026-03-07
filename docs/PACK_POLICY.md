@@ -1,7 +1,5 @@
 # Pack Policy (`0.1`)
 
-Japanese: [ja/PACK_POLICY.md](ja/PACK_POLICY.md)
-
 This file is the active authority for pack trust posture and pack-author
 workflow.
 

@@ -1,7 +1,5 @@
 ![cortex-loop banner](docs/assets/cortex-loop-banner.webp)
 
-Japanese: [README.ja.md](README.ja.md)
-
 # Cortex
 
 Cortex is a runtime-agnostic enforcement layer for AI coding agents. It verifies completion claims through a deterministic stop path instead of trusting summaries, so "done" only lands when the evidence is real. Coding agents can sound finished before reality has caught up; Cortex turns that completion claim into something the system can prove or deny.
