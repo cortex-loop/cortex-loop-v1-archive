@@ -37,6 +37,7 @@ def test_branch_contract_accepts_only_allowed_prefixes() -> None:
     assert module.validate_branch_name("codex/example-task") is None
     assert module.validate_branch_name("claude/example-task") is None
     assert module.validate_branch_name("maint/example-task") is None
+    assert module.validate_branch_name("review/example-task") is None
     assert module.validate_branch_name("feature/example-task") is not None
 
 

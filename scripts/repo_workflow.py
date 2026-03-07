@@ -14,7 +14,7 @@ import clean_local_artifacts
 
 ROOT_ENV_VAR = "CORTEX_REPO_WORKFLOW_ROOT"
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
-ALLOWED_BRANCH_PREFIXES = ("codex/", "claude/", "maint/")
+ALLOWED_BRANCH_PREFIXES = ("codex/", "claude/", "maint/", "review/")
 MANAGED_SESSION_AGENTS = ("codex", "claude", "maint")
 ALLOWED_SCOPES = ("repo", "docs", "kernel", "adapter", "pack", "eval", "tests", "build", "release")
 BANNED_SUBJECT_TOKENS = ("scrubbed", "final polish", "quick fix", "temp", "wip", "public-ready")
