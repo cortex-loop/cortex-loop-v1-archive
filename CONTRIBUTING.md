@@ -46,6 +46,8 @@ python scripts/repo_workflow.py install-hooks
 python scripts/repo_workflow.py sync-main
 ```
 
+If you accidentally changed tracked files on `main` before starting a session, do not keep working there. Either discard the accidental edit and return to synced `main`, or move it immediately to an explicit manual branch such as `maint/manual-task-name` and finish with `python scripts/repo_workflow.py finalize --message "<scope>: <end-state summary>"`.
+
 3. Start work from synced `main`:
 
 ```bash

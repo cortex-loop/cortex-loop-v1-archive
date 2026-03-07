@@ -138,6 +138,17 @@ def test_workflow_docs_define_canonical_org_repo_and_release_boundary() -> None:
     assert "release-prep" in pr_template
 
 
+def test_workflow_docs_define_recovery_for_accidental_edits_on_main() -> None:
+    repo_hygiene = (ROOT / "REPO_WORKFLOW.md").read_text(encoding="utf-8")
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    contributing = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+
+    assert "If you accidentally edit `main` before starting a managed session:" in repo_hygiene
+    assert "maint/manual-task-name" in repo_hygiene
+    assert "If tracked edits already exist on `main`, do not keep working there." in agents
+    assert "If you accidentally changed tracked files on `main` before starting a session" in contributing
+
+
 def test_finalize_rejects_managed_session_branch(monkeypatch: pytest.MonkeyPatch) -> None:
     module = _load_repo_hygiene_module()
     monkeypatch.setattr(module, "_current_branch", lambda: "codex/20260306-123456-session")

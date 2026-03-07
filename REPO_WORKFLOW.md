@@ -123,6 +123,18 @@ python scripts/repo_workflow.py close-session --message "docs: tighten workflow 
 - If run on an already-merged managed session branch, it deletes that old branch and creates a fresh one.
 - If run on a dirty tree or an unmerged branch, it refuses and tells you to reconcile manually.
 
+If you accidentally edit `main` before starting a managed session:
+
+- If the edit should be discarded, restore the tracked changes, run `python scripts/repo_workflow.py sync-main`, and then start the session normally.
+- If the edit should be kept, do not continue on dirty `main`. Immediately move the work to an explicit manual branch, for example:
+
+```bash
+git switch -c maint/manual-task-name
+python scripts/repo_workflow.py finalize --message "docs: preserve manual branch work"
+```
+
+- Use that manual-branch path only for the already-started accidental work. The next normal task should start from clean synced `main` with `start-session`.
+
 `sync-main` rules:
 
 - Requires a clean tree and canonical `origin`.
@@ -161,6 +173,7 @@ For AI agents:
 - If the clone `origin` is not the canonical org repo, stop immediately unless the task explicitly targets archive recovery or historical reference.
 - Before the first repo-editing step of a chat, make sure local `main` is reconciled with `origin/main`.
 - At the first repo-editing step of a chat, if `HEAD` is `main` and local `main` matches `origin/main`, run `start-session --agent codex`.
+- If tracked edits already exist on `main`, do not keep working there. Either discard them and restart from synced `main`, or move them immediately to an explicit manual branch and use `finalize`.
 - If `HEAD` is not `main` and not a managed branch created for the current chat, say so immediately and reconcile before editing unless the task explicitly requires staying on that existing non-session review/manual branch.
 - If the task explicitly requires that existing non-session branch, do not run `start-session` or `close-session`; use `python scripts/repo_workflow.py finalize --message "<scope>: <end-state summary>"` and leave the branch in place for manual merge.
 - Before final handoff on a managed session branch, run `close-session`.
