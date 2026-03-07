@@ -26,6 +26,8 @@ ACTIVE_DOCS = [
     ROOT / "docs" / "INSTALL.md",
     ROOT / "docs" / "ALPHA_TESTER_ONBOARDING.md",
     ROOT / "docs" / "LAUNCH_SITE_COPY.md",
+    ROOT / "docs" / "TRUST_BOUNDARY.md",
+    ROOT / "docs" / "PACK_POLICY.md",
     ROOT / "docs" / "ADAPTERS.md",
     ROOT / "docs" / "ADAPTER_VALIDATION.md",
     ROOT / "docs" / "AGENT_EVENT_SCHEMA.md",
@@ -444,6 +446,49 @@ def test_onboarding_and_launch_site_copy_track_live_install_truth() -> None:
     assert "cortex check" in site_copy
     assert "ADAPTER_VALIDATION.md" in site_copy
     assert "docs/archive/" not in site_copy
+
+
+def test_trust_boundary_and_pack_policy_are_active_authority() -> None:
+    docs_index = (ROOT / "docs" / "README.md").read_text(encoding="utf-8")
+    active_surfaces = (ROOT / "docs" / "ACTIVE_SURFACES.md").read_text(encoding="utf-8")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    security = (ROOT / "SECURITY.md").read_text(encoding="utf-8")
+    secure_defaults = (ROOT / "docs" / "SECURE_DEFAULTS.md").read_text(encoding="utf-8")
+    trust_boundary = (ROOT / "docs" / "TRUST_BOUNDARY.md").read_text(encoding="utf-8")
+    pack_policy = (ROOT / "docs" / "PACK_POLICY.md").read_text(encoding="utf-8")
+    packs_readme = (ROOT / "packs" / "README.md").read_text(encoding="utf-8")
+    site_copy = (ROOT / "docs" / "LAUNCH_SITE_COPY.md").read_text(encoding="utf-8")
+
+    assert "[TRUST_BOUNDARY.md](TRUST_BOUNDARY.md)" in docs_index
+    assert "[PACK_POLICY.md](PACK_POLICY.md)" in docs_index
+    assert "Trust-boundary authority lives in `docs/TRUST_BOUNDARY.md`." in active_surfaces
+    assert "Pack policy authority lives in `docs/PACK_POLICY.md`." in active_surfaces
+    assert "docs/TRUST_BOUNDARY.md" in security
+    assert "[TRUST_BOUNDARY.md](TRUST_BOUNDARY.md)" in secure_defaults
+    assert "Trust boundary and pack review posture live in" in readme
+
+    assert "## What Cortex Executes" in trust_boundary
+    assert "## What Cortex Stores" in trust_boundary
+    assert "## What Stays Local" in trust_boundary
+    assert "## What Cortex Itself Never Uploads" in trust_boundary
+    assert "## What Reviewed Means For Packs" in trust_boundary
+    assert ".cortex/cortex.db" in trust_boundary
+    assert ".cortex/status.json" in trust_boundary
+    assert ".cortex/artifacts/repomap/latest.json" in trust_boundary
+
+    assert "## `0.1` Posture" in pack_policy
+    assert "## What Official Review Means" in pack_policy
+    assert "## What Local Or Private Means" in pack_policy
+    assert "## Pack Author Path" in pack_policy
+    assert "no public registry or marketplace story" in pack_policy
+    assert "not plugins" in pack_policy
+    assert "session-events" in pack_policy
+
+    assert "[../docs/PACK_POLICY.md](../docs/PACK_POLICY.md)" in packs_readme
+    assert "## Trust Boundary" in site_copy
+    assert "## Packs And Extensions" in site_copy
+    assert "TRUST_BOUNDARY.md" in site_copy
+    assert "PACK_POLICY.md" in site_copy
 
 
 def test_first_contact_install_docs_stay_truthful_before_public_flip() -> None:

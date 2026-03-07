@@ -11,6 +11,8 @@ Active authority lives in the current product, launch, install, runtime, and mai
 | [ALPHA_TESTER_ONBOARDING.md](ALPHA_TESTER_ONBOARDING.md) | Guided evaluator path from install to a truthful first `cortex check`. |
 | [LAUNCH_SITE_COPY.md](LAUNCH_SITE_COPY.md) | Repo-controlled authority for launch-site runtime and quickstart copy. |
 | [INSTALL.md](INSTALL.md) | Install authority, live package truth, and verified `pipx`/`uv tool` posture. |
+| [TRUST_BOUNDARY.md](TRUST_BOUNDARY.md) | Launch-facing trust posture for execution, locality, storage, and non-upload boundaries. |
+| [PACK_POLICY.md](PACK_POLICY.md) | Active `0.1` pack policy, official-review meaning, and pack-author checklist. |
 | [../ARCHITECTURE.md](../ARCHITECTURE.md) | Active architecture overview and boundary map. |
 | [../MISSION.md](../MISSION.md) | Product mission and engineering doctrine. |
 | [../SOUL.md](../SOUL.md) | Why the stop path exists and why it is the product. |

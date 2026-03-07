@@ -224,6 +224,17 @@ promoted public install path must be proven rather than merely described.
 
 Cortex will not ask people to trust adjectives. It will state the boundary.
 
+Current repo state:
+
+- [TRUST_BOUNDARY.md](TRUST_BOUNDARY.md) states local execution, storage,
+  locality, and non-upload boundaries in plain language
+- [SECURE_DEFAULTS.md](SECURE_DEFAULTS.md) translates trust profiles into the
+  host versus container baseline
+- [PACK_POLICY.md](PACK_POLICY.md) defines the `0.1` pack policy, official
+  review meaning, and pack-author checklist
+- [LAUNCH_SITE_COPY.md](LAUNCH_SITE_COPY.md) keeps launch-site trust and
+  extension copy pinned to the same repo truth
+
 That means launch-facing trust language must say:
 
 - what code Cortex executes

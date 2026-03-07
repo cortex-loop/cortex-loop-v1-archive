@@ -2,6 +2,16 @@
 
 A pack is a TOML manifest that declares domain extensions for the kernel stop path.
 
+Policy and review boundary live in [../docs/PACK_POLICY.md](../docs/PACK_POLICY.md).
+This file stays focused on manifest shape and loader behavior.
+
+## `0.1` Boundary
+
+- packs are manifest-first stop-path extensions, not plugins
+- official packs are curated and manually reviewed
+- local/private packs are supported, but user-reviewed
+- there is no public registry or marketplace story in `0.1`
+
 ## What a pack can declare
 
 - `challenge_categories`: extra stop-coverage keys that must be present in `challenge_coverage`
@@ -32,6 +42,7 @@ Path behavior:
 ## What packs do not support
 
 - Packs do not define new enforcement engines.
+- Packs do not define arbitrary lifecycle hooks or plugin entrypoints.
 - Packs do not directly declare shell commands as a separate command list.
   Use `invariant_paths` pytest files and run any command checks inside those tests.
 - Packs do not define AST or code-pattern block rules today.
