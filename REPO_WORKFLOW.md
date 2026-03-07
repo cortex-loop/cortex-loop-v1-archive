@@ -58,6 +58,13 @@ Managed session branch format:
 - `claude/<YYYYMMDD-HHMMSS>-<slug>`
 - `maint/<YYYYMMDD-HHMMSS>-<slug>`
 
+Temporary remote PR publication branches:
+
+- `review/<slug>`
+
+These are not managed session branches. They exist only to carry a landed local
+`main` commit through org PR review and CI.
+
 ## Canonical commands
 
 Install local hooks once per clone:
