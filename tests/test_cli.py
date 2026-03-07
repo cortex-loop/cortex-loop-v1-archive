@@ -1460,7 +1460,9 @@ def test_check_warns_when_container_mode_engine_missing(
     out = capsys.readouterr().out
     assert rc == 1
     assert "invariants.execution_mode='container' but container engine 'docker' is not on PATH" in out
-    assert "switch to execution_mode='host'" in out
+    assert "make pytest available to Cortex" in out
+    assert "project.trust_profile='trusted'" in out
+    assert "invariants.execution_mode='host'" in out
 
 
 def test_check_warns_when_trusted_container_mode_engine_missing(
@@ -1483,6 +1485,20 @@ def test_check_warns_when_trusted_container_mode_engine_missing(
     out = capsys.readouterr().out
     assert rc == 0
     assert "invariants.execution_mode='container' but container engine 'docker' is not on PATH" in out
+    assert "switch to execution_mode='host'" in out
+
+
+def test_verify_alias_runs_check(tmp_path: Path, capsys, monkeypatch) -> None:
+    root = tmp_path / "verify-alias"
+    _bootstrap_runtime_project(root, capsys)
+    _mock_check_binaries(monkeypatch)
+
+    rc = cortex_cli.main(["verify", "--root", str(root)])
+    out = capsys.readouterr().out
+
+    assert rc == 0
+    assert f"Cortex Check: {root}" in out
+    assert "Runtime profile wiring found" in out
 
 
 def test_check_reports_container_mode_engine_available(

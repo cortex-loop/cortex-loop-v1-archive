@@ -430,14 +430,17 @@ def _check_invariant_execution_mode(
     if which(engine):  # pragma: no branch
         ok.append(f"Invariant container engine available: {engine}")
         return
-    message = (
-        f"invariants.execution_mode='container' but container engine '{engine}' is not on PATH; "
-        f"install '{engine}' or switch to execution_mode='host'"
-    )
     if trust_profile == "untrusted":
-        err.append(message)
+        err.append(
+            f"invariants.execution_mode='container' but container engine '{engine}' is not on PATH; "
+            f"install '{engine}' or, for a trusted local repo, make pytest available to Cortex and "
+            "switch project.trust_profile='trusted' plus invariants.execution_mode='host'"
+        )
     else:
-        warn.append(message)
+        warn.append(
+            f"invariants.execution_mode='container' but container engine '{engine}' is not on PATH; "
+            f"install '{engine}' or switch to execution_mode='host'"
+        )
 
 
 def _repomap_dependency_status() -> list[str]:

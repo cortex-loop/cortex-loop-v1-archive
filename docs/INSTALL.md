@@ -67,6 +67,9 @@ python -m pip install . pytest
 
 ## PATH Troubleshooting
 
+- If the shell says `pipx: command not found` and `uv: command not found`,
+  neither tool surface is installed yet. Install one first, then retry the
+  commands above.
 - If `pipx` installs but the shell cannot find `cortex`, run
   `pipx ensurepath`.
 - If `uv tool` installs but the shell cannot find `cortex`, run

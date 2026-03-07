@@ -31,6 +31,9 @@ Advanced alternative:
 uv tool install cortex-loop
 ```
 
+If the shell says `pipx: command not found` and `uv: command not found`,
+install one of those tool surfaces first, then return to this path.
+
 2. Initialize the project:
 
 ```bash

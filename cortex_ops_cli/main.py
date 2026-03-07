@@ -48,6 +48,7 @@ def main(argv: list[str] | None = None) -> int:
     handlers = {
         "init": _run_init,
         "check": _run_check,
+        "verify": _run_check,
         "fleet": _run_fleet,
         "graveyard": _run_graveyard,
         "memory": _run_memory,
@@ -77,7 +78,11 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Overwrite an existing cortex.toml in the target root",
     )
 
-    check = subparsers.add_parser("check", help="Validate Cortex setup in the current project")
+    check = subparsers.add_parser(
+        "check",
+        aliases=["verify"],
+        help="Validate Cortex setup in the current project",
+    )
     check.add_argument("--root", default=".", help="Project root to validate (default: current directory)")
     check.add_argument("--json", action="store_true", help="Emit machine-readable JSON report")
     check.add_argument(
