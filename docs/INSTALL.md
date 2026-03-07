@@ -109,7 +109,10 @@ The current release surface is:
   - MFA required for privileged maintainers
 - PyPI publication runs through `.github/workflows/publish.yml` using GitHub
   OIDC Trusted Publishing.
+- Tag publication also creates the GitHub Release from the matching
+  `CHANGELOG.md` version section.
 - Workflow permissions stay least-privilege:
   - read-only defaults for CI/build jobs
   - `id-token: write` only on the publish job
+  - `contents: write` only on the release-creation job
 - No long-lived PyPI API token path is documented or used.

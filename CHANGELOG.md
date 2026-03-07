@@ -11,6 +11,8 @@ Historical repository tag `v0.1.0-alpha.1` is archival provenance from the
 earlier tag-only alpha lane; package-version authority lives in
 `pyproject.toml` and `cortex.__version__`.
 
+`Unreleased` holds merged development work that has not become a public package version yet. New version sections are created only during explicit release-prep work, and the tag-triggered GitHub Release is generated from the matching version section in this file.
+
 ## [Unreleased]
 
 ### Added

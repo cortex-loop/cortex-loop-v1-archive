@@ -92,7 +92,10 @@ def test_publish_workflow_uses_trusted_publishing_and_least_privilege() -> None:
     assert "tags:" in publish
     assert '"v*"' in publish
     assert "pypa/gh-action-pypi-publish@release/v1" in publish
+    assert "softprops/action-gh-release@v2" in publish
+    assert "extract_release_notes.py" in publish
     assert "id-token: write" in publish
     assert "contents: read" in publish
+    assert "contents: write" in publish
     assert "PYPI_API_TOKEN" not in publish
     assert "__token__" not in publish

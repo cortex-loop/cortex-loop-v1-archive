@@ -9,7 +9,6 @@ Active authority lives in the current product, launch, install, runtime, and mai
 | [../README.md](../README.md) | Users-first product landing page and runtime status. |
 | [../START_HERE.md](../START_HERE.md) | Minimal public package install and setup path. |
 | [INSTALL.md](INSTALL.md) | Install authority, live package truth, and verified `pipx`/`uv tool` posture. |
-| [PUBLIC_REPO_CUTOVER.md](PUBLIC_REPO_CUTOVER.md) | Historical no-history public-repo cutover record. |
 | [../ARCHITECTURE.md](../ARCHITECTURE.md) | Active architecture overview and boundary map. |
 | [../MISSION.md](../MISSION.md) | Product mission and engineering doctrine. |
 | [../SOUL.md](../SOUL.md) | Why the stop path exists and why it is the product. |
@@ -54,7 +53,7 @@ Cortex exists to answer one narrow question: when an agent says it is done, shou
 | Path | Purpose |
 | --- | --- |
 | [../REPO_WORKFLOW.md](../REPO_WORKFLOW.md) | Canonical maintainer workflow contract for managed sessions plus explicit review/manual branch exceptions. |
-| [../CONTRIBUTING.md](../CONTRIBUTING.md) | Maintainer session workflow, remote publication notes, and validation commands. |
+| [../CONTRIBUTING.md](../CONTRIBUTING.md) | Human-oriented contributor setup, PR publication path, and release-prep boundary. |
 | [../packs/README.md](../packs/README.md) | Pack manifest conventions and in-repo pack validation layout. |
 | [../cortex.toml](../cortex.toml) | This repo's self-hosting development config. |
 | [../examples/cortex.toml](../examples/cortex.toml) | Downstream sample genome. |
@@ -82,5 +81,6 @@ These are internal validation surfaces. They help measure and diagnose Cortex, b
 | [archive/README.md](archive/README.md) | Archive entrypoint and archive usage rules. |
 | [archive/plans/README.md](archive/plans/README.md) | Historical planning artifacts. |
 | [archive/reference/README.md](archive/reference/README.md) | Historical reference docs retained for provenance. |
+| [archive/reference/PUBLIC_REPO_CUTOVER_2026-03-07.md](archive/reference/PUBLIC_REPO_CUTOVER_2026-03-07.md) | Completed no-history public-repo cutover record kept for provenance only. |
 | [archive/reference/STUDY_STATUS_2026-03-06.md](archive/reference/STUDY_STATUS_2026-03-06.md) | Suspension note for the pre-refactor study lane. |
 | [../_governance_archive/README.md](../_governance_archive/README.md) | Retired governance tooling and evidence context. |

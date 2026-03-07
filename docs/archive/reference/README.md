@@ -10,6 +10,7 @@ Archived here during kernel-first doc cleanup:
 - `KERNEL_RISK_LEDGER.md`
 - `LOCAL_BRANCH_ARCHIVE_NOTES.md`
 - `NATIVE_STOP_SUBMIT_DESIGN.md`
+- [PUBLIC_REPO_CUTOVER_2026-03-07.md](PUBLIC_REPO_CUTOVER_2026-03-07.md)
 - `STUDY_STATUS_2026-03-06.md`
 - `grafts/`
 

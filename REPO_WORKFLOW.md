@@ -1,7 +1,34 @@
 # Repo Workflow
 
 This file is the maintainer workflow contract for this repository.
-It governs how humans and AI agents should leave the repo after each work session.
+It governs how humans and AI agents should work in the canonical org repo, how
+they should leave the repo after each work session, and where public releases
+actually come from.
+
+## Canonical Repo Home
+
+Active development and public releases belong in:
+
+- `github.com/cortex-loop/cortex-loop`
+
+The personal `howaeri/cortex-loop` repo is private archive-only context.
+
+Recommended local setup:
+
+- use a fresh local clone of `github.com/cortex-loop/cortex-loop`
+
+Fallback for reusing an old private-history clone:
+
+```bash
+git remote rename origin archive-howaeri
+git remote add origin git@github.com:cortex-loop/cortex-loop.git
+git fetch origin
+git branch --set-upstream-to=origin/main main
+python scripts/repo_workflow.py sync-main --adopt-origin
+```
+
+Use the fallback only from a clean tree and only if you understand that local
+unpublished `main` history may be discarded by `--adopt-origin`.
 
 ## Goal
 
@@ -45,6 +72,19 @@ Start a fresh managed work session from clean `main`:
 python scripts/repo_workflow.py start-session --agent codex --slug task-name
 ```
 
+Reconcile local `main` with the protected org branch:
+
+```bash
+python scripts/repo_workflow.py sync-main
+```
+
+Adopt `origin/main` after a merged PR rewrites or supersedes local landed
+history:
+
+```bash
+python scripts/repo_workflow.py sync-main --adopt-origin
+```
+
 Run the full repo verification contract on a clean tree:
 
 ```bash
@@ -59,24 +99,38 @@ python scripts/repo_workflow.py close-session --message "docs: tighten workflow 
 
 ## Session workflow
 
-1. Start from clean `main`.
-2. Run `python scripts/repo_workflow.py start-session --agent <codex|claude|maint> [--slug <text>]`.
-3. Do the work on the managed session branch.
-4. End the session with `python scripts/repo_workflow.py close-session --message "<scope>: <end-state summary>"`.
-5. After `close-session` succeeds, the repo is back on clean `main` and the session branch is gone.
+1. Start from clean `main` that matches `origin/main`.
+2. If needed, run `python scripts/repo_workflow.py sync-main`.
+3. Run `python scripts/repo_workflow.py start-session --agent <codex|claude|maint> [--slug <text>]`.
+4. Do the work on the managed session branch.
+5. End the session with `python scripts/repo_workflow.py close-session --message "<scope>: <end-state summary>"`.
+6. After `close-session` succeeds, the repo is back on clean local `main` and the session branch is gone.
+7. Push the landed local `main` commit to a temporary review branch, open the PR, then reconcile local `main` with `python scripts/repo_workflow.py sync-main --adopt-origin` after the PR merges.
 
 `start-session` rules:
 
 - Always creates a fresh managed session branch.
+- Refuses unless `origin` points at `github.com/cortex-loop/cortex-loop`.
+- Refuses unless local `main` tracks `origin/main` and exactly matches it.
 - If run on `main`, it creates the new branch immediately.
 - If run on an already-merged managed session branch, it deletes that old branch and creates a fresh one.
 - If run on a dirty tree or an unmerged branch, it refuses and tells you to reconcile manually.
+
+`sync-main` rules:
+
+- Requires a clean tree and canonical `origin`.
+- Fetches `origin` before comparing refs.
+- If local `main` is already synced, prints a no-op result.
+- If local `main` is behind only, fast-forwards it to `origin/main`.
+- If local `main` is ahead or diverged, refuses and tells you to either publish the landed commit under a review branch or run `python scripts/repo_workflow.py sync-main --adopt-origin` only after a merged PR or deliberate abandonment.
+- `--adopt-origin` is the explicit repair path for local landed history after merge. It resets local `main` to `origin/main` and should be used only on a clean tree.
 
 `close-session` rules:
 
 - If the session branch is empty, it switches to `main`, deletes the branch, and prints `no-op clean tree`.
 - If tracked files changed, it runs cleanup, verification, creates the commit, fast-forwards local `main`, deletes the branch, and prints the landed commit hash.
 - If `main` moved and a fast-forward is no longer possible, it switches back to the session branch and refuses deletion.
+- After a successful close, local `main` is intentionally ahead of `origin/main` until you publish the review branch or deliberately abandon that landed local history.
 
 `finalize` remains available as the manual branch closeout command:
 
@@ -97,11 +151,15 @@ Intentional review/manual branch workflow:
 
 For AI agents:
 
-- At the first repo-editing step of a chat, if `HEAD` is `main`, run `start-session --agent codex`.
+- If the clone `origin` is not the canonical org repo, stop immediately unless the task explicitly targets archive recovery or historical reference.
+- Before the first repo-editing step of a chat, make sure local `main` is reconciled with `origin/main`.
+- At the first repo-editing step of a chat, if `HEAD` is `main` and local `main` matches `origin/main`, run `start-session --agent codex`.
 - If `HEAD` is not `main` and not a managed branch created for the current chat, say so immediately and reconcile before editing unless the task explicitly requires staying on that existing non-session review/manual branch.
 - If the task explicitly requires that existing non-session branch, do not run `start-session` or `close-session`; use `python scripts/repo_workflow.py finalize --message "<scope>: <end-state summary>"` and leave the branch in place for manual merge.
 - Before final handoff on a managed session branch, run `close-session`.
+- Do not bump versions, move `CHANGELOG.md` release headings, or create tags unless the task explicitly says release-prep or release.
 - Final handoff must report the ending branch, commit hash or `no commit`, verification summary, and `PHILOSOPHY_AUDIT`.
+- If the change should land publicly, also report the landed local commit, whether a review branch was pushed, the PR URL if one exists, and whether local `main` was resynced after merge.
 - Never end a managed repo-editing session on a lingering session branch.
 
 ## Commit message contract
@@ -152,15 +210,18 @@ Everything else ignored by the repo should be treated as transient and removable
 
 ## Remote publication
 
-`close-session` lands work onto local `main`. Remote publication is separate:
+`close-session` lands work onto local `main`. Remote publication in the
+canonical org repo is separate and PR-based:
 
-- If the remote allows direct updates to `main`, publish local `main`.
-- If the remote requires pull requests, publish the landed local `main` commit under a temporary remote branch name and open the PR from that remote branch.
+- Push the landed local `main` commit under a temporary remote review branch name, for example:
+
+```bash
+git push origin HEAD:refs/heads/review/<slug>
+```
+
+- Open the PR from `review/<slug>` to `main`.
+- After the PR merges, run `python scripts/repo_workflow.py sync-main --adopt-origin`.
 - Do not keep extra local working branches around just to satisfy remote PR mechanics.
-
-If the repository is moving from a personal account into an organization, finish
-that transfer before configuring PyPI publication or GitHub-based package
-publisher identity.
 
 ## PyPI publication
 
@@ -168,9 +229,30 @@ Public package publication must use GitHub OIDC Trusted Publishing.
 
 - Build artifacts in GitHub Actions.
 - Publish via `.github/workflows/publish.yml`.
+- Create the GitHub Release from the matching `CHANGELOG.md` version section in the same tag-triggered workflow.
 - Keep default workflow permissions read-only.
 - Grant `id-token: write` only to the publish job.
 - Do not use or document long-lived PyPI API tokens as the primary path.
+
+## Release boundary
+
+Ordinary development and public release are intentionally different events.
+
+- Ordinary merged PRs do not bump the package version.
+- Ordinary merged PRs stay under `CHANGELOG.md` `Unreleased`.
+- Ordinary merged PRs do not create GitHub Releases.
+- Only explicit release-prep work may:
+  - bump the package version
+  - move notes from `Unreleased` into a version heading
+  - update release-facing docs for changed public truth
+  - prepare the next public tag
+
+Public release path:
+
+1. Land the release-prep change on org `main`.
+2. Tag `v<package-version>` from org `main`.
+3. Let `.github/workflows/publish.yml` publish to PyPI through Trusted Publishing.
+4. Let the same workflow create the GitHub Release from the matching `CHANGELOG.md` section.
 
 ## Branch pruning rule
 
@@ -206,6 +288,7 @@ Repo admin settings should match this contract:
 - require CI before merge
 - require linear history
 - block direct pushes to `main`
+- protect `v*` release tags
 - auto-delete merged branches
 - enable secret scanning and push protection
 - require MFA for privileged maintainers

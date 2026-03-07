@@ -31,6 +31,9 @@ def _git_output(repo: Path, *args: str) -> str:
 
 
 def _prepare_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    remote = tmp_path / "origin.git"
+    subprocess.run(["git", "init", "--bare", str(remote)], check=True, capture_output=True, text=True)
+
     repo = tmp_path / "repo"
     repo.mkdir()
     _git(repo, "init", "-b", "main")
@@ -39,16 +42,34 @@ def _prepare_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     (repo / "README.md").write_text("base\n", encoding="utf-8")
     _git(repo, "add", "README.md")
     _git(repo, "commit", "-m", "repo: initialize temp repo")
+    _git(repo, "remote", "add", "origin", remote.as_uri())
+    _git(repo, "push", "-u", "origin", "main")
 
     module = _load_repo_hygiene_module()
     monkeypatch.setenv(module.ROOT_ENV_VAR, str(repo))
-    return repo, module
+    return repo, remote, module
+
+
+def _allow_noncanonical_origin(monkeypatch: pytest.MonkeyPatch, module) -> None:
+    monkeypatch.setattr(module, "_ensure_canonical_origin", lambda: None)
+
+
+def _make_remote_commit(remote: Path, tmp_path: Path, filename: str, contents: str, message: str) -> None:
+    worktree = tmp_path / f"remote-{filename.replace('.', '-')}"
+    subprocess.run(["git", "clone", remote.as_uri(), str(worktree)], check=True, capture_output=True, text=True)
+    _git(worktree, "config", "user.name", "Remote Test")
+    _git(worktree, "config", "user.email", "remote@example.com")
+    (worktree / filename).write_text(contents, encoding="utf-8")
+    _git(worktree, "add", filename)
+    _git(worktree, "commit", "-m", message)
+    _git(worktree, "push", "origin", "main")
 
 
 def test_start_session_from_clean_main_creates_managed_branch(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    repo, module = _prepare_repo(tmp_path, monkeypatch)
+    repo, _remote, module = _prepare_repo(tmp_path, monkeypatch)
+    _allow_noncanonical_origin(monkeypatch, module)
     monkeypatch.setattr(module, "_session_timestamp", lambda: "20260306-123456")
 
     module.cmd_start_session("codex", "Testing Session")
@@ -58,7 +79,7 @@ def test_start_session_from_clean_main_creates_managed_branch(
 
 
 def test_start_session_refuses_dirty_tree(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    repo, module = _prepare_repo(tmp_path, monkeypatch)
+    repo, _remote, module = _prepare_repo(tmp_path, monkeypatch)
     (repo / "README.md").write_text("dirty\n", encoding="utf-8")
 
     with pytest.raises(SystemExit, match="Working tree is not clean"):
@@ -68,7 +89,7 @@ def test_start_session_refuses_dirty_tree(tmp_path: Path, monkeypatch: pytest.Mo
 
 
 def test_start_session_refuses_unmerged_non_main_branch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    repo, module = _prepare_repo(tmp_path, monkeypatch)
+    repo, _remote, module = _prepare_repo(tmp_path, monkeypatch)
     _git(repo, "switch", "-c", "maint/manual-work")
     (repo / "manual.txt").write_text("manual\n", encoding="utf-8")
     _git(repo, "add", "manual.txt")
@@ -83,7 +104,8 @@ def test_start_session_refuses_unmerged_non_main_branch(tmp_path: Path, monkeypa
 def test_start_session_replaces_clean_merged_managed_branch(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    repo, module = _prepare_repo(tmp_path, monkeypatch)
+    repo, _remote, module = _prepare_repo(tmp_path, monkeypatch)
+    _allow_noncanonical_origin(monkeypatch, module)
     monkeypatch.setattr(module, "_session_timestamp", lambda: "20260306-000001")
     module.cmd_start_session("codex", "old")
     old_branch = _git_output(repo, "branch", "--show-current")
@@ -97,10 +119,69 @@ def test_start_session_replaces_clean_merged_managed_branch(
     assert _git_output(repo, "branch", "--list", old_branch) == ""
 
 
+def test_start_session_refuses_noncanonical_origin(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    repo, _remote, module = _prepare_repo(tmp_path, monkeypatch)
+
+    with pytest.raises(SystemExit, match="not the canonical repo"):
+        module.cmd_start_session("codex", "wrong-origin")
+
+    assert _git_output(repo, "branch", "--show-current") == "main"
+
+
+def test_start_session_refuses_when_main_is_behind_origin(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    repo, remote, module = _prepare_repo(tmp_path, monkeypatch)
+    _allow_noncanonical_origin(monkeypatch, module)
+    _make_remote_commit(remote, tmp_path, "remote.txt", "remote\n", "docs: remote update")
+
+    with pytest.raises(SystemExit, match="sync-main"):
+        module.cmd_start_session("codex", "behind")
+
+    assert _git_output(repo, "branch", "--show-current") == "main"
+
+
+def test_start_session_refuses_when_main_is_ahead_of_origin(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    repo, _remote, module = _prepare_repo(tmp_path, monkeypatch)
+    _allow_noncanonical_origin(monkeypatch, module)
+    (repo / "local.txt").write_text("local\n", encoding="utf-8")
+    _git(repo, "add", "local.txt")
+    _git(repo, "commit", "-m", "docs: local only change")
+
+    with pytest.raises(SystemExit, match="sync-main --adopt-origin"):
+        module.cmd_start_session("codex", "ahead")
+
+    assert _git_output(repo, "branch", "--show-current") == "main"
+
+
+def test_start_session_refuses_when_main_diverges_from_origin(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    repo, remote, module = _prepare_repo(tmp_path, monkeypatch)
+    _allow_noncanonical_origin(monkeypatch, module)
+    (repo / "local.txt").write_text("local\n", encoding="utf-8")
+    _git(repo, "add", "local.txt")
+    _git(repo, "commit", "-m", "docs: local only change")
+    _make_remote_commit(remote, tmp_path, "remote.txt", "remote\n", "docs: remote update")
+
+    with pytest.raises(SystemExit, match="sync-main --adopt-origin"):
+        module.cmd_start_session("codex", "diverged")
+
+    assert _git_output(repo, "branch", "--show-current") == "main"
+
+
+def test_start_session_refuses_when_main_has_no_upstream(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    repo, _remote, module = _prepare_repo(tmp_path, monkeypatch)
+    _allow_noncanonical_origin(monkeypatch, module)
+    _git(repo, "branch", "--unset-upstream", "main")
+
+    with pytest.raises(SystemExit, match="sync-main"):
+        module.cmd_start_session("codex", "no-upstream")
+
+    assert _git_output(repo, "branch", "--show-current") == "main"
+
+
 def test_close_session_with_no_changes_returns_to_main_and_deletes_branch(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    repo, module = _prepare_repo(tmp_path, monkeypatch)
+    repo, _remote, module = _prepare_repo(tmp_path, monkeypatch)
+    _allow_noncanonical_origin(monkeypatch, module)
     monkeypatch.setattr(module, "_session_timestamp", lambda: "20260306-123456")
     module.cmd_start_session("codex", "noop")
     branch = _git_output(repo, "branch", "--show-current")
@@ -115,7 +196,8 @@ def test_close_session_with_no_changes_returns_to_main_and_deletes_branch(
 def test_close_session_with_tracked_changes_commits_merges_and_deletes_branch(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    repo, module = _prepare_repo(tmp_path, monkeypatch)
+    repo, _remote, module = _prepare_repo(tmp_path, monkeypatch)
+    _allow_noncanonical_origin(monkeypatch, module)
     monkeypatch.setattr(module, "_session_timestamp", lambda: "20260306-123456")
     monkeypatch.setattr(module, "_run_check_phases", lambda _phases: None)
     module.cmd_start_session("codex", "tracked-changes")
@@ -133,7 +215,8 @@ def test_close_session_with_tracked_changes_commits_merges_and_deletes_branch(
 def test_close_session_lands_existing_clean_session_commit(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    repo, module = _prepare_repo(tmp_path, monkeypatch)
+    repo, _remote, module = _prepare_repo(tmp_path, monkeypatch)
+    _allow_noncanonical_origin(monkeypatch, module)
     monkeypatch.setattr(module, "_session_timestamp", lambda: "20260306-123456")
     module.cmd_start_session("codex", "existing-commit")
     branch = _git_output(repo, "branch", "--show-current")
@@ -151,7 +234,8 @@ def test_close_session_lands_existing_clean_session_commit(
 def test_close_session_aborts_safely_when_main_moves(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    repo, module = _prepare_repo(tmp_path, monkeypatch)
+    repo, _remote, module = _prepare_repo(tmp_path, monkeypatch)
+    _allow_noncanonical_origin(monkeypatch, module)
     monkeypatch.setattr(module, "_session_timestamp", lambda: "20260306-123456")
     module.cmd_start_session("codex", "diverged")
     branch = _git_output(repo, "branch", "--show-current")
@@ -172,3 +256,79 @@ def test_close_session_aborts_safely_when_main_moves(
     assert _git_output(repo, "branch", "--show-current") == branch
     assert branch in _git_output(repo, "branch", "--list", branch)
     assert _git_output(repo, "rev-parse", "main") == main_head
+
+
+def test_sync_main_no_ops_when_already_synced(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    repo, _remote, module = _prepare_repo(tmp_path, monkeypatch)
+    _allow_noncanonical_origin(monkeypatch, module)
+
+    module.cmd_sync_main(False)
+
+    out = capsys.readouterr().out.strip()
+    assert out.startswith("main synced ")
+    assert _git_output(repo, "branch", "--show-current") == "main"
+
+
+def test_sync_main_fast_forwards_when_behind(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    repo, remote, module = _prepare_repo(tmp_path, monkeypatch)
+    _allow_noncanonical_origin(monkeypatch, module)
+    _make_remote_commit(remote, tmp_path, "remote.txt", "remote\n", "docs: remote update")
+
+    module.cmd_sync_main(False)
+
+    out = capsys.readouterr().out.strip()
+    assert out.startswith("main fast-forwarded ")
+    assert (repo / "remote.txt").read_text(encoding="utf-8") == "remote\n"
+
+
+def test_sync_main_refuses_when_ahead_without_adopt_origin(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo, _remote, module = _prepare_repo(tmp_path, monkeypatch)
+    _allow_noncanonical_origin(monkeypatch, module)
+    (repo / "local.txt").write_text("local\n", encoding="utf-8")
+    _git(repo, "add", "local.txt")
+    _git(repo, "commit", "-m", "docs: local only change")
+
+    with pytest.raises(SystemExit, match="sync-main --adopt-origin"):
+        module.cmd_sync_main(False)
+
+
+def test_sync_main_refuses_when_diverged_without_adopt_origin(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo, remote, module = _prepare_repo(tmp_path, monkeypatch)
+    _allow_noncanonical_origin(monkeypatch, module)
+    (repo / "local.txt").write_text("local\n", encoding="utf-8")
+    _git(repo, "add", "local.txt")
+    _git(repo, "commit", "-m", "docs: local only change")
+    _make_remote_commit(remote, tmp_path, "remote.txt", "remote\n", "docs: remote update")
+
+    with pytest.raises(SystemExit, match="sync-main --adopt-origin"):
+        module.cmd_sync_main(False)
+
+
+def test_sync_main_adopt_origin_resets_local_main_only_on_clean_tree(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    repo, remote, module = _prepare_repo(tmp_path, monkeypatch)
+    _allow_noncanonical_origin(monkeypatch, module)
+    (repo / "local.txt").write_text("local\n", encoding="utf-8")
+    _git(repo, "add", "local.txt")
+    _git(repo, "commit", "-m", "docs: local only change")
+    _make_remote_commit(remote, tmp_path, "remote.txt", "remote\n", "docs: remote update")
+
+    module.cmd_sync_main(True)
+
+    out = capsys.readouterr().out.strip()
+    assert out.startswith("main adopted ")
+    assert not (repo / "local.txt").exists()
+    assert (repo / "remote.txt").read_text(encoding="utf-8") == "remote\n"
+
+    (repo / "README.md").write_text("dirty\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="Working tree is not clean"):
+        module.cmd_sync_main(True)

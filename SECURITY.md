@@ -34,12 +34,14 @@ Include:
 
 Public release posture for this repo requires:
 
+- canonical repo home at `github.com/cortex-loop/cortex-loop`
 - protected `main`
 - CI required before merge
 - linear history
 - secret scanning and push protection enabled
 - MFA for privileged maintainers
 - PyPI publication through GitHub OIDC Trusted Publishing
+- GitHub Releases created from the matching `CHANGELOG.md` version section on tag publish
 
 Do not use a long-lived PyPI API token as the primary release path.
 

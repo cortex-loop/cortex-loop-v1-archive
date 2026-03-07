@@ -28,32 +28,69 @@ publication gate live in `docs/INSTALL.md`.
 
 ## Session workflow
 
+Preferred setup:
+
+- Use a fresh local clone of `github.com/cortex-loop/cortex-loop` for active development.
+- Treat the personal `howaeri/cortex-loop` repo as private archive-only context, not as the normal editing remote.
+- If you must reuse an old clone, rename the personal remote to a non-default archive name, set `origin` to the org repo, set `main` to track `origin/main`, and reconcile with `python scripts/repo_workflow.py sync-main` before starting work.
+
 1. Install local hooks once per clone:
 
 ```bash
 python scripts/repo_workflow.py install-hooks
 ```
 
-2. Start work from clean `main`:
+2. Make sure local `main` is clean and reconciled with `origin/main`:
+
+```bash
+python scripts/repo_workflow.py sync-main
+```
+
+3. Start work from synced `main`:
 
 ```bash
 python scripts/repo_workflow.py start-session --agent maint --slug task-name
 ```
 
-3. Implement the smallest change that makes the failing test or bug reproduction pass.
-4. End the session and return the repo to clean `main`:
+4. Implement the smallest change that makes the failing test or bug reproduction pass.
+5. End the session and return the repo to clean local `main`:
 
 ```bash
 python scripts/repo_workflow.py close-session --message "docs: tighten workflow wording"
 ```
 
-5. Run the canonical repo verification command any time you want a clean-tree check without closing the session:
+6. Publish the landed local `main` commit for review:
+
+```bash
+git push origin HEAD:refs/heads/review/<slug>
+```
+
+Open a PR from `review/<slug>` to `main`.
+
+7. After the PR is merged, reconcile local `main` to the protected org branch:
+
+```bash
+python scripts/repo_workflow.py sync-main --adopt-origin
+```
+
+8. Run the canonical repo verification command any time you want a clean-tree check without closing the session:
 
 ```bash
 python scripts/repo_workflow.py check
 ```
 
 `finalize` still exists for intentional review/manual branch work, but it is not the normal path. Managed session branches created by `start-session` must use `close-session`; `finalize` is only for explicit existing non-session review/manual branches. If a task explicitly requires staying on one of those branches, follow the manual-branch exception in `REPO_WORKFLOW.md`; otherwise use `start-session` and `close-session`.
+
+Scratch or exploratory work that is not ready for the canonical repo belongs in a disposable clone or an explicitly manual branch, not on canonical local `main`.
+
+## Release boundary
+
+- Ordinary merged PRs do not bump the package version.
+- Ordinary merged PRs stay under `CHANGELOG.md` `Unreleased`.
+- Ordinary merged PRs do not create GitHub Releases.
+- Only explicit release-prep work may bump the package version, move notes from `Unreleased` into a version section, update release-facing docs for changed public truth, and prepare the next public tag.
+- Public release happens only when a tag `v<package-version>` is pushed from org `main`.
+- Tag publication creates the PyPI release through Trusted Publishing and the matching GitHub Release from `CHANGELOG.md`.
 
 ## Required updates per behavior change
 
@@ -97,10 +134,12 @@ Use `REPO_WORKFLOW.md` for the exact managed session workflow, commit format, al
 ## PR checklist
 
 - [ ] Scope is narrow and reversible.
+- [ ] Release classification is explicit: ordinary change or release-prep.
 - [ ] Tests added/updated and passing.
 - [ ] `python scripts/repo_workflow.py check` passed.
 - [ ] Work followed the `REPO_WORKFLOW.md` managed-session path or the explicit manual-branch `finalize` exception.
 - [ ] Docs updated for user-visible changes.
+- [ ] Package version unchanged for ordinary work, or release-prep surfaces updated intentionally.
 - [ ] Validation commands and outcomes included for any performance/parity/reliability claim.
 - [ ] `PHILOSOPHY_AUDIT` included in PR summary.
 

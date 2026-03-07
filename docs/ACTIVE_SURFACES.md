@@ -12,7 +12,7 @@ These are the primary maintain/ship surfaces for Cortex as a runtime-agnostic en
 - Root product docs (`README.md`, `START_HERE.md`, `ARCHITECTURE.md`, `MISSION.md`, `SOUL.md`, `SOUL_ADDENDUM.md`)
 - Root project-operations docs (`SECURITY.md`, `SUPPORT.md`, `CHANGELOG.md`)
 - Root maintainer workflow docs (`CONTRIBUTING.md`, `REPO_WORKFLOW.md`, `AGENTS.md`)
-- Active docs in `docs/` (`README.md`, `ACTIVE_SURFACES.md`, `LAUNCH_PLAN.md`, `INSTALL.md`, `PUBLIC_REPO_CUTOVER.md`, `ADAPTERS.md`, `ADAPTER_VALIDATION.md`, `AGENT_EVENT_SCHEMA.md`, `SECURE_DEFAULTS.md`)
+- Active docs in `docs/` (`README.md`, `ACTIVE_SURFACES.md`, `LAUNCH_PLAN.md`, `INSTALL.md`, `ALPHA_TESTER_ONBOARDING.md`, `LAUNCH_SITE_COPY.md`, `ADAPTERS.md`, `ADAPTER_VALIDATION.md`, `AGENT_EVENT_SCHEMA.md`, `SECURE_DEFAULTS.md`)
 - Runtime profile templates under `claude/`, `gemini/`, and `openai/`
 - Pack manifests under `packs/`
 - Repo workflow tooling (`scripts/repo_workflow.py`, `.githooks/`)
@@ -35,7 +35,8 @@ Release-readiness evidence for shipped runtime surfaces lives in `docs/ADAPTER_V
 
 Active launch doctrine and launch-status truth live in `docs/LAUNCH_PLAN.md`.
 Install authority and publication-gate truth live in `docs/INSTALL.md`.
-Public no-history repo cutover procedure lives in `docs/PUBLIC_REPO_CUTOVER.md`.
+Alpha-tester onboarding authority lives in `docs/ALPHA_TESTER_ONBOARDING.md`.
+Launch-site runtime/install authority lives in `docs/LAUNCH_SITE_COPY.md`.
 Runtime posture and runtime proof live in `docs/ADAPTERS.md` and
 `docs/ADAPTER_VALIDATION.md`.
 
@@ -54,5 +55,6 @@ These are retained for context/provenance and are non-authoritative for current 
 
 Active authority remains the product-critical code/tests/docs listed above,
 with launch/status control centered in `docs/LAUNCH_PLAN.md`,
-`docs/INSTALL.md`, `docs/PUBLIC_REPO_CUTOVER.md`, `docs/ADAPTERS.md`, and
-`docs/ADAPTER_VALIDATION.md`.
+`docs/INSTALL.md`, `docs/ALPHA_TESTER_ONBOARDING.md`,
+`docs/LAUNCH_SITE_COPY.md`,
+`docs/ADAPTERS.md`, and `docs/ADAPTER_VALIDATION.md`.

@@ -20,8 +20,14 @@ ALLOWED_SCOPES = ("repo", "docs", "kernel", "adapter", "pack", "eval", "tests", 
 BANNED_SUBJECT_TOKENS = ("scrubbed", "final polish", "quick fix", "temp", "wip", "public-ready")
 ALLOWED_PERSISTENT_IGNORED_ROOTS = frozenset({".venv", ".cortex"})
 PHASES = ("hygiene", "test-lint", "package")
+CANONICAL_REPO_SLUG = "cortex-loop/cortex-loop"
 MANAGED_SESSION_BRANCH_RE = re.compile(
     r"^(codex|claude|maint)/(?P<stamp>\d{8}-\d{6})-(?P<slug>[a-z0-9]+(?:-[a-z0-9]+)*)$"
+)
+CANONICAL_ORIGIN_PATTERNS = (
+    re.compile(r"^git@github\.com:(?P<slug>[^/\s]+/[^/\s]+?)(?:\.git)?/?$"),
+    re.compile(r"^https://github\.com/(?P<slug>[^/\s]+/[^/\s]+?)(?:\.git)?/?$"),
+    re.compile(r"^ssh://git@github\.com/(?P<slug>[^/\s]+/[^/\s]+?)(?:\.git)?/?$"),
 )
 
 
@@ -105,6 +111,14 @@ def _capture(cmd: list[str], *, cwd: Path | None = None) -> str:
     return proc.stdout
 
 
+def _capture_optional(cmd: list[str], *, cwd: Path | None = None) -> str | None:
+    run_cwd = cwd or _root()
+    proc = subprocess.run(cmd, cwd=run_cwd, capture_output=True, text=True, check=False)
+    if proc.returncode != 0:
+        return None
+    return proc.stdout.strip() or None
+
+
 def _current_branch() -> str:
     # Test harnesses pin a temporary repo root via ROOT_ENV_VAR; in that mode the
     # checked-out branch of the temp repo is authoritative, not the outer CI env.
@@ -115,6 +129,105 @@ def _current_branch() -> str:
         if value:
             return value
     return _capture(["git", "branch", "--show-current"]).strip()
+
+
+def _origin_url() -> str | None:
+    return _capture_optional(["git", "remote", "get-url", "origin"])
+
+
+def _repo_slug_from_remote(url: str | None) -> str | None:
+    if not url:
+        return None
+    for pattern in CANONICAL_ORIGIN_PATTERNS:
+        match = pattern.fullmatch(url.strip())
+        if match is not None:
+            return match.group("slug")
+    return None
+
+
+def _canonical_origin_error() -> str | None:
+    origin = _origin_url()
+    if origin is None:
+        return (
+            "Remote `origin` is not configured. Use a fresh clone of "
+            f"`github.com/{CANONICAL_REPO_SLUG}` or repoint this clone before starting a managed session."
+        )
+    slug = _repo_slug_from_remote(origin)
+    if slug == CANONICAL_REPO_SLUG:
+        return None
+    return (
+        f"Remote `origin` points at '{origin}', not the canonical repo `github.com/{CANONICAL_REPO_SLUG}`. "
+        "Use a fresh org clone or rename the archive remote and point `origin` at the canonical repo."
+    )
+
+
+def _ensure_canonical_origin() -> None:
+    error = _canonical_origin_error()
+    if error is not None:
+        raise SystemExit(error)
+
+
+def _fetch_origin() -> None:
+    _run(["git", "fetch", "origin"])
+
+
+def _origin_main_exists() -> bool:
+    proc = subprocess.run(["git", "rev-parse", "--verify", "origin/main"], cwd=_root(), check=False)
+    return proc.returncode == 0
+
+
+def _main_upstream() -> str | None:
+    return _capture_optional(["git", "rev-parse", "--abbrev-ref", "--symbolic-full-name", "main@{upstream}"])
+
+
+def _set_main_upstream() -> None:
+    _run(["git", "branch", "--set-upstream-to", "origin/main", "main"])
+
+
+def _main_origin_state() -> str:
+    if _main_upstream() != "origin/main":
+        return "missing-upstream"
+    if not _origin_main_exists():
+        return "missing-upstream"
+    counts = _capture(["git", "rev-list", "--left-right", "--count", "main...origin/main"]).strip()
+    ahead, behind = (int(token) for token in counts.split())
+    if ahead == 0 and behind == 0:
+        return "synced"
+    if ahead == 0:
+        return "behind"
+    if behind == 0:
+        return "ahead"
+    return "diverged"
+
+
+def _sync_guidance(state: str) -> str:
+    if state == "missing-upstream":
+        return (
+            "Local `main` must track `origin/main` before starting a managed session. "
+            "Run `python scripts/repo_workflow.py sync-main` and retry."
+        )
+    if state == "behind":
+        return "Local `main` is behind `origin/main`. Run `python scripts/repo_workflow.py sync-main` and retry."
+    if state == "ahead":
+        return (
+            "Local `main` is ahead of `origin/main`. Publish the landed commit under a review branch or, after the PR "
+            "merges or you intentionally discard local unpublished history, run "
+            "`python scripts/repo_workflow.py sync-main --adopt-origin`."
+        )
+    if state == "diverged":
+        return (
+            "Local `main` diverges from `origin/main`. Reconcile the review branch or, after the merged PR is authoritative, "
+            "run `python scripts/repo_workflow.py sync-main --adopt-origin`."
+        )
+    raise SystemExit(f"Unsupported main/origin state: {state}")
+
+
+def _ensure_startable_main() -> None:
+    _ensure_canonical_origin()
+    _fetch_origin()
+    state = _main_origin_state()
+    if state != "synced":
+        raise SystemExit(_sync_guidance(state))
 
 
 def _tracked_status_lines() -> list[str]:
@@ -303,6 +416,7 @@ def cmd_start_session(agent: str, slug: str | None) -> int:
 
     next_branch = _session_branch_name(agent, slug)
     if branch == "main":
+        _ensure_startable_main()
         _run(["git", "switch", "-c", next_branch])
         print(next_branch)
         return 0
@@ -313,6 +427,7 @@ def cmd_start_session(agent: str, slug: str | None) -> int:
                 f"Current session branch '{branch}' is not merged into main. "
                 "Run close-session or reconcile it manually before starting a new session."
             )
+        _ensure_startable_main()
         _switch_to_main()
         _delete_branch(branch)
         _run(["git", "switch", "-c", next_branch])
@@ -356,6 +471,38 @@ def cmd_check(phases: list[str]) -> int:
     _ensure_clean_tree()
     print(f"repo workflow check passed on {branch}")
     return 0
+
+
+def cmd_sync_main(adopt_origin: bool) -> int:
+    _apply_cleanup()
+    _ensure_clean_tree()
+    _ensure_disallowed_ignored_roots_absent()
+    _ensure_canonical_origin()
+    _fetch_origin()
+    if not _origin_main_exists():
+        raise SystemExit(
+            "Remote `origin/main` does not exist. Confirm that `origin` points at the canonical repo and that `main` has been fetched."
+        )
+    if _current_branch() != "main":
+        _switch_to_main()
+    if _main_upstream() != "origin/main":
+        _set_main_upstream()
+    state = _main_origin_state()
+    if state == "synced":
+        head = _capture(["git", "rev-parse", "main"]).strip()
+        print(f"main synced {head}")
+        return 0
+    if adopt_origin:
+        _run(["git", "reset", "--hard", "origin/main"])
+        head = _capture(["git", "rev-parse", "main"]).strip()
+        print(f"main adopted {head}")
+        return 0
+    if state == "behind":
+        _run(["git", "merge", "--ff-only", "origin/main"])
+        head = _capture(["git", "rev-parse", "main"]).strip()
+        print(f"main fast-forwarded {head}")
+        return 0
+    raise SystemExit(_sync_guidance(state))
 
 
 def cmd_finalize(message: str, body_file: str | None) -> int:
@@ -429,6 +576,13 @@ def main(argv: list[str] | None = None) -> int:
         help="Restrict check to one or more phases. Defaults to all phases.",
     )
 
+    sync_parser = subparsers.add_parser("sync-main", help="Reconcile local main with origin/main.")
+    sync_parser.add_argument(
+        "--adopt-origin",
+        action="store_true",
+        help="Reset local main to origin/main after a merged PR or deliberate abandonment of local unpublished main history.",
+    )
+
     finalize_parser = subparsers.add_parser("finalize", help="Verify and commit the current session.")
     finalize_parser.add_argument("--message", required=True, help="Commit subject in '<scope>: <end-state summary>' form.")
     finalize_parser.add_argument("--body-file", help="Optional path to a commit body file.")
@@ -447,6 +601,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_lint_commit_msg(args.path)
     if args.command == "check":
         return cmd_check(args.phase or list(PHASES))
+    if args.command == "sync-main":
+        return cmd_sync_main(args.adopt_origin)
     if args.command == "finalize":
         return cmd_finalize(args.message, args.body_file)
     if args.command == "close-session":

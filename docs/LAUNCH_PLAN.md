@@ -398,8 +398,9 @@ Action checklist:
 - Prove local-artifact install surfaces in isolated tool directories before any
   public flip.
 - Finalize the GitHub repo home before PyPI publisher configuration.
-- Use `docs/PUBLIC_REPO_CUTOVER.md` as the exact no-history public repo
-  migration sequence.
+- Keep the canonical repo home fixed at `cortex-loop/cortex-loop` and treat
+  ongoing maintainer workflow as a `REPO_WORKFLOW.md` concern rather than a
+  launch-planning concern.
 - Require the public publish lane to use GitHub OIDC Trusted Publishing with
   least-privilege workflow permissions rather than a long-lived API token path.
 - Done on 2026-03-07: first-contact docs flipped after live-index proof
@@ -417,8 +418,9 @@ Primary surfaces:
 - `README.md`
 - `START_HERE.md`
 - `docs/INSTALL.md`
-- `docs/PUBLIC_REPO_CUTOVER.md`
-- onboarding materials
+- `docs/ALPHA_TESTER_ONBOARDING.md`
+- `docs/LAUNCH_SITE_COPY.md`
+- `REPO_WORKFLOW.md`
 - launch-site quickstart
 
 Verification checklist:

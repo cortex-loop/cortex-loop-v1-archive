@@ -98,6 +98,7 @@ FORBIDDEN_ACTIVE_AUTHORITY_REFS = (
     "docs/DEMO.md",
     "docs/CORTEX_CELL_ATLAS.md",
     "docs/TARGET_ARCHITECTURE_ATLAS.md",
+    "docs/PUBLIC_REPO_CUTOVER.md",
 )
 
 
@@ -441,11 +442,35 @@ def test_release_truth_and_publish_policy_are_explicit() -> None:
 
     assert "0.1.0a1` pre-1.0 package line" in changelog
     assert "Historical repository tag `v0.1.0-alpha.1` is archival provenance" in changelog
+    assert "`Unreleased` holds merged development work" in changelog
+    assert "GitHub Release is generated from the matching version section" in changelog
     assert "GitHub repo home finalized at `cortex-loop/cortex-loop`" in install
     assert "PyPI publication runs through `.github/workflows/publish.yml`" in install
+    assert "Tag publication also creates the GitHub Release from the matching" in install
     assert "OIDC Trusted Publishing" in install
-    assert "If the repository is moving from a personal account into an organization" in workflow
+    assert "github.com/cortex-loop/cortex-loop" in workflow
+    assert "The personal `howaeri/cortex-loop` repo is private archive-only context." in workflow
+    assert "python scripts/repo_workflow.py sync-main" in workflow
+    assert "Only explicit release-prep work may" in workflow
+    assert "Tag `v<package-version>` from org `main`." in workflow
     assert "Public package publication must use GitHub OIDC Trusted Publishing." in workflow
     assert "Do not use or document long-lived PyPI API tokens as the primary path." in workflow
     assert "latest alpha tag" not in security
     assert "latest published package line" in security
+def test_public_repo_cutover_is_archived_not_active_authority() -> None:
+    docs_index = (ROOT / "docs" / "README.md").read_text(encoding="utf-8")
+    active_surfaces = (ROOT / "docs" / "ACTIVE_SURFACES.md").read_text(encoding="utf-8")
+    launch_plan = (ROOT / "docs" / "LAUNCH_PLAN.md").read_text(encoding="utf-8")
+    archive_index = (ROOT / "docs" / "archive" / "reference" / "README.md").read_text(encoding="utf-8")
+
+    assert "PUBLIC_REPO_CUTOVER.md" not in docs_index
+    assert "PUBLIC_REPO_CUTOVER.md" not in active_surfaces
+    assert "PUBLIC_REPO_CUTOVER.md" not in launch_plan
+    assert "PUBLIC_REPO_CUTOVER_2026-03-07.md" in archive_index
+
+
+def test_runtime_status_copy_stays_out_of_archive_authority() -> None:
+    adapters = (ROOT / "docs" / "ADAPTERS.md").read_text(encoding="utf-8")
+
+    assert "docs/archive/GEMINI_2_5_FLASH_TEST_LANE.md" not in adapters
+    assert "docs/archive/evidence/runtime-latency-baseline-2026-03-05.md" not in adapters

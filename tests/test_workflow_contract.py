@@ -54,6 +54,15 @@ def test_repo_hygiene_doc_is_indexed_in_workflow_surfaces() -> None:
     assert "REPO_WORKFLOW.md" in (ROOT / ".github" / "PULL_REQUEST_TEMPLATE.md").read_text(encoding="utf-8")
 
 
+def test_repo_workflow_parses_canonical_org_remote_forms() -> None:
+    module = _load_repo_hygiene_module()
+    assert module._repo_slug_from_remote("git@github.com:cortex-loop/cortex-loop.git") == "cortex-loop/cortex-loop"
+    assert module._repo_slug_from_remote("git@github.com:cortex-loop/cortex-loop") == "cortex-loop/cortex-loop"
+    assert module._repo_slug_from_remote("https://github.com/cortex-loop/cortex-loop.git") == "cortex-loop/cortex-loop"
+    assert module._repo_slug_from_remote("https://github.com/cortex-loop/cortex-loop") == "cortex-loop/cortex-loop"
+    assert module._repo_slug_from_remote("ssh://git@github.com/cortex-loop/cortex-loop.git") == "cortex-loop/cortex-loop"
+
+
 def test_hooks_call_repo_hygiene_script_and_are_executable() -> None:
     hooks = {
         "commit-msg": "lint-commit-msg",
@@ -83,6 +92,7 @@ def test_workflow_surfaces_reference_start_and_close_session() -> None:
     for text in (repo_hygiene, agents, contributing):
         assert "start-session" in text
         assert "close-session" in text
+        assert "sync-main" in text
     assert "close-session" in pr_template
 
 
@@ -106,6 +116,25 @@ def test_workflow_docs_explain_review_branch_finalize_exception() -> None:
     assert "intentional review/manual branch work" in contributing
     assert "manual-branch `finalize` exception" in pr_template
     assert "finalize` is not for managed session branches" in pr_template
+
+
+def test_workflow_docs_define_canonical_org_repo_and_release_boundary() -> None:
+    repo_hygiene = (ROOT / "REPO_WORKFLOW.md").read_text(encoding="utf-8")
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    contributing = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+    pr_template = (ROOT / ".github" / "PULL_REQUEST_TEMPLATE.md").read_text(encoding="utf-8")
+
+    assert "github.com/cortex-loop/cortex-loop" in repo_hygiene
+    assert "howaeri/cortex-loop" in repo_hygiene
+    assert "archive-only" in repo_hygiene
+    assert "Only explicit release-prep work may" in repo_hygiene
+    assert "GitHub Release" in repo_hygiene
+    assert "clone `origin` is not the canonical org repo" in agents
+    assert "Do not bump package versions" in agents
+    assert "Use a fresh local clone of `github.com/cortex-loop/cortex-loop`" in contributing
+    assert "Only explicit release-prep work may" in contributing
+    assert "ordinary change" in pr_template
+    assert "release-prep" in pr_template
 
 
 def test_finalize_rejects_managed_session_branch(monkeypatch: pytest.MonkeyPatch) -> None:

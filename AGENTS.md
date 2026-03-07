@@ -52,11 +52,18 @@ To keep the repository looking professionally maintained:
 
 Follow `REPO_WORKFLOW.md` for the managed session workflow.
 
-- At the first repo-editing step of a chat, if `HEAD` is `main`, run `python scripts/repo_workflow.py start-session --agent codex`.
+- Canonical development and release repo: `github.com/cortex-loop/cortex-loop`.
+- The personal `howaeri/cortex-loop` repo is archive-only and is not a default editing target.
+- If the clone `origin` is not the canonical org repo, stop immediately unless the task explicitly targets archive recovery or historical reference.
+- Before the first repo-editing step of a chat, make sure local `main` is reconciled with `origin/main`. If it is not, run `python scripts/repo_workflow.py sync-main` or reconcile manually before editing.
+- At the first repo-editing step of a chat, if `HEAD` is `main` and local `main` matches `origin/main`, run `python scripts/repo_workflow.py start-session --agent codex`.
 - If `HEAD` is not `main` and not a managed session branch created for the current chat, say so immediately and reconcile before editing, unless the task explicitly requires staying on an existing non-session review/manual branch.
 - If the task explicitly requires an existing non-session review/manual branch, do not run `start-session` or `close-session`; stay on that branch, use `python scripts/repo_workflow.py finalize --message "<scope>: <end-state summary>"`, and leave merge/reconciliation to the manual branch owner. Managed session branches created by `start-session` must use `close-session`; `finalize` is only for explicit non-session review/manual branches.
 - For managed session branches, before final handoff run `python scripts/repo_workflow.py close-session --message "<scope>: <end-state summary>"`.
+- After `close-session`, local `main` is intentionally ahead of `origin/main`. Do not start a second managed session from that state. The next step is to push a review branch, open a PR, and then reconcile local `main` with `python scripts/repo_workflow.py sync-main --adopt-origin` after merge.
+- Do not bump package versions, create release tags, or move `CHANGELOG.md` entries from `Unreleased` into a version heading unless the task explicitly says release-prep or release.
 - Final handoff must include the ending branch, commit hash or `no commit`, verification summary, and `PHILOSOPHY_AUDIT`.
+- If the change should land publicly, also report the landed local commit, whether a review branch was pushed, the PR URL if one exists, and whether local `main` was resynced after merge.
 - If nothing changed, explicitly say `no commit` and `clean tree`.
 - Never end a managed session off `main` after closeout. Intentional review/manual branches are the only exception, and that exception must be explicit up front.
 

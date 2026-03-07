@@ -1,5 +1,9 @@
 ## Summary
 
+## Release Classification
+- [ ] ordinary change (package version unchanged, release stays under `Unreleased`)
+- [ ] release-prep (package version, changelog version section, and release-note surfaces updated intentionally)
+
 ## Scope and Mission Fit
 - PHI_MINIFY:
 - PHI_MISSION:
@@ -17,6 +21,7 @@ If any box above is checked, explain compatibility/migration impact.
 - [ ] `python scripts/repo_workflow.py check`
 - [ ] docs updated (`README.md`, `MISSION.md`, `ARCHITECTURE.md`, `docs/README.md`, `docs/LAUNCH_PLAN.md`, `docs/INSTALL.md`, `docs/ADAPTERS.md`) if behavior or repo doctrine changed
 - [ ] `REPO_WORKFLOW.md` followed for the managed `start-session` / `close-session` path or the explicit non-session manual-branch `finalize` exception (`finalize` is not for managed session branches)
+- [ ] package version unchanged for ordinary work, or release-prep surfaces updated intentionally
 - [ ] validation commands and outcomes included for behavioral claims
 
 ## PHILOSOPHY_AUDIT
