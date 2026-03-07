@@ -12,7 +12,7 @@ These are the primary maintain/ship surfaces for Cortex as a runtime-agnostic en
 - Root product docs (`README.md`, `START_HERE.md`, `ARCHITECTURE.md`, `MISSION.md`, `SOUL.md`, `SOUL_ADDENDUM.md`)
 - Root project-operations docs (`SECURITY.md`, `SUPPORT.md`, `CHANGELOG.md`)
 - Root maintainer workflow docs (`CONTRIBUTING.md`, `REPO_WORKFLOW.md`, `AGENTS.md`)
-- Active docs in `docs/` (`README.md`, `ACTIVE_SURFACES.md`, `LAUNCH_PLAN.md`, `INSTALL.md`, `ALPHA_TESTER_ONBOARDING.md`, `LAUNCH_SITE_COPY.md`, `ADAPTERS.md`, `ADAPTER_VALIDATION.md`, `AGENT_EVENT_SCHEMA.md`, `SECURE_DEFAULTS.md`)
+- Active docs in `docs/` (`README.md`, `ACTIVE_SURFACES.md`, `LAUNCH_PLAN.md`, `INSTALL.md`, `ALPHA_TESTER_ONBOARDING.md`, `LAUNCH_SITE_COPY.md`, `TRUST_BOUNDARY.md`, `PACK_POLICY.md`, `ADAPTERS.md`, `ADAPTER_VALIDATION.md`, `AGENT_EVENT_SCHEMA.md`, `SECURE_DEFAULTS.md`)
 - Runtime profile templates under `claude/`, `gemini/`, and `openai/`
 - Pack manifests under `packs/`
 - Repo workflow tooling (`scripts/repo_workflow.py`, `.githooks/`)
@@ -37,6 +37,8 @@ Active launch doctrine and launch-status truth live in `docs/LAUNCH_PLAN.md`.
 Install authority and publication-gate truth live in `docs/INSTALL.md`.
 Alpha-tester onboarding authority lives in `docs/ALPHA_TESTER_ONBOARDING.md`.
 Launch-site runtime/install authority lives in `docs/LAUNCH_SITE_COPY.md`.
+Trust-boundary authority lives in `docs/TRUST_BOUNDARY.md`.
+Pack policy authority lives in `docs/PACK_POLICY.md`.
 Runtime posture and runtime proof live in `docs/ADAPTERS.md` and
 `docs/ADAPTER_VALIDATION.md`.
 

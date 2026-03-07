@@ -1,5 +1,9 @@
 # Secure Defaults
 
+This file is the configuration-default companion to
+[TRUST_BOUNDARY.md](TRUST_BOUNDARY.md). It does not replace the broader trust
+boundary, storage, locality, or pack-review docs.
+
 ## Recommended baseline (trusted repo)
 
 - `project.trust_profile = "trusted"`
@@ -18,5 +22,8 @@
 
 - Host-mode invariants execute arbitrary test code on your machine.
 - `trust_profile = "untrusted"` + host execution is blocked by policy.
+- Container mode is a stronger local boundary than host mode, but it still runs
+  through your configured container engine with the repository mounted inside
+  the container workdir.
 - Structured stop payloads reduce ambiguity from message parsing.
 - Message-trailer fallback should be temporary and explicit.

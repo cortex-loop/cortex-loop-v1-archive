@@ -87,4 +87,6 @@ After the first truthful `cortex check`, the next useful branch is:
 - package/install truth: [INSTALL.md](INSTALL.md)
 - minimal first-run path: [../START_HERE.md](../START_HERE.md)
 - trusted vs untrusted defaults: [SECURE_DEFAULTS.md](SECURE_DEFAULTS.md)
+- trust boundary: [TRUST_BOUNDARY.md](TRUST_BOUNDARY.md)
 - runtime truth: [ADAPTERS.md](ADAPTERS.md)
+- pack policy and author path: [PACK_POLICY.md](PACK_POLICY.md)

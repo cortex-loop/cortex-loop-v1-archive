@@ -45,6 +45,9 @@ Public release posture for this repo requires:
 
 Do not use a long-lived PyPI API token as the primary release path.
 
+Launch-facing trust posture lives in [docs/TRUST_BOUNDARY.md](docs/TRUST_BOUNDARY.md).
+This file stays focused on security reporting and release controls.
+
 ## Security Boundaries and Risks
 
 - `invariants.execution_mode = "host"` runs test code on the host machine.
