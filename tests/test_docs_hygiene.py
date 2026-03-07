@@ -55,6 +55,7 @@ ABSOLUTE_PATH_PATTERNS = (
 EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})\b")
 ALLOWED_DOC_EMAILS = {
     "conduct@cortex-loop.dev",
+    "32343362+howaeri@users.noreply.github.com",
 }
 
 MARKDOWN_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")

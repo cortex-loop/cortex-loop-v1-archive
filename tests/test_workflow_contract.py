@@ -132,13 +132,17 @@ def test_workflow_docs_define_canonical_org_repo_and_release_boundary() -> None:
     assert "howaeri/cortex-loop" in repo_hygiene
     assert "archive-only" in repo_hygiene
     assert "public-safe git author identity" in repo_hygiene
+    assert "howaeri <32343362+howaeri@users.noreply.github.com>" in repo_hygiene
+    assert "Do not use `erika504`" in repo_hygiene
     assert "Only explicit release-prep work may" in repo_hygiene
     assert "GitHub Release" in repo_hygiene
     assert "clone `origin` is not the canonical org repo" in agents
     assert "configure-clone" in agents
+    assert "howaeri <32343362+howaeri@users.noreply.github.com>" in agents
     assert "Do not bump package versions" in agents
     assert "Use a fresh local clone of `github.com/cortex-loop/cortex-loop`" in contributing
     assert "public-safe git author identity" in contributing
+    assert "howaeri <32343362+howaeri@users.noreply.github.com>" in contributing
     assert "Only explicit release-prep work may" in contributing
     assert "ordinary change" in pr_template
     assert "release-prep" in pr_template

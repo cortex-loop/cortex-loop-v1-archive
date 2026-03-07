@@ -48,6 +48,16 @@ python scripts/repo_workflow.py configure-clone --name "<public-name>" --email "
 
 Use a public-safe identity here, usually your GitHub noreply email rather than a private or employer email.
 
+For the canonical maintainer setup in this workspace, use:
+
+```bash
+python scripts/repo_workflow.py configure-clone --name "howaeri" --email "32343362+howaeri@users.noreply.github.com"
+```
+
+Canonical maintainer identity in this workspace: `howaeri <32343362+howaeri@users.noreply.github.com>`.
+
+Do not use `erika504` or a private/employer email for public Cortex work.
+
 3. Make sure local `main` is clean and reconciled with `origin/main`:
 
 ```bash

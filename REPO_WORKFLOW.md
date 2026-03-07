@@ -83,6 +83,14 @@ python scripts/repo_workflow.py configure-clone --name "<public-name>" --email "
 Use a public-safe identity here, usually your GitHub noreply email rather than
 private or employer email.
 
+For the canonical maintainer setup in this workspace, use:
+
+```bash
+python scripts/repo_workflow.py configure-clone --name "howaeri" --email "32343362+howaeri@users.noreply.github.com"
+```
+
+Do not use `erika504` or a private/employer email for public Cortex work.
+
 Start a fresh managed work session from clean `main`:
 
 ```bash
@@ -185,6 +193,7 @@ For AI agents:
 
 - If the clone `origin` is not the canonical org repo, stop immediately unless the task explicitly targets archive recovery or historical reference.
 - If the canonical clone public identity is not configured or does not match the repo-local `configure-clone` values, stop immediately and fix that before editing.
+- In this maintainer workspace, the expected public identity is `howaeri <32343362+howaeri@users.noreply.github.com>`.
 - Before the first repo-editing step of a chat, make sure local `main` is reconciled with `origin/main`.
 - At the first repo-editing step of a chat, if `HEAD` is `main` and local `main` matches `origin/main`, run `start-session --agent codex`.
 - If tracked edits already exist on `main`, do not keep working there. Either discard them and restart from synced `main`, or move them immediately to an explicit manual branch and use `finalize`.
@@ -334,3 +343,4 @@ Local canonical-clone setup should also match this contract:
 - `python scripts/repo_workflow.py install-hooks`
 - `python scripts/repo_workflow.py configure-clone --name "<public-name>" --email "<public-email>"`
 - `git config user.name` and `git config user.email` should match the configured public-safe identity
+- for the canonical maintainer setup on this machine, that identity is `howaeri <32343362+howaeri@users.noreply.github.com>`

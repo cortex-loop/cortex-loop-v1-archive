@@ -209,8 +209,10 @@ def _public_identity_error() -> str | None:
     if not configured_name or not configured_email:
         return (
             "Canonical org clones require an explicit public-safe git author identity. "
-            "Run `python scripts/repo_workflow.py configure-clone --name <public-name> --email <public-email>` "
-            "once per clone before starting managed sessions or pushing review branches."
+            "For the canonical maintainer setup in this repo, run "
+            "`python scripts/repo_workflow.py configure-clone --name howaeri --email 32343362+howaeri@users.noreply.github.com`. "
+            "Other contributors should configure their own public-safe GitHub identity once per clone before starting managed sessions "
+            "or pushing review branches."
         )
     current_name, current_email = _current_git_identity()
     if current_name == configured_name and current_email == configured_email:
