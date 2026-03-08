@@ -192,6 +192,12 @@ def test_run_assisted_mode_uses_session_start_context_and_one_bounded_correction
                         "- `challenge_coverage` must be category-specific for: null_inputs, boundary_values, error_handling, graveyard_regression.\n"
                         "- If you include `truth_claims`, keep them aligned with actual repo changes and commands run."
                     ),
+                    "evidence_expectation": (
+                        "Evidence expectation: for `challenge_coverage`, passed `requirement_audit.items`, and any `truth_claims`, "
+                        "use repo-relative file refs with line numbers or `cmd:` markers. Prose-only summaries, pytest node ids, "
+                        "and other unverifiable narrative do not count. If something remains failed, use a real `gap` instead of "
+                        "pass-shaped evidence."
+                    ),
                     "warnings": ["Relevant graveyard match found."],
                 }
             if event == "stop":
@@ -324,6 +330,7 @@ def test_run_assisted_mode_uses_session_start_context_and_one_bounded_correction
     assert out["correction_triggered"] is True
     assert out["assisted_terminal_state"] == bridge.ASSISTED_TERMINAL_STATE_COMPLETED
     assert out["session_start_completion_preview_present"] is True
+    assert out["session_start_evidence_expectation_present"] is True
     assert out["session_start_completion_preview_line_count"] == 4
     assert out["session_start_context_block_count"] == 2
     assert out["initial_stop_stage"] == "reorient"
@@ -350,12 +357,17 @@ def test_run_assisted_mode_uses_session_start_context_and_one_bounded_correction
     assert len(prompts) == 2
     assert "Cortex assisted runtime is active for this run." in prompts[0]
     assert prompts[0].count("## Completion preview") == 1
+    assert prompts[0].count("Evidence expectation:") == 1
     assert prompts[0].index("## Completion preview") < prompts[0].index("Cortex session context:")
     assert prompts[0].index("## Completion preview") < prompts[0].index("Identity preamble")
+    assert prompts[0].index("Evidence expectation:") < prompts[0].index("Cortex session context:")
+    assert prompts[0].index("Evidence expectation:") > prompts[0].index("## Completion preview")
     assert "Identity preamble" in prompts[0]
     assert "If you claim completion here, end with valid `STOP_FIELDS_JSON` on the final line." in prompts[0]
     assert "`challenge_coverage` must be category-specific for: null_inputs, boundary_values, error_handling, graveyard_regression." in prompts[0]
     assert "If you include `truth_claims`, keep them aligned with actual repo changes and commands run." in prompts[0]
+    assert "repo-relative file refs with line numbers or `cmd:` markers" in prompts[0]
+    assert "pytest node ids" in prompts[0]
     assert "one bounded corrective attempt" in prompts[1]
     assert "The unresolved completion gap did not materially move." in prompts[1]
     assert "Repair targets:" in prompts[1]
@@ -377,17 +389,45 @@ def test_compose_assisted_initial_prompt_renders_completion_preview_once() -> No
                 "- `challenge_coverage` must be category-specific for: null_inputs, boundary_values, error_handling, graveyard_regression.\n"
                 "- If you include `truth_claims`, keep them aligned with actual repo changes and commands run."
             ),
+            "evidence_expectation": (
+                "Evidence expectation: for `challenge_coverage`, any `truth_claims`, and passed `requirement_audit.items`, "
+                "use repo-relative file refs with line numbers or `cmd:` markers. Prose-only summaries, pytest node ids, and "
+                "other unverifiable narrative do not count."
+            ),
             "warnings": ["Relevant graveyard match found."],
         },
     )
 
     assert prompt.count("## Completion preview") == 1
+    assert prompt.count("Evidence expectation:") == 1
     assert "If you claim completion here, end with valid `STOP_FIELDS_JSON` on the final line." in prompt
     assert "Relevant graveyard match found." in prompt
     assert prompt.index("## Completion preview") < prompt.index("Cortex session context:")
     assert prompt.index("## Completion preview") < prompt.index("Identity preamble")
     assert prompt.index("## Completion preview") < prompt.index("Session-start notes:")
     assert prompt.index("## Completion preview") < prompt.index("User task:")
+    assert prompt.index("Evidence expectation:") < prompt.index("Cortex session context:")
+    assert prompt.index("Evidence expectation:") < prompt.index("Identity preamble")
+    assert prompt.index("Evidence expectation:") > prompt.index("## Completion preview")
+    assert "pytest node ids" in prompt
+
+
+def test_compose_assisted_initial_prompt_does_not_repeat_evidence_expectation() -> None:
+    initial_prompt = bridge._compose_assisted_initial_prompt(
+        prompt="repair the bug",
+        session_start_result={
+            "context_blocks": ["Identity preamble"],
+            "completion_preview": "## Completion preview\n- If you claim completion here, end with valid `STOP_FIELDS_JSON` on the final line.",
+            "evidence_expectation": "Evidence expectation: use repo-relative file refs with line numbers or `cmd:` markers.",
+            "warnings": [],
+        },
+    )
+    correction_prompt = bridge._compose_assisted_correction_prompt(
+        stop_result={"stop_stage": "repair", "objective_gap_reason": "Need better evidence."}
+    )
+
+    assert initial_prompt.count("Evidence expectation:") == 1
+    assert "Evidence expectation:" not in correction_prompt
 
 
 def test_compose_assisted_correction_prompt_renders_kernel_repair_targets() -> None:
