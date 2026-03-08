@@ -295,6 +295,7 @@ def test_runtime_install_creates_openai_assisted_profile_and_updates_adapter(
     profile_path = root / ".codex" / "cortex_openai_bridge.json"
     profile = json.loads(profile_path.read_text(encoding="utf-8"))
     assert profile["mode"] == "assisted"
+    assert profile["required_requirement_ids"] == []
     command = profile["bridge"]["command"]
     assert cortex_cli.OPENAI_ASSISTED_BRIDGE_COMMAND_PATTERN in command
     assert f"--schema-version {cortex_cli.OPENAI_BRIDGE_SCHEMA_VERSION}" in command
@@ -455,6 +456,26 @@ def test_check_errors_when_openai_codex_bin_missing_from_path(
     out = capsys.readouterr().out
     assert rc == 1
     assert "bridge.codex_bin 'codex-missing' is not on PATH" in out
+
+
+def test_check_errors_when_openai_assisted_required_requirement_ids_are_invalid(
+    tmp_path: Path,
+    capsys,
+) -> None:
+    root = tmp_path / "runtime-openai-assisted-invalid-required-ids"
+    _init_kernel_project(root, capsys)
+    assert cortex_cli.main(["runtime", "install", "--profile", "openai-assisted", "--root", str(root)]) == 0
+    _ = capsys.readouterr()
+
+    profile_path = root / ".codex" / "cortex_openai_bridge.json"
+    profile = json.loads(profile_path.read_text(encoding="utf-8"))
+    profile["required_requirement_ids"] = ["BUGFIX", "", 1]
+    profile_path.write_text(json.dumps(profile, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+    rc = cortex_cli.main(["check", "--root", str(root)])
+    out = capsys.readouterr().out
+    assert rc == 1
+    assert "required_requirement_ids must be a JSON array of non-empty strings" in out
 
 
 def test_check_warns_when_openai_codex_version_below_tested_baseline(

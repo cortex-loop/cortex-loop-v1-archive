@@ -115,6 +115,22 @@ def test_on_session_start_native_mode_omits_completion_preview(kernel: CortexKer
     assert result["evidence_expectation"] == ""
 
 
+def test_on_session_start_assisted_preview_shows_full_required_requirement_contract(kernel: CortexKernel) -> None:
+    result = kernel.on_session_start(
+        {
+            "session_id": "sess-assisted-preview-full-requirements",
+            "objective": "Add validation",
+            "runtime_mode": "assisted",
+            "stop_trailer_marker": "STOP_FIELDS_JSON",
+            "required_requirement_ids": ["BUGFIX", "TEST", "VERIFY", "CLEANUP", "DOCS"],
+        }
+    )
+
+    preview = result["completion_preview"]
+    assert "cover: BUGFIX, TEST, VERIFY, CLEANUP, DOCS" in preview
+    assert "+1 more" not in preview
+
+
 def test_response_config_paths_are_repo_relative(kernel: CortexKernel) -> None:
     result = kernel.on_session_start({"session_id": "sess-relative-paths", "objective": "Path normalization"})
     assert result["config"]["genome_path"] == "cortex.toml"

@@ -356,6 +356,14 @@ def validate_openai_bridge_profile(
         errors.append(
             f"Invalid {profile_path}: bridge.command must pin --schema-version {OPENAI_BRIDGE_SCHEMA_VERSION}."
         )
+    if runtime_mode == OPENAI_RUNTIME_MODE_ASSISTED and "required_requirement_ids" in data:
+        raw_required_ids = data.get("required_requirement_ids")
+        if not isinstance(raw_required_ids, list) or any(
+            not isinstance(item, str) or not item.strip() for item in raw_required_ids
+        ):
+            errors.append(
+                f"Invalid {profile_path}: required_requirement_ids must be a JSON array of non-empty strings."
+            )
 
     codex_bin = str(bridge.get("codex_bin") or "").strip()
     if not codex_bin:

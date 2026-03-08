@@ -251,12 +251,13 @@ def render_openai_bridge_profile_json(
         else "openai/cortex_openai_bridge.json"
     )
     subcommand = "run-assisted" if runtime_mode == "assisted" else "run"
+    required_ids_line = '  "required_requirement_ids": [],\n' if runtime_mode == "assisted" else ""
     text = _load_repo_template(
         template_path,
         f"""{{
   "mode": "{runtime_mode}",
   "schema_version": "{schema_version}",
-  "bridge": {{
+{required_ids_line}  "bridge": {{
     "command": "python3 -m cortex_ops_cli.openai_app_server_bridge {subcommand} --schema-version {schema_version}",
     "codex_bin": "codex",
     "listen": "stdio://"

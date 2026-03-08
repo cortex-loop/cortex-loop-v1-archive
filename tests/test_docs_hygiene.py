@@ -521,14 +521,20 @@ def test_openai_assisted_docs_teach_kernel_derived_bounded_correction() -> None:
     assert "short kernel-owned completion preview" in openai_runtime
     assert "short kernel-owned evidence expectation" in openai_runtime
     assert "front-loads one short kernel-owned completion preview plus one short kernel-owned evidence expectation before the longer session context" in openai_runtime
+    assert ".codex/cortex_openai_bridge.json" in openai_runtime
+    assert "required_requirement_ids" in openai_runtime
     assert "--required-requirement-id <ID>" in openai_runtime
-    assert "instead of inferring them from prompt prose" in openai_runtime
+    assert "instead of inferring ids from prompt prose" in openai_runtime
+    assert "override the profile value for that run" in openai_runtime
     assert "That corrective turn is derived from kernel-owned stop outputs" in openai_runtime
     assert "short kernel-owned completion preview" in adapters
     assert "short kernel-owned evidence expectation" in adapters
     assert "front-loads one short kernel-owned completion preview plus one short kernel-owned evidence expectation before the longer session context" in adapters
+    assert ".codex/cortex_openai_bridge.json" in adapters
+    assert "required_requirement_ids" in adapters
     assert "--required-requirement-id <ID>" in adapters
     assert "does not infer requirement ids from prompt prose" in adapters
+    assert "override the profile value for that run" in adapters
     assert "That corrective turn is derived from kernel-owned stop outputs" in adapters
 
 
