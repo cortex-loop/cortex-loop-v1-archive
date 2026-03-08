@@ -197,6 +197,18 @@ def test_run_assisted_mode_uses_session_start_context_and_one_bounded_correction
                         "terminate_session": False,
                         "stop_stage": "reorient",
                         "objective_gap_reason": "The unresolved completion gap did not materially move.",
+                        "objective_gap_signature": {
+                            "contract": [],
+                            "challenges": [
+                                "null_inputs:missing",
+                                "boundary_values:missing",
+                                "error_handling:missing",
+                                "graveyard_regression:missing",
+                            ],
+                            "requirements": ["BUGFIX:evidence_missing", "TEST:evidence_missing"],
+                            "truth_claims": [],
+                            "invariants": [],
+                        },
                         "warnings": ["Requirement audit reported missing verification."],
                         "requirement_audit_diagnostics": ["TEST still lacks repo-verifiable evidence."],
                     }
@@ -293,8 +305,65 @@ def test_run_assisted_mode_uses_session_start_context_and_one_bounded_correction
     assert "Identity preamble" in prompts[0]
     assert "one bounded corrective attempt" in prompts[1]
     assert "The unresolved completion gap did not materially move." in prompts[1]
+    assert "Repair targets:" in prompts[1]
+    assert "Provide category-specific `challenge_coverage` objects with evidence for: null_inputs, boundary_values, error_handling, graveyard_regression." in prompts[1]
+    assert "Add `evidence` arrays for passed `requirement_audit.items`: BUGFIX, TEST." in prompts[1]
     assert [event for event, _payload in fake_kernel.calls].count("session_start") == 1
     assert [event for event, _payload in fake_kernel.calls].count("stop") == 2
+
+
+def test_compose_assisted_correction_prompt_derives_repair_targets_from_kernel_gap_signature() -> None:
+    prompt = bridge._compose_assisted_correction_prompt(
+        stop_result={
+            "stop_stage": "repair",
+            "objective_gap_reason": "Completion is still unsupported.",
+            "structured_stop_violation": True,
+            "objective_gap_signature": {
+                "contract": ["missing_structured_stop_fields"],
+                "challenges": ["null_inputs:missing", "__all__:missing"],
+                "requirements": ["__audit__:missing", "BUGFIX:evidence_missing", "TEST:evidence_missing"],
+                "truth_claims": ["modified_files:src/app.py:unverified", "tests_ran:python3 -m pytest -q:unverified"],
+                "invariants": [],
+            },
+            "warnings": ["Structured stop payload is required."],
+        }
+    )
+
+    assert "Repair targets:" in prompt
+    assert "End with exactly one final line beginning `STOP_FIELDS_JSON:` followed by valid JSON." in prompt
+    assert "Provide category-specific `challenge_coverage` objects with evidence for: null_inputs." in prompt
+    assert "Include `requirement_audit.items` with exact requirement ids, exact `status` values, and evidence for every passed item." in prompt
+    assert "Add `evidence` arrays for passed `requirement_audit.items`: BUGFIX, TEST." in prompt
+    assert "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: modified_files, tests_ran." in prompt
+
+
+def test_compose_assisted_correction_prompt_uses_readable_diagnostic_text() -> None:
+    prompt = bridge._compose_assisted_correction_prompt(
+        stop_result={
+            "stop_stage": "repair",
+            "objective_gap_reason": "Completion is still unsupported.",
+            "contract_diagnostic": {
+                "gap_description": "Completion was claimed without machine-readable stop evidence.",
+                "evidence_expected": ["native structured stop fields"],
+                "evidence_found": ["no machine-readable stop fields"],
+            },
+            "challenge_diagnostics": [
+                {"gap_description": "Missing challenge coverage for categories: null_inputs, boundary_values"}
+            ],
+            "requirement_audit_diagnostics": [
+                {"gap_description": "Requirement audit reported gaps: BUGFIX missing evidence."}
+            ],
+            "truth_claims_diagnostics": [
+                {"gap_description": "Truth claims reported gaps: modified_files did not match the repo delta."}
+            ],
+        }
+    )
+
+    assert "Completion was claimed without machine-readable stop evidence." in prompt
+    assert "Missing challenge coverage for categories: null_inputs, boundary_values" in prompt
+    assert "Requirement audit reported gaps: BUGFIX missing evidence." in prompt
+    assert "Truth claims reported gaps: modified_files did not match the repo delta." in prompt
+    assert "{'gap_description'" not in prompt
 
 
 def test_run_assisted_mode_stops_after_bounded_failed_correction(

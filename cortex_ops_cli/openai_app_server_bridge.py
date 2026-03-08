@@ -428,15 +428,31 @@ def _compose_assisted_initial_prompt(
 def _assisted_feedback_items(stop_result: dict[str, Any]) -> list[str]:
     items: list[str] = []
 
+    def _diagnostic_text(value: Any) -> str:
+        if isinstance(value, dict):
+            gap_description = str(value.get("gap_description") or "").strip()
+            if gap_description:
+                return gap_description
+            evidence_expected = value.get("evidence_expected")
+            evidence_found = value.get("evidence_found")
+            parts: list[str] = []
+            if isinstance(evidence_expected, list) and evidence_expected:
+                parts.append("expected: " + ", ".join(str(item).strip() for item in evidence_expected if str(item).strip()))
+            if isinstance(evidence_found, list) and evidence_found:
+                parts.append("found: " + ", ".join(str(item).strip() for item in evidence_found if str(item).strip()))
+            if parts:
+                return "; ".join(parts)
+        return str(value).strip()
+
     def _append_many(values: Any) -> None:
         if not isinstance(values, list):
             return
         for value in values:
-            token = str(value).strip()
+            token = _diagnostic_text(value)
             if token:
                 items.append(token)
 
-    contract_diagnostic = str(stop_result.get("contract_diagnostic") or "").strip()
+    contract_diagnostic = _diagnostic_text(stop_result.get("contract_diagnostic"))
     if contract_diagnostic:
         items.append(contract_diagnostic)
     _append_many(stop_result.get("challenge_diagnostics"))
@@ -456,6 +472,88 @@ def _assisted_feedback_items(stop_result: dict[str, Any]) -> list[str]:
     return unique
 
 
+def _objective_gap_entries(stop_result: dict[str, Any], key: str) -> list[str]:
+    signature = stop_result.get("objective_gap_signature")
+    if not isinstance(signature, dict):
+        return []
+    raw = signature.get(key)
+    if not isinstance(raw, list):
+        return []
+    return [str(item).strip() for item in raw if str(item).strip()]
+
+
+def _objective_gap_tokens(entries: list[str], *, kind: str) -> list[str]:
+    values: list[str] = []
+    seen: set[str] = set()
+    for entry in entries:
+        name, sep, token_kind = entry.partition(":")
+        if sep != ":" or token_kind != kind:
+            continue
+        value = name.strip()
+        if not value or value in seen:
+            continue
+        seen.add(value)
+        values.append(value)
+    return values
+
+
+def _assisted_repair_targets(stop_result: dict[str, Any]) -> list[str]:
+    targets: list[str] = []
+
+    contract_entries = set(_objective_gap_entries(stop_result, "contract"))
+    if bool(stop_result.get("structured_stop_violation")) or contract_entries.intersection(
+        {"missing_structured_stop_fields", "trailer_fallback_rejected", "strict_message_fallback_rejected"}
+    ):
+        targets.append(
+            "End with exactly one final line beginning `STOP_FIELDS_JSON:` followed by valid JSON."
+        )
+
+    challenge_missing = _objective_gap_tokens(_objective_gap_entries(stop_result, "challenges"), kind="missing")
+    named_categories = [token for token in challenge_missing if token != "__all__"]
+    if named_categories:
+        targets.append(
+            "Provide category-specific `challenge_coverage` objects with evidence for: "
+            + ", ".join(named_categories)
+            + "."
+        )
+    elif "__all__" in challenge_missing:
+        targets.append(
+            "Provide category-specific `challenge_coverage` objects for every active category; do not collapse them into `__all__`."
+        )
+
+    requirement_entries = _objective_gap_entries(stop_result, "requirements")
+    if "__audit__:missing" in requirement_entries:
+        targets.append(
+            "Include `requirement_audit.items` with exact requirement ids, exact `status` values, and evidence for every passed item."
+        )
+    requirement_evidence_missing = _objective_gap_tokens(requirement_entries, kind="evidence_missing")
+    if requirement_evidence_missing:
+        targets.append(
+            "Add `evidence` arrays for passed `requirement_audit.items`: "
+            + ", ".join(requirement_evidence_missing)
+            + "."
+        )
+
+    truth_tokens = _objective_gap_entries(stop_result, "truth_claims")
+    truth_fields: list[str] = []
+    seen_truth: set[str] = set()
+    for entry in truth_tokens:
+        field, sep, _rest = entry.partition(":")
+        value = field.strip()
+        if sep != ":" or not value or value in seen_truth:
+            continue
+        seen_truth.add(value)
+        truth_fields.append(value)
+    if truth_fields:
+        targets.append(
+            "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: "
+            + ", ".join(truth_fields)
+            + "."
+        )
+
+    return targets
+
+
 def _compose_assisted_correction_prompt(*, stop_result: dict[str, Any]) -> str:
     stop_stage = str(stop_result.get("stop_stage") or "repair").strip() or "repair"
     objective_gap_reason = str(stop_result.get("objective_gap_reason") or "").strip()
@@ -470,6 +568,11 @@ def _compose_assisted_correction_prompt(*, stop_result: dict[str, Any]) -> str:
         )
     if objective_gap_reason:
         lines.extend(["", "Unresolved gap:", objective_gap_reason])
+    repair_targets = _assisted_repair_targets(stop_result)
+    if repair_targets:
+        lines.append("")
+        lines.append("Repair targets:")
+        lines.extend(f"- {item}" for item in repair_targets)
     feedback_items = _assisted_feedback_items(stop_result)
     if feedback_items:
         lines.append("")
