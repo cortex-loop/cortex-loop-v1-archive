@@ -72,7 +72,7 @@ Current runtime posture:
 - `claude` is the strongest current runtime path.
 - `gemini` is shipped with one named operational watchlist: blocked malformed stops can leave Gemini CLI resident until operator termination.
 - `openai` remains the honest experimental native surface until positive strict close is stable on the latest stable surface.
-- `openai-assisted` is the first explicit bounded assisted mode on OpenAI: session-start context plus one corrective turn, without repeated runtime retries.
+- `openai-assisted` is the first explicit bounded assisted mode on OpenAI: session-start context plus one kernel-derived corrective turn aimed at the unresolved completion gap, without repeated runtime retries.
 
 Status labels:
 - `Shipped`: live-proven on the shared harness; remaining caveats are non-critical.
