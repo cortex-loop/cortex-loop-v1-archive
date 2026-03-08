@@ -13,7 +13,7 @@ These are the primary maintain/ship surfaces for Cortex as a runtime-agnostic en
 - Root project-operations docs (`SECURITY.md`, `SUPPORT.md`, `CHANGELOG.md`)
 - Localized user-doc mirrors under `docs/ja/**`
 - Root maintainer workflow docs (`CONTRIBUTING.md`, `REPO_WORKFLOW.md`, `AGENTS.md`)
-- Active docs in `docs/` (`README.md`, `ACTIVE_SURFACES.md`, `LAUNCH_PLAN.md`, `INSTALL.md`, `ALPHA_TESTER_ONBOARDING.md`, `LAUNCH_SITE_COPY.md`, `HARDENING_INTAKE.md`, `TRUST_BOUNDARY.md`, `PACK_POLICY.md`, `ADAPTERS.md`, `ADAPTER_VALIDATION.md`, `AGENT_EVENT_SCHEMA.md`, `SECURE_DEFAULTS.md`)
+- Active docs in `docs/` (`README.md`, `ACTIVE_SURFACES.md`, `LAUNCH_PLAN.md`, `ALPHA_RELEASE_PLAN.md`, `INSTALL.md`, `ALPHA_TESTER_ONBOARDING.md`, `LAUNCH_SITE_COPY.md`, `HARDENING_INTAKE.md`, `TRUST_BOUNDARY.md`, `PACK_POLICY.md`, `ADAPTERS.md`, `ADAPTER_VALIDATION.md`, `AGENT_EVENT_SCHEMA.md`, `SECURE_DEFAULTS.md`)
 - Runtime profile templates under `claude/`, `gemini/`, and `openai/`
 - Pack manifests under `packs/`
 - Repo workflow tooling (`scripts/repo_workflow.py`, `.githooks/`)
@@ -35,6 +35,7 @@ Keep this lane out of kernel and adapter design decisions unless the task is exp
 Release-readiness evidence for shipped runtime surfaces lives in `docs/ADAPTER_VALIDATION.md`. That file owns the shared release contract and readiness ledger only; user-facing runtime posture still belongs in `docs/ADAPTERS.md`.
 
 Active launch doctrine and launch-status truth live in `docs/LAUNCH_PLAN.md`.
+Two-phase alpha strategy and phase boundaries live in `docs/ALPHA_RELEASE_PLAN.md`.
 Install authority and publication-gate truth live in `docs/INSTALL.md`.
 Alpha-tester onboarding authority lives in `docs/ALPHA_TESTER_ONBOARDING.md`.
 Launch-site public-teaching authority lives in `docs/LAUNCH_SITE_COPY.md`.
@@ -61,6 +62,7 @@ These are retained for context/provenance and are non-authoritative for current 
 
 Active authority remains the product-critical code/tests/docs listed above,
 with launch/status control centered in `docs/LAUNCH_PLAN.md`,
+`docs/ALPHA_RELEASE_PLAN.md`,
 `docs/INSTALL.md`, `docs/ALPHA_TESTER_ONBOARDING.md`,
 `docs/LAUNCH_SITE_COPY.md`,
 `docs/HARDENING_INTAKE.md`,

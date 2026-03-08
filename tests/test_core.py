@@ -936,7 +936,7 @@ def test_on_stop_missing_coverage_without_requirements_or_truth_claims_skips_wit
     assert call_count["n"] == 0
 
 
-def test_on_stop_does_not_mark_contract_only_retries_as_loop_without_signal(kernel: CortexKernel) -> None:
+def test_on_stop_contract_only_retries_escalate_without_loop_signal(kernel: CortexKernel) -> None:
     kernel.ctx.genome.hooks.mode = "strict"
     kernel.ctx.genome.hooks.require_structured_stop_payload = True
 
@@ -952,8 +952,11 @@ def test_on_stop_does_not_mark_contract_only_retries_as_loop_without_signal(kern
     }
     assert second["loop_detected"] is False
     assert second["loop_similarity"] is None
-    assert second["feedback_mode"] == "normal"
-    assert not any("reconsider the approach" in warning for warning in second["warnings"])
+    assert second["feedback_mode"] == "reconsider_approach"
+    assert second["objective_gap_state"] == "stagnant"
+    assert second["objective_gap_unchanged_attempts"] == 2
+    assert second["terminate_session"] is False
+    assert any("unchanged across 2 failed stops" in warning for warning in second["warnings"])
 
 
 def test_on_stop_detects_looped_stop_attempts_when_structural_signal_repeats(kernel: CortexKernel) -> None:
@@ -984,7 +987,224 @@ def test_on_stop_detects_looped_stop_attempts_when_structural_signal_repeats(ker
     assert second["loop_detected"] is True
     assert second["feedback_mode"] == "reconsider_approach"
     assert second["loop_similarity"] == 1.0
-    assert any("reconsider the approach" in warning for warning in second["warnings"])
+    assert second["objective_gap_state"] == "stagnant"
+    assert second["objective_gap_unchanged_attempts"] == 2
+    assert second["terminate_session"] is False
+    assert any("unchanged across 2 failed stops" in warning for warning in second["warnings"])
+    assert any("still resembles the previous failed Stop" in warning for warning in second["warnings"])
+
+
+def test_on_stop_escalates_to_terminal_misalignment_after_third_unchanged_objective_gap(
+    kernel: CortexKernel,
+) -> None:
+    kernel.ctx.genome.hooks.mode = "strict"
+    kernel.ctx.genome.hooks.fail_on_missing_challenge_coverage = True
+
+    kernel.on_session_start({"session_id": "sess-stop-misaligned", "objective": "Challenge check"})
+    stop_payload = {
+        "session_id": "sess-stop-misaligned",
+        "run_invariants": False,
+        "challenge_coverage": {
+            "null_inputs": False,
+            "boundary_values": False,
+            "error_handling": False,
+            "graveyard_regression": False,
+        },
+    }
+    first = kernel.on_stop(stop_payload)
+    second = kernel.on_stop(stop_payload)
+    third = kernel.on_stop(stop_payload)
+
+    assert first["objective_gap_state"] == "moved"
+    assert first["objective_gap_unchanged_attempts"] == 1
+    assert first["terminate_session"] is False
+    assert second["objective_gap_state"] == "stagnant"
+    assert second["objective_gap_unchanged_attempts"] == 2
+    assert second["terminate_session"] is False
+    assert third["objective_gap_state"] == "misaligned"
+    assert third["objective_gap_unchanged_attempts"] == 3
+    assert third["terminate_session"] is True
+    assert any("unchanged across 3+ failed stops" in warning for warning in third["warnings"])
+
+
+def test_on_stop_treats_changed_local_activity_with_same_objective_gap_as_stagnant_then_misaligned(
+    kernel: CortexKernel,
+) -> None:
+    kernel.ctx.genome.hooks.mode = "strict"
+    kernel.ctx.genome.hooks.fail_on_missing_challenge_coverage = True
+
+    kernel.on_session_start({"session_id": "sess-stop-same-gap", "objective": "Prove TEST requirement"})
+    kernel.on_pre_tool_use(
+        {
+            "session_id": "sess-stop-same-gap",
+            "tool_name": "Bash",
+            "command": "touch src/one.py",
+        }
+    )
+    first = kernel.on_stop(
+        {
+            "session_id": "sess-stop-same-gap",
+            "run_invariants": False,
+            "challenge_coverage": {
+                "null_inputs": True,
+                "boundary_values": True,
+                "error_handling": True,
+                "graveyard_regression": True,
+            },
+            "truth_claims": {"modified_files": ["src/claimed.py"]},
+            "failed_approach": {
+                "summary": "Adjusted tooltip placement",
+                "reason": "Layout still looked off",
+                "files": ["src/one.py"],
+            },
+        }
+    )
+    kernel.on_pre_tool_use(
+        {
+            "session_id": "sess-stop-same-gap",
+            "tool_name": "Bash",
+            "command": "touch src/two.py",
+        }
+    )
+    second = kernel.on_stop(
+        {
+            "session_id": "sess-stop-same-gap",
+            "run_invariants": False,
+            "challenge_coverage": {
+                "null_inputs": True,
+                "boundary_values": True,
+                "error_handling": True,
+                "graveyard_regression": True,
+            },
+            "truth_claims": {"modified_files": ["src/claimed.py"]},
+            "failed_approach": {
+                "summary": "Adjusted tooltip spacing",
+                "reason": "Layout still looked off",
+                "files": ["src/two.py"],
+            },
+        }
+    )
+    kernel.on_pre_tool_use(
+        {
+            "session_id": "sess-stop-same-gap",
+            "tool_name": "Bash",
+            "command": "touch src/three.py",
+        }
+    )
+    third = kernel.on_stop(
+        {
+            "session_id": "sess-stop-same-gap",
+            "run_invariants": False,
+            "challenge_coverage": {
+                "null_inputs": True,
+                "boundary_values": True,
+                "error_handling": True,
+                "graveyard_regression": True,
+            },
+            "truth_claims": {"modified_files": ["src/claimed.py"]},
+            "failed_approach": {
+                "summary": "Adjusted tooltip anchor",
+                "reason": "Layout still looked off",
+                "files": ["src/three.py"],
+            },
+        }
+    )
+
+    assert first["objective_gap_state"] == "moved"
+    assert second["objective_gap_state"] == "stagnant"
+    assert third["objective_gap_state"] == "misaligned"
+    assert second["objective_gap_signature"] == third["objective_gap_signature"]
+    assert second["loop_detected"] is False
+    assert third["loop_detected"] is False
+    assert third["terminate_session"] is True
+
+
+def test_on_stop_does_not_escalate_when_objective_gap_changes_even_if_local_pattern_repeats(
+    kernel: CortexKernel,
+) -> None:
+    kernel.ctx.genome.hooks.mode = "strict"
+    kernel.ctx.genome.hooks.fail_on_missing_challenge_coverage = True
+    kernel.ctx.genome.hooks.require_requirement_audit = True
+
+    kernel.on_session_start({"session_id": "sess-stop-gap-change", "objective": "Shift TEST gap"})
+    first = kernel.on_stop(
+        {
+            "session_id": "sess-stop-gap-change",
+            "run_invariants": False,
+            "challenge_coverage": {
+                "null_inputs": False,
+                "boundary_values": False,
+                "error_handling": False,
+                "graveyard_regression": False,
+            },
+            "requirement_audit": {"items": []},
+        }
+    )
+    second = kernel.on_stop(
+        {
+            "session_id": "sess-stop-gap-change",
+            "run_invariants": False,
+            "challenge_coverage": {
+                "null_inputs": False,
+                "boundary_values": False,
+                "error_handling": False,
+                "graveyard_regression": False,
+            },
+            "requirement_audit": {
+                "items": [{"id": "TEST", "status": "pass", "evidence": ["cmd:pytest -q"]}],
+                "completeness_verdict": "pass",
+            },
+        }
+    )
+
+    assert first["loop_detected"] is False
+    assert second["loop_detected"] is True
+    assert second["objective_gap_state"] == "moved"
+    assert second["objective_gap_unchanged_attempts"] == 1
+    assert second["terminate_session"] is False
+    assert first["objective_gap_signature"] != second["objective_gap_signature"]
+
+
+def test_on_stop_completed_resets_unchanged_objective_gap_state(kernel: CortexKernel) -> None:
+    kernel.ctx.genome.hooks.mode = "strict"
+    kernel.ctx.genome.hooks.fail_on_missing_challenge_coverage = True
+
+    kernel.on_session_start({"session_id": "sess-stop-reset-complete", "objective": "Challenge check"})
+    kernel.on_stop(
+        {
+            "session_id": "sess-stop-reset-complete",
+            "run_invariants": False,
+            "challenge_coverage": {
+                "null_inputs": False,
+                "boundary_values": False,
+                "error_handling": False,
+                "graveyard_regression": False,
+            },
+        }
+    )
+    completed = kernel.on_stop(
+        {
+            "session_id": "sess-stop-reset-complete",
+            "run_invariants": False,
+            "challenge_coverage": {
+                "null_inputs": {"covered": True, "evidence": ["tests/invariants"]},
+                "boundary_values": {"covered": True, "evidence": ["tests/invariants"]},
+                "error_handling": {"covered": True, "evidence": ["tests/invariants"]},
+                "graveyard_regression": {"covered": True, "evidence": ["tests/invariants"]},
+            },
+        }
+    )
+
+    assert completed["session_status"] == "completed"
+    assert completed["objective_gap_unchanged_attempts"] == 0
+    assert completed["terminate_session"] is False
+    with kernel.ctx.store.connection() as conn:
+        row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            ("sess-stop-reset-complete",),
+        ).fetchone()
+    metadata = json.loads(row["metadata_json"])
+    assert metadata["objective_gap_unchanged_attempts"] == 0
 
 
 def test_on_stop_rejects_message_fallback_in_strict_mode_even_without_structured_requirement(
@@ -1135,7 +1355,7 @@ def test_on_stop_missing_requirement_audit_blocks_when_required(kernel: CortexKe
         ).fetchone()
     assert session_row["status"] == "failed_requirements"
     metadata = json.loads(session_row["metadata_json"])
-    assert metadata["requirement_audit_ok"] is None
+    assert metadata["requirement_audit_ok"] is False
     assert metadata["requirement_audit_missing"] is True
     assert metadata["truth_claims_gap"] is False
     assert metadata["requirements_gate_gap"] is False
@@ -1170,6 +1390,7 @@ def test_on_stop_parses_requirement_audit_from_stop_fields_json(kernel: CortexKe
     assert set(stop["requirement_audit_report"].keys()) == {
         "ok",
         "errors",
+        "gap_entries",
         "missing_required_ids",
         "item_count",
         "pass_count",
@@ -1530,6 +1751,9 @@ def test_on_stop_stuck_declaration_becomes_session_verdict(kernel: CortexKernel,
 
     assert stop["stuck_declared"] is True
     assert stop["feedback_mode"] == "stuck"
+    assert stop["objective_gap_state"] is None
+    assert stop["objective_gap_unchanged_attempts"] == 0
+    assert stop["terminate_session"] is False
     assert stop["recommend_revert"] is False
     assert stop["proceed"] is False
     with kernel.ctx.store.connection() as conn:
@@ -1541,6 +1765,7 @@ def test_on_stop_stuck_declaration_becomes_session_verdict(kernel: CortexKernel,
     metadata = json.loads(row["metadata_json"])
     assert metadata["stuck_declared"] is True
     assert metadata["feedback_mode"] == "stuck"
+    assert metadata["objective_gap_unchanged_attempts"] == 0
 
 
 def test_on_stop_truth_claims_unverified_warn_only_in_advisory_mode(

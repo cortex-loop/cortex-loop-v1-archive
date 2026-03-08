@@ -178,6 +178,9 @@ def _needs_after_agent_retry(result: dict[str, Any], *, proceed: bool) -> bool:
 
 
 def _retry_reason_from_result(result: dict[str, Any], *, warnings: list[str]) -> str:
+    objective_gap_reason = _objective_gap_priority_reason(result)
+    if objective_gap_reason:
+        return objective_gap_reason
     if bool(result.get("structured_stop_violation")):
         return "Structured stop fields are required. Include STOP_FIELDS_JSON in the final response."
     challenge_report = result.get("challenge_report")
@@ -203,6 +206,13 @@ def _retry_reason_from_result(result: dict[str, Any], *, warnings: list[str]) ->
     if bool(result.get("requirements_gate_gap")):
         return "Requirement/truth claims are incomplete or unverified. Provide explicit evidence in stop fields."
     return "Cortex stop path failed."
+
+
+def _objective_gap_priority_reason(result: dict[str, Any]) -> str:
+    state = str(result.get("objective_gap_state") or "").strip().lower()
+    if state not in {"stagnant", "misaligned"}:
+        return ""
+    return str(result.get("objective_gap_reason") or "").strip()
 
 
 def _stuck_reason(result: dict[str, Any], *, warnings: list[str]) -> str:

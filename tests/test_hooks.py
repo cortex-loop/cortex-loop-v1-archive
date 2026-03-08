@@ -305,6 +305,43 @@ def test_stop_claude_native_non_stuck_block_still_uses_block_decision(
     }
 
 
+def test_stop_claude_native_terminate_session_uses_terminal_stop_output(
+    tmp_project: Path, monkeypatch, capsys
+) -> None:
+    monkeypatch.chdir(tmp_project)
+
+    class _FakeKernel:
+        def __init__(self, **_: object) -> None:
+            pass
+
+        def dispatch(self, event: str, payload: dict[str, object]) -> dict[str, object]:
+            assert event == "stop"
+            return {
+                "proceed": False,
+                "terminate_session": True,
+                "objective_gap_state": "misaligned",
+                "objective_gap_reason": (
+                    "Unresolved objective gap is unchanged across 3+ failed stops; reassess the goal, "
+                    "mechanism, and whether the current path is actually solving the task."
+                ),
+                "warnings": [
+                    "Unresolved objective gap is unchanged across 3+ failed stops; reassess the goal, mechanism, and whether the current path is actually solving the task."
+                ],
+            }
+
+    monkeypatch.setattr(shared_hooks, "CortexKernel", _FakeKernel)
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"session_id": "sess-native-stop-final"})))
+
+    rc = stop.main(["--schema-version", "claude_native_v1"])
+    data = json.loads(capsys.readouterr().out)
+
+    assert rc == 0
+    assert data == {
+        "continue": False,
+        "stopReason": "Unresolved objective gap is unchanged across 3+ failed stops; reassess the goal, mechanism, and whether the current path is actually solving the task.",
+    }
+
+
 def test_stop_claude_native_truth_gap_blocks_with_git_backed_session_delta(
     tmp_project: Path,
     monkeypatch,
