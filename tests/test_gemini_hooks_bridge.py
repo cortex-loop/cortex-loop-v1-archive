@@ -361,7 +361,22 @@ def test_gemini_bridge_after_agent_reorient_stage_uses_objective_gap_reason(
                 "objective_gap_state": "stagnant",
                 "objective_gap_reason": "Unresolved objective gap is unchanged across 2 failed stops; local activity is not reducing the real gap.",
                 "warnings": [
-                    "Unresolved objective gap is unchanged across 2 failed stops; local activity is not reducing the real gap."
+                    "Unresolved objective gap is unchanged across 2 failed stops; local activity is not reducing the real gap.",
+                    "Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.",
+                ],
+                "repair_targets": [
+                    {
+                        "kind": "requirement_audit",
+                        "gap_kind": "evidence_unverified",
+                        "requirement_ids": ["BUGFIX"],
+                        "message": "Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.",
+                    },
+                    {
+                        "kind": "truth_claims",
+                        "gap_kind": "unverified",
+                        "fields": ["tests_ran"],
+                        "message": "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: tests_ran.",
+                    },
                 ],
             }
         ),
@@ -372,6 +387,11 @@ def test_gemini_bridge_after_agent_reorient_stage_uses_objective_gap_reason(
     payload = json.loads(capsys.readouterr().out)
     assert payload["decision"] == "deny"
     assert payload["reason"].startswith("Unresolved objective gap is unchanged across 2 failed stops")
+    assert payload["systemMessage"] == (
+        "[cortex] Repair focus:\n"
+        "[cortex] - Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.\n"
+        "[cortex] - Keep `truth_claims` aligned with actual repository changes and executed commands, especially: tests_ran."
+    )
 
 
 def test_gemini_bridge_after_agent_terminal_retry_stop_keeps_manual_review_stop_without_repair_brief(
