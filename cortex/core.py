@@ -539,7 +539,7 @@ class CortexKernel:
         message = (
             "Evidence expectation: for "
             + _preview_item_list(surfaces, max_items=3)
-            + ", use repo-relative file refs with line numbers or `cmd:` markers."
+            + ", use repo-relative file refs (with or without line numbers) or `cmd:` markers."
             + " Prose-only summaries, pytest node ids, and other unverifiable narrative do not count."
         )
         if requirement_surface_active:

@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from cortex.requirements import (
+    evaluate_evidence_reference,
     evaluate_requirement_audit_payload,
     evaluate_truth_claims_payload,
     validate_requirement_audit,
@@ -97,6 +98,21 @@ def test_validate_requirement_audit_command_matches_python_module_wrapper(tmp_pa
     )
     assert details["ok"] is True
     assert details["errors"] == []
+
+
+def test_evaluate_evidence_reference_accepts_plain_repo_relative_paths(tmp_path: Path) -> None:
+    (tmp_path / "src").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "src" / "app.py").write_text("print('ok')\n", encoding="utf-8")
+
+    result = evaluate_evidence_reference(
+        "src/app.py",
+        root=tmp_path,
+        witness={"commands": [], "tools": []},
+    )
+
+    assert result["kind"] == "path"
+    assert result["status"] == "verified"
+    assert result["reason"] == "path exists"
 
 
 def test_validate_requirement_audit_command_does_not_use_reverse_substring_match(tmp_path: Path) -> None:

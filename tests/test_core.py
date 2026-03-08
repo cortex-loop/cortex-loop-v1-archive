@@ -69,7 +69,7 @@ def test_on_session_start_assisted_mode_returns_short_completion_preview(kernel:
     assert "`challenge_coverage`" in expectation
     assert "passed `requirement_audit.items`" in expectation
     assert "any `truth_claims`" in expectation
-    assert "repo-relative file refs with line numbers or `cmd:` markers" in expectation
+    assert "repo-relative file refs (with or without line numbers) or `cmd:` markers" in expectation
     assert "pytest node ids" in expectation
     assert "real `gap`" in expectation
     assert "\n" not in expectation
