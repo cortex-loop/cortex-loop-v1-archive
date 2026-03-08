@@ -55,6 +55,60 @@
       "scenario": "adapter_caveat",
       "source": "captured"
     },
+    "assisted_preview.json": {
+      "captured_at_utc": "2026-03-08T05:39:55Z",
+      "captured_with": {
+        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+        "model": "gpt-5.2-codex"
+      },
+      "operator_notes": "Latest-stable assisted OpenAI preview proved the explicit assisted surface on the real App Server: Cortex injected session-start context, one corrective pass was triggered after the first failed stop, the bug fix and target test ran on the corrective pass, and the run still ended truthfully as bounded_incomplete because the second stop payload lacked category-specific challenge evidence and requirement evidence.",
+      "raw_capture_sha256": "480e999626640822476680a5e8a5223d01b9234cbb6bd2254e0ab78f12e5e5b8",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "assisted_preview",
+      "source": "captured"
+    },
+    "assisted_preview.session_events.json": {
+      "captured_at_utc": "2026-03-08T05:39:55Z",
+      "captured_with": {
+        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+        "model": "gpt-5.2-codex"
+      },
+      "operator_notes": "Latest-stable assisted OpenAI preview proved the explicit assisted surface on the real App Server: Cortex injected session-start context, one corrective pass was triggered after the first failed stop, the bug fix and target test ran on the corrective pass, and the run still ended truthfully as bounded_incomplete because the second stop payload lacked category-specific challenge evidence and requirement evidence.",
+      "raw_capture_sha256": "480e999626640822476680a5e8a5223d01b9234cbb6bd2254e0ab78f12e5e5b8",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "assisted_preview",
+      "source": "captured"
+    },
+    "assisted_preview.status.json": {
+      "captured_at_utc": "2026-03-08T05:39:55Z",
+      "captured_with": {
+        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+        "model": "gpt-5.2-codex"
+      },
+      "operator_notes": "Latest-stable assisted OpenAI preview proved the explicit assisted surface on the real App Server: Cortex injected session-start context, one corrective pass was triggered after the first failed stop, the bug fix and target test ran on the corrective pass, and the run still ended truthfully as bounded_incomplete because the second stop payload lacked category-specific challenge evidence and requirement evidence.",
+      "raw_capture_sha256": "480e999626640822476680a5e8a5223d01b9234cbb6bd2254e0ab78f12e5e5b8",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "assisted_preview",
+      "source": "captured"
+    },
     "check_wiring.json": {
       "captured_at_utc": "2026-03-07T02:49:46.725387Z",
       "captured_with": {

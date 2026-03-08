@@ -572,8 +572,9 @@ A user should be able to observe all of the following in one assisted run:
 - Cortex is present at the start of the run, not just at the end
 - a failed completion claim can trigger one real corrective pass
 - the corrective pass is about the unresolved gap, not generic scolding
-- the run ends in one of three clean states: accepted completion, truthful
-  stuck, or bounded halt for unchanged-gap false progress
+- the run ends in one of four clean states: accepted completion, truthful
+  stuck, bounded halt for unchanged-gap false progress, or bounded incomplete
+  when the gap materially moved but still does not support completion
 - the assisted run feels more helpful than native OpenAI mode, not more
   controlling
 

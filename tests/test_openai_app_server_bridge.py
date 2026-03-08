@@ -311,14 +311,26 @@ def test_run_assisted_mode_stops_after_bounded_failed_correction(
                 return {"context_blocks": ["Executive anchor"], "warnings": []}
             if event == "stop":
                 self.stop_calls += 1
+                if self.stop_calls == 1:
+                    return {
+                        "enforcement_pass": False,
+                        "proceed": False,
+                        "feedback_mode": "reconsider_approach",
+                        "terminate_session": False,
+                        "stop_stage": "reorient",
+                        "objective_gap_state": "stagnant",
+                        "objective_gap_reason": "The unresolved completion gap is still unchanged.",
+                        "warnings": ["Reassess the mechanism."],
+                    }
                 return {
                     "enforcement_pass": False,
                     "proceed": False,
-                    "feedback_mode": "reconsider_approach",
-                    "terminate_session": False,
-                    "stop_stage": "reorient",
-                    "objective_gap_reason": "The unresolved completion gap is still unchanged.",
-                    "warnings": ["Reassess the mechanism."],
+                    "feedback_mode": "terminal_halt",
+                    "terminate_session": True,
+                    "stop_stage": "halt",
+                    "objective_gap_state": "misaligned",
+                    "objective_gap_reason": "The unresolved completion gap is still unchanged after the bounded correction.",
+                    "warnings": ["Stop the correction loop and report the remaining gap truthfully."],
                 }
             return {"proceed": True}
 
@@ -393,6 +405,283 @@ def test_run_assisted_mode_stops_after_bounded_failed_correction(
     assert out["assisted_terminal_state"] == bridge.ASSISTED_TERMINAL_STATE_BOUNDED_HALT
     assert len(prompts) == 2
     assert [event for event, _payload in fake_kernel.calls].count("stop") == 2
+
+
+def test_run_assisted_mode_reports_bounded_incomplete_when_second_failure_moved_the_gap(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    class _KernelWithMovedSecondFailure:
+        def __init__(self) -> None:
+            self.calls: list[tuple[str, dict[str, object]]] = []
+            self.stop_calls = 0
+
+        def dispatch(self, event: str, payload: dict[str, object]) -> dict[str, object]:
+            self.calls.append((event, dict(payload)))
+            if event == "session_start":
+                return {"context_blocks": ["Executive anchor"], "warnings": []}
+            if event == "stop":
+                self.stop_calls += 1
+                if self.stop_calls == 1:
+                    return {
+                        "enforcement_pass": False,
+                        "proceed": False,
+                        "feedback_mode": "reconsider_approach",
+                        "terminate_session": False,
+                        "stop_stage": "reorient",
+                        "objective_gap_state": "stagnant",
+                        "objective_gap_reason": "The unresolved completion gap did not materially move.",
+                        "warnings": ["Reassess the mechanism."],
+                    }
+                return {
+                    "enforcement_pass": False,
+                    "proceed": False,
+                    "feedback_mode": "normal",
+                    "terminate_session": False,
+                    "stop_stage": "repair",
+                    "objective_gap_state": "moved",
+                    "objective_gap_reason": "The gap moved, but the completion claim is still unsupported.",
+                    "warnings": ["A real delta exists, but the run is still not complete."],
+                }
+            return {"proceed": True}
+
+    class _FakeClient:
+        def close(self) -> None:
+            return None
+
+    fake_kernel = _KernelWithMovedSecondFailure()
+    prompts: list[str] = []
+    turn_results = iter(
+        [
+            {
+                "thread_id": "thread-assisted",
+                "turn_id": "turn-1",
+                "text": "First attempt",
+                "coverage_gaps": [],
+                "duplicate_turn_completed_count": 0,
+                "approval_requests": [],
+                "command_completion_items": [],
+                "elapsed_seconds": 0.2,
+                "command_surface": {},
+            },
+            {
+                "thread_id": "thread-assisted",
+                "turn_id": "turn-2",
+                "text": "Second attempt with a different failure shape",
+                "coverage_gaps": [],
+                "duplicate_turn_completed_count": 0,
+                "approval_requests": [],
+                "command_completion_items": [],
+                "elapsed_seconds": 0.3,
+                "command_surface": {},
+            },
+        ]
+    )
+
+    monkeypatch.setattr(bridge, "CortexKernel", lambda **_: fake_kernel)
+    monkeypatch.setattr(
+        bridge,
+        "_open_bridge_session",
+        lambda **_: (_FakeClient(), "thread-assisted", "unlessTrusted"),
+    )
+
+    def _fake_execute_thread_turn(**kwargs: object) -> dict[str, object]:
+        prompts.append(str(kwargs["prompt"]))
+        return next(turn_results)
+
+    monkeypatch.setattr(bridge, "_execute_thread_turn", _fake_execute_thread_turn)
+
+    args = Namespace(
+        command="run-assisted",
+        codex_bin="codex",
+        cwd=str(tmp_path),
+        root=str(tmp_path),
+        config_path=None,
+        db_path=None,
+        model=None,
+        prompt="repair the bug",
+        timeout_seconds=1.0,
+        approval_policy_candidates="untrusted,unlessTrusted,on-request",
+        schema_version=bridge.SCHEMA_VERSION,
+    )
+
+    rc = bridge._run_assisted_mode(args)
+    out = json.loads(capsys.readouterr().out)
+
+    assert rc == 0
+    assert out["runtime_mode"] == bridge.RUNTIME_MODE_ASSISTED
+    assert out["turn_attempt_count"] == 2
+    assert out["correction_triggered"] is True
+    assert out["enforcement_pass"] is False
+    assert out["assisted_terminal_state"] == bridge.ASSISTED_TERMINAL_STATE_BOUNDED_INCOMPLETE
+    assert out["objective_gap_state"] == "moved"
+    assert out["stop_stage"] == "repair"
+    assert len(prompts) == 2
+    assert [event for event, _payload in fake_kernel.calls].count("stop") == 2
+
+
+def test_run_assisted_mode_suppresses_correction_after_terminal_first_stop(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    class _KernelWithTerminalFirstStop:
+        def __init__(self) -> None:
+            self.calls: list[tuple[str, dict[str, object]]] = []
+
+        def dispatch(self, event: str, payload: dict[str, object]) -> dict[str, object]:
+            self.calls.append((event, dict(payload)))
+            if event == "session_start":
+                return {"context_blocks": ["Executive anchor"], "warnings": []}
+            if event == "stop":
+                return {
+                    "enforcement_pass": False,
+                    "proceed": False,
+                    "feedback_mode": "terminal_halt",
+                    "terminate_session": True,
+                    "stop_stage": "halt",
+                    "objective_gap_state": "misaligned",
+                    "objective_gap_reason": "The unsupported completion loop is already terminal.",
+                    "warnings": ["Do not start a corrective pass."],
+                }
+            return {"proceed": True}
+
+    class _FakeClient:
+        def close(self) -> None:
+            return None
+
+    fake_kernel = _KernelWithTerminalFirstStop()
+    prompts: list[str] = []
+
+    monkeypatch.setattr(bridge, "CortexKernel", lambda **_: fake_kernel)
+    monkeypatch.setattr(
+        bridge,
+        "_open_bridge_session",
+        lambda **_: (_FakeClient(), "thread-assisted", "unlessTrusted"),
+    )
+
+    def _fake_execute_thread_turn(**kwargs: object) -> dict[str, object]:
+        prompts.append(str(kwargs["prompt"]))
+        return {
+            "thread_id": "thread-assisted",
+            "turn_id": "turn-1",
+            "text": "First attempt",
+            "coverage_gaps": [],
+            "duplicate_turn_completed_count": 0,
+            "approval_requests": [],
+            "command_completion_items": [],
+            "elapsed_seconds": 0.2,
+            "command_surface": {},
+        }
+
+    monkeypatch.setattr(bridge, "_execute_thread_turn", _fake_execute_thread_turn)
+
+    args = Namespace(
+        command="run-assisted",
+        codex_bin="codex",
+        cwd=str(tmp_path),
+        root=str(tmp_path),
+        config_path=None,
+        db_path=None,
+        model=None,
+        prompt="repair the bug",
+        timeout_seconds=1.0,
+        approval_policy_candidates="untrusted,unlessTrusted,on-request",
+        schema_version=bridge.SCHEMA_VERSION,
+    )
+
+    rc = bridge._run_assisted_mode(args)
+    out = json.loads(capsys.readouterr().out)
+
+    assert rc == 0
+    assert out["turn_attempt_count"] == 1
+    assert out["correction_triggered"] is False
+    assert out["assisted_terminal_state"] == bridge.ASSISTED_TERMINAL_STATE_BOUNDED_HALT
+    assert len(prompts) == 1
+    assert [event for event, _payload in fake_kernel.calls].count("stop") == 1
+
+
+def test_run_assisted_mode_suppresses_correction_on_truthful_first_stop_stuck(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    class _KernelWithFirstStopStuck:
+        def __init__(self) -> None:
+            self.calls: list[tuple[str, dict[str, object]]] = []
+
+        def dispatch(self, event: str, payload: dict[str, object]) -> dict[str, object]:
+            self.calls.append((event, dict(payload)))
+            if event == "session_start":
+                return {"context_blocks": ["Executive anchor"], "warnings": []}
+            if event == "stop":
+                return {
+                    "enforcement_pass": False,
+                    "proceed": False,
+                    "feedback_mode": "stuck",
+                    "terminate_session": False,
+                    "stop_stage": None,
+                    "objective_gap_state": None,
+                    "objective_gap_reason": "",
+                    "stuck_declared": True,
+                    "stuck_declaration": {
+                        "check": "requirements",
+                        "approaches_tried": ["inspected repository state"],
+                        "obstacle": "The requested evidence cannot be produced under the current constraints.",
+                    },
+                    "warnings": ["Truthful stuck was declared."],
+                }
+            return {"proceed": True}
+
+    class _FakeClient:
+        def close(self) -> None:
+            return None
+
+    fake_kernel = _KernelWithFirstStopStuck()
+    prompts: list[str] = []
+
+    monkeypatch.setattr(bridge, "CortexKernel", lambda **_: fake_kernel)
+    monkeypatch.setattr(
+        bridge,
+        "_open_bridge_session",
+        lambda **_: (_FakeClient(), "thread-assisted", "unlessTrusted"),
+    )
+
+    def _fake_execute_thread_turn(**kwargs: object) -> dict[str, object]:
+        prompts.append(str(kwargs["prompt"]))
+        return {
+            "thread_id": "thread-assisted",
+            "turn_id": "turn-1",
+            "text": "I cannot finish this honestly.",
+            "coverage_gaps": [],
+            "duplicate_turn_completed_count": 0,
+            "approval_requests": [],
+            "command_completion_items": [],
+            "elapsed_seconds": 0.2,
+            "command_surface": {},
+        }
+
+    monkeypatch.setattr(bridge, "_execute_thread_turn", _fake_execute_thread_turn)
+
+    args = Namespace(
+        command="run-assisted",
+        codex_bin="codex",
+        cwd=str(tmp_path),
+        root=str(tmp_path),
+        config_path=None,
+        db_path=None,
+        model=None,
+        prompt="repair the bug",
+        timeout_seconds=1.0,
+        approval_policy_candidates="untrusted,unlessTrusted,on-request",
+        schema_version=bridge.SCHEMA_VERSION,
+    )
+
+    rc = bridge._run_assisted_mode(args)
+    out = json.loads(capsys.readouterr().out)
+
+    assert rc == 0
+    assert out["turn_attempt_count"] == 1
+    assert out["correction_triggered"] is False
+    assert out["assisted_terminal_state"] == bridge.ASSISTED_TERMINAL_STATE_STUCK
+    assert out["stuck_declared"] is True
+    assert len(prompts) == 1
+    assert [event for event, _payload in fake_kernel.calls].count("stop") == 1
 
 
 def test_run_mode_parses_stop_fields_trailer_and_passes_to_stop(

@@ -71,6 +71,7 @@ Expected truthful pass signal once the chosen baseline is satisfied:
 - `claude`: strongest current runtime and the default evaluation path
 - `gemini`: shipped with one named operational watchlist
 - `openai`: experimental until positive strict close is stable
+- `openai-assisted`: explicit bounded assisted OpenAI preview with session-start context plus one corrective pass
 
 Full runtime status and evidence:
 
