@@ -86,6 +86,8 @@ def _to_gemini_output(
     prior_retry_pending: bool = False,
 ) -> dict[str, Any]:
     warnings = [str(item).strip() for item in (result.get("warnings") or []) if str(item).strip()]
+    repair_messages = _kernel_repair_target_messages(result)
+    repair_brief = _repair_brief_message(repair_messages)
     if event == "SessionStart":
         return _session_start_output(result=result, warnings=warnings)
     proceed = bool(result.get("proceed", True))
@@ -110,7 +112,13 @@ def _to_gemini_output(
                 warnings=warnings,
                 primary=RETRY_STOP_REASON,
             )
-        return _attach_advisories({"decision": "deny", "reason": reason}, warnings=warnings, primary=reason)
+        return _attach_advisories(
+            {"decision": "deny", "reason": reason},
+            warnings=warnings,
+            primary=reason,
+            repair_brief=repair_brief,
+            repair_messages=repair_messages,
+        )
     if not proceed:
         reason = _primary_reason(event=event, warnings=warnings, result=result)
         return _attach_advisories({"decision": "deny", "reason": reason}, warnings=warnings, primary=reason)
@@ -258,10 +266,53 @@ def _warnings_message(warnings: list[str]) -> str:
     return "\n".join(f"[cortex] {warning}" for warning in warnings)
 
 
-def _attach_advisories(response: dict[str, Any], *, warnings: list[str], primary: str) -> dict[str, Any]:
-    additional = [warning for warning in warnings if warning and warning != primary]
+def _kernel_repair_target_messages(result: dict[str, Any], *, limit: int = 2) -> list[str]:
+    raw_targets = result.get("repair_targets")
+    if not isinstance(raw_targets, list):
+        return []
+    messages: list[str] = []
+    seen: set[str] = set()
+    for raw_target in raw_targets:
+        if isinstance(raw_target, dict):
+            token = str(raw_target.get("message") or "").strip()
+        else:
+            token = str(raw_target).strip()
+        if not token or token in seen:
+            continue
+        seen.add(token)
+        messages.append(token)
+        if len(messages) >= limit:
+            break
+    return messages
+
+
+def _repair_brief_message(repair_messages: list[str]) -> str:
+    if not repair_messages:
+        return ""
+    if len(repair_messages) == 1:
+        return f"[cortex] Repair focus: {repair_messages[0]}"
+    lines = ["[cortex] Repair focus:"]
+    lines.extend(f"[cortex] - {message}" for message in repair_messages)
+    return "\n".join(lines)
+
+
+def _attach_advisories(
+    response: dict[str, Any],
+    *,
+    warnings: list[str],
+    primary: str,
+    repair_brief: str = "",
+    repair_messages: list[str] | None = None,
+) -> dict[str, Any]:
+    repair_tokens = set(repair_messages or [])
+    additional = [warning for warning in warnings if warning and warning != primary and warning not in repair_tokens]
+    advisory_sections: list[str] = []
+    if repair_brief:
+        advisory_sections.append(repair_brief)
     if additional:
-        response["systemMessage"] = _warnings_message(additional)
+        advisory_sections.append(_warnings_message(additional))
+    if advisory_sections:
+        response["systemMessage"] = "\n".join(advisory_sections)
     return response
 
 

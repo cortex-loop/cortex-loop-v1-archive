@@ -293,6 +293,60 @@ def test_gemini_bridge_after_agent_repair_stage_denies_without_shadow_policy_fie
     assert payload == {"decision": "deny", "reason": "Structured stop payload is required."}
 
 
+def test_gemini_bridge_after_agent_denial_renders_short_kernel_repair_brief(
+    monkeypatch, capsys, tmp_project: Path
+) -> None:
+    monkeypatch.setattr(
+        gemini_hooks,
+        "CortexKernel",
+        lambda **_: _FakeKernel(
+            result={
+                "proceed": False,
+                "stop_stage": "repair",
+                "warnings": [
+                    "Requirement audit reported gaps: requirement 'BUGFIX' evidence is unverified.",
+                    "Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.",
+                    "Top graveyard match resembles current approach",
+                ],
+                "repair_targets": [
+                    {
+                        "kind": "requirement_audit",
+                        "gap_kind": "evidence_unverified",
+                        "requirement_ids": ["BUGFIX"],
+                        "message": "Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.",
+                    },
+                    {
+                        "kind": "truth_claims",
+                        "gap_kind": "unverified",
+                        "fields": ["tests_ran"],
+                        "message": "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: tests_ran.",
+                    },
+                    {
+                        "kind": "challenge_coverage",
+                        "gap_kind": "missing",
+                        "categories": ["null_inputs"],
+                        "message": "Provide category-specific `challenge_coverage` objects with evidence for: null_inputs.",
+                    },
+                ],
+            }
+        ),
+    )
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"session_id": "sess-repair-brief"})))
+
+    assert gemini_hooks.main(["AfterAgent", "--root", str(tmp_project)]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["decision"] == "deny"
+    assert payload["reason"] == "Requirement audit reported gaps: requirement 'BUGFIX' evidence is unverified."
+    assert payload["systemMessage"] == (
+        "[cortex] Repair focus:\n"
+        "[cortex] - Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.\n"
+        "[cortex] - Keep `truth_claims` aligned with actual repository changes and executed commands, especially: tests_ran.\n"
+        "[cortex] Top graveyard match resembles current approach"
+    )
+    assert "Provide category-specific `challenge_coverage` objects with evidence for: null_inputs." not in payload["systemMessage"]
+    assert "Completion preview" not in payload["systemMessage"]
+
+
 def test_gemini_bridge_after_agent_reorient_stage_uses_objective_gap_reason(
     monkeypatch, capsys, tmp_project: Path
 ) -> None:
@@ -318,6 +372,40 @@ def test_gemini_bridge_after_agent_reorient_stage_uses_objective_gap_reason(
     payload = json.loads(capsys.readouterr().out)
     assert payload["decision"] == "deny"
     assert payload["reason"].startswith("Unresolved objective gap is unchanged across 2 failed stops")
+
+
+def test_gemini_bridge_after_agent_terminal_retry_stop_keeps_manual_review_stop_without_repair_brief(
+    monkeypatch, capsys, tmp_project: Path
+) -> None:
+    monkeypatch.setattr(
+        gemini_hooks,
+        "CortexKernel",
+        lambda **_: _FakeKernel(
+            result={
+                "proceed": False,
+                "stop_stage": "repair",
+                "warnings": ["Still failing"],
+                "repair_targets": [
+                    {
+                        "kind": "contract",
+                        "contract_kind": "structured_stop",
+                        "message": "End with exactly one final line beginning `STOP_FIELDS_JSON:` followed by valid JSON.",
+                    }
+                ],
+            }
+        ),
+    )
+    monkeypatch.setattr(
+        sys,
+        "stdin",
+        io.StringIO(json.dumps({"session_id": "sess-terminal-no-brief", "stop_hook_active": True})),
+    )
+
+    assert gemini_hooks.main(["AfterAgent", "--root", str(tmp_project)]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["continue"] is False
+    assert payload["stopReason"] == gemini_hooks.RETRY_STOP_REASON
+    assert payload["systemMessage"] == "[cortex] Still failing"
 
 
 def test_gemini_bridge_after_agent_missing_stop_hook_active_is_treated_as_false(
