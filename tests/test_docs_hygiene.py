@@ -385,8 +385,9 @@ def test_launch_docs_are_the_active_authority() -> None:
     assert "todos.md" not in agents
     assert "Launch doctrine lives in [LAUNCH_PLAN.md](LAUNCH_PLAN.md)" in docs_index
     assert "Active launch doctrine and launch-status truth live in `docs/LAUNCH_PLAN.md`." in active_surfaces
+    assert "Two-phase alpha strategy and phase boundaries live in `docs/ALPHA_RELEASE_PLAN.md`." in active_surfaces
     assert "active launch and launch-status" in launch_plan
-    assert "Active launch/status authority: `docs/LAUNCH_PLAN.md`, `docs/INSTALL.md`, `docs/ADAPTERS.md`, `docs/ADAPTER_VALIDATION.md`" in agents
+    assert "Active launch/status authority: `docs/LAUNCH_PLAN.md`, `docs/ALPHA_RELEASE_PLAN.md`, `docs/INSTALL.md`, `docs/ADAPTERS.md`, `docs/ADAPTER_VALIDATION.md`" in agents
 
 
 def test_active_docs_define_distinct_roles() -> None:

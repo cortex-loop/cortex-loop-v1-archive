@@ -9,6 +9,7 @@ class StopVerdict:
     recommend_revert: bool
     proceed: bool
     feedback_mode: str
+    terminate_session: bool
 
 
 def compute_stop_outcome(
@@ -24,7 +25,8 @@ def compute_stop_outcome(
     requirements_gate_gap: bool,
     requirement_audit_missing: bool,
     structured_stop_violation: bool,
-    loop_detected: bool = False,
+    reconsider_required: bool = False,
+    terminate_session: bool = False,
     stuck_declared: bool = False,
 ) -> StopVerdict:
     strict_mode = mode == "strict"
@@ -60,6 +62,7 @@ def compute_stop_outcome(
             recommend_revert=False,
             proceed=False,
             feedback_mode="stuck",
+            terminate_session=False,
         )
 
     recommend_revert = bool(
@@ -71,8 +74,9 @@ def compute_stop_outcome(
     return StopVerdict(
         session_status=base_status,
         recommend_revert=recommend_revert,
-        proceed=not recommend_revert,
-        feedback_mode="reconsider_approach" if base_status != "completed" and loop_detected else "normal",
+        proceed=not (recommend_revert or terminate_session),
+        feedback_mode="reconsider_approach" if base_status != "completed" and reconsider_required else "normal",
+        terminate_session=terminate_session,
     )
 
 

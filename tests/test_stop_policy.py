@@ -21,6 +21,7 @@ def test_compute_stop_outcome_blocks_on_strict_structured_violation() -> None:
     assert verdict.recommend_revert is True
     assert verdict.proceed is False
     assert verdict.feedback_mode == "normal"
+    assert verdict.terminate_session is False
 
 
 def test_compute_stop_outcome_respects_advisory_mode_for_structured_violation() -> None:
@@ -41,6 +42,7 @@ def test_compute_stop_outcome_respects_advisory_mode_for_structured_violation() 
     assert verdict.recommend_revert is False
     assert verdict.proceed is True
     assert verdict.feedback_mode == "normal"
+    assert verdict.terminate_session is False
 
 
 def test_compute_stop_outcome_is_pure_and_rejects_payload_arguments() -> None:
@@ -82,9 +84,10 @@ def test_compute_stop_outcome_marks_failed_challenges_without_parsing_payload_sh
     assert verdict.recommend_revert is True
     assert verdict.proceed is False
     assert verdict.feedback_mode == "normal"
+    assert verdict.terminate_session is False
 
 
-def test_compute_stop_outcome_marks_loop_feedback_mode_without_changing_policy() -> None:
+def test_compute_stop_outcome_marks_reconsider_feedback_mode_from_reconsider_required() -> None:
     verdict = compute_stop_outcome(
         mode="strict",
         fail_on_missing_challenge_coverage=True,
@@ -97,11 +100,36 @@ def test_compute_stop_outcome_marks_loop_feedback_mode_without_changing_policy()
         requirements_gate_gap=False,
         requirement_audit_missing=False,
         structured_stop_violation=False,
-        loop_detected=True,
+        reconsider_required=True,
     )
     assert verdict.session_status == "failed_challenges"
     assert verdict.recommend_revert is True
+    assert verdict.proceed is False
     assert verdict.feedback_mode == "reconsider_approach"
+    assert verdict.terminate_session is False
+
+
+def test_compute_stop_outcome_terminate_session_blocks_even_without_revert_signal() -> None:
+    verdict = compute_stop_outcome(
+        mode="advisory",
+        fail_on_missing_challenge_coverage=False,
+        fail_on_requirement_audit_gap=False,
+        require_requirement_audit=False,
+        challenge_ok=True,
+        invariant_ok=True,
+        invariant_recommend_revert=False,
+        missing_challenge_coverage=False,
+        requirements_gate_gap=False,
+        requirement_audit_missing=False,
+        structured_stop_violation=True,
+        reconsider_required=True,
+        terminate_session=True,
+    )
+    assert verdict.session_status == "failed_stop_contract"
+    assert verdict.recommend_revert is False
+    assert verdict.proceed is False
+    assert verdict.feedback_mode == "reconsider_approach"
+    assert verdict.terminate_session is True
 
 
 def test_compute_stop_outcome_promotes_stuck_to_session_verdict() -> None:
@@ -123,3 +151,4 @@ def test_compute_stop_outcome_promotes_stuck_to_session_verdict() -> None:
     assert verdict.recommend_revert is False
     assert verdict.proceed is False
     assert verdict.feedback_mode == "stuck"
+    assert verdict.terminate_session is False
