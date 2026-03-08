@@ -74,6 +74,7 @@ class StopPathOutcome:
     objective_gap_unchanged_attempts: int
     objective_gap_signature: dict[str, list[str]]
     objective_gap_reason: str
+    repair_targets: list[dict[str, Any]]
 
 
 class StopPathRunner:
@@ -353,6 +354,18 @@ class StopPathRunner:
             elif loop_detected:
                 warnings.append(LOOP_WARNING)
         enforcement_pass = verdict.session_status == "completed"
+        repair_targets = _build_repair_targets(
+            stop_stage=verdict.stop_stage,
+            structured_stop_violation=structured_stop_violation,
+            strict_message_fallback_violation=strict_message_fallback_violation,
+            contract_diagnostic=contract_diagnostic,
+            objective_gap_signature=objective_gap_signature,
+            challenge_report=challenge_report,
+            challenge_diagnostics=challenge_diagnostics,
+            requirement_audit=requirement_audit,
+            truth_claims=truth_claims,
+            invariant_report=invariant_report,
+        )
 
         return StopPathOutcome(
             warnings=warnings,
@@ -383,6 +396,7 @@ class StopPathRunner:
             objective_gap_unchanged_attempts=objective_gap_unchanged_attempts,
             objective_gap_signature=objective_gap_signature,
             objective_gap_reason=objective_gap_reason,
+            repair_targets=repair_targets,
         )
 
     @staticmethod
@@ -449,6 +463,7 @@ class StopPathRunner:
             "objective_gap_unchanged_attempts": outcome.objective_gap_unchanged_attempts,
             "objective_gap_signature": outcome.objective_gap_signature,
             "objective_gap_reason": outcome.objective_gap_reason,
+            "repair_targets": outcome.repair_targets,
             "executive_last_stop_signature": executive_signature,
             "executive_memory_recorded": bool(executive_record),
             "executive_memory_record_id": None if executive_record is None else executive_record["id"],
@@ -497,6 +512,7 @@ class StopPathRunner:
             "objective_gap_unchanged_attempts": outcome.objective_gap_unchanged_attempts,
             "objective_gap_signature": outcome.objective_gap_signature,
             "objective_gap_reason": outcome.objective_gap_reason,
+            "repair_targets": outcome.repair_targets,
             "recommend_revert": outcome.recommend_revert,
             "proceed": outcome.proceed,
         }
@@ -507,3 +523,335 @@ def _safe_int(value: Any, *, default: int) -> int:
         return int(value)
     except (TypeError, ValueError):
         return default
+
+
+def _build_repair_targets(
+    *,
+    stop_stage: str | None,
+    structured_stop_violation: bool,
+    strict_message_fallback_violation: bool,
+    contract_diagnostic: Mapping[str, Any] | None,
+    objective_gap_signature: Mapping[str, list[str]],
+    challenge_report: ChallengeReport | None,
+    challenge_diagnostics: list[dict[str, Any]],
+    requirement_audit: RequirementAuditEvaluation,
+    truth_claims: TruthClaimsEvaluation,
+    invariant_report: InvariantReport | None,
+) -> list[dict[str, Any]]:
+    if stop_stage not in {"repair", "reorient"}:
+        return []
+
+    targets: list[dict[str, Any]] = []
+
+    def _append(kind: str, message: str, **extra: Any) -> None:
+        entry: dict[str, Any] = {"kind": kind, "message": message}
+        for key, value in extra.items():
+            if value not in (None, [], {}):
+                entry[key] = value
+        targets.append(entry)
+
+    contract_entries = set(objective_gap_signature.get("contract", []))
+    if structured_stop_violation or contract_entries:
+        contract_kind = "invalid_message_fallback" if strict_message_fallback_violation else "structured_stop"
+        _append(
+            "contract",
+            "End with exactly one final line beginning `STOP_FIELDS_JSON:` followed by valid JSON.",
+            contract_kind=contract_kind,
+            entries=sorted(contract_entries),
+            gap_description=_gap_description(contract_diagnostic),
+        )
+
+    challenge_targets = _challenge_repair_targets(
+        objective_gap_signature.get("challenges", []),
+        challenge_report=challenge_report,
+        challenge_diagnostics=challenge_diagnostics,
+    )
+    targets.extend(challenge_targets)
+
+    requirement_targets = _requirement_repair_targets(
+        objective_gap_signature.get("requirements", []),
+        requirement_audit=requirement_audit,
+    )
+    targets.extend(requirement_targets)
+
+    truth_targets = _truth_claim_repair_targets(
+        objective_gap_signature.get("truth_claims", []),
+        truth_claims=truth_claims,
+    )
+    targets.extend(truth_targets)
+
+    invariant_targets = _invariant_repair_targets(
+        objective_gap_signature.get("invariants", []),
+        invariant_report=invariant_report,
+    )
+    targets.extend(invariant_targets)
+    return targets
+
+
+def _challenge_repair_targets(
+    entries: list[str],
+    *,
+    challenge_report: ChallengeReport | None,
+    challenge_diagnostics: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    if not entries:
+        return []
+
+    grouped: dict[str, list[str]] = {}
+    invalid_shape = False
+    for entry in entries:
+        category, sep, gap_kind = str(entry).partition(":")
+        if sep != ":":
+            continue
+        category = category.strip()
+        gap_kind = gap_kind.strip()
+        if category == "__all__" and gap_kind == "invalid_shape":
+            invalid_shape = True
+            continue
+        grouped.setdefault(gap_kind, [])
+        if category and category not in grouped[gap_kind]:
+            grouped[gap_kind].append(category)
+
+    active_categories = [] if challenge_report is None else list(challenge_report.active_categories)
+    targets: list[dict[str, Any]] = []
+    if invalid_shape:
+        targets.append(
+            {
+                "kind": "challenge_coverage",
+                "gap_kind": "invalid_shape",
+                "message": "Use a `challenge_coverage` object keyed by the active challenge categories, not a collapsed or invalid shape.",
+                "categories": active_categories,
+                "gap_description": _first_gap_description(challenge_diagnostics),
+            }
+        )
+    for gap_kind in ("missing", "uncovered", "unverified", "uncheckable"):
+        categories = grouped.get(gap_kind, [])
+        if not categories:
+            continue
+        named_categories = [category for category in categories if category != "__all__"]
+        uses_all_categories = "__all__" in categories and bool(active_categories)
+        display_categories = active_categories if uses_all_categories else named_categories
+        if gap_kind in {"missing", "uncovered"} and display_categories:
+            message = (
+                "Provide category-specific `challenge_coverage` objects with evidence for: "
+                + ", ".join(display_categories)
+                + "."
+            )
+        elif gap_kind == "unverified" and display_categories:
+            message = (
+                "Replace unverifiable `challenge_coverage` evidence with repo-verifiable or witnessed evidence for: "
+                + ", ".join(display_categories)
+                + "."
+            )
+        elif gap_kind == "uncheckable" and display_categories:
+            message = (
+                "Replace uncheckable `challenge_coverage` evidence with checkable repo or command evidence for: "
+                + ", ".join(display_categories)
+                + "."
+            )
+        elif gap_kind in {"missing", "uncovered"}:
+            message = "Provide category-specific `challenge_coverage` objects for every active category."
+            display_categories = categories
+        elif gap_kind == "unverified":
+            message = "Replace unverifiable `challenge_coverage` evidence with repo-verifiable or witnessed evidence for every affected category."
+            display_categories = categories
+        else:
+            message = "Replace uncheckable `challenge_coverage` evidence with checkable repo or command evidence for every affected category."
+            display_categories = categories
+        targets.append(
+            {
+                "kind": "challenge_coverage",
+                "gap_kind": gap_kind,
+                "categories": display_categories,
+                "message": message,
+            }
+        )
+    return targets
+
+
+def _requirement_repair_targets(
+    entries: list[str],
+    *,
+    requirement_audit: RequirementAuditEvaluation,
+) -> list[dict[str, Any]]:
+    if not entries:
+        return []
+
+    def _group() -> dict[str, list[str]]:
+        grouped: dict[str, list[str]] = {}
+        for entry in entries:
+            item_id, sep, gap_kind = str(entry).partition(":")
+            if sep != ":":
+                continue
+            item_id = item_id.strip()
+            gap_kind = gap_kind.strip()
+            grouped.setdefault(gap_kind, [])
+            if item_id and item_id not in grouped[gap_kind]:
+                grouped[gap_kind].append(item_id)
+        return grouped
+
+    grouped = _group()
+    targets: list[dict[str, Any]] = []
+
+    if "__audit__" in grouped.get("missing", []):
+        targets.append(
+            {
+                "kind": "requirement_audit",
+                "gap_kind": "missing",
+                "message": "Include `requirement_audit.items` with exact requirement ids, exact `status` values, and evidence for every passed item.",
+            }
+        )
+    if "__audit__" in grouped.get("invalid_shape", []):
+        targets.append(
+            {
+                "kind": "requirement_audit",
+                "gap_kind": "invalid_shape",
+                "message": "Use a `requirement_audit` object with an `items` list of requirement entries, not an invalid payload shape.",
+            }
+        )
+    if "__audit__" in grouped.get("incomplete", []):
+        targets.append(
+            {
+                "kind": "requirement_audit",
+                "gap_kind": "incomplete",
+                "message": "Set `requirement_audit.completeness_verdict` to `pass` or `fail` so it matches the reported items truthfully.",
+            }
+        )
+
+    for gap_kind, message_template in (
+        ("missing", "Add required `requirement_audit.items` for: {items}."),
+        ("evidence_missing", "Add `evidence` arrays for passed `requirement_audit.items`: {items}."),
+        ("evidence_unverified", "Replace unverifiable evidence for `requirement_audit.items`: {items}."),
+        ("gap_missing", "If these requirements remain `fail`, add truthful `gap` descriptions: {items}."),
+        ("status_invalid", "Use exact `status: \"pass\"` or `status: \"fail\"` for: {items}."),
+        ("duplicate_id", "Use each requirement id only once in `requirement_audit.items`: {items}."),
+        ("fail_declared", "Either resolve these failed requirements with evidence or keep them truthfully failed with real gap descriptions: {items}."),
+    ):
+        item_ids = [item for item in grouped.get(gap_kind, []) if not item.startswith("__item_") and item != "__audit__"]
+        if not item_ids:
+            continue
+        targets.append(
+            {
+                "kind": "requirement_audit",
+                "gap_kind": gap_kind,
+                "requirement_ids": item_ids,
+                "message": message_template.format(items=", ".join(item_ids)),
+            }
+        )
+
+    invalid_items = grouped.get("invalid_shape", []) + grouped.get("missing", [])
+    item_placeholders = [item for item in invalid_items if item.startswith("__item_")]
+    if item_placeholders:
+        targets.append(
+            {
+                "kind": "requirement_audit",
+                "gap_kind": "item_shape",
+                "message": "Repair malformed `requirement_audit.items` entries so each item has a non-empty `id`, valid `status`, and the required supporting fields.",
+                "items": sorted(set(item_placeholders)),
+            }
+        )
+
+    if requirement_audit.diagnostics:
+        gap_description = _first_gap_description(requirement_audit.diagnostics)
+        if gap_description and targets:
+            targets[0].setdefault("gap_description", gap_description)
+    return targets
+
+
+def _truth_claim_repair_targets(
+    entries: list[str],
+    *,
+    truth_claims: TruthClaimsEvaluation,
+) -> list[dict[str, Any]]:
+    if not entries:
+        return []
+
+    grouped: dict[str, list[str]] = {}
+    for entry in entries:
+        head, sep, gap_kind = str(entry).rpartition(":")
+        if sep != ":":
+            continue
+        field_name = head.split(":", 1)[0].strip()
+        if not field_name:
+            continue
+        grouped.setdefault(gap_kind.strip(), [])
+        if field_name not in grouped[gap_kind.strip()]:
+            grouped[gap_kind.strip()].append(field_name)
+
+    targets: list[dict[str, Any]] = []
+    invalid_shape_fields = grouped.get("invalid_shape", [])
+    if invalid_shape_fields:
+        targets.append(
+            {
+                "kind": "truth_claims",
+                "gap_kind": "invalid_shape",
+                "fields": invalid_shape_fields,
+                "message": "Use a `truth_claims` object with supported fields such as `modified_files` and `tests_ran`.",
+            }
+        )
+
+    for gap_kind, message_template in (
+        ("unverified", "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: {fields}."),
+        ("uncheckable", "Replace uncheckable `truth_claims` with checkable file or command claims, especially: {fields}."),
+    ):
+        fields = grouped.get(gap_kind, [])
+        if not fields:
+            continue
+        targets.append(
+            {
+                "kind": "truth_claims",
+                "gap_kind": gap_kind,
+                "fields": fields,
+                "message": message_template.format(fields=", ".join(fields)),
+            }
+        )
+
+    if truth_claims.diagnostics:
+        gap_description = _first_gap_description(truth_claims.diagnostics)
+        if gap_description and targets:
+            targets[0].setdefault("gap_description", gap_description)
+    return targets
+
+
+def _invariant_repair_targets(
+    entries: list[str],
+    *,
+    invariant_report: InvariantReport | None,
+) -> list[dict[str, Any]]:
+    if not entries and (invariant_report is None or invariant_report.ok):
+        return []
+
+    failing_paths: list[str] = []
+    if invariant_report is not None:
+        failing_paths = [
+            result.test_path
+            for result in invariant_report.results
+            if result.status in {"fail", "error", "missing"}
+        ]
+    return [
+        {
+            "kind": "invariants",
+            "gap_kind": "failed",
+            "paths": failing_paths,
+            "message": (
+                "Resolve the invariant failures before claiming completion, or end truthfully if the invariant gap is still real."
+                if failing_paths
+                else "Resolve the invariant failure before claiming completion, or end truthfully if the invariant gap is still real."
+            ),
+        }
+    ]
+
+
+def _gap_description(value: Mapping[str, Any] | None) -> str | None:
+    if not isinstance(value, Mapping):
+        return None
+    token = str(value.get("gap_description") or "").strip()
+    return token or None
+
+
+def _first_gap_description(values: list[dict[str, Any]]) -> str | None:
+    for value in values:
+        token = _gap_description(value)
+        if token:
+            return token
+    return None
