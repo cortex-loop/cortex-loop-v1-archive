@@ -405,6 +405,7 @@ def _compose_assisted_initial_prompt(
         for block in session_start_result.get("context_blocks", [])
         if str(block).strip()
     ]
+    completion_preview = str(session_start_result.get("completion_preview") or "").strip()
     warnings = [str(item).strip() for item in session_start_result.get("warnings", []) if str(item).strip()]
     lines = [
         "Cortex assisted runtime is active for this run.",
@@ -418,6 +419,9 @@ def _compose_assisted_initial_prompt(
             lines.append("")
         if lines[-1] == "":
             lines.pop()
+    if completion_preview:
+        lines.append("")
+        lines.append(completion_preview)
     if warnings:
         lines.append("")
         lines.append("Session-start notes:")

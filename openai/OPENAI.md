@@ -66,7 +66,7 @@ allow_message_stop_fallback = false
 ## Assisted Mode Contract
 
 - Assisted mode is explicit and bounded. It is not hidden inside native mode.
-- Cortex provides session-start executive/context material before the first turn.
+- Cortex provides session-start executive/context material before the first turn, including one short kernel-owned completion preview that states what truthful completion will require on that run.
 - Assisted mode may run one corrective turn when the first stop fails with kernel-owned `stop_stage = repair` or `reorient`.
 - That corrective turn is derived from kernel-owned stop outputs, especially the unresolved-gap signature and structured-stop failures. It is meant to repair the real gap, not to scold generically or invent a planner loop.
 - After that bounded pass, the run ends cleanly as accepted completion, truthful stuck, bounded halt for unchanged-gap false progress or terminal kernel halt, or bounded incomplete when the gap materially moved but still does not support completion.

@@ -116,6 +116,7 @@ class CortexKernel:
     def on_session_start(self, payload: Mapping[str, Any] | None = None) -> dict[str, Any]:
         payload = self.adapter.normalize("session_start", payload).payload
         session_id = self._session_id(payload)
+        runtime_mode = str(payload.get("runtime_mode") or "").strip()
         part_a_full, _part_b = get_base_executive_function()
         executive_cfg = self.ctx.genome.executive
         part_a = part_a_full if executive_cfg.part_a_mode != "once_per_project" else ""
@@ -189,6 +190,10 @@ class CortexKernel:
             context_blocks.append(learned_patterns)
         if graveyard_context:
             context_blocks.append(graveyard_context)
+        completion_preview = self._session_start_completion_preview(
+            runtime_mode=runtime_mode,
+            required_requirement_ids=required_requirement_ids,
+        )
 
         return self._response(
             hook="SessionStart",
@@ -204,6 +209,7 @@ class CortexKernel:
                 "learned": learned_patterns,
             },
             context_blocks=context_blocks,
+            completion_preview=completion_preview,
         )
 
     def on_pre_tool_use(self, payload: Mapping[str, Any] | None = None) -> dict[str, Any]:
@@ -454,6 +460,42 @@ class CortexKernel:
             }
         return response
 
+    def _session_start_completion_preview(
+        self,
+        *,
+        runtime_mode: str,
+        required_requirement_ids: list[str],
+    ) -> str:
+        if runtime_mode != "assisted":
+            return ""
+
+        hooks_cfg = self.ctx.genome.hooks
+        challenge_categories = [str(item).strip() for item in self.ctx.genome.challenges.active_categories if str(item).strip()]
+        invariant_paths = [str(item).strip() for item in self.ctx.genome.invariants.suite_paths if str(item).strip()]
+
+        lines = ["## Completion preview"]
+        lines.append("- Claim completion only with valid `STOP_FIELDS_JSON`.")
+        if challenge_categories:
+            lines.append(
+                "- `challenge_coverage` must be category-specific for: "
+                + _preview_item_list(challenge_categories, max_items=4)
+                + "."
+            )
+        requirement_message = _requirement_completion_preview_line(
+            required_requirement_ids=required_requirement_ids,
+            require_requirement_audit=hooks_cfg.require_requirement_audit,
+            fail_on_requirement_audit_gap=hooks_cfg.fail_on_requirement_audit_gap,
+            require_evidence_for_passed_requirement=hooks_cfg.require_evidence_for_passed_requirement,
+        )
+        if requirement_message:
+            lines.append("- " + requirement_message)
+        lines.append("- Any `truth_claims` must match actual repo changes and commands run.")
+        if invariant_paths:
+            lines.append(
+                "- Configured invariants must pass before claiming completion, or end truthfully if the invariant gap remains real."
+            )
+        return "\n".join(lines).strip()
+
     def _ensure_session_started(self, *, session_id: str, hook: str, capture_git_snapshot: bool = True) -> None:
         if session_id in self._known_sessions:
             return
@@ -599,3 +641,29 @@ def _truncate_context_text(text: str, max_chars: int) -> str:
 
 def _approx_tokens(text: str) -> int:
     return max(1, len(text) // 4)
+
+
+def _preview_item_list(values: list[str], *, max_items: int) -> str:
+    unique = [str(item).strip() for item in values if str(item).strip()]
+    if len(unique) <= max_items:
+        return ", ".join(unique)
+    remaining = len(unique) - max_items
+    return ", ".join(unique[:max_items]) + f", +{remaining} more"
+
+
+def _requirement_completion_preview_line(
+    *,
+    required_requirement_ids: list[str],
+    require_requirement_audit: bool,
+    fail_on_requirement_audit_gap: bool,
+    require_evidence_for_passed_requirement: bool,
+) -> str:
+    if required_requirement_ids:
+        return (
+            "`requirement_audit` should include: "
+            + _preview_item_list(required_requirement_ids, max_items=4)
+            + "; every `pass` item needs evidence and every `fail` item needs a real `gap`."
+        )
+    if require_requirement_audit or fail_on_requirement_audit_gap or require_evidence_for_passed_requirement:
+        return "If you include `requirement_audit`, every `pass` item needs evidence and every `fail` item needs a real `gap`."
+    return ""

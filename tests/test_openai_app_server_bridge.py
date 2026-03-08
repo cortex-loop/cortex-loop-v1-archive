@@ -166,6 +166,7 @@ def test_run_mode_calls_stop_once_with_final_turn_text(
     assert out["stop_fields_present"] is False
     assert out["stop_fields_parse_error"] == ""
     assert out["stop_fields_source"] == "none"
+    assert all(event != "session_start" for event, _payload in fake_kernel.calls)
     stop_calls = [entry for entry in fake_kernel.calls if entry[0] == "stop"]
     assert len(stop_calls) == 1
     assert stop_calls[0][1]["last_assistant_message"] == "final answer"
@@ -185,6 +186,12 @@ def test_run_assisted_mode_uses_session_start_context_and_one_bounded_correction
             if event == "session_start":
                 return {
                     "context_blocks": ["Identity preamble", "Executive anchor"],
+                    "completion_preview": (
+                        "## Completion preview\n"
+                        "- Claim completion only with valid `STOP_FIELDS_JSON`.\n"
+                        "- `challenge_coverage` must be category-specific for: null_inputs, boundary_values, error_handling, graveyard_regression.\n"
+                        "- Any `truth_claims` must match actual repo changes and commands run."
+                    ),
                     "warnings": ["Relevant graveyard match found."],
                 }
             if event == "stop":
@@ -341,13 +348,40 @@ def test_run_assisted_mode_uses_session_start_context_and_one_bounded_correction
     assert len(prompts) == 2
     assert "Cortex assisted runtime is active for this run." in prompts[0]
     assert "Identity preamble" in prompts[0]
+    assert prompts[0].count("## Completion preview") == 1
+    assert "Claim completion only with valid `STOP_FIELDS_JSON`." in prompts[0]
+    assert "`challenge_coverage` must be category-specific for: null_inputs, boundary_values, error_handling, graveyard_regression." in prompts[0]
+    assert "Any `truth_claims` must match actual repo changes and commands run." in prompts[0]
     assert "one bounded corrective attempt" in prompts[1]
     assert "The unresolved completion gap did not materially move." in prompts[1]
     assert "Repair targets:" in prompts[1]
     assert "Provide category-specific `challenge_coverage` objects with evidence for: null_inputs, boundary_values, error_handling, graveyard_regression." in prompts[1]
     assert "Add `evidence` arrays for passed `requirement_audit.items`: BUGFIX, TEST." in prompts[1]
+    assert "## Completion preview" not in prompts[1]
     assert [event for event, _payload in fake_kernel.calls].count("session_start") == 1
     assert [event for event, _payload in fake_kernel.calls].count("stop") == 2
+
+
+def test_compose_assisted_initial_prompt_renders_completion_preview_once() -> None:
+    prompt = bridge._compose_assisted_initial_prompt(
+        prompt="repair the bug",
+        session_start_result={
+            "context_blocks": ["Identity preamble", "Executive anchor"],
+            "completion_preview": (
+                "## Completion preview\n"
+                "- Claim completion only with valid `STOP_FIELDS_JSON`.\n"
+                "- `challenge_coverage` must be category-specific for: null_inputs, boundary_values, error_handling, graveyard_regression.\n"
+                "- Any `truth_claims` must match actual repo changes and commands run."
+            ),
+            "warnings": ["Relevant graveyard match found."],
+        },
+    )
+
+    assert prompt.count("## Completion preview") == 1
+    assert "Claim completion only with valid `STOP_FIELDS_JSON`." in prompt
+    assert "Relevant graveyard match found." in prompt
+    assert prompt.index("## Completion preview") < prompt.index("Session-start notes:")
+    assert prompt.index("## Completion preview") < prompt.index("User task:")
 
 
 def test_compose_assisted_correction_prompt_renders_kernel_repair_targets() -> None:

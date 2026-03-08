@@ -62,7 +62,7 @@ Supported runtime profiles after `cortex init`:
 - `claude`: strongest current runtime and the default public evaluation path
 - `gemini`: shipped with one named operational watchlist
 - `openai`: experimental native App Server surface
-- `openai-assisted`: experimental bounded assisted OpenAI surface with session-start context plus one kernel-derived corrective pass aimed at the unresolved completion gap
+- `openai-assisted`: experimental bounded assisted OpenAI surface with session-start context, a short kernel-owned completion preview, and one kernel-derived corrective pass aimed at the unresolved completion gap
 
 Source-checkout maintainer path:
 
