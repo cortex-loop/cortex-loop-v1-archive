@@ -35,6 +35,7 @@ _STOP_RESULT_FORWARD_KEYS = (
     "recommend_revert",
     "feedback_mode",
     "terminate_session",
+    "stop_stage",
     "objective_gap_state",
     "objective_gap_unchanged_attempts",
     "objective_gap_signature",

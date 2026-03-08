@@ -66,6 +66,7 @@ class StopPathOutcome:
     proceed: bool
     feedback_mode: str
     terminate_session: bool
+    stop_stage: str | None
     stop_attempt_signature: dict[str, Any]
     loop_detected: bool
     loop_similarity: float | None
@@ -374,6 +375,7 @@ class StopPathRunner:
             proceed=verdict.proceed,
             feedback_mode=verdict.feedback_mode,
             terminate_session=verdict.terminate_session,
+            stop_stage=verdict.stop_stage,
             stop_attempt_signature=stop_attempt_signature,
             loop_detected=loop_detected,
             loop_similarity=loop_similarity,
@@ -439,6 +441,7 @@ class StopPathRunner:
             "strict_message_fallback_violation": outcome.strict_message_fallback_violation,
             "feedback_mode": outcome.feedback_mode,
             "terminate_session": outcome.terminate_session,
+            "stop_stage": outcome.stop_stage,
             "stop_attempt_signature": outcome.stop_attempt_signature,
             "loop_detected": outcome.loop_detected,
             "loop_similarity": outcome.loop_similarity,
@@ -486,6 +489,7 @@ class StopPathRunner:
             "stop_key_normalization_count": stop_contract.stop_key_normalization_count,
             "feedback_mode": outcome.feedback_mode,
             "terminate_session": outcome.terminate_session,
+            "stop_stage": outcome.stop_stage,
             "stop_attempt_signature": outcome.stop_attempt_signature,
             "loop_detected": outcome.loop_detected,
             "loop_similarity": outcome.loop_similarity,

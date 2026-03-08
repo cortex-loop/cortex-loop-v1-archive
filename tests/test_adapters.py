@@ -155,7 +155,7 @@ def test_load_adapter_accepts_gemini_runtime_profile_alias_module_path() -> None
     event = adapter.normalize("AfterAgent", {"session_id": "s1", "prompt_response": "Done"})
     assert event.name == "stop"
     assert event.payload["last_assistant_message"] == "Done"
-    assert event.payload["stop_fields"] == {"summary": "Done"}
+    assert "stop_fields" not in event.payload
 
 
 def test_load_adapter_accepts_openai_runtime_profile_alias_module_path() -> None:
@@ -210,7 +210,7 @@ def test_gemini_adapter_maps_after_agent_to_stop_message_payload() -> None:
     assert event.payload["stop_fields"]["challenge_coverage"]["null_inputs"] is True
 
 
-def test_gemini_adapter_recovers_partial_marker_content_without_structured_failure() -> None:
+def test_gemini_adapter_treats_partial_marker_content_as_unstructured_text() -> None:
     adapter = GeminiAdapter()
     event = adapter.normalize(
         "AfterAgent",
@@ -224,11 +224,9 @@ def test_gemini_adapter_recovers_partial_marker_content_without_structured_failu
         },
     )
     assert event.name == "stop"
-    assert event.payload["stop_fields"]["challenge_coverage"] == {
-        "null_inputs": True,
-        "boundary_values": True,
-    }
-    assert "marker_parse_error" in event.payload["stop_fields"]
+    assert "stop_fields" not in event.payload
+    assert event.payload["last_assistant_message"] == "Work complete."
+    assert event.payload["stop_fields_parse_error"]
 
 
 def test_gemini_adapter_stop_contract_reports_whitespace_key_normalization() -> None:
@@ -255,31 +253,31 @@ def test_gemini_adapter_stop_contract_reports_whitespace_key_normalization() -> 
 
 
 @pytest.mark.parametrize("prompt_response", ["", "   \n\t  "])
-def test_gemini_adapter_empty_or_whitespace_prompt_response_uses_fallback_stop_fields(
+def test_gemini_adapter_empty_or_whitespace_prompt_response_remains_unstructured(
     prompt_response: str,
 ) -> None:
     normalized = GeminiAdapter().normalize(
         "AfterAgent",
         {"session_id": "sess-empty", "prompt_response": prompt_response},
     ).payload
-    assert normalized["stop_fields"] == {}
+    assert "stop_fields" not in normalized
     contract = resolve_stop_contract(
         normalized,
         allow_message_fallback=False,
         require_structured_stop_payload=True,
     )
-    assert contract.structured_stop_violation is False
+    assert contract.structured_stop_violation is True
 
 
-def test_gemini_adapter_missing_prompt_response_treated_as_empty_and_structured_valid() -> None:
+def test_gemini_adapter_missing_prompt_response_treated_as_empty_and_unstructured() -> None:
     normalized = GeminiAdapter().normalize("AfterAgent", {"session_id": "sess-missing"}).payload
-    assert normalized["stop_fields"] == {}
+    assert "stop_fields" not in normalized
     contract = resolve_stop_contract(
         normalized,
         allow_message_fallback=False,
         require_structured_stop_payload=True,
     )
-    assert contract.structured_stop_violation is False
+    assert contract.structured_stop_violation is True
 
 
 def test_gemini_adapter_normalizes_captured_hook_payloads() -> None:
@@ -303,7 +301,7 @@ def test_gemini_adapter_normalizes_captured_hook_payloads() -> None:
     assert event_after.payload["status"] == "ok"
     assert event_stop.name == "stop"
     assert event_stop.payload["last_assistant_message"].strip() == "Hello! I'm ready to assist you."
-    assert event_stop.payload["stop_fields"]["summary"] == "Hello! I'm ready to assist you."
+    assert "stop_fields" not in event_stop.payload
 
 
 def test_kernel_uses_runtime_adapter_from_config(tmp_project: Path) -> None:

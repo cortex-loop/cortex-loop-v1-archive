@@ -10,6 +10,7 @@ class StopVerdict:
     proceed: bool
     feedback_mode: str
     terminate_session: bool
+    stop_stage: str | None
 
 
 def compute_stop_outcome(
@@ -63,6 +64,7 @@ def compute_stop_outcome(
             proceed=False,
             feedback_mode="stuck",
             terminate_session=False,
+            stop_stage=None,
         )
 
     recommend_revert = bool(
@@ -71,12 +73,18 @@ def compute_stop_outcome(
         or requirement_audit_violation
         or (strict_mode and structured_stop_violation)
     )
+    stop_stage = _stop_stage(
+        base_status=base_status,
+        reconsider_required=reconsider_required,
+        terminate_session=terminate_session,
+    )
     return StopVerdict(
         session_status=base_status,
         recommend_revert=recommend_revert,
         proceed=not (recommend_revert or terminate_session),
         feedback_mode="reconsider_approach" if base_status != "completed" and reconsider_required else "normal",
         terminate_session=terminate_session,
+        stop_stage=stop_stage,
     )
 
 
@@ -102,3 +110,18 @@ def _requirement_audit_violation(
         and fail_on_requirement_audit_gap
         and (requirements_gate_gap or (requirement_audit_missing and require_requirement_audit))
     )
+
+
+def _stop_stage(
+    *,
+    base_status: str,
+    reconsider_required: bool,
+    terminate_session: bool,
+) -> str | None:
+    if base_status == "completed":
+        return None
+    if terminate_session:
+        return "halt"
+    if reconsider_required:
+        return "reorient"
+    return "repair"

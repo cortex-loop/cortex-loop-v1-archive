@@ -217,6 +217,7 @@ def test_gemini_bridge_after_agent_terminates_on_misaligned_objective_gap(
             result={
                 "proceed": False,
                 "terminate_session": True,
+                "stop_stage": "halt",
                 "feedback_mode": "reconsider_approach",
                 "objective_gap_state": "misaligned",
                 "objective_gap_reason": (
@@ -235,6 +236,54 @@ def test_gemini_bridge_after_agent_terminates_on_misaligned_objective_gap(
     payload = json.loads(capsys.readouterr().out)
     assert payload["continue"] is False
     assert payload["stopReason"].startswith("Unresolved objective gap is unchanged across 3+ failed stops")
+
+
+def test_gemini_bridge_after_agent_repair_stage_denies_without_shadow_policy_fields(
+    monkeypatch, capsys, tmp_project: Path
+) -> None:
+    monkeypatch.setattr(
+        gemini_hooks,
+        "CortexKernel",
+        lambda **_: _FakeKernel(
+            result={
+                "proceed": False,
+                "stop_stage": "repair",
+                "warnings": ["Structured stop payload is required."],
+            }
+        ),
+    )
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"session_id": "sess-stage-repair"})))
+
+    assert gemini_hooks.main(["AfterAgent", "--root", str(tmp_project)]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload == {"decision": "deny", "reason": "Structured stop payload is required."}
+
+
+def test_gemini_bridge_after_agent_reorient_stage_uses_objective_gap_reason(
+    monkeypatch, capsys, tmp_project: Path
+) -> None:
+    monkeypatch.setattr(
+        gemini_hooks,
+        "CortexKernel",
+        lambda **_: _FakeKernel(
+            result={
+                "proceed": False,
+                "stop_stage": "reorient",
+                "feedback_mode": "reconsider_approach",
+                "objective_gap_state": "stagnant",
+                "objective_gap_reason": "Unresolved objective gap is unchanged across 2 failed stops; local activity is not reducing the real gap.",
+                "warnings": [
+                    "Unresolved objective gap is unchanged across 2 failed stops; local activity is not reducing the real gap."
+                ],
+            }
+        ),
+    )
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"session_id": "sess-stage-reorient"})))
+
+    assert gemini_hooks.main(["AfterAgent", "--root", str(tmp_project)]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["decision"] == "deny"
+    assert payload["reason"].startswith("Unresolved objective gap is unchanged across 2 failed stops")
 
 
 def test_gemini_bridge_after_agent_missing_stop_hook_active_is_treated_as_false(
@@ -459,7 +508,7 @@ def test_session_has_pending_after_agent_retry_reads_latest_stop_event(tmp_path:
             (
                 "sess-1",
                 "pass",
-                json.dumps({"hook": "Stop", "challenge_coverage_missing": True}),
+                json.dumps({"hook": "Stop", "stop_stage": "repair"}),
             ),
         )
         conn.commit()
@@ -482,6 +531,7 @@ def test_session_has_pending_after_agent_retry_reads_latest_stop_event(tmp_path:
                         "structured_stop_violation": False,
                         "challenge_coverage_missing": False,
                         "requirements_gate_gap": False,
+                        "stop_stage": None,
                         "challenge_ok": True,
                         "hook": "Stop",
                     }
@@ -508,6 +558,7 @@ def test_session_has_pending_after_agent_retry_reads_latest_stop_event(tmp_path:
                 json.dumps(
                     {
                         "feedback_mode": "stuck",
+                        "stop_stage": None,
                         "stuck_declared": True,
                         "requirements_gate_gap": True,
                         "hook": "Stop",
@@ -527,6 +578,29 @@ def test_session_has_pending_after_agent_retry_reads_latest_stop_event(tmp_path:
         )
         is False
     )
+
+
+def test_gemini_fallback_session_id_is_stable_without_timestamp(tmp_project: Path) -> None:
+    first = gemini_hooks._ensure_session_id(
+        {
+            "cwd": str(tmp_project),
+            "transcript_path": "transcripts/session-a.json",
+            "hook_event_name": "AfterAgent",
+            "timestamp": "2026-03-08T01:00:00Z",
+        },
+        event="AfterAgent",
+    )
+    second = gemini_hooks._ensure_session_id(
+        {
+            "cwd": str(tmp_project),
+            "transcript_path": "transcripts/session-a.json",
+            "hook_event_name": "AfterAgent",
+            "timestamp": "2026-03-08T01:00:05Z",
+        },
+        event="AfterAgent",
+    )
+
+    assert first["session_id"] == second["session_id"]
 
 
 def test_gemini_bridge_ignores_unrecognized_hook_events(monkeypatch, capsys, tmp_project: Path) -> None:
