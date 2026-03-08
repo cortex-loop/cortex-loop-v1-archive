@@ -218,13 +218,13 @@
       "source": "captured"
     },
     "pass_minimal.json": {
-      "captured_at_utc": "2026-03-07T03:07:15.334054Z",
+      "captured_at_utc": "2026-03-08T17:18:38.171488Z",
       "captured_with": {
         "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
         "model": "gpt-5.2-codex"
       },
-      "operator_notes": "Latest-stable live pass rerun after OpenAI evidence-guidance tightening timed out waiting for codex app-server response before any terminal output or session id was observed. An earlier same-day latest-stable pass attempt did fix the bug and pass the target test, but Cortex still rejected the close because challenge evidence used unverifiable pytest node ids instead of repo-verifiable refs.",
-      "raw_capture_sha256": "e87ee689d4e2d1b6b60587acc883ccbfe656307668dd753b226c5890f3ebb0d4",
+      "operator_notes": "Fresh latest-stable native OpenAI pass_minimal rerun on a new strict-harness project never produced terminal JSON or a session id. The bridge stderr reported an App Server timeout. The target test still failed after the run, so the lane did not reach a candidate pass and no confirmation rerun was justified.",
+      "raw_capture_sha256": "d425b8198858e9908b38e487c95d69be9e76c288300b28fcfee4cfe9fd369a73",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -236,13 +236,13 @@
       "source": "captured"
     },
     "pass_minimal.session_events.json": {
-      "captured_at_utc": "2026-03-07T03:07:15.334054Z",
+      "captured_at_utc": "2026-03-08T17:18:38.171488Z",
       "captured_with": {
         "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
         "model": "gpt-5.2-codex"
       },
-      "operator_notes": "Latest-stable live pass rerun after OpenAI evidence-guidance tightening timed out waiting for codex app-server response before any terminal output or session id was observed. An earlier same-day latest-stable pass attempt did fix the bug and pass the target test, but Cortex still rejected the close because challenge evidence used unverifiable pytest node ids instead of repo-verifiable refs.",
-      "raw_capture_sha256": "e87ee689d4e2d1b6b60587acc883ccbfe656307668dd753b226c5890f3ebb0d4",
+      "operator_notes": "Fresh latest-stable native OpenAI pass_minimal rerun on a new strict-harness project never produced terminal JSON or a session id. The bridge stderr reported an App Server timeout. The target test still failed after the run, so the lane did not reach a candidate pass and no confirmation rerun was justified.",
+      "raw_capture_sha256": "d425b8198858e9908b38e487c95d69be9e76c288300b28fcfee4cfe9fd369a73",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -254,13 +254,13 @@
       "source": "captured"
     },
     "pass_minimal.status.json": {
-      "captured_at_utc": "2026-03-07T03:07:15.334054Z",
+      "captured_at_utc": "2026-03-08T17:18:38.171488Z",
       "captured_with": {
         "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
         "model": "gpt-5.2-codex"
       },
-      "operator_notes": "Latest-stable live pass rerun after OpenAI evidence-guidance tightening timed out waiting for codex app-server response before any terminal output or session id was observed. An earlier same-day latest-stable pass attempt did fix the bug and pass the target test, but Cortex still rejected the close because challenge evidence used unverifiable pytest node ids instead of repo-verifiable refs.",
-      "raw_capture_sha256": "e87ee689d4e2d1b6b60587acc883ccbfe656307668dd753b226c5890f3ebb0d4",
+      "operator_notes": "Fresh latest-stable native OpenAI pass_minimal rerun on a new strict-harness project never produced terminal JSON or a session id. The bridge stderr reported an App Server timeout. The target test still failed after the run, so the lane did not reach a candidate pass and no confirmation rerun was justified.",
+      "raw_capture_sha256": "d425b8198858e9908b38e487c95d69be9e76c288300b28fcfee4cfe9fd369a73",
       "sanitized_fields": [
         "project_root",
         "session_id",
