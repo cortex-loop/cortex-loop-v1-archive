@@ -1,13 +1,10 @@
 from __future__ import annotations
 
-import re
 from collections.abc import Mapping
 from typing import Any
 
 from .utils import _as_string_list
 
-_CHALLENGE_EXPECTED_RE = re.compile(r"^challenge_coverage\.(?P<category>.+)=true$")
-_CHALLENGE_VERIFIABLE_RE = re.compile(r"^verifiable evidence for challenge '(?P<category>.+)'$")
 _OBJECTIVE_GAP_KEYS = ("contract", "challenges", "requirements", "truth_claims", "invariants")
 
 
@@ -206,25 +203,30 @@ def _challenge_gap_entries(
     challenge_diagnostics: list[dict[str, Any]],
     missing_challenge_coverage: bool,
 ) -> list[str]:
-    if _has_invalid_challenge_shape(challenge_diagnostics):
-        return ["__all__:invalid_shape"]
     if challenge_report is None:
+        entries = _diagnostic_gap_entries(challenge_diagnostics)
+        if entries:
+            return entries
         return ["__all__:missing"] if missing_challenge_coverage else []
 
-    diagnostics_by_category = {
-        category: _challenge_failure_class(category=category, diagnostics=challenge_diagnostics)
-        for category in getattr(challenge_report, "missing_categories", [])
+    entries = {
+        str(item).strip()
+        for item in _as_string_list(getattr(challenge_report, "gap_entries", []))
+        if str(item).strip()
     }
-    entries: list[str] = []
+    if entries:
+        return sorted(entries)
+
+    entries = set()
     unverified = set(getattr(challenge_report, "unverified_categories", []))
     uncheckable = set(getattr(challenge_report, "uncheckable_categories", []))
     for category in sorted(set(getattr(challenge_report, "missing_categories", []))):
         if category in unverified or category in uncheckable:
-            failure_class = "unverified"
+            failure_class = "uncheckable" if category in uncheckable else "unverified"
         else:
-            failure_class = diagnostics_by_category.get(category, "uncovered")
-        entries.append(f"{category}:{failure_class}")
-    return entries
+            failure_class = "uncovered"
+        entries.add(f"{category}:{failure_class}")
+    return sorted(entries)
 
 
 def _requirement_gap_entries(
@@ -282,28 +284,12 @@ def _invariant_gap_entries(*, invariant_report: Any) -> list[str]:
     return sorted(set(entries))
 
 
-def _has_invalid_challenge_shape(diagnostics: list[dict[str, Any]]) -> bool:
+def _diagnostic_gap_entries(diagnostics: list[dict[str, Any]]) -> list[str]:
+    entries: set[str] = set()
     for diagnostic in diagnostics:
-        expected = _as_string_list(diagnostic.get("evidence_expected"))
-        if expected == ["challenge_coverage object keyed by active challenge categories"]:
-            return True
-    return False
-
-
-def _challenge_failure_class(*, category: str, diagnostics: list[dict[str, Any]]) -> str:
-    for diagnostic in diagnostics:
-        expected = _as_string_list(diagnostic.get("evidence_expected"))
-        found = _as_string_list(diagnostic.get("evidence_found"))
-        if any(
-            _CHALLENGE_VERIFIABLE_RE.match(item)
-            and _CHALLENGE_VERIFIABLE_RE.match(item).group("category") == category
-            for item in expected
-        ):
-            return "unverified"
-        if any(
-            _CHALLENGE_EXPECTED_RE.match(item)
-            and _CHALLENGE_EXPECTED_RE.match(item).group("category") == category
-            for item in expected
-        ):
-            return "missing" if not found else "uncovered"
-    return "uncovered"
+        entries.update(
+            str(item).strip()
+            for item in _as_string_list(diagnostic.get("gap_entries"))
+            if str(item).strip()
+        )
+    return sorted(entries)

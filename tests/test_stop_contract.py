@@ -198,7 +198,7 @@ def test_resolve_stop_contract_does_not_fire_message_fallback_when_structured_fi
     assert all("Recovered stop fields from last_assistant_message" not in warning for warning in contract.warnings)
 
 
-def test_resolve_stop_contract_accepts_real_gemini_after_agent_prompt_response() -> None:
+def test_resolve_stop_contract_keeps_plain_gemini_after_agent_prompt_response_unstructured() -> None:
     payload = json.loads(
         (Path(__file__).resolve().parent / "fixtures" / "gemini" / "after_agent_real.json").read_text(
             encoding="utf-8"
@@ -210,9 +210,9 @@ def test_resolve_stop_contract_accepts_real_gemini_after_agent_prompt_response()
         allow_message_fallback=True,
         require_structured_stop_payload=True,
     )
-    assert contract.stop_source == "payload.stop_fields"
+    assert contract.stop_source == "native"
     assert contract.challenge_coverage is None
-    assert contract.structured_stop_violation is False
+    assert contract.structured_stop_violation is True
 
 
 def test_resolve_stop_contract_accepts_structured_gemini_after_agent_prompt_response() -> None:

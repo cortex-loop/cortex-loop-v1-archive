@@ -33,6 +33,7 @@ class ChallengeReport:
     diagnostics: list[dict[str, Any]]
     config_warnings: list[str]
     ok: bool
+    gap_entries: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -45,6 +46,7 @@ class ChallengeReport:
             "diagnostics": self.diagnostics,
             "config_warnings": self.config_warnings,
             "ok": self.ok,
+            "gap_entries": self.gap_entries,
         }
 
 
@@ -67,6 +69,7 @@ class ChallengeEnforcer:
         missing: list[str] = []
         unverified: list[str] = []
         uncheckable: list[str] = []
+        gap_entries: list[str] = []
         diagnostics: list[dict[str, Any]] = []
         config_warnings: list[str] = []
         resolved_root = root.resolve() if root is not None else None
@@ -82,6 +85,7 @@ class ChallengeEnforcer:
         for category in self.config.active_categories:
             raw = coverage_payload.get(category)
             covered, evidence = self._coerce_coverage(raw)
+            gap_kind = "missing" if raw is None else "uncovered"
             if require_verifiable_coverage and covered:
                 verification = self._verify_covered_category(
                     evidence=evidence,
@@ -95,13 +99,16 @@ class ChallengeEnforcer:
                     reason = str(verification.get("reason") or "missing verifiable evidence")
                     if verification_status == "uncheckable":
                         uncheckable.append(category)
+                        gap_kind = "uncheckable"
                     else:
                         unverified.append(category)
+                        gap_kind = "unverified"
                     config_warnings.append(
                         f"Challenge coverage '{category}' marked covered but evidence is {verification_status}: {reason}"
                     )
             if not covered:
                 missing.append(category)
+                gap_entries.append(f"{category}:{gap_kind}")
                 diagnostics.append(
                     self._coverage_diagnostic(
                         category=category,
@@ -125,16 +132,31 @@ class ChallengeEnforcer:
             diagnostics=diagnostics,
             config_warnings=config_warnings,
             ok=ok,
+            gap_entries=sorted(set(gap_entries)),
         )
 
     def missing_coverage_diagnostics(self) -> list[dict[str, Any]]:
         return [
-            {"evidence_found": [], "evidence_expected": [f"challenge_coverage for: {', '.join(self.config.active_categories)}"], "gap_description": "No challenge_coverage was provided for the stop attempt.", "gap_characterization": "comprehension_gap", "distance_signal": "far"}
+            {
+                "evidence_found": [],
+                "evidence_expected": [f"challenge_coverage for: {', '.join(self.config.active_categories)}"],
+                "gap_description": "No challenge_coverage was provided for the stop attempt.",
+                "gap_characterization": "comprehension_gap",
+                "distance_signal": "far",
+                "gap_entries": ["__all__:missing"],
+            }
         ]
 
     def invalid_coverage_diagnostics(self, raw: Any) -> list[dict[str, Any]]:
         return [
-            {"evidence_found": [f"challenge_coverage={type(raw).__name__}"], "evidence_expected": ["challenge_coverage object keyed by active challenge categories"], "gap_description": "Challenge coverage used an invalid payload shape.", "gap_characterization": "comprehension_gap", "distance_signal": "far"}
+            {
+                "evidence_found": [f"challenge_coverage={type(raw).__name__}"],
+                "evidence_expected": ["challenge_coverage object keyed by active challenge categories"],
+                "gap_description": "Challenge coverage used an invalid payload shape.",
+                "gap_characterization": "comprehension_gap",
+                "distance_signal": "far",
+                "gap_entries": ["__all__:invalid_shape"],
+            }
         ]
 
     @staticmethod
@@ -200,11 +222,33 @@ class ChallengeEnforcer:
     ) -> dict[str, Any]:
         verification = evidence.get("verification") if isinstance(evidence, Mapping) else None
         if raw is None:
-            return {"evidence_found": [], "evidence_expected": [f"challenge_coverage.{category}=true"], "gap_description": f"Challenge category '{category}' was not addressed in stop coverage.", "gap_characterization": "comprehension_gap", "distance_signal": "far"}
+            return {
+                "evidence_found": [],
+                "evidence_expected": [f"challenge_coverage.{category}=true"],
+                "gap_description": f"Challenge category '{category}' was not addressed in stop coverage.",
+                "gap_characterization": "comprehension_gap",
+                "distance_signal": "far",
+                "gap_entries": [f"{category}:missing"],
+            }
 
         evidence_refs = _as_string_list(evidence.get("evidence")) if isinstance(evidence, Mapping) else []
         if require_verifiable_coverage and isinstance(verification, Mapping):
             status = str(verification.get("status") or "unverified")
-            return {"evidence_found": evidence_refs or [f"verification_status={status}"], "evidence_expected": [f"verifiable evidence for challenge '{category}'"], "gap_description": f"Challenge category '{category}' was claimed but not verifiably supported.", "gap_characterization": "execution_gap", "distance_signal": "moderate" if evidence_refs else "far"}
+            gap_kind = "uncheckable" if status == "uncheckable" else "unverified"
+            return {
+                "evidence_found": evidence_refs or [f"verification_status={status}"],
+                "evidence_expected": [f"verifiable evidence for challenge '{category}'"],
+                "gap_description": f"Challenge category '{category}' was claimed but not verifiably supported.",
+                "gap_characterization": "execution_gap",
+                "distance_signal": "moderate" if evidence_refs else "far",
+                "gap_entries": [f"{category}:{gap_kind}"],
+            }
 
-        return {"evidence_found": ["covered=false"], "evidence_expected": [f"challenge_coverage.{category}=true"], "gap_description": f"Challenge category '{category}' remains uncovered.", "gap_characterization": "comprehension_gap", "distance_signal": "moderate"}
+        return {
+            "evidence_found": ["covered=false"],
+            "evidence_expected": [f"challenge_coverage.{category}=true"],
+            "gap_description": f"Challenge category '{category}' remains uncovered.",
+            "gap_characterization": "comprehension_gap",
+            "distance_signal": "moderate",
+            "gap_entries": [f"{category}:uncovered"],
+        }

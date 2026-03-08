@@ -22,6 +22,7 @@ def test_compute_stop_outcome_blocks_on_strict_structured_violation() -> None:
     assert verdict.proceed is False
     assert verdict.feedback_mode == "normal"
     assert verdict.terminate_session is False
+    assert verdict.stop_stage == "repair"
 
 
 def test_compute_stop_outcome_respects_advisory_mode_for_structured_violation() -> None:
@@ -43,6 +44,7 @@ def test_compute_stop_outcome_respects_advisory_mode_for_structured_violation() 
     assert verdict.proceed is True
     assert verdict.feedback_mode == "normal"
     assert verdict.terminate_session is False
+    assert verdict.stop_stage == "repair"
 
 
 def test_compute_stop_outcome_is_pure_and_rejects_payload_arguments() -> None:
@@ -85,6 +87,7 @@ def test_compute_stop_outcome_marks_failed_challenges_without_parsing_payload_sh
     assert verdict.proceed is False
     assert verdict.feedback_mode == "normal"
     assert verdict.terminate_session is False
+    assert verdict.stop_stage == "repair"
 
 
 def test_compute_stop_outcome_marks_reconsider_feedback_mode_from_reconsider_required() -> None:
@@ -107,6 +110,7 @@ def test_compute_stop_outcome_marks_reconsider_feedback_mode_from_reconsider_req
     assert verdict.proceed is False
     assert verdict.feedback_mode == "reconsider_approach"
     assert verdict.terminate_session is False
+    assert verdict.stop_stage == "reorient"
 
 
 def test_compute_stop_outcome_terminate_session_blocks_even_without_revert_signal() -> None:
@@ -130,6 +134,7 @@ def test_compute_stop_outcome_terminate_session_blocks_even_without_revert_signa
     assert verdict.proceed is False
     assert verdict.feedback_mode == "reconsider_approach"
     assert verdict.terminate_session is True
+    assert verdict.stop_stage == "halt"
 
 
 def test_compute_stop_outcome_promotes_stuck_to_session_verdict() -> None:
@@ -152,3 +157,4 @@ def test_compute_stop_outcome_promotes_stuck_to_session_verdict() -> None:
     assert verdict.proceed is False
     assert verdict.feedback_mode == "stuck"
     assert verdict.terminate_session is False
+    assert verdict.stop_stage is None

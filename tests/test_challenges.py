@@ -31,6 +31,7 @@ def test_missing_category_returns_missing_list(store) -> None:
     report = enforcer.evaluate("sess-1", coverage)
     assert report.ok is False
     assert report.missing_categories == ["graveyard_regression"]
+    assert report.gap_entries == ["graveyard_regression:uncovered"]
     assert report.diagnostics[0]["gap_characterization"] == "comprehension_gap"
     assert report.diagnostics[0]["distance_signal"] == "moderate"
 
@@ -104,6 +105,7 @@ def test_verifiable_coverage_rejects_boolean_true_without_evidence(store, tmp_pa
     )
     assert report.ok is False
     assert report.missing_categories == ["null_inputs"]
+    assert report.gap_entries == ["null_inputs:unverified"]
     assert report.unverified_categories == ["null_inputs"]
     assert report.uncheckable_categories == []
     assert report.diagnostics[0]["gap_characterization"] == "execution_gap"
@@ -141,5 +143,6 @@ def test_verifiable_coverage_marks_uncheckable_when_root_missing(store) -> None:
     )
     assert report.ok is False
     assert report.missing_categories == ["null_inputs"]
+    assert report.gap_entries == ["null_inputs:uncheckable"]
     assert report.unverified_categories == []
     assert report.uncheckable_categories == ["null_inputs"]

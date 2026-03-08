@@ -573,7 +573,7 @@ def test_on_stop_exposes_enforcement_and_stop_observability_metadata(kernel: Cor
     assert metadata["feedback_mode"] == "normal"
 
 
-def test_gemini_after_agent_real_fixture_normalizes_to_structured_stop_fields(
+def test_gemini_after_agent_real_fixture_keeps_plain_text_unstructured(
     tmp_project: Path,
 ) -> None:
     payload = json.loads(
@@ -590,7 +590,7 @@ def test_gemini_after_agent_real_fixture_normalizes_to_structured_stop_fields(
     result = kernel.dispatch("AfterAgent", payload)
     assert result["hook"] == "Stop"
     assert result["session_id"] == payload["session_id"]
-    assert result["stop_source"] == "payload.stop_fields"
+    assert result["stop_source"] == "native"
     assert result["structured_stop_violation"] is False
     assert result["challenge_coverage_missing"] is True
 
@@ -956,6 +956,7 @@ def test_on_stop_contract_only_retries_escalate_without_loop_signal(kernel: Cort
     assert second["objective_gap_state"] == "stagnant"
     assert second["objective_gap_unchanged_attempts"] == 2
     assert second["terminate_session"] is False
+    assert second["stop_stage"] == "reorient"
     assert any("unchanged across 2 failed stops" in warning for warning in second["warnings"])
 
 
@@ -990,6 +991,7 @@ def test_on_stop_detects_looped_stop_attempts_when_structural_signal_repeats(ker
     assert second["objective_gap_state"] == "stagnant"
     assert second["objective_gap_unchanged_attempts"] == 2
     assert second["terminate_session"] is False
+    assert second["stop_stage"] == "reorient"
     assert any("unchanged across 2 failed stops" in warning for warning in second["warnings"])
     assert any("still resembles the previous failed Stop" in warning for warning in second["warnings"])
 
@@ -1018,12 +1020,15 @@ def test_on_stop_escalates_to_terminal_misalignment_after_third_unchanged_object
     assert first["objective_gap_state"] == "moved"
     assert first["objective_gap_unchanged_attempts"] == 1
     assert first["terminate_session"] is False
+    assert first["stop_stage"] == "repair"
     assert second["objective_gap_state"] == "stagnant"
     assert second["objective_gap_unchanged_attempts"] == 2
     assert second["terminate_session"] is False
+    assert second["stop_stage"] == "reorient"
     assert third["objective_gap_state"] == "misaligned"
     assert third["objective_gap_unchanged_attempts"] == 3
     assert third["terminate_session"] is True
+    assert third["stop_stage"] == "halt"
     assert any("unchanged across 3+ failed stops" in warning for warning in third["warnings"])
 
 
@@ -1113,6 +1118,9 @@ def test_on_stop_treats_changed_local_activity_with_same_objective_gap_as_stagna
     assert first["objective_gap_state"] == "moved"
     assert second["objective_gap_state"] == "stagnant"
     assert third["objective_gap_state"] == "misaligned"
+    assert first["stop_stage"] == "repair"
+    assert second["stop_stage"] == "reorient"
+    assert third["stop_stage"] == "halt"
     assert second["objective_gap_signature"] == third["objective_gap_signature"]
     assert second["loop_detected"] is False
     assert third["loop_detected"] is False
@@ -1162,6 +1170,7 @@ def test_on_stop_does_not_escalate_when_objective_gap_changes_even_if_local_patt
     assert second["objective_gap_state"] == "moved"
     assert second["objective_gap_unchanged_attempts"] == 1
     assert second["terminate_session"] is False
+    assert second["stop_stage"] == "repair"
     assert first["objective_gap_signature"] != second["objective_gap_signature"]
 
 
@@ -1198,6 +1207,7 @@ def test_on_stop_completed_resets_unchanged_objective_gap_state(kernel: CortexKe
     assert completed["session_status"] == "completed"
     assert completed["objective_gap_unchanged_attempts"] == 0
     assert completed["terminate_session"] is False
+    assert completed["stop_stage"] is None
     with kernel.ctx.store.connection() as conn:
         row = conn.execute(
             "SELECT metadata_json FROM sessions WHERE session_id = ?",
@@ -1754,6 +1764,7 @@ def test_on_stop_stuck_declaration_becomes_session_verdict(kernel: CortexKernel,
     assert stop["objective_gap_state"] is None
     assert stop["objective_gap_unchanged_attempts"] == 0
     assert stop["terminate_session"] is False
+    assert stop["stop_stage"] is None
     assert stop["recommend_revert"] is False
     assert stop["proceed"] is False
     with kernel.ctx.store.connection() as conn:
