@@ -243,9 +243,14 @@ def test_runtime_install_creates_gemini_profile_and_updates_adapter(tmp_path: Pa
     assert after_agent_cfg["name"] == "cortex-after-agent"
     assert after_agent_cfg["timeout"] == 60000
     gemini_md = (root / ".gemini" / "GEMINI.md").read_text(encoding="utf-8")
+    assert "## What Cortex Gives You At `SessionStart`" in gemini_md
+    assert gemini_md.index("## What Cortex Gives You At `SessionStart`") < gemini_md.index(
+        "## Enforcement Expectations"
+    )
+    assert "It appears once only." in gemini_md
     assert "Do not emit the marker through a shell command" in gemini_md
     assert "Bare booleans are not enough." in gemini_md
-    assert "Gemini `SessionStart` now front-loads one short kernel-owned completion preview" in gemini_md
+    assert "Gemini `SessionStart` front-loads one short kernel-owned completion preview" in gemini_md
     assert "cortex.adapters.gemini:GeminiAdapter" in (root / "cortex.toml").read_text(encoding="utf-8")
 
 
