@@ -184,12 +184,15 @@ def test_run_assisted_mode_uses_session_start_context_and_one_bounded_correction
         def dispatch(self, event: str, payload: dict[str, object]) -> dict[str, object]:
             self.calls.append((event, dict(payload)))
             if event == "session_start":
+                assert payload["required_requirement_ids"] == ["BUGFIX", "TEST"]
                 return {
+                    "required_requirement_ids": ["BUGFIX", "TEST"],
                     "context_blocks": ["Identity preamble", "Executive anchor"],
                     "completion_preview": (
                         "## Completion preview\n"
                         "- If you claim completion here, end with valid `STOP_FIELDS_JSON` on the final line.\n"
                         "- `challenge_coverage` must be category-specific for: null_inputs, boundary_values, error_handling, graveyard_regression.\n"
+                        "- If you include `requirement_audit`; cover: BUGFIX, TEST; every `pass` item needs evidence; every `fail` item needs a real `gap`.\n"
                         "- If you include `truth_claims`, keep them aligned with actual repo changes and commands run."
                     ),
                     "evidence_expectation": (
@@ -317,6 +320,7 @@ def test_run_assisted_mode_uses_session_start_context_and_one_bounded_correction
         model=None,
         prompt="repair the bug",
         timeout_seconds=1.0,
+        required_requirement_ids=["BUGFIX", "TEST"],
         approval_policy_candidates="untrusted,unlessTrusted,on-request",
         schema_version=bridge.SCHEMA_VERSION,
     )
@@ -331,7 +335,8 @@ def test_run_assisted_mode_uses_session_start_context_and_one_bounded_correction
     assert out["assisted_terminal_state"] == bridge.ASSISTED_TERMINAL_STATE_COMPLETED
     assert out["session_start_completion_preview_present"] is True
     assert out["session_start_evidence_expectation_present"] is True
-    assert out["session_start_completion_preview_line_count"] == 4
+    assert out["session_start_required_requirement_ids"] == ["BUGFIX", "TEST"]
+    assert out["session_start_completion_preview_line_count"] == 5
     assert out["session_start_context_block_count"] == 2
     assert out["initial_stop_stage"] == "reorient"
     assert out["initial_repair_targets"] == [
@@ -365,6 +370,7 @@ def test_run_assisted_mode_uses_session_start_context_and_one_bounded_correction
     assert "Identity preamble" in prompts[0]
     assert "If you claim completion here, end with valid `STOP_FIELDS_JSON` on the final line." in prompts[0]
     assert "`challenge_coverage` must be category-specific for: null_inputs, boundary_values, error_handling, graveyard_regression." in prompts[0]
+    assert "If you include `requirement_audit`; cover: BUGFIX, TEST; every `pass` item needs evidence; every `fail` item needs a real `gap`." in prompts[0]
     assert "If you include `truth_claims`, keep them aligned with actual repo changes and commands run." in prompts[0]
     assert "repo-relative file refs (with or without line numbers) or `cmd:` markers" in prompts[0]
     assert "pytest node ids" in prompts[0]
@@ -374,8 +380,110 @@ def test_run_assisted_mode_uses_session_start_context_and_one_bounded_correction
     assert "Provide category-specific `challenge_coverage` objects with evidence for: null_inputs, boundary_values, error_handling, graveyard_regression." in prompts[1]
     assert "Add `evidence` arrays for passed `requirement_audit.items`: BUGFIX, TEST." in prompts[1]
     assert "## Completion preview" not in prompts[1]
+    assert "cover: BUGFIX, TEST" not in prompts[1]
     assert [event for event, _payload in fake_kernel.calls].count("session_start") == 1
     assert [event for event, _payload in fake_kernel.calls].count("stop") == 2
+
+
+def test_parse_args_run_assisted_accepts_required_requirement_ids() -> None:
+    args = bridge._parse_args(
+        [
+            "run-assisted",
+            "--prompt",
+            "repair the bug",
+            "--required-requirement-id",
+            "BUGFIX",
+            "--required-requirement-id",
+            "TEST",
+        ]
+    )
+
+    assert args.command == "run-assisted"
+    assert args.required_requirement_ids == ["BUGFIX", "TEST"]
+
+
+def test_run_assisted_mode_does_not_infer_requirement_ids_from_prompt(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    class _KernelWithoutInference:
+        def __init__(self) -> None:
+            self.calls: list[tuple[str, dict[str, object]]] = []
+
+        def dispatch(self, event: str, payload: dict[str, object]) -> dict[str, object]:
+            self.calls.append((event, dict(payload)))
+            if event == "session_start":
+                assert "required_requirement_ids" not in payload
+                return {
+                    "required_requirement_ids": [],
+                    "context_blocks": ["Executive anchor"],
+                    "warnings": [],
+                }
+            if event == "stop":
+                return {"enforcement_pass": True, "proceed": True, "feedback_mode": "normal", "stop_stage": None}
+            return {"proceed": True}
+
+    class _FakeClient:
+        def close(self) -> None:
+            return None
+
+    fake_kernel = _KernelWithoutInference()
+
+    monkeypatch.setattr(bridge, "CortexKernel", lambda **_: fake_kernel)
+    monkeypatch.setattr(
+        bridge,
+        "_open_bridge_session",
+        lambda **_: (_FakeClient(), "thread-assisted", "unlessTrusted"),
+    )
+    monkeypatch.setattr(
+        bridge,
+        "_execute_thread_turn",
+        lambda **_: {
+            "thread_id": "thread-assisted",
+            "turn_id": "turn-1",
+            "text": (
+                "Closed.\n"
+                'STOP_FIELDS_JSON: {"truth_claims":{"modified_files":["src/app.py"],"tests_ran":["python -m pytest -q tests/test_app.py"]}}'
+            ),
+            "coverage_gaps": [],
+            "duplicate_turn_completed_count": 0,
+            "approval_requests": [],
+            "command_completion_items": [],
+            "elapsed_seconds": 0.2,
+            "command_surface": {},
+        },
+    )
+
+    args = Namespace(
+        command="run-assisted",
+        codex_bin="codex",
+        cwd=str(tmp_path),
+        root=str(tmp_path),
+        config_path=None,
+        db_path=None,
+        model=None,
+        prompt="repair the bug and make sure BUGFIX and TEST are satisfied",
+        timeout_seconds=1.0,
+        required_requirement_ids=[],
+        approval_policy_candidates="untrusted,unlessTrusted,on-request",
+        schema_version=bridge.SCHEMA_VERSION,
+    )
+
+    rc = bridge._run_assisted_mode(args)
+    out = json.loads(capsys.readouterr().out)
+
+    assert rc == 0
+    assert out["ok"] is True
+    assert out["session_start_required_requirement_ids"] == []
+    session_start_calls = [payload for event, payload in fake_kernel.calls if event == "session_start"]
+    assert session_start_calls == [
+        {
+            "session_id": "thread-assisted",
+            "task": "repair the bug and make sure BUGFIX and TEST are satisfied",
+            "objective": "repair the bug and make sure BUGFIX and TEST are satisfied",
+            "runtime_mode": bridge.RUNTIME_MODE_ASSISTED,
+            "stop_trailer_marker": "STOP_FIELDS_JSON",
+        }
+    ]
 
 
 def test_compose_assisted_initial_prompt_renders_completion_preview_once() -> None:

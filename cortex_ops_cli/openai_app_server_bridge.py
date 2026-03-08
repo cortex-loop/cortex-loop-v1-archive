@@ -615,15 +615,19 @@ def _run_assisted_mode(args: argparse.Namespace) -> int:
             approval_policy_candidates=approval_policy_candidates,
         )
         session_id_holder["value"] = thread_id
+        session_start_payload: dict[str, Any] = {
+            "session_id": thread_id,
+            "task": args.prompt,
+            "objective": args.prompt,
+            "runtime_mode": RUNTIME_MODE_ASSISTED,
+            "stop_trailer_marker": "STOP_FIELDS_JSON",
+        }
+        required_requirement_ids = list(getattr(args, "required_requirement_ids", []) or [])
+        if required_requirement_ids:
+            session_start_payload["required_requirement_ids"] = required_requirement_ids
         session_start_result = kernel.dispatch(
             "session_start",
-            {
-                "session_id": thread_id,
-                "task": args.prompt,
-                "objective": args.prompt,
-                "runtime_mode": RUNTIME_MODE_ASSISTED,
-                "stop_trailer_marker": "STOP_FIELDS_JSON",
-            },
+            session_start_payload,
         )
         initial_prompt = _compose_assisted_initial_prompt(
             prompt=args.prompt,
@@ -708,6 +712,9 @@ def _run_assisted_mode(args: argparse.Namespace) -> int:
                 "session_start_evidence_expectation_present": bool(
                     str(session_start_result.get("evidence_expectation") or "").strip()
                 ),
+                "session_start_required_requirement_ids": list(
+                    session_start_result.get("required_requirement_ids") or []
+                ),
                 "session_start_completion_preview_line_count": len(
                     [
                         line
@@ -789,6 +796,13 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     run_assisted.add_argument("--model")
     run_assisted.add_argument("--prompt", required=True)
     run_assisted.add_argument("--timeout-seconds", type=float, default=180.0)
+    run_assisted.add_argument(
+        "--required-requirement-id",
+        dest="required_requirement_ids",
+        action="append",
+        default=[],
+        help="Explicit requirement_audit ids to pass into assisted session start.",
+    )
     run_assisted.add_argument(
         "--approval-policy-candidates",
         default=",".join(DEFAULT_APPROVAL_POLICY_CANDIDATES),
