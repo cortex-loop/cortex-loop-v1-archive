@@ -115,6 +115,31 @@ def test_on_session_start_native_mode_omits_completion_preview(kernel: CortexKer
     assert result["evidence_expectation"] == ""
 
 
+def test_on_session_start_gemini_native_returns_completion_preview_without_evidence_expectation(
+    kernel: CortexKernel,
+) -> None:
+    result = kernel.on_session_start(
+        {
+            "session_id": "sess-gemini-native-preview",
+            "objective": "Add validation",
+            "runtime_mode": "gemini_native",
+            "stop_trailer_marker": "STOP_FIELDS_JSON",
+        }
+    )
+
+    preview = result["completion_preview"]
+    expectation = result["evidence_expectation"]
+    assert preview.startswith("## Completion preview")
+    assert "STOP_FIELDS_JSON" in preview
+    assert "`challenge_coverage` must cover:" in preview
+    assert "If you include `requirement_audit`" in preview
+    assert len(preview.splitlines()) == 5
+    assert expectation == ""
+    assert "Evidence expectation" not in preview
+    assert "best practice" not in preview.lower()
+    assert "architecture" not in preview.lower()
+
+
 def test_on_session_start_assisted_preview_shows_full_required_requirement_contract(kernel: CortexKernel) -> None:
     result = kernel.on_session_start(
         {

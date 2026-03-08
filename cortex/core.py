@@ -473,7 +473,7 @@ class CortexKernel:
         stop_trailer_marker: str,
         required_requirement_ids: list[str],
     ) -> str:
-        if runtime_mode != "assisted":
+        if runtime_mode not in {"assisted", "gemini_native"}:
             return ""
 
         hooks_cfg = self.ctx.genome.hooks
@@ -488,30 +488,48 @@ class CortexKernel:
             else []
         )
         stop_marker = stop_trailer_marker or "STOP_FIELDS_JSON"
+        concise_native = runtime_mode == "gemini_native"
 
         lines = ["## Completion preview"]
-        lines.append(f"- If you claim completion here, end with valid `{stop_marker}` on the final line.")
+        if concise_native:
+            lines.append(f"- To finish, end with valid `{stop_marker}`.")
+        else:
+            lines.append(f"- If you claim completion here, end with valid `{stop_marker}` on the final line.")
         if challenge_categories:
-            lines.append(
-                "- `challenge_coverage` must be category-specific for: "
-                + _preview_item_list(challenge_categories, max_items=4)
-                + "."
-            )
+            if concise_native:
+                lines.append("- `challenge_coverage` must cover: " + _preview_item_list(challenge_categories, max_items=4) + ".")
+            else:
+                lines.append(
+                    "- `challenge_coverage` must be category-specific for: "
+                    + _preview_item_list(challenge_categories, max_items=4)
+                    + "."
+                )
         requirement_message = _requirement_completion_preview_line(
             required_requirement_ids=required_requirement_ids,
             require_requirement_audit=hooks_cfg.require_requirement_audit,
             fail_on_requirement_audit_gap=hooks_cfg.fail_on_requirement_audit_gap,
             require_evidence_for_passed_requirement=hooks_cfg.require_evidence_for_passed_requirement,
+            concise=concise_native,
         )
         if requirement_message:
             lines.append("- " + requirement_message)
-        lines.append("- If you include `truth_claims`, keep them aligned with actual repo changes and commands run.")
+        if concise_native:
+            lines.append("- Keep any `truth_claims` aligned with repo changes and commands run.")
+        else:
+            lines.append("- If you include `truth_claims`, keep them aligned with actual repo changes and commands run.")
         if invariant_paths:
-            lines.append(
-                "- Invariants will run for: "
-                + _preview_item_list(invariant_paths, max_items=2)
-                + "; they must pass, or end truthfully if that gap remains real."
-            )
+            if concise_native:
+                lines.append(
+                    "- Invariants run for: "
+                    + _preview_item_list(invariant_paths, max_items=2)
+                    + "; they must pass or you must end truthfully."
+                )
+            else:
+                lines.append(
+                    "- Invariants will run for: "
+                    + _preview_item_list(invariant_paths, max_items=2)
+                    + "; they must pass, or end truthfully if that gap remains real."
+                )
         return "\n".join(lines).strip()
 
     def _session_start_evidence_expectation(
@@ -707,6 +725,7 @@ def _requirement_completion_preview_line(
     require_requirement_audit: bool,
     fail_on_requirement_audit_gap: bool,
     require_evidence_for_passed_requirement: bool,
+    concise: bool = False,
 ) -> str:
     if not required_requirement_ids and not (
         require_requirement_audit or fail_on_requirement_audit_gap or require_evidence_for_passed_requirement
@@ -718,6 +737,6 @@ def _requirement_completion_preview_line(
     if required_requirement_ids:
         clauses.append("cover: " + ", ".join(str(item).strip() for item in required_requirement_ids if str(item).strip()))
     if require_evidence_for_passed_requirement:
-        clauses.append("every `pass` item needs evidence")
-    clauses.append("every `fail` item needs a real `gap`")
+        clauses.append("every `pass` item needs evidence" if not concise else "every `pass` needs evidence")
+    clauses.append("every `fail` item needs a real `gap`" if not concise else "every `fail` needs a real `gap`")
     return opener + "; " + "; ".join(clauses) + "."
