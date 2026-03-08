@@ -54,6 +54,7 @@ def test_on_session_start_assisted_mode_returns_short_completion_preview(kernel:
     )
 
     preview = result["completion_preview"]
+    expectation = result["evidence_expectation"]
     assert preview.startswith("## Completion preview")
     assert "If you claim completion here, end with valid `STOP_FIELDS_JSON` on the final line." in preview
     assert "`challenge_coverage` must be category-specific for: null_inputs, boundary_values, error_handling, graveyard_regression." in preview
@@ -64,6 +65,18 @@ def test_on_session_start_assisted_mode_returns_short_completion_preview(kernel:
     assert "architecture" not in preview.lower()
     assert "plan" not in preview.lower()
     assert len(preview.splitlines()) == 6
+    assert expectation.startswith("Evidence expectation: ")
+    assert "`challenge_coverage`" in expectation
+    assert "passed `requirement_audit.items`" in expectation
+    assert "any `truth_claims`" in expectation
+    assert "repo-relative file refs with line numbers or `cmd:` markers" in expectation
+    assert "pytest node ids" in expectation
+    assert "real `gap`" in expectation
+    assert "\n" not in expectation
+    assert "best practice" not in expectation.lower()
+    assert "architecture" not in expectation.lower()
+    assert "plan" not in expectation.lower()
+    assert "run " not in expectation.lower()
 
 
 def test_on_session_start_assisted_preview_omits_irrelevant_surfaces(kernel: CortexKernel) -> None:
@@ -83,16 +96,23 @@ def test_on_session_start_assisted_preview_omits_irrelevant_surfaces(kernel: Cor
     )
 
     preview = result["completion_preview"]
+    expectation = result["evidence_expectation"]
     assert "`challenge_coverage`" not in preview
     assert "`requirement_audit`" not in preview
     assert "Invariants will run for:" not in preview
     assert "If you include `truth_claims`, keep them aligned with actual repo changes and commands run." in preview
     assert len(preview.splitlines()) == 3
+    assert expectation.startswith("Evidence expectation: ")
+    assert "`challenge_coverage`" not in expectation
+    assert "passed `requirement_audit.items`" not in expectation
+    assert "any `truth_claims`" in expectation
+    assert "real `gap`" not in expectation
 
 
 def test_on_session_start_native_mode_omits_completion_preview(kernel: CortexKernel) -> None:
     result = kernel.on_session_start({"session_id": "sess-native-preview", "objective": "Add validation"})
     assert result["completion_preview"] == ""
+    assert result["evidence_expectation"] == ""
 
 
 def test_response_config_paths_are_repo_relative(kernel: CortexKernel) -> None:

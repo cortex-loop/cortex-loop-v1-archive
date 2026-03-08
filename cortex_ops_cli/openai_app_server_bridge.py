@@ -406,10 +406,13 @@ def _compose_assisted_initial_prompt(
         if str(block).strip()
     ]
     completion_preview = str(session_start_result.get("completion_preview") or "").strip()
+    evidence_expectation = str(session_start_result.get("evidence_expectation") or "").strip()
     warnings = [str(item).strip() for item in session_start_result.get("warnings", []) if str(item).strip()]
     lines = ["Cortex assisted runtime is active for this run."]
     if completion_preview:
         lines.extend(["", completion_preview])
+    if evidence_expectation:
+        lines.extend(["", evidence_expectation])
     lines.extend(["", "Use the Cortex session context below while completing the task."])
     if context_blocks:
         lines.append("")
@@ -701,6 +704,9 @@ def _run_assisted_mode(args: argparse.Namespace) -> int:
             extra={
                 "session_start_completion_preview_present": bool(
                     str(session_start_result.get("completion_preview") or "").strip()
+                ),
+                "session_start_evidence_expectation_present": bool(
+                    str(session_start_result.get("evidence_expectation") or "").strip()
                 ),
                 "session_start_completion_preview_line_count": len(
                     [

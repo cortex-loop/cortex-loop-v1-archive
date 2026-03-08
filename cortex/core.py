@@ -195,6 +195,10 @@ class CortexKernel:
             stop_trailer_marker=str(payload.get("stop_trailer_marker") or "").strip(),
             required_requirement_ids=required_requirement_ids,
         )
+        evidence_expectation = self._session_start_evidence_expectation(
+            runtime_mode=runtime_mode,
+            required_requirement_ids=required_requirement_ids,
+        )
 
         return self._response(
             hook="SessionStart",
@@ -211,6 +215,7 @@ class CortexKernel:
             },
             context_blocks=context_blocks,
             completion_preview=completion_preview,
+            evidence_expectation=evidence_expectation,
         )
 
     def on_pre_tool_use(self, payload: Mapping[str, Any] | None = None) -> dict[str, Any]:
@@ -508,6 +513,38 @@ class CortexKernel:
                 + "; they must pass, or end truthfully if that gap remains real."
             )
         return "\n".join(lines).strip()
+
+    def _session_start_evidence_expectation(
+        self,
+        *,
+        runtime_mode: str,
+        required_requirement_ids: list[str],
+    ) -> str:
+        if runtime_mode != "assisted":
+            return ""
+
+        hooks_cfg = self.ctx.genome.hooks
+        surfaces: list[str] = []
+        if self.ctx.genome.challenges.require_coverage:
+            surfaces.append("`challenge_coverage`")
+        requirement_surface_active = bool(required_requirement_ids) or (
+            hooks_cfg.require_requirement_audit
+            or hooks_cfg.fail_on_requirement_audit_gap
+            or hooks_cfg.require_evidence_for_passed_requirement
+        )
+        if requirement_surface_active:
+            surfaces.append("passed `requirement_audit.items`")
+        surfaces.append("any `truth_claims`")
+
+        message = (
+            "Evidence expectation: for "
+            + _preview_item_list(surfaces, max_items=3)
+            + ", use repo-relative file refs with line numbers or `cmd:` markers."
+            + " Prose-only summaries, pytest node ids, and other unverifiable narrative do not count."
+        )
+        if requirement_surface_active:
+            message += " If something remains failed, use a real `gap` instead of pass-shaped evidence."
+        return message
 
     def _ensure_session_started(self, *, session_id: str, hook: str, capture_git_snapshot: bool = True) -> None:
         if session_id in self._known_sessions:

@@ -514,15 +514,17 @@ def test_openai_assisted_docs_teach_kernel_derived_bounded_correction() -> None:
     openai_runtime = (ROOT / "openai" / "OPENAI.md").read_text(encoding="utf-8")
     adapters = (ROOT / "docs" / "ADAPTERS.md").read_text(encoding="utf-8")
 
-    assert "short kernel-owned completion preview and one kernel-derived corrective turn" in readme
-    assert "short kernel-owned completion preview plus one kernel-derived corrective turn aimed at the unresolved completion gap" in start_here
-    assert "short kernel-owned completion preview, and one kernel-derived corrective pass aimed at the unresolved completion gap" in install
-    assert "short kernel-owned completion preview, and one kernel-derived corrective pass aimed at the unresolved completion gap" in onboarding
+    assert "short kernel-owned completion preview, one short evidence-expectation line, and one kernel-derived corrective turn" in readme
+    assert "short kernel-owned completion preview, one short evidence-expectation line, and one kernel-derived corrective turn aimed at the unresolved completion gap" in start_here
+    assert "short kernel-owned completion preview, one short evidence-expectation line, and one kernel-derived corrective pass aimed at the unresolved completion gap" in install
+    assert "short kernel-owned completion preview, one short evidence-expectation line, and one kernel-derived corrective pass aimed at the unresolved completion gap" in onboarding
     assert "short kernel-owned completion preview" in openai_runtime
-    assert "front-loads one short kernel-owned completion preview before the longer session context" in openai_runtime
+    assert "short kernel-owned evidence expectation" in openai_runtime
+    assert "front-loads one short kernel-owned completion preview plus one short kernel-owned evidence expectation before the longer session context" in openai_runtime
     assert "That corrective turn is derived from kernel-owned stop outputs" in openai_runtime
     assert "short kernel-owned completion preview" in adapters
-    assert "front-loads one short kernel-owned completion preview before the longer session context" in adapters
+    assert "short kernel-owned evidence expectation" in adapters
+    assert "front-loads one short kernel-owned completion preview plus one short kernel-owned evidence expectation before the longer session context" in adapters
     assert "That corrective turn is derived from kernel-owned stop outputs" in adapters
 
 
