@@ -194,7 +194,7 @@ def test_run_assisted_mode_uses_session_start_context_and_one_bounded_correction
                     ),
                     "evidence_expectation": (
                         "Evidence expectation: for `challenge_coverage`, passed `requirement_audit.items`, and any `truth_claims`, "
-                        "use repo-relative file refs with line numbers or `cmd:` markers. Prose-only summaries, pytest node ids, "
+                        "use repo-relative file refs (with or without line numbers) or `cmd:` markers. Prose-only summaries, pytest node ids, "
                         "and other unverifiable narrative do not count. If something remains failed, use a real `gap` instead of "
                         "pass-shaped evidence."
                     ),
@@ -366,7 +366,7 @@ def test_run_assisted_mode_uses_session_start_context_and_one_bounded_correction
     assert "If you claim completion here, end with valid `STOP_FIELDS_JSON` on the final line." in prompts[0]
     assert "`challenge_coverage` must be category-specific for: null_inputs, boundary_values, error_handling, graveyard_regression." in prompts[0]
     assert "If you include `truth_claims`, keep them aligned with actual repo changes and commands run." in prompts[0]
-    assert "repo-relative file refs with line numbers or `cmd:` markers" in prompts[0]
+    assert "repo-relative file refs (with or without line numbers) or `cmd:` markers" in prompts[0]
     assert "pytest node ids" in prompts[0]
     assert "one bounded corrective attempt" in prompts[1]
     assert "The unresolved completion gap did not materially move." in prompts[1]
@@ -391,7 +391,7 @@ def test_compose_assisted_initial_prompt_renders_completion_preview_once() -> No
             ),
             "evidence_expectation": (
                 "Evidence expectation: for `challenge_coverage`, any `truth_claims`, and passed `requirement_audit.items`, "
-                "use repo-relative file refs with line numbers or `cmd:` markers. Prose-only summaries, pytest node ids, and "
+                "use repo-relative file refs (with or without line numbers) or `cmd:` markers. Prose-only summaries, pytest node ids, and "
                 "other unverifiable narrative do not count."
             ),
             "warnings": ["Relevant graveyard match found."],
@@ -418,7 +418,7 @@ def test_compose_assisted_initial_prompt_does_not_repeat_evidence_expectation() 
         session_start_result={
             "context_blocks": ["Identity preamble"],
             "completion_preview": "## Completion preview\n- If you claim completion here, end with valid `STOP_FIELDS_JSON` on the final line.",
-            "evidence_expectation": "Evidence expectation: use repo-relative file refs with line numbers or `cmd:` markers.",
+            "evidence_expectation": "Evidence expectation: use repo-relative file refs (with or without line numbers) or `cmd:` markers.",
             "warnings": [],
         },
     )
