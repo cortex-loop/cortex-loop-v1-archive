@@ -286,19 +286,16 @@ def _bridge_turn_result(
     )
 
 
-def execute_turn(
+def open_session(
     *,
     codex_bin: str,
     cwd: Path,
-    prompt: str,
     model: str | None,
     timeout_seconds: float,
     approval_policy_candidates: tuple[str, ...] = DEFAULT_APPROVAL_POLICY_CANDIDATES,
-    approval_handler: Callable[[str, dict[str, Any]], tuple[str, dict[str, Any]]],
     client_cls: type[AppServerClient] = AppServerClient,
-) -> BridgeRunResult:
+) -> tuple[AppServerClient, str, str]:
     client = client_cls(codex_bin=codex_bin, cwd=cwd, timeout_seconds=timeout_seconds)
-    start_time = time.time()
     try:
         initialize_app_server(client=client)
         thread_result, approval_policy_used = start_thread_with_policy_fallback(
@@ -310,142 +307,132 @@ def execute_turn(
         thread_id = str(((thread_result or {}).get("thread") or {}).get("id") or "").strip()
         if not thread_id:
             raise BridgeError("thread/start did not return thread.id")
+        return client, thread_id, approval_policy_used
+    except Exception:
+        client.close()
+        raise
 
-        turn_result = client.request(
-            "turn/start",
-            {
-                "threadId": thread_id,
-                "input": [{"type": "text", "text": prompt, "textElements": []}],
-                "cwd": str(cwd),
-            },
-        )
-        turn_id = str(((turn_result or {}).get("turn") or {}).get("id") or "").strip()
-        if not turn_id:
-            raise BridgeError("turn/start did not return turn.id")
 
-        final_agent_messages: dict[str, str] = {}
-        completed_turns: set[str] = set()
-        duplicate_turn_completed_count = 0
-        command_completion_items: list[dict[str, Any]] = []
-        approval_requests: list[dict[str, Any]] = []
-        coverage_gaps: list[str] = []
-        task_complete_turns: set[str] = set()
-        task_complete_last_messages: dict[str, str] = {}
+def execute_thread_turn(
+    *,
+    client: AppServerClient,
+    thread_id: str,
+    cwd: Path,
+    prompt: str,
+    approval_policy_used: str,
+    approval_policy_candidates: tuple[str, ...] = DEFAULT_APPROVAL_POLICY_CANDIDATES,
+    approval_handler: Callable[[str, dict[str, Any]], tuple[str, dict[str, Any]]],
+) -> BridgeRunResult:
+    start_time = time.time()
+    turn_result = client.request(
+        "turn/start",
+        {
+            "threadId": thread_id,
+            "input": [{"type": "text", "text": prompt, "textElements": []}],
+            "cwd": str(cwd),
+        },
+    )
+    turn_id = str(((turn_result or {}).get("turn") or {}).get("id") or "").strip()
+    if not turn_id:
+        raise BridgeError("turn/start did not return turn.id")
 
-        while True:
-            msg = client.next_message()
-            method = str(msg.get("method") or "")
+    final_agent_messages: dict[str, str] = {}
+    completed_turns: set[str] = set()
+    duplicate_turn_completed_count = 0
+    command_completion_items: list[dict[str, Any]] = []
+    approval_requests: list[dict[str, Any]] = []
+    coverage_gaps: list[str] = []
+    task_complete_turns: set[str] = set()
+    task_complete_last_messages: dict[str, str] = {}
 
-            if method and "id" in msg and "result" not in msg and "error" not in msg:
-                request_id = msg.get("id")
-                params = msg.get("params") if isinstance(msg.get("params"), dict) else {}
-                if method in {COMMAND_APPROVAL_METHOD, FILE_CHANGE_APPROVAL_METHOD}:
-                    decision, metadata = approval_handler(method, params)
-                    if decision not in {"accept", "decline", "cancel"}:
-                        decision = "decline"
-                    approval_requests.append(
-                        {
-                            "method": method,
-                            "item_id": str(params.get("itemId") or ""),
-                            "command": str(params.get("command") or ""),
-                            "cwd": str(params.get("cwd") or ""),
-                            "decision": decision,
-                            "metadata": metadata,
-                        }
-                    )
-                    client.send_server_request_result(request_id, {"decision": decision})
-                    continue
-                coverage_gaps.append(f"unhandled_server_request:{method}")
-                client.send_server_request_result(request_id, {"decision": "decline"})
-                continue
+    while True:
+        msg = client.next_message()
+        method = str(msg.get("method") or "")
 
-            if not method:
-                continue
-
+        if method and "id" in msg and "result" not in msg and "error" not in msg:
+            request_id = msg.get("id")
             params = msg.get("params") if isinstance(msg.get("params"), dict) else {}
-            if method == NOTIFICATION_ITEM_COMPLETED:
-                item = params.get("item") if isinstance(params.get("item"), dict) else {}
-                item_type = str(item.get("type") or "")
-                item_turn_id = str(params.get("turnId") or "")
-                if item_type == "agentMessage" and item_turn_id:
-                    final_agent_messages[item_turn_id] = str(item.get("text") or "")
-                if item_type == "commandExecution":
-                    command_completion_items.append(
-                        {
-                            "item_id": str(item.get("id") or ""),
-                            "turn_id": item_turn_id,
-                            "status": str(item.get("status") or ""),
-                            "exit_code": item.get("exitCode"),
-                            "aggregated_output": item.get("aggregatedOutput"),
-                            "command": str(item.get("command") or ""),
-                            "cwd": str(item.get("cwd") or ""),
-                        }
-                    )
-                continue
-
-            if method == NOTIFICATION_TURN_COMPLETED:
-                notification_turn = params.get("turn") if isinstance(params.get("turn"), dict) else {}
-                completed_turn_id = str(notification_turn.get("id") or "")
-                if not completed_turn_id:
-                    coverage_gaps.append("turn_completed_missing_turn_id")
-                    continue
-                if completed_turn_id in completed_turns:
-                    duplicate_turn_completed_count += 1
-                    continue
-                completed_turns.add(completed_turn_id)
-                if completed_turn_id != turn_id:
-                    continue
-
-                final_text = str(final_agent_messages.get(turn_id, "") or "")
-                elapsed_seconds = round(time.time() - start_time, 6)
-                return _bridge_turn_result(
-                    thread_id=thread_id,
-                    turn_id=turn_id,
-                    approval_policy_used=approval_policy_used,
-                    approval_policy_candidates=approval_policy_candidates,
-                    final_text=final_text,
-                    approval_requests=approval_requests,
-                    command_completion_items=command_completion_items,
-                    coverage_gaps=coverage_gaps,
-                    duplicate_turn_completed_count=duplicate_turn_completed_count,
-                    elapsed_seconds=elapsed_seconds,
+            if method in {COMMAND_APPROVAL_METHOD, FILE_CHANGE_APPROVAL_METHOD}:
+                decision, metadata = approval_handler(method, params)
+                if decision not in {"accept", "decline", "cancel"}:
+                    decision = "decline"
+                approval_requests.append(
+                    {
+                        "method": method,
+                        "item_id": str(params.get("itemId") or ""),
+                        "command": str(params.get("command") or ""),
+                        "cwd": str(params.get("cwd") or ""),
+                        "decision": decision,
+                        "metadata": metadata,
+                    }
                 )
+                client.send_server_request_result(request_id, {"decision": decision})
+                continue
+            coverage_gaps.append(f"unhandled_server_request:{method}")
+            client.send_server_request_result(request_id, {"decision": "decline"})
+            continue
 
-            if method == NOTIFICATION_TASK_COMPLETE:
-                task_msg = params.get("msg") if isinstance(params.get("msg"), dict) else {}
-                completed_turn_id = str(task_msg.get("turn_id") or params.get("id") or "").strip()
-                if completed_turn_id:
-                    task_complete_turns.add(completed_turn_id)
-                    last_message = str(task_msg.get("last_agent_message") or "")
-                    if last_message:
-                        task_complete_last_messages[completed_turn_id] = last_message
-                    if completed_turn_id == turn_id and completed_turn_id not in completed_turns:
-                        coverage_gaps.append("turn_completed_missing_used_task_complete_fallback")
-                        final_text = str(
-                            final_agent_messages.get(turn_id, "")
-                            or task_complete_last_messages.get(turn_id, "")
-                            or ""
-                        )
-                        elapsed_seconds = round(time.time() - start_time, 6)
-                        return _bridge_turn_result(
-                            thread_id=thread_id,
-                            turn_id=turn_id,
-                            approval_policy_used=approval_policy_used,
-                            approval_policy_candidates=approval_policy_candidates,
-                            final_text=final_text,
-                            approval_requests=approval_requests,
-                            command_completion_items=command_completion_items,
-                            coverage_gaps=coverage_gaps,
-                            duplicate_turn_completed_count=duplicate_turn_completed_count,
-                            elapsed_seconds=elapsed_seconds,
-                        )
+        if not method:
+            continue
+
+        params = msg.get("params") if isinstance(msg.get("params"), dict) else {}
+        if method == NOTIFICATION_ITEM_COMPLETED:
+            item = params.get("item") if isinstance(params.get("item"), dict) else {}
+            item_type = str(item.get("type") or "")
+            item_turn_id = str(params.get("turnId") or "")
+            if item_type == "agentMessage" and item_turn_id:
+                final_agent_messages[item_turn_id] = str(item.get("text") or "")
+            if item_type == "commandExecution":
+                command_completion_items.append(
+                    {
+                        "item_id": str(item.get("id") or ""),
+                        "turn_id": item_turn_id,
+                        "status": str(item.get("status") or ""),
+                        "exit_code": item.get("exitCode"),
+                        "aggregated_output": item.get("aggregatedOutput"),
+                        "command": str(item.get("command") or ""),
+                        "cwd": str(item.get("cwd") or ""),
+                    }
+                )
+            continue
+
+        if method == NOTIFICATION_TURN_COMPLETED:
+            notification_turn = params.get("turn") if isinstance(params.get("turn"), dict) else {}
+            completed_turn_id = str(notification_turn.get("id") or "")
+            if not completed_turn_id:
+                coverage_gaps.append("turn_completed_missing_turn_id")
+                continue
+            if completed_turn_id in completed_turns:
+                duplicate_turn_completed_count += 1
+                continue
+            completed_turns.add(completed_turn_id)
+            if completed_turn_id != turn_id:
                 continue
 
-            if method == NOTIFICATION_THREAD_STATUS_CHANGED:
-                event_thread_id = str(params.get("threadId") or "")
-                status = params.get("status") if isinstance(params.get("status"), dict) else {}
-                status_type = str(status.get("type") or "")
-                if event_thread_id == thread_id and status_type == "idle" and turn_id in task_complete_turns:
+            final_text = str(final_agent_messages.get(turn_id, "") or "")
+            elapsed_seconds = round(time.time() - start_time, 6)
+            return _bridge_turn_result(
+                thread_id=thread_id,
+                turn_id=turn_id,
+                approval_policy_used=approval_policy_used,
+                approval_policy_candidates=approval_policy_candidates,
+                final_text=final_text,
+                approval_requests=approval_requests,
+                command_completion_items=command_completion_items,
+                coverage_gaps=coverage_gaps,
+                duplicate_turn_completed_count=duplicate_turn_completed_count,
+                elapsed_seconds=elapsed_seconds,
+            )
+
+        if method == NOTIFICATION_TASK_COMPLETE:
+            task_msg = params.get("msg") if isinstance(params.get("msg"), dict) else {}
+            completed_turn_id = str(task_msg.get("turn_id") or params.get("id") or "").strip()
+            if completed_turn_id:
+                task_complete_turns.add(completed_turn_id)
+                last_message = str(task_msg.get("last_agent_message") or "")
+                if last_message:
+                    task_complete_last_messages[completed_turn_id] = last_message
+                if completed_turn_id == turn_id and completed_turn_id not in completed_turns:
                     coverage_gaps.append("turn_completed_missing_used_task_complete_fallback")
                     final_text = str(
                         final_agent_messages.get(turn_id, "")
@@ -465,5 +452,64 @@ def execute_turn(
                         duplicate_turn_completed_count=duplicate_turn_completed_count,
                         elapsed_seconds=elapsed_seconds,
                     )
+            continue
+
+        if method == NOTIFICATION_THREAD_STATUS_CHANGED:
+            event_thread_id = str(params.get("threadId") or "")
+            status = params.get("status") if isinstance(params.get("status"), dict) else {}
+            status_type = str(status.get("type") or "")
+            if event_thread_id == thread_id and status_type == "idle" and turn_id in task_complete_turns:
+                coverage_gaps.append("turn_completed_missing_used_task_complete_fallback")
+                final_text = str(
+                    final_agent_messages.get(turn_id, "")
+                    or task_complete_last_messages.get(turn_id, "")
+                    or ""
+                )
+                elapsed_seconds = round(time.time() - start_time, 6)
+                return _bridge_turn_result(
+                    thread_id=thread_id,
+                    turn_id=turn_id,
+                    approval_policy_used=approval_policy_used,
+                    approval_policy_candidates=approval_policy_candidates,
+                    final_text=final_text,
+                    approval_requests=approval_requests,
+                    command_completion_items=command_completion_items,
+                    coverage_gaps=coverage_gaps,
+                    duplicate_turn_completed_count=duplicate_turn_completed_count,
+                    elapsed_seconds=elapsed_seconds,
+                )
+
+
+def execute_turn(
+    *,
+    codex_bin: str,
+    cwd: Path,
+    prompt: str,
+    model: str | None,
+    timeout_seconds: float,
+    approval_policy_candidates: tuple[str, ...] = DEFAULT_APPROVAL_POLICY_CANDIDATES,
+    approval_handler: Callable[[str, dict[str, Any]], tuple[str, dict[str, Any]]],
+    client_cls: type[AppServerClient] = AppServerClient,
+) -> BridgeRunResult:
+    client: AppServerClient | None = None
+    try:
+        client, thread_id, approval_policy_used = open_session(
+            codex_bin=codex_bin,
+            cwd=cwd,
+            model=model,
+            timeout_seconds=timeout_seconds,
+            approval_policy_candidates=approval_policy_candidates,
+            client_cls=client_cls,
+        )
+        return execute_thread_turn(
+            client=client,
+            thread_id=thread_id,
+            cwd=cwd,
+            prompt=prompt,
+            approval_policy_used=approval_policy_used,
+            approval_policy_candidates=approval_policy_candidates,
+            approval_handler=approval_handler,
+        )
     finally:
-        client.close()
+        if client is not None:
+            client.close()

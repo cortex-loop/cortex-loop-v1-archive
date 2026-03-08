@@ -41,7 +41,11 @@ GEMINI_DIRNAME = ".gemini"
 OPENAI_DIRNAME = ".codex"
 OPENAI_BRIDGE_PROFILE_FILENAME = "cortex_openai_bridge.json"
 OPENAI_BRIDGE_SCHEMA_VERSION = "openai_app_server_v1"
+OPENAI_RUNTIME_MODE_NATIVE = "native"
+OPENAI_RUNTIME_MODE_ASSISTED = "assisted"
+OPENAI_RUNTIME_MODES = {OPENAI_RUNTIME_MODE_NATIVE, OPENAI_RUNTIME_MODE_ASSISTED}
 OPENAI_BRIDGE_COMMAND_PATTERN = "cortex_ops_cli.openai_app_server_bridge run"
+OPENAI_ASSISTED_BRIDGE_COMMAND_PATTERN = "cortex_ops_cli.openai_app_server_bridge run-assisted"
 OPENAI_CODEX_MIN_VERSION = (0, 111, 0)
 OPENAI_CODEX_MIN_VERSION_LABEL = "0.111.0"
 CLAUDE_ADAPTER_PATH = "cortex.adapters.claude:ClaudeAdapter"
@@ -84,14 +88,18 @@ def runtime_profile_install_spec(
             },
             GEMINI_ADAPTER_PATH,
         )
-    if normalized == "openai":
+    if normalized in {"openai", "openai-assisted"}:
         runtime_dir = root / OPENAI_DIRNAME
+        runtime_mode = (
+            OPENAI_RUNTIME_MODE_ASSISTED if normalized == "openai-assisted" else OPENAI_RUNTIME_MODE_NATIVE
+        )
         return (
             runtime_dir,
             {
                 runtime_dir / OPENAI_BRIDGE_PROFILE_FILENAME: render_openai_bridge_profile_json(
                     python_executable=python_executable,
                     schema_version=OPENAI_BRIDGE_SCHEMA_VERSION,
+                    runtime_mode=runtime_mode,
                 ),
                 runtime_dir / "OPENAI.md": render_openai_md(),
             },
@@ -287,6 +295,16 @@ def resolve_openai_bridge_profile_path(root: Path) -> Path | None:
     return path if path.exists() else None
 
 
+def resolve_openai_bridge_mode(profile_path: Path) -> str | None:
+    try:
+        data = json.loads(profile_path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    return _openai_bridge_mode(data)
+
+
 def validate_openai_bridge_profile(
     profile_path: Path,
     *,
@@ -318,7 +336,18 @@ def validate_openai_bridge_profile(
     if not command:
         errors.append(f"Invalid {profile_path}: bridge.command is required.")
         return errors, warnings
-    if OPENAI_BRIDGE_COMMAND_PATTERN not in command:
+    runtime_mode = _openai_bridge_mode(data)
+    command_subcommand = _openai_bridge_subcommand(command)
+    if runtime_mode not in OPENAI_RUNTIME_MODES:
+        errors.append(
+            f"Invalid {profile_path}: mode must be one of {', '.join(sorted(OPENAI_RUNTIME_MODES))}."
+        )
+    elif runtime_mode == OPENAI_RUNTIME_MODE_ASSISTED:
+        if command_subcommand != "run-assisted":
+            errors.append(
+                f"Invalid {profile_path}: assisted bridge.command must contain '{OPENAI_ASSISTED_BRIDGE_COMMAND_PATTERN}'."
+            )
+    elif command_subcommand != "run":
         errors.append(
             f"Invalid {profile_path}: bridge.command must contain '{OPENAI_BRIDGE_COMMAND_PATTERN}'."
         )
@@ -371,6 +400,38 @@ def _parse_semver_tuple(text: str) -> tuple[int, int, int] | None:
     if not match:
         return None
     return (int(match.group(1)), int(match.group(2)), int(match.group(3)))
+
+
+def _openai_bridge_mode(data: dict[str, Any]) -> str | None:
+    configured = str(data.get("mode") or "").strip().lower()
+    if configured in OPENAI_RUNTIME_MODES:
+        return configured
+    bridge = data.get("bridge")
+    if not isinstance(bridge, dict):
+        return None
+    command = str(bridge.get("command") or "").strip()
+    subcommand = _openai_bridge_subcommand(command)
+    if subcommand == "run-assisted":
+        return OPENAI_RUNTIME_MODE_ASSISTED
+    if subcommand == "run":
+        return OPENAI_RUNTIME_MODE_NATIVE
+    return None
+
+
+def _openai_bridge_subcommand(command: str) -> str | None:
+    try:
+        tokens = shlex.split(command)
+    except ValueError:
+        tokens = str(command).split()
+    for idx, token in enumerate(tokens):
+        if token != "-m":
+            continue
+        if idx + 1 >= len(tokens) or tokens[idx + 1] != "cortex_ops_cli.openai_app_server_bridge":
+            continue
+        if idx + 2 < len(tokens):
+            return tokens[idx + 2]
+        return None
+    return None
 
 
 def _flatten_hook_configs(event_entries: list[Any]) -> list[dict[str, Any]]:

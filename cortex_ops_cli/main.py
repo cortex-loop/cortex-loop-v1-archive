@@ -28,6 +28,7 @@ from cortex_ops_cli._check_report_output import (
 )
 from cortex_ops_cli._runtime_profiles import (
     CLAUDE_PINNED_HOOK_SCHEMA,
+    OPENAI_ASSISTED_BRIDGE_COMMAND_PATTERN,
     OPENAI_BRIDGE_COMMAND_PATTERN,
     OPENAI_BRIDGE_SCHEMA_VERSION,
     runtime_profile_install_spec,
@@ -36,6 +37,7 @@ from cortex_ops_cli._runtime_profiles import (
 
 __all__ = [
     "CLAUDE_PINNED_HOOK_SCHEMA",
+    "OPENAI_ASSISTED_BRIDGE_COMMAND_PATTERN",
     "OPENAI_BRIDGE_COMMAND_PATTERN",
     "OPENAI_BRIDGE_SCHEMA_VERSION",
     "main",
@@ -189,7 +191,7 @@ def _build_parser() -> argparse.ArgumentParser:
     runtime_install.add_argument("--root", default=".", help="Project root (default: current directory)")
     runtime_install.add_argument(
         "--profile",
-        choices=["claude", "gemini", "openai"],
+        choices=["claude", "gemini", "openai", "openai-assisted"],
         required=True,
         help="Runtime profile name",
     )
@@ -324,7 +326,7 @@ def _run_runtime(args: argparse.Namespace) -> int:
 def _run_runtime_install(args: argparse.Namespace) -> int:
     root = Path(args.root).resolve()
     profile = str(args.profile).strip().lower()
-    if profile not in {"claude", "gemini", "openai"}:
+    if profile not in {"claude", "gemini", "openai", "openai-assisted"}:
         print(f"Unsupported runtime profile: {profile}", file=sys.stderr)
         return 1
 

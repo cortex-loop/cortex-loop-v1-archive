@@ -78,7 +78,8 @@ Runtime-specific stop rendering rules:
 
 - Claude Stop hooks deliver completion evidence through `last_assistant_message`; pass and negative lanes may use one-line `STOP_FIELDS_JSON` when the Claude adapter normalizes it into `payload.stop_fields` before strict evaluation.
 - Gemini pass and negative lanes may use `STOP_FIELDS_JSON` because the shipped bridge normalizes it into `payload.stop_fields`.
-- OpenAI pass and negative lanes may use `STOP_FIELDS_JSON` because the shipped bridge parses it into `stop_fields` before kernel dispatch.
+- OpenAI pass and negative lanes may use `STOP_FIELDS_JSON` because the shipped bridge parses it into `stop_fields` before kernel dispatch. That applies to both native and assisted OpenAI mode.
+- OpenAI assisted mode is product-real but not yet a separate shared-harness validation ledger. Treat it as an explicit assisted preview until dedicated live fixtures land.
 
 ## Evidence Schema and Hygiene
 

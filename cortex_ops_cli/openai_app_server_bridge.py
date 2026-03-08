@@ -21,11 +21,19 @@ from ._openai_bridge_protocol import (
     DEFAULT_APPROVAL_POLICY_CANDIDATES,
     FILE_CHANGE_APPROVAL_METHOD,
     execute_turn as _protocol_execute_turn,
+    execute_thread_turn as _protocol_execute_thread_turn,
     initialize_app_server as _initialize_app_server,
+    open_session as _protocol_open_session,
     start_thread_with_policy_fallback,
 )
 
 SCHEMA_VERSION = "openai_app_server_v1"
+RUNTIME_MODE_NATIVE = "native"
+RUNTIME_MODE_ASSISTED = "assisted"
+ASSISTED_TERMINAL_STATE_COMPLETED = "completed"
+ASSISTED_TERMINAL_STATE_STUCK = "stuck"
+ASSISTED_TERMINAL_STATE_BOUNDED_HALT = "bounded_halt"
+_ASSISTED_CORRECTION_STOP_STAGES = {"repair", "reorient"}
 _start_thread_with_policy_fallback = start_thread_with_policy_fallback
 
 
@@ -169,12 +177,51 @@ def _execute_turn(
     )
 
 
-def _run_mode(args: argparse.Namespace) -> int:
-    cwd = Path(args.cwd).resolve()
-    kernel = CortexKernel(root=args.root, config_path=args.config_path, db_path=args.db_path)
-    coverage_gaps: list[str] = []
-    session_id_holder: dict[str, str] = {"value": ""}
+def _open_bridge_session(
+    *,
+    codex_bin: str,
+    cwd: Path,
+    model: str | None,
+    timeout_seconds: float,
+    approval_policy_candidates: tuple[str, ...],
+) -> tuple[AppServerClient, str, str]:
+    return _protocol_open_session(
+        codex_bin=codex_bin,
+        cwd=cwd,
+        model=model,
+        timeout_seconds=timeout_seconds,
+        approval_policy_candidates=approval_policy_candidates,
+        client_cls=AppServerClient,
+    )
 
+
+def _execute_thread_turn(
+    *,
+    client: AppServerClient,
+    thread_id: str,
+    cwd: Path,
+    prompt: str,
+    approval_policy_used: str,
+    approval_policy_candidates: tuple[str, ...],
+    approval_handler: Any,
+) -> dict[str, Any]:
+    return _protocol_execute_thread_turn(
+        client=client,
+        thread_id=thread_id,
+        cwd=cwd,
+        prompt=prompt,
+        approval_policy_used=approval_policy_used,
+        approval_policy_candidates=approval_policy_candidates,
+        approval_handler=approval_handler,
+    )
+
+
+def _approval_handler_for_kernel(
+    *,
+    kernel: CortexKernel,
+    coverage_gaps: list[str],
+    session_id_holder: dict[str, str],
+) -> Any:
     def _approval_handler(method: str, params: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         thread_id = str(params.get("threadId") or "").strip()
         if thread_id:
@@ -191,31 +238,41 @@ def _run_mode(args: argparse.Namespace) -> int:
             coverage_gaps.append(f"pre_tool_use_coverage_gap:{method}")
         return decision, kernel_response
 
-    result = _execute_turn(
-        codex_bin=args.codex_bin,
-        cwd=cwd,
-        prompt=args.prompt,
-        model=args.model,
-        timeout_seconds=float(args.timeout_seconds),
-        approval_policy_candidates=_approval_policy_candidates_from_args(args),
-        approval_handler=_approval_handler,
-    )
+    return _approval_handler
 
-    command_surface = result.get("command_surface") if isinstance(result.get("command_surface"), dict) else {}
+
+def _merge_turn_coverage(
+    *,
+    existing_gaps: list[str],
+    turn_result: dict[str, Any],
+) -> tuple[list[str], dict[str, Any], list[str], list[str]]:
+    command_surface = turn_result.get("command_surface") if isinstance(turn_result.get("command_surface"), dict) else {}
     command_items_without_approval = [
         str(item)
         for item in command_surface.get("command_items_without_approval", [])
         if str(item).strip()
     ]
-    nonblocking_declines = [str(item) for item in command_surface.get("nonblocking_declines", []) if str(item).strip()]
+    nonblocking_declines = [
+        str(item) for item in command_surface.get("nonblocking_declines", []) if str(item).strip()
+    ]
+    merged = list(existing_gaps)
     if command_items_without_approval:
-        coverage_gaps.append("pre_tool_use_partial_surface_trusted_commands")
+        merged.append("pre_tool_use_partial_surface_trusted_commands")
     if nonblocking_declines:
-        coverage_gaps.append("pre_tool_use_nonblocking_approval")
+        merged.append("pre_tool_use_nonblocking_approval")
+    merged.extend(str(v) for v in turn_result.get("coverage_gaps") or [])
+    return sorted(set(merged)), command_surface, command_items_without_approval, nonblocking_declines
 
-    session_id = session_id_holder["value"] or str(result.get("thread_id") or "")
+
+def _dispatch_post_tool_events(
+    *,
+    kernel: CortexKernel,
+    session_id: str,
+    cwd: Path,
+    turn_result: dict[str, Any],
+) -> None:
     approval_command_by_item_id: dict[str, dict[str, str]] = {}
-    for request in result.get("approval_requests") or []:
+    for request in turn_result.get("approval_requests") or []:
         if not isinstance(request, dict):
             continue
         item_id = str(request.get("item_id") or "").strip()
@@ -226,30 +283,50 @@ def _run_mode(args: argparse.Namespace) -> int:
             "cwd": str(request.get("cwd") or "").strip(),
         }
 
-    for item in result.get("command_completion_items") or []:
-        if isinstance(item, dict):
-            item_id = str(item.get("item_id") or "").strip()
-            completion_command = str(item.get("command") or "").strip()
-            completion_cwd = str(item.get("cwd") or "").strip()
-            fallback_command = approval_command_by_item_id.get(item_id, {}).get("command", "")
-            fallback_cwd = approval_command_by_item_id.get(item_id, {}).get("cwd", "")
-            resolved_command = completion_command or fallback_command
-            resolved_cwd = completion_cwd or fallback_cwd or str(cwd)
-            normalized_command = _normalize_command_for_witness(resolved_command)
-            _handle_post_tool(
-                kernel=kernel,
-                session_id=session_id,
-                item={
-                    "type": "commandExecution",
-                    "status": item.get("status"),
-                    "exitCode": item.get("exit_code"),
-                    "aggregatedOutput": item.get("aggregated_output"),
-                    "command": normalized_command,
-                    "cwd": resolved_cwd,
-                },
-            )
+    for item in turn_result.get("command_completion_items") or []:
+        if not isinstance(item, dict):
+            continue
+        item_id = str(item.get("item_id") or "").strip()
+        completion_command = str(item.get("command") or "").strip()
+        completion_cwd = str(item.get("cwd") or "").strip()
+        fallback_command = approval_command_by_item_id.get(item_id, {}).get("command", "")
+        fallback_cwd = approval_command_by_item_id.get(item_id, {}).get("cwd", "")
+        resolved_command = completion_command or fallback_command
+        resolved_cwd = completion_cwd or fallback_cwd or str(cwd)
+        normalized_command = _normalize_command_for_witness(resolved_command)
+        _handle_post_tool(
+            kernel=kernel,
+            session_id=session_id,
+            item={
+                "type": "commandExecution",
+                "status": item.get("status"),
+                "exitCode": item.get("exit_code"),
+                "aggregatedOutput": item.get("aggregated_output"),
+                "command": normalized_command,
+                "cwd": resolved_cwd,
+            },
+        )
 
-    final_text = str(result.get("text") or "")
+
+def _collect_turn_summary(
+    *,
+    kernel: CortexKernel,
+    cwd: Path,
+    session_id: str,
+    turn_result: dict[str, Any],
+    coverage_gaps: list[str],
+) -> dict[str, Any]:
+    merged_coverage_gaps, command_surface, command_items_without_approval, nonblocking_declines = _merge_turn_coverage(
+        existing_gaps=coverage_gaps,
+        turn_result=turn_result,
+    )
+    _dispatch_post_tool_events(
+        kernel=kernel,
+        session_id=session_id,
+        cwd=cwd,
+        turn_result=turn_result,
+    )
+    final_text = str(turn_result.get("text") or "")
     stop_fields, stop_fields_source, stop_fields_parse_error = _extract_stop_fields_from_final_text(final_text)
     stop_payload: dict[str, Any] = {
         "session_id": session_id,
@@ -258,33 +335,343 @@ def _run_mode(args: argparse.Namespace) -> int:
     }
     if stop_fields is not None:
         stop_payload["stop_fields"] = stop_fields
-    stop_result = kernel.dispatch(
-        "stop",
-        stop_payload,
-    )
-
-    response = {
-        "ok": True,
+    stop_result = kernel.dispatch("stop", stop_payload)
+    return {
         "text": final_text,
-        "session_id": session_id,
-        "thread_id": result.get("thread_id"),
-        "turn_id": result.get("turn_id"),
-        "approval_policy_used": result.get("approval_policy_used"),
-        "coverage_gaps": sorted(set([*coverage_gaps, *[str(v) for v in result.get("coverage_gaps") or []]])),
+        "thread_id": turn_result.get("thread_id"),
+        "turn_id": turn_result.get("turn_id"),
+        "approval_policy_used": turn_result.get("approval_policy_used"),
+        "coverage_gaps": merged_coverage_gaps,
+        "command_surface": command_surface,
+        "command_items_without_approval": command_items_without_approval,
+        "nonblocking_declines": nonblocking_declines,
         "command_items_with_approval_count": len(command_surface.get("command_items_with_approval", [])),
         "command_items_without_approval_count": len(command_items_without_approval),
         "nonblocking_decline_count": len(nonblocking_declines),
-        "duplicate_turn_completed_count": int(result.get("duplicate_turn_completed_count") or 0),
-        "approval_request_count": len(result.get("approval_requests") or []),
-        "command_completion_count": len(result.get("command_completion_items") or []),
+        "duplicate_turn_completed_count": int(turn_result.get("duplicate_turn_completed_count") or 0),
+        "approval_request_count": len(turn_result.get("approval_requests") or []),
+        "command_completion_count": len(turn_result.get("command_completion_items") or []),
         "stop_fields_present": bool(stop_fields is not None),
         "stop_fields_parse_error": stop_fields_parse_error,
         "stop_fields_source": stop_fields_source,
-        "elapsed_seconds": result.get("elapsed_seconds"),
+        "elapsed_seconds": turn_result.get("elapsed_seconds"),
+        "stop_result": stop_result,
     }
-    response.update(_bridge_stop_summary(stop_result))
+
+
+def _bridge_response(
+    *,
+    turn_summary: dict[str, Any],
+    session_id: str,
+    runtime_mode: str,
+    elapsed_seconds: float | None,
+    extra: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    response = {
+        "ok": True,
+        "runtime_mode": runtime_mode,
+        "text": turn_summary["text"],
+        "session_id": session_id,
+        "thread_id": turn_summary.get("thread_id"),
+        "turn_id": turn_summary.get("turn_id"),
+        "approval_policy_used": turn_summary.get("approval_policy_used"),
+        "coverage_gaps": turn_summary["coverage_gaps"],
+        "command_items_with_approval_count": int(turn_summary.get("command_items_with_approval_count") or 0),
+        "command_items_without_approval_count": int(turn_summary.get("command_items_without_approval_count") or 0),
+        "nonblocking_decline_count": int(turn_summary.get("nonblocking_decline_count") or 0),
+        "duplicate_turn_completed_count": int(turn_summary.get("duplicate_turn_completed_count") or 0),
+        "approval_request_count": int(turn_summary.get("approval_request_count") or 0),
+        "command_completion_count": int(turn_summary.get("command_completion_count") or 0),
+        "stop_fields_present": bool(turn_summary.get("stop_fields_present")),
+        "stop_fields_parse_error": str(turn_summary.get("stop_fields_parse_error") or ""),
+        "stop_fields_source": str(turn_summary.get("stop_fields_source") or "none"),
+        "elapsed_seconds": elapsed_seconds,
+    }
+    response.update(_bridge_stop_summary(turn_summary["stop_result"]))
+    if extra:
+        response.update(extra)
+    return response
+
+
+def _compose_assisted_initial_prompt(
+    *,
+    prompt: str,
+    session_start_result: dict[str, Any],
+) -> str:
+    context_blocks = [
+        str(block).strip()
+        for block in session_start_result.get("context_blocks", [])
+        if str(block).strip()
+    ]
+    warnings = [str(item).strip() for item in session_start_result.get("warnings", []) if str(item).strip()]
+    lines = [
+        "Cortex assisted runtime is active for this run.",
+        "Use the Cortex session context below while completing the task.",
+    ]
+    if context_blocks:
+        lines.append("")
+        lines.append("Cortex session context:")
+        for block in context_blocks:
+            lines.append(block)
+            lines.append("")
+        if lines[-1] == "":
+            lines.pop()
+    if warnings:
+        lines.append("")
+        lines.append("Session-start notes:")
+        lines.extend(f"- {warning}" for warning in warnings[:6])
+    lines.extend(["", "User task:", prompt])
+    return "\n".join(lines).strip()
+
+
+def _assisted_feedback_items(stop_result: dict[str, Any]) -> list[str]:
+    items: list[str] = []
+
+    def _append_many(values: Any) -> None:
+        if not isinstance(values, list):
+            return
+        for value in values:
+            token = str(value).strip()
+            if token:
+                items.append(token)
+
+    contract_diagnostic = str(stop_result.get("contract_diagnostic") or "").strip()
+    if contract_diagnostic:
+        items.append(contract_diagnostic)
+    _append_many(stop_result.get("challenge_diagnostics"))
+    _append_many(stop_result.get("requirement_audit_diagnostics"))
+    _append_many(stop_result.get("truth_claims_diagnostics"))
+    _append_many(stop_result.get("warnings"))
+
+    unique: list[str] = []
+    seen: set[str] = set()
+    for item in items:
+        if item in seen:
+            continue
+        seen.add(item)
+        unique.append(item if len(item) <= 320 else item[:317] + "...")
+        if len(unique) >= 6:
+            break
+    return unique
+
+
+def _compose_assisted_correction_prompt(*, stop_result: dict[str, Any]) -> str:
+    stop_stage = str(stop_result.get("stop_stage") or "repair").strip() or "repair"
+    objective_gap_reason = str(stop_result.get("objective_gap_reason") or "").strip()
+    lines = [
+        "Cortex assisted runtime correction pass.",
+        "This is the one bounded corrective attempt for this run.",
+    ]
+    if stop_stage == "reorient":
+        lines.append(
+            "The unresolved completion gap did not materially move. Reorient instead of making another local patch."
+        )
+    else:
+        lines.append("The previous completion claim was not yet supported by the stop boundary.")
+    if objective_gap_reason:
+        lines.extend(["", "Unresolved gap:", objective_gap_reason])
+    feedback_items = _assisted_feedback_items(stop_result)
+    if feedback_items:
+        lines.append("")
+        lines.append("Kernel stop findings:")
+        lines.extend(f"- {item}" for item in feedback_items)
+    lines.extend(
+        [
+            "",
+            "Use this one pass to either:",
+            "- resolve the gap and finish with valid STOP_FIELDS_JSON",
+            "- or end truthfully with STOP_FIELDS_JSON carrying the remaining failure or a truthful stuck_declaration",
+        ]
+    )
+    return "\n".join(lines).strip()
+
+
+def _should_attempt_assisted_correction(stop_result: dict[str, Any]) -> bool:
+    if bool(stop_result.get("enforcement_pass")):
+        return False
+    if bool(stop_result.get("stuck_declared")):
+        return False
+    if bool(stop_result.get("terminate_session")):
+        return False
+    return str(stop_result.get("stop_stage") or "").strip() in _ASSISTED_CORRECTION_STOP_STAGES
+
+
+def _assisted_terminal_state(stop_result: dict[str, Any]) -> str:
+    if bool(stop_result.get("enforcement_pass")):
+        return ASSISTED_TERMINAL_STATE_COMPLETED
+    if bool(stop_result.get("stuck_declared")) or str(stop_result.get("feedback_mode") or "") == "stuck":
+        return ASSISTED_TERMINAL_STATE_STUCK
+    return ASSISTED_TERMINAL_STATE_BOUNDED_HALT
+
+
+def _run_mode(args: argparse.Namespace) -> int:
+    cwd = Path(args.cwd).resolve()
+    kernel = CortexKernel(root=args.root, config_path=args.config_path, db_path=args.db_path)
+    coverage_gaps: list[str] = []
+    session_id_holder: dict[str, str] = {"value": ""}
+    approval_handler = _approval_handler_for_kernel(
+        kernel=kernel,
+        coverage_gaps=coverage_gaps,
+        session_id_holder=session_id_holder,
+    )
+
+    result = _execute_turn(
+        codex_bin=args.codex_bin,
+        cwd=cwd,
+        prompt=args.prompt,
+        model=args.model,
+        timeout_seconds=float(args.timeout_seconds),
+        approval_policy_candidates=_approval_policy_candidates_from_args(args),
+        approval_handler=approval_handler,
+    )
+    session_id = session_id_holder["value"] or str(result.get("thread_id") or "")
+    turn_summary = _collect_turn_summary(
+        kernel=kernel,
+        cwd=cwd,
+        session_id=session_id,
+        turn_result=result,
+        coverage_gaps=coverage_gaps,
+    )
+    response = _bridge_response(
+        turn_summary=turn_summary,
+        session_id=session_id,
+        runtime_mode=RUNTIME_MODE_NATIVE,
+        elapsed_seconds=turn_summary.get("elapsed_seconds"),
+    )
     print(json.dumps(response, sort_keys=True))
     return 0
+
+
+def _run_assisted_mode(args: argparse.Namespace) -> int:
+    cwd = Path(args.cwd).resolve()
+    kernel = CortexKernel(root=args.root, config_path=args.config_path, db_path=args.db_path)
+    coverage_gaps: list[str] = []
+    session_id_holder: dict[str, str] = {"value": ""}
+    approval_policy_candidates = _approval_policy_candidates_from_args(args)
+    approval_handler = _approval_handler_for_kernel(
+        kernel=kernel,
+        coverage_gaps=coverage_gaps,
+        session_id_holder=session_id_holder,
+    )
+    started_at = time.time()
+    client: AppServerClient | None = None
+    try:
+        client, thread_id, approval_policy_used = _open_bridge_session(
+            codex_bin=args.codex_bin,
+            cwd=cwd,
+            model=args.model,
+            timeout_seconds=float(args.timeout_seconds),
+            approval_policy_candidates=approval_policy_candidates,
+        )
+        session_id_holder["value"] = thread_id
+        session_start_result = kernel.dispatch(
+            "session_start",
+            {
+                "session_id": thread_id,
+                "task": args.prompt,
+                "objective": args.prompt,
+                "runtime_mode": RUNTIME_MODE_ASSISTED,
+            },
+        )
+        initial_prompt = _compose_assisted_initial_prompt(
+            prompt=args.prompt,
+            session_start_result=session_start_result,
+        )
+        first_turn_result = _execute_thread_turn(
+            client=client,
+            thread_id=thread_id,
+            cwd=cwd,
+            prompt=initial_prompt,
+            approval_policy_used=approval_policy_used,
+            approval_policy_candidates=approval_policy_candidates,
+            approval_handler=approval_handler,
+        )
+        first_turn_summary = _collect_turn_summary(
+            kernel=kernel,
+            cwd=cwd,
+            session_id=thread_id,
+            turn_result=first_turn_result,
+            coverage_gaps=coverage_gaps,
+        )
+        final_turn_summary = first_turn_summary
+        correction_triggered = False
+        if _should_attempt_assisted_correction(first_turn_summary["stop_result"]):
+            correction_triggered = True
+            correction_prompt = _compose_assisted_correction_prompt(
+                stop_result=first_turn_summary["stop_result"]
+            )
+            second_turn_result = _execute_thread_turn(
+                client=client,
+                thread_id=thread_id,
+                cwd=cwd,
+                prompt=correction_prompt,
+                approval_policy_used=approval_policy_used,
+                approval_policy_candidates=approval_policy_candidates,
+                approval_handler=approval_handler,
+            )
+            final_turn_summary = _collect_turn_summary(
+                kernel=kernel,
+                cwd=cwd,
+                session_id=thread_id,
+                turn_result=second_turn_result,
+                coverage_gaps=first_turn_summary["coverage_gaps"],
+            )
+            final_turn_summary = {
+                **final_turn_summary,
+                "command_items_with_approval_count": (
+                    int(first_turn_summary.get("command_items_with_approval_count") or 0)
+                    + int(final_turn_summary.get("command_items_with_approval_count") or 0)
+                ),
+                "command_items_without_approval_count": (
+                    int(first_turn_summary.get("command_items_without_approval_count") or 0)
+                    + int(final_turn_summary.get("command_items_without_approval_count") or 0)
+                ),
+                "nonblocking_decline_count": (
+                    int(first_turn_summary.get("nonblocking_decline_count") or 0)
+                    + int(final_turn_summary.get("nonblocking_decline_count") or 0)
+                ),
+                "duplicate_turn_completed_count": (
+                    int(first_turn_summary.get("duplicate_turn_completed_count") or 0)
+                    + int(final_turn_summary.get("duplicate_turn_completed_count") or 0)
+                ),
+                "approval_request_count": (
+                    int(first_turn_summary.get("approval_request_count") or 0)
+                    + int(final_turn_summary.get("approval_request_count") or 0)
+                ),
+                "command_completion_count": (
+                    int(first_turn_summary.get("command_completion_count") or 0)
+                    + int(final_turn_summary.get("command_completion_count") or 0)
+                ),
+            }
+        elapsed_seconds = round(time.time() - started_at, 6)
+        response = _bridge_response(
+            turn_summary=final_turn_summary,
+            session_id=thread_id,
+            runtime_mode=RUNTIME_MODE_ASSISTED,
+            elapsed_seconds=elapsed_seconds,
+            extra={
+                "turn_attempt_count": 2 if correction_triggered else 1,
+                "correction_triggered": correction_triggered,
+                "assisted_terminal_state": _assisted_terminal_state(final_turn_summary["stop_result"]),
+                "session_start_context_block_count": len(
+                    [
+                        str(block).strip()
+                        for block in session_start_result.get("context_blocks", [])
+                        if str(block).strip()
+                    ]
+                ),
+                "session_start_warning_count": len(
+                    [str(item).strip() for item in session_start_result.get("warnings", []) if str(item).strip()]
+                ),
+                "initial_stop_stage": first_turn_summary["stop_result"].get("stop_stage"),
+                "initial_objective_gap_reason": first_turn_summary["stop_result"].get("objective_gap_reason"),
+            },
+        )
+        print(json.dumps(response, sort_keys=True))
+        return 0
+    finally:
+        if client is not None:
+            client.close()
 
 
 def _probe_approval_blocking(args: argparse.Namespace) -> int:
@@ -321,6 +708,22 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     run.add_argument("--prompt", required=True)
     run.add_argument("--timeout-seconds", type=float, default=180.0)
     run.add_argument(
+        "--approval-policy-candidates",
+        default=",".join(DEFAULT_APPROVAL_POLICY_CANDIDATES),
+        help="Comma-delimited thread/start approvalPolicy fallback order.",
+    )
+
+    run_assisted = sub.add_parser("run-assisted")
+    run_assisted.add_argument("--schema-version", choices=[SCHEMA_VERSION], default=SCHEMA_VERSION)
+    run_assisted.add_argument("--codex-bin", default="codex")
+    run_assisted.add_argument("--cwd", default=".")
+    run_assisted.add_argument("--root", default=".")
+    run_assisted.add_argument("--config-path")
+    run_assisted.add_argument("--db-path")
+    run_assisted.add_argument("--model")
+    run_assisted.add_argument("--prompt", required=True)
+    run_assisted.add_argument("--timeout-seconds", type=float, default=180.0)
+    run_assisted.add_argument(
         "--approval-policy-candidates",
         default=",".join(DEFAULT_APPROVAL_POLICY_CANDIDATES),
         help="Comma-delimited thread/start approvalPolicy fallback order.",
@@ -367,6 +770,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "run":
             return _run_mode(args)
+        if args.command == "run-assisted":
+            return _run_assisted_mode(args)
         if args.command == "probe-approval-blocking":
             return _probe_approval_blocking(args)
         if args.command == "probe-model":
