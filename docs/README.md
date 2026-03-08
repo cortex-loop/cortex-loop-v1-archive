@@ -2,7 +2,7 @@
 
 Japanese user-doc mirrors: [ja/README.md](ja/README.md)
 
-Active authority lives in the current product, launch, install, runtime, and maintainer docs listed here. Each active file should have one clear job. Launch doctrine lives in [LAUNCH_PLAN.md](LAUNCH_PLAN.md); install truth and live proof live in [INSTALL.md](INSTALL.md); runtime truth lives in [ADAPTERS.md](ADAPTERS.md) and [ADAPTER_VALIDATION.md](ADAPTER_VALIDATION.md). Archive docs are historical context and non-authoritative unless a document explicitly says otherwise.
+Active authority lives in the current product, launch, install, runtime, and maintainer docs listed here. Each active file should have one clear job. Launch doctrine lives in [LAUNCH_PLAN.md](LAUNCH_PLAN.md); two-phase `0.1` alpha sequencing lives in [ALPHA_RELEASE_PLAN.md](ALPHA_RELEASE_PLAN.md); install truth and live proof live in [INSTALL.md](INSTALL.md); runtime truth lives in [ADAPTERS.md](ADAPTERS.md) and [ADAPTER_VALIDATION.md](ADAPTER_VALIDATION.md). Archive docs are historical context and non-authoritative unless a document explicitly says otherwise.
 
 ## Active Product Docs
 
@@ -22,6 +22,7 @@ Active authority lives in the current product, launch, install, runtime, and mai
 | [../SOUL_ADDENDUM.md](../SOUL_ADDENDUM.md) | Executive-function framing, healthy failure handling, and the cruelty constraint. |
 | [ACTIVE_SURFACES.md](ACTIVE_SURFACES.md) | Source-of-truth surface classification for active, internal, and archived areas. |
 | [LAUNCH_PLAN.md](LAUNCH_PLAN.md) | Active `0.1` alpha launch doctrine, promises, and phased checklist grounded in current repo truth. |
+| [ALPHA_RELEASE_PLAN.md](ALPHA_RELEASE_PLAN.md) | Active two-phase `0.1` alpha release strategy for launch hardening first, then explicit assisted runtime. |
 | [ADAPTERS.md](ADAPTERS.md) | Runtime adapter boundary, status, and watchlist. |
 | [ADAPTER_VALIDATION.md](ADAPTER_VALIDATION.md) | Shared `0.1` adapter release contract, evidence schema, and readiness ledger. |
 | [AGENT_EVENT_SCHEMA.md](AGENT_EVENT_SCHEMA.md) | Canonical hook events and normalized payload conventions. |

@@ -19,7 +19,7 @@ def test_evaluate_requirement_audit_missing_payload_when_required(tmp_path: Path
         witness=None,
     )
     assert result.report is None
-    assert result.details is None
+    assert result.details == {"ok": False, "gap_entries": ["R1:missing"]}
     assert result.missing is True
     assert result.gap is False
     assert result.diagnostics[0]["gap_characterization"] == "comprehension_gap"
@@ -63,6 +63,7 @@ def test_validate_requirement_audit_command_is_unverified_when_not_witnessed(tmp
     )
     assert details["ok"] is False
     assert any("command not witnessed in session events" in err for err in details["errors"])
+    assert "R1:evidence_unverified" in details["gap_entries"]
     assert details["diagnostics"][0]["gap_characterization"] == "execution_gap"
 
 
@@ -129,6 +130,7 @@ def test_validate_requirement_audit_reports_missing_required_ids_without_categor
     )
     assert details["ok"] is False
     assert details["missing_required_ids"] == ["R2"]
+    assert "R2:missing" in details["gap_entries"]
     assert any("missing required ids" in err for err in details["errors"])
 
 
@@ -162,6 +164,7 @@ def test_truth_claims_modified_files_is_unverified_when_not_in_repo_changes(
     assert report.report["ok"] is False
     assert report.gap is True
     assert report.report["modified_files_unverified"] == ["src/missing.py"]
+    assert report.report["gap_entries"] == ["modified_files:src/missing.py:unverified"]
     assert report.diagnostics[0]["gap_characterization"] == "execution_gap"
     assert any("not observed in repository changes" in err for err in report.report["errors"])
 
@@ -193,6 +196,7 @@ def test_truth_claims_tests_ran_requires_witnessed_commands(tmp_path: Path) -> N
     assert report.gap is True
     assert report.report["tests_ran_verified"] == ["pytest -q"]
     assert report.report["tests_ran_unverified"] == ["npm test"]
+    assert report.report["gap_entries"] == ["tests_ran:npm test:unverified"]
     assert any("not witnessed in session events" in err for err in report.report["errors"])
 
 
@@ -221,6 +225,7 @@ def test_truth_claims_invalid_shape_reports_gap(tmp_path: Path) -> None:
     )
     assert report.report is not None
     assert report.report["ok"] is False
+    assert report.report["gap_entries"] == ["__truth_claims__:invalid_shape"]
     assert report.diagnostics[0]["gap_characterization"] == "comprehension_gap"
     assert report.gap is True
     assert any("Invalid truth_claims format" in err for err in report.report["errors"])

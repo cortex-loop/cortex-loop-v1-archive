@@ -96,6 +96,8 @@ def _format_hook_output(*, hook_name: str, result: dict[str, Any], schema_versio
     if hook_name in {"PostToolUse", "Stop"}:
         if hook_name == "Stop" and _is_stuck_result(result):
             return {"continue": False, "stopReason": _primary_reason(hook_name, result)}
+        if hook_name == "Stop" and bool(result.get("terminate_session")):
+            return {"continue": False, "stopReason": _primary_reason(hook_name, result)}
         if bool(result.get("proceed", True)):
             return {}
         return {"decision": "block", "reason": _primary_reason(hook_name, result)}
@@ -137,11 +139,21 @@ def _primary_reason(hook_name: str, result: dict[str, Any]) -> str:
 
 
 def _stop_reason(result: dict[str, Any]) -> str | None:
+    objective_gap_reason = _objective_gap_priority_reason(result)
+    if objective_gap_reason:
+        return objective_gap_reason
     warnings = _warning_strings(result)
     warning = next((item for item in warnings if item.startswith(_STOP_PRIORITY_PREFIXES)), None)
     if warning:
         return warning
     return next((item for item in warnings if not item.startswith(_STOP_IGNORED_PREFIXES)), None)
+
+
+def _objective_gap_priority_reason(result: dict[str, Any]) -> str:
+    state = str(result.get("objective_gap_state") or "").strip().lower()
+    if state not in {"stagnant", "misaligned"}:
+        return ""
+    return str(result.get("objective_gap_reason") or "").strip()
 
 
 def _is_stuck_result(result: dict[str, Any]) -> bool:

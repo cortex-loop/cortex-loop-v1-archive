@@ -97,6 +97,7 @@ def _sample_stop_outcome() -> StopPathOutcome:
         recommend_revert=False,
         proceed=False,
         feedback_mode="stuck",
+        terminate_session=False,
         stop_attempt_signature={
             "challenge_shape": ["null_inputs:covered=True"],
             "witnessed_commands": ["pytest -q"],
@@ -104,6 +105,16 @@ def _sample_stop_outcome() -> StopPathOutcome:
         },
         loop_detected=True,
         loop_similarity=0.91,
+        objective_gap_state=None,
+        objective_gap_unchanged_attempts=0,
+        objective_gap_signature={
+            "contract": [],
+            "challenges": [],
+            "requirements": ["REQ-1:fail_declared"],
+            "truth_claims": ["modified_files:src/app.py:unverified"],
+            "invariants": [],
+        },
+        objective_gap_reason="",
     )
 
 
@@ -121,6 +132,9 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert metadata["requirements_gate_gap"] is True
     assert metadata["stuck_declared"] is True
     assert metadata["feedback_mode"] == "stuck"
+    assert metadata["terminate_session"] is False
+    assert metadata["objective_gap_state"] is None
+    assert metadata["objective_gap_unchanged_attempts"] == 0
     assert metadata["stop_fields_source"] == "payload.stop_fields"
     assert metadata["executive_last_stop_signature"] == "sig-1"
     assert metadata["executive_memory_recorded"] is True
@@ -139,7 +153,10 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     assert response["requirements_gate_gap"] is True
     assert response["stuck_declared"] is True
     assert response["feedback_mode"] == "stuck"
+    assert response["terminate_session"] is False
     assert response["loop_detected"] is True
     assert response["loop_similarity"] == 0.91
+    assert response["objective_gap_state"] is None
+    assert response["objective_gap_unchanged_attempts"] == 0
     assert response["recommend_revert"] is False
     assert response["proceed"] is False
