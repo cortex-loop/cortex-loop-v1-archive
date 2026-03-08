@@ -506,6 +506,22 @@ def test_onboarding_and_launch_site_copy_track_live_install_truth() -> None:
     assert "docs/archive/" not in site_copy
 
 
+def test_openai_assisted_docs_teach_kernel_derived_bounded_correction() -> None:
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    start_here = (ROOT / "START_HERE.md").read_text(encoding="utf-8")
+    install = (ROOT / "docs" / "INSTALL.md").read_text(encoding="utf-8")
+    onboarding = (ROOT / "docs" / "ALPHA_TESTER_ONBOARDING.md").read_text(encoding="utf-8")
+    openai_runtime = (ROOT / "openai" / "OPENAI.md").read_text(encoding="utf-8")
+    adapters = (ROOT / "docs" / "ADAPTERS.md").read_text(encoding="utf-8")
+
+    assert "one kernel-derived corrective turn" in readme
+    assert "one kernel-derived corrective turn aimed at the unresolved completion gap" in start_here
+    assert "one kernel-derived corrective pass aimed at the unresolved completion gap" in install
+    assert "one kernel-derived corrective pass aimed at the unresolved completion gap" in onboarding
+    assert "That corrective turn is derived from kernel-owned stop outputs" in openai_runtime
+    assert "That corrective turn is derived from kernel-owned stop outputs" in adapters
+
+
 def test_trust_boundary_and_pack_policy_are_active_authority() -> None:
     docs_index = (ROOT / "docs" / "README.md").read_text(encoding="utf-8")
     active_surfaces = (ROOT / "docs" / "ACTIVE_SURFACES.md").read_text(encoding="utf-8")

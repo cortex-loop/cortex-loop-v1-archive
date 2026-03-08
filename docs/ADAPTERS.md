@@ -98,6 +98,7 @@ Behavior:
 Mode split:
 - Native mode (`openai`) remains the experimental honest baseline: one App Server turn, then post-hoc stop evaluation.
 - Assisted mode (`openai-assisted`) is explicit and bounded: Cortex injects session-start context before the first turn and may run one corrective turn when the first stop returns kernel-owned `stop_stage = repair` or `reorient`.
+- That corrective turn is derived from kernel-owned stop outputs, especially the unresolved-gap signature and structured-stop failures. The bridge is shaping one bounded repair brief, not inventing planner doctrine or repeated retries.
 - Assisted mode ends after that bounded pass as accepted completion, truthful stuck, bounded halt for unchanged-gap false progress or terminal kernel halt, or bounded incomplete when the gap materially moved but still does not support completion. The bridge does not add planner logic or repeated automated retries.
 
 Current experimental status:
