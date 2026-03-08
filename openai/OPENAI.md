@@ -67,6 +67,7 @@ allow_message_stop_fallback = false
 
 - Assisted mode is explicit and bounded. It is not hidden inside native mode.
 - Cortex front-loads one short kernel-owned completion preview plus one short kernel-owned evidence expectation before the longer session context so the finish line is clearer before the first turn. Those start-of-run surfaces only state run-relevant completion and evidence conditions for this surface.
+- If an integrating caller already knows explicit required requirement ids, it may pass repeated `--required-requirement-id <ID>` values to `run-assisted`; Cortex will surface those ids through the existing start-of-run `requirement_audit` contract instead of inferring them from prompt prose.
 - Assisted mode may run one corrective turn when the first stop fails with kernel-owned `stop_stage = repair` or `reorient`.
 - That corrective turn is derived from kernel-owned stop outputs, especially the unresolved-gap signature and structured-stop failures. It is meant to repair the real gap, not to scold generically or invent a planner loop.
 - After that bounded pass, the run ends cleanly as accepted completion, truthful stuck, bounded halt for unchanged-gap false progress or terminal kernel halt, or bounded incomplete when the gap materially moved but still does not support completion.
