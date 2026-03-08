@@ -2,9 +2,12 @@
 
 ## Purpose
 
-Cortex uses the OpenAI App Server bridge to enforce pre-tool, post-tool, and stop gates.
+Cortex uses the OpenAI App Server bridge in two explicit modes:
 
-## Files Written by `cortex runtime install --profile openai`
+- native mode (`cortex runtime install --profile openai`)
+- assisted mode (`cortex runtime install --profile openai-assisted`)
+
+## Files Written by `cortex runtime install --profile openai` or `openai-assisted`
 
 - `.codex/cortex_openai_bridge.json`
 - `.codex/OPENAI.md`
@@ -54,14 +57,24 @@ allow_message_stop_fallback = false
 
 ## Adapter And Bridge Contract
 
-- Bridge entrypoint: `python3 -m cortex_ops_cli.openai_app_server_bridge run`
+- Native bridge entrypoint: `python3 -m cortex_ops_cli.openai_app_server_bridge run`
+- Assisted bridge entrypoint: `python3 -m cortex_ops_cli.openai_app_server_bridge run-assisted`
 - Schema pin: `--schema-version openai_app_server_v1`
 - Profile file: `.codex/cortex_openai_bridge.json`
 - Adapter path in `cortex.toml`: `cortex.adapters.openai:OpenAIAdapter`
 
+## Assisted Mode Contract
+
+- Assisted mode is explicit and bounded. It is not hidden inside native mode.
+- Cortex provides session-start executive/context material before the first turn.
+- Assisted mode may run one corrective turn when the first stop fails with kernel-owned `stop_stage = repair` or `reorient`.
+- After that bounded pass, the run ends cleanly as accepted completion, truthful stuck, or bounded halt.
+- Assisted mode does not add tool micromanagement beyond the native App Server surface.
+
 ## Known Caveats And Status
 
 - Status: `Experimental`. Several critical paths are proven on latest-stable local `codex-cli 0.111.0`, including install/check wiring, truthful malformed-stop rejection, truthful `truth_gap` failure, and approval-blocking on the current App Server surface.
+- Assisted mode is the first explicit product-development step beyond native OpenAI. It is bounded and honest, but not yet a launch-proof replacement for the native validation ledger.
 - `probe-model` and `probe-approval-blocking` are both live-proven. The mutating-workspace probe observed a real blocked decline; the network-sensitive and destructive-git probes still reported `pre_tool_use_approval_not_observed` as limitation gaps rather than hard failures.
 - The remaining blocker is the positive strict close. One run fixed the bug and passed the target test but failed challenge verification because the model used unverifiable pytest node ids in `challenge_coverage`, and a rerun timed out waiting for App Server response before any terminal output or session id was observed.
 - If command approval decline cannot be proven to block execution, the bridge must report `pre_tool_use_nonblocking_approval`.

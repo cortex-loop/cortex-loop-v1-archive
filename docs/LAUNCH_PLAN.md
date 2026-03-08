@@ -45,7 +45,7 @@ Current runtime truth:
 | --- | --- | --- |
 | Claude Code | `Shipped` | Strongest current runtime. The truthful boundary is live-proven through the shared harness. Remaining caveat is minor and not boundary-critical. |
 | Gemini CLI | `Shipped with watchlist` | The truthful boundary is live-proven, but one operational runtime quirk still matters: blocked malformed-stop sessions can leave Gemini CLI resident until operator termination after Cortex has already closed the session truthfully. |
-| OpenAI Codex App Server | `Experimental` | Several critical paths are proven on the latest stable surface, but positive strict close is still not dependable enough for broader support. |
+| OpenAI Codex App Server | `Experimental` | Native OpenAI remains the honest experimental baseline: several critical paths are proven, but positive strict close is still not dependable enough for broader support. Assisted OpenAI now exists as an explicit bounded product-development mode, not yet as a launch-proof replacement for the native validation ledger. |
 
 Adapter planning is closed for this phase. Runtime work remains active only as:
 

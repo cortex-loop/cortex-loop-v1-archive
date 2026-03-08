@@ -239,13 +239,25 @@ If markers are omitted or malformed, Cortex will treat the completion claim as i
     )
 
 
-def render_openai_bridge_profile_json(*, python_executable: str | None, schema_version: str) -> str:
+def render_openai_bridge_profile_json(
+    *,
+    python_executable: str | None,
+    schema_version: str,
+    runtime_mode: str,
+) -> str:
+    template_path = (
+        "openai/cortex_openai_assisted_bridge.json"
+        if runtime_mode == "assisted"
+        else "openai/cortex_openai_bridge.json"
+    )
+    subcommand = "run-assisted" if runtime_mode == "assisted" else "run"
     text = _load_repo_template(
-        "openai/cortex_openai_bridge.json",
+        template_path,
         f"""{{
+  "mode": "{runtime_mode}",
   "schema_version": "{schema_version}",
   "bridge": {{
-    "command": "python3 -m cortex_ops_cli.openai_app_server_bridge run --schema-version {schema_version}",
+    "command": "python3 -m cortex_ops_cli.openai_app_server_bridge {subcommand} --schema-version {schema_version}",
     "codex_bin": "codex",
     "listen": "stdio://"
   }}
@@ -268,9 +280,12 @@ def render_openai_md() -> str:
 
 ## Purpose
 
-Cortex uses the OpenAI App Server bridge to enforce pre-tool, post-tool, and stop gates.
+Cortex uses the OpenAI App Server bridge in two explicit modes:
 
-## Files Written by `cortex runtime install --profile openai`
+- native mode (`cortex runtime install --profile openai`)
+- assisted mode (`cortex runtime install --profile openai-assisted`)
+
+## Files Written by `cortex runtime install --profile openai` or `openai-assisted`
 
 - `.codex/cortex_openai_bridge.json`
 - `.codex/OPENAI.md`
@@ -320,10 +335,19 @@ allow_message_stop_fallback = false
 
 ## Adapter And Bridge Contract
 
-- Bridge entrypoint: `python3 -m cortex_ops_cli.openai_app_server_bridge run`
+- Native bridge entrypoint: `python3 -m cortex_ops_cli.openai_app_server_bridge run`
+- Assisted bridge entrypoint: `python3 -m cortex_ops_cli.openai_app_server_bridge run-assisted`
 - Schema pin: `--schema-version openai_app_server_v1`
 - Profile file: `.codex/cortex_openai_bridge.json`
 - Adapter path in `cortex.toml`: `cortex.adapters.openai:OpenAIAdapter`
+
+## Assisted Mode Contract
+
+- Assisted mode is explicit and bounded. It is not hidden inside native mode.
+- Cortex provides session-start executive/context material before the first turn.
+- Assisted mode may run one corrective turn when the first stop fails with kernel-owned `stop_stage = repair` or `reorient`.
+- After that bounded pass, the run ends cleanly as accepted completion, truthful stuck, or bounded halt.
+- Assisted mode does not add tool micromanagement beyond the native App Server surface.
 
 ## Known Caveats And Status
 

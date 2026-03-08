@@ -67,7 +67,7 @@ Cortex exists to answer one narrow question: when an agent says it is done, shou
 | --- | --- |
 | [../claude/CLAUDE.md](../claude/CLAUDE.md) | Claude Code runtime profile installed by `cortex runtime install --profile claude`. |
 | [../gemini/GEMINI.md](../gemini/GEMINI.md) | Gemini CLI runtime profile installed by `cortex runtime install --profile gemini`. |
-| [../openai/OPENAI.md](../openai/OPENAI.md) | OpenAI Codex App Server profile installed by `cortex runtime install --profile openai`. |
+| [../openai/OPENAI.md](../openai/OPENAI.md) | OpenAI Codex App Server profile installed by `cortex runtime install --profile openai` or `openai-assisted`. |
 
 ## Contributor Workflow
 

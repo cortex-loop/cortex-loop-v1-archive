@@ -344,12 +344,14 @@ def test_primary_runtime_status_labels_match_between_readme_and_adapter_referenc
     rows = (
         "| Claude Code | `cortex runtime install --profile claude` | Shipped |",
         "| Gemini CLI | `cortex runtime install --profile gemini` | Shipped with watchlist |",
-        "| OpenAI Codex App Server | `cortex runtime install --profile openai` | Experimental |",
+        "| OpenAI Codex App Server (native) | `cortex runtime install --profile openai` | Experimental |",
+        "| OpenAI Codex App Server (assisted) | `cortex runtime install --profile openai-assisted` | Experimental |",
     )
     adapter_rows = (
         "| Claude Code | `cortex.adapters.claude:ClaudeAdapter` | `claude` | Shipped |",
         "| Gemini CLI | `cortex.adapters.gemini:GeminiAdapter` | `gemini` | Shipped with watchlist |",
-        "| OpenAI Codex App Server | `cortex.adapters.openai:OpenAIAdapter` | `openai` | Experimental |",
+        "| OpenAI Codex App Server (native) | `cortex.adapters.openai:OpenAIAdapter` | `openai` | Experimental |",
+        "| OpenAI Codex App Server (assisted) | `cortex.adapters.openai:OpenAIAdapter` | `openai-assisted` | Experimental |",
     )
     for row in rows:
         assert row in readme

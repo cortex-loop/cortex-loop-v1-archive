@@ -21,6 +21,7 @@ from cortex_ops_cli._runtime_profiles import (
     OPENAI_ADAPTER_ALIASES,
     resolve_claude_settings_path,
     resolve_gemini_settings_path,
+    resolve_openai_bridge_mode,
     resolve_openai_bridge_profile_path,
     validate_claude_settings,
     validate_gemini_settings,
@@ -252,13 +253,16 @@ def collect_check_report(
                 check_data["hooks"]["valid"] = True
                 ok.append(f"Runtime profile wiring found in {settings_path}")
     elif adapter_path in OPENAI_ADAPTER_ALIASES and bool(check_data["runtime"]["adapter_valid"]):
-        check_data["runtime"]["profile"] = "openai"
         settings_path = resolve_openai_bridge_profile_path(root)
+        profile_mode = resolve_openai_bridge_mode(settings_path) if settings_path else None
+        check_data["runtime"]["profile"] = (
+            "openai-assisted" if profile_mode == "assisted" else "openai"
+        )
         check_data["hooks"]["settings_path"] = str(settings_path) if settings_path else None
         check_data["hooks"]["legacy_settings_path"] = None
         if settings_path is None:
             err.append(
-                "No OpenAI bridge profile found. Run cortex runtime install --profile openai to create one."
+                "No OpenAI bridge profile found. Run cortex runtime install --profile openai or openai-assisted to create one."
             )
         else:
             settings_errors, settings_warnings = validate_openai_bridge_profile(

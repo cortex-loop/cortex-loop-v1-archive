@@ -265,6 +265,7 @@ def test_runtime_install_creates_openai_profile_and_updates_adapter(tmp_path: Pa
     assert profile_path.exists()
     assert (root / ".codex" / "OPENAI.md").exists()
     profile = json.loads(profile_path.read_text(encoding="utf-8"))
+    assert profile["mode"] == "native"
     assert profile["schema_version"] == cortex_cli.OPENAI_BRIDGE_SCHEMA_VERSION
     command = profile["bridge"]["command"]
     assert cortex_cli.OPENAI_BRIDGE_COMMAND_PATTERN in command
@@ -272,7 +273,33 @@ def test_runtime_install_creates_openai_profile_and_updates_adapter(tmp_path: Pa
     openai_md = (root / ".codex" / "OPENAI.md").read_text(encoding="utf-8")
     assert "repo-verifiable evidence tokens" in openai_md
     assert "Do not use pytest node ids" in openai_md
+    assert "run-assisted" in openai_md
     assert "cortex.adapters.openai:OpenAIAdapter" in (root / "cortex.toml").read_text(encoding="utf-8")
+
+
+def test_runtime_install_creates_openai_assisted_profile_and_updates_adapter(
+    tmp_path: Path, capsys
+) -> None:
+    root = tmp_path / "runtime-openai-assisted-project"
+    _init_kernel_project(root, capsys)
+
+    rc = cortex_cli.main(["runtime", "install", "--profile", "openai-assisted", "--root", str(root)])
+    out = capsys.readouterr().out
+    assert rc == 0
+    result = json.loads(out)
+    assert result["ok"] is True
+    assert result["profile"] == "openai-assisted"
+    assert result["adapter"] == "cortex.adapters.openai:OpenAIAdapter"
+    assert result["config_status"] in {"updated", "unchanged"}
+
+    profile_path = root / ".codex" / "cortex_openai_bridge.json"
+    profile = json.loads(profile_path.read_text(encoding="utf-8"))
+    assert profile["mode"] == "assisted"
+    command = profile["bridge"]["command"]
+    assert cortex_cli.OPENAI_ASSISTED_BRIDGE_COMMAND_PATTERN in command
+    assert f"--schema-version {cortex_cli.OPENAI_BRIDGE_SCHEMA_VERSION}" in command
+    openai_md = (root / ".codex" / "OPENAI.md").read_text(encoding="utf-8")
+    assert "openai-assisted" in openai_md
 
 
 def test_check_errors_when_runtime_adapter_is_unset(tmp_path: Path, capsys) -> None:
@@ -346,6 +373,24 @@ def test_check_with_valid_openai_adapter_and_no_profile_is_error(tmp_path: Path,
     assert rc == 1
     assert "Runtime adapter loaded: cortex.adapters.openai:OpenAIAdapter" in out
     assert "No OpenAI bridge profile found." in out
+    assert "openai-assisted" in out
+
+
+def test_check_reports_openai_assisted_profile_when_installed(
+    tmp_path: Path, capsys, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tmp_path / "runtime-openai-assisted-check-project"
+    _init_kernel_project(root, capsys)
+    assert cortex_cli.main(["runtime", "install", "--profile", "openai-assisted", "--root", str(root)]) == 0
+    _ = capsys.readouterr()
+    _mock_check_binaries(monkeypatch, include_codex=True)
+
+    rc = cortex_cli.main(["check", "--root", str(root), "--json"])
+    report = json.loads(capsys.readouterr().out)
+
+    assert rc == 0
+    assert report["runtime"]["profile"] == "openai-assisted"
+    assert report["hooks"]["valid"] is True
 
 
 def test_check_errors_when_claude_hook_schema_version_mismatches_pinned_runtime(
