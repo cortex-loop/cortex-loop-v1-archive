@@ -2,7 +2,16 @@
 
 This is Cortex's canonical realization ledger.
 
-Cortex is one humane executive-layer product. The kernel defines the canonical contract; runtimes differ in how faithfully they realize that one product because host surfaces differ. Assisted mode is not a different philosophy. It is a fuller realization of the same kernel-owned contract on a weaker host surface. See the kernel/bridge ownership rule in `docs/ADAPTERS.md#L8-L12`, the assisted-mode product contract in `docs/ALPHA_RELEASE_PLAN.md#L531-L579`, the kernel `SessionStart` surfaces in `cortex/core.py#L116-L219`, and kernel stop repair targets in `cortex/stop_runtime.py#L528-L588`.
+Ledger metadata:
+
+- Last revised: 2026-03-09.
+- Comparative claims in this document are anchored to this evidence window unless a runtime summary says otherwise:
+  - Claude native: `claude-code 2.1.63` / `claude-sonnet-4-6`, last validated 2026-03-06 (`docs/ADAPTER_VALIDATION.md#L222-L224`, `tests/fixtures/adapter_validation/claude/install_bootstrap.json#L69-L79`).
+  - Gemini native: `gemini-cli 0.32.0` / `gemini-2.5-flash`, last validated 2026-03-06 (`docs/ADAPTER_VALIDATION.md#L224`, `tests/fixtures/adapter_validation/gemini/install_bootstrap.json#L73-L82`).
+  - OpenAI native and assisted: `codex-cli 0.111.0` / `gpt-5.2-codex`, last validated 2026-03-09 (`docs/ADAPTER_VALIDATION.md#L223`, `tests/fixtures/adapter_validation/openai/install_bootstrap.json#L75-L82`).
+- If those host/runtime versions move without a fresh review, treat the comparative claims below as stale pending review rather than timeless rankings (`docs/ADAPTER_VALIDATION.md#L220-L224`, `tests/fixtures/adapter_validation/openai/install_bootstrap.json#L75-L82`).
+
+Cortex is one humane executive-layer product. The kernel defines the canonical contract. This ledger records how far each public runtime realizes that one contract on the evidence base named above, while keeping kernel meaning, bridge shaping, and host limitation distinct. Assisted mode is not a different philosophy. It is a fuller realization of the same kernel-owned contract on a weaker host surface. See the kernel/bridge ownership rule in `docs/ADAPTERS.md#L8-L12`, the assisted-mode product contract in `docs/ALPHA_RELEASE_PLAN.md#L531-L579`, the kernel `SessionStart` surfaces in `cortex/core.py#L116-L219`, and kernel stop repair targets in `cortex/stop_runtime.py#L528-L588`.
 
 This document has three jobs:
 
@@ -22,15 +31,18 @@ The scorecard tracks realization of one canonical product. It does not score "ho
   - `3` strong
   - `4` near-canonical
 - Confidence is separate from realization. More proof on the same lived surface raises confidence, not realization. Runtime improvement on a narrow unshipped path does not raise the public score.
+- Comparative statements such as "strongest" or "weakest" should be read as time-bounded observations on the evidence window in the metadata block above, not as timeless product rankings.
 - Runtime status still lives in `docs/ADAPTERS.md#L16-L22` and `docs/ADAPTER_VALIDATION.md#L220-L224`. This ledger explains faithful realization of the product behind those statuses.
 
 ## At A Glance
 
-- Strongest runtime today for humane support: OpenAI assisted. It is the only runtime that currently combines start-of-run completion preview, evidence expectation, explicit requirement-contract support when known, and one bounded corrective pass in a single public path (`cortex/core.py#L469-L565`, `cortex_ops_cli/openai_app_server_bridge.py#L400-L431`, `cortex_ops_cli/openai_app_server_bridge.py#L527-L588`, `cortex_ops_cli/openai_app_server_bridge.py#L692-L779`).
-- Strongest native runtime today for humane support: Gemini native. It is the only native runtime with dynamic `SessionStart` completion preview plus recurring Part B anchoring and short kernel-derived repair focus after failed stop (`cortex_ops_cli/gemini_hooks.py#L130-L162`, `cortex_ops_cli/gemini_hooks.py#L269-L316`, `gemini/GEMINI.md#L12-L16`).
-- Strongest truthful stop-boundary runtime today: Claude native. Its lived environment is thinner than Gemini's, but the truthful boundary is the most direct and least bridge-shaped of the shipped runtimes (`cortex/hooks/_shared.py#L96-L103`, `docs/ADAPTERS.md#L60-L64`, `docs/ADAPTER_VALIDATION.md#L222-L222`).
-- Weakest runtime today: OpenAI native. It remains mostly post-hoc audit with no early executive support surfaces and an unresolved positive strict-close blocker at the challenge gate (`cortex_ops_cli/openai_app_server_bridge.py#L591-L625`, `tests/fixtures/adapter_validation/openai/pass_minimal.json#L82-L100`, `docs/ADAPTER_VALIDATION.md#L223-L223`).
-- Native vs assisted in Cortex terms: native is the honest baseline the host exposes today; assisted is a fuller realization of the same kernel-owned contract on a weaker native surface, not a second philosophy (`docs/ADAPTERS.md#L99-L112`, `docs/ALPHA_RELEASE_PLAN.md#L531-L579`, `openai/OPENAI.md#L66-L75`).
+The comparisons below are anchored to the evidence window in the metadata block above.
+
+- On that evidence base, OpenAI assisted is the strongest runtime for humane support. The score is held up by its combination of start-of-run completion preview, evidence expectation, explicit requirement-contract support when known, and one bounded corrective pass on a single public path (`cortex/core.py#L469-L565`, `cortex_ops_cli/openai_app_server_bridge.py#L400-L431`, `cortex_ops_cli/openai_app_server_bridge.py#L527-L588`, `cortex_ops_cli/openai_app_server_bridge.py#L692-L779`).
+- On that same evidence base, Gemini native is the strongest native runtime for humane support. It is the only native runtime with dynamic `SessionStart` completion preview, recurring Part B anchoring, and a short kernel-derived repair focus after failed stop (`cortex_ops_cli/gemini_hooks.py#L130-L162`, `cortex_ops_cli/gemini_hooks.py#L269-L316`, `gemini/GEMINI.md#L12-L16`).
+- On that same evidence base, Claude native shows the strongest truthful stop boundary. Its lived environment is thinner than Gemini's, but the stop path is still the most direct and least bridge-shaped of the shipped runtimes (`cortex/hooks/_shared.py#L96-L103`, `docs/ADAPTERS.md#L60-L64`, `docs/ADAPTER_VALIDATION.md#L222-L222`).
+- On that same evidence base, OpenAI native is still the weakest runtime. The score is held down by its largely post-hoc character, the absence of early executive support surfaces, and a positive strict-close blocker that is now semantic rather than terminality-related (`cortex_ops_cli/openai_app_server_bridge.py#L591-L625`, `tests/fixtures/adapter_validation/openai/pass_minimal.json#L82-L100`, `docs/ADAPTER_VALIDATION.md#L223-L223`).
+- In Cortex terms, native versus assisted does not mark two products. Native is the honest baseline the host exposes on this evidence base; assisted is a fuller realization of the same kernel-owned contract on a weaker native surface (`docs/ADAPTERS.md#L99-L112`, `docs/ALPHA_RELEASE_PLAN.md#L531-L579`, `openai/OPENAI.md#L66-L75`).
 
 ## Canonical 100% Cortex Definition
 
@@ -136,17 +148,17 @@ Status and evidence basis:
 - Status: `Shipped` on `claude-code 2.1.63`, last validated 2026-03-06 (`docs/ADAPTER_VALIDATION.md#L222-L224`).
 - Confidence: `High` for truthful stop-boundary behavior; `Medium` for early-support realization because `SessionStart` is host-optional (`docs/ADAPTER_VALIDATION.md#L222-L223`, `claude/CLAUDE.md#L69-L71`).
 
-What Claude gets well:
+What the current evidence supports on Claude:
 
-- Clean truthful stop boundary, including truthful stuck and halt exits, because the Claude hook bridge maps kernel `Stop` results directly to `continue=false` or blocked completion without adding retry doctrine (`cortex/hooks/_shared.py#L96-L103`).
-- Strong boundedness and low ritual because Claude does not add assisted loops or recurring startup shaping (`cortex/hooks/_shared.py#L96-L103`, `claude/settings.json#L1-L33`).
-- Honest public status and caveat language (`docs/ADAPTERS.md#L46-L64`, `docs/ADAPTER_VALIDATION.md#L222-L223`, `claude/CLAUDE.md#L67-L72`).
+- The current evidence supports a clean truthful stop boundary, including truthful stuck and halt exits, because the Claude hook bridge maps kernel `Stop` results directly to `continue=false` or blocked completion without adding retry doctrine (`cortex/hooks/_shared.py#L96-L103`).
+- Boundedness stays high on this evidence base because Claude does not add assisted loops or recurring startup shaping (`cortex/hooks/_shared.py#L96-L103`, `claude/settings.json#L1-L33`).
+- Runtime truthfulness also scores well because the public status and caveat language stay aligned with the shipped surface (`docs/ADAPTERS.md#L46-L64`, `docs/ADAPTER_VALIDATION.md#L222-L223`, `claude/CLAUDE.md#L67-L72`).
 
-Where Claude under-realizes the canonical contract:
+Where Claude still under-realizes the canonical contract:
 
-- Finish-line clarity, evidence clarity, and requirement-contract clarity before failure are weak because the host does not reliably emit `SessionStart`; the main early surface is the static runtime doc rather than dynamic kernel session context (`claude/CLAUDE.md#L12-L16`, `claude/CLAUDE.md#L69-L71`, `claude/settings.json#L1-L33`).
-- Exact repair help after failed stop remains compressed because Claude `Stop` returns blocked completion with a reason, not kernel `repair_targets` (`cortex/hooks/_shared.py#L96-L103`, `cortex/stop_runtime.py#L528-L588`).
-- User-facing legibility is only partial: the doc is clear, but lived startup support is host-limited and static rather than dynamic (`claude/CLAUDE.md#L12-L23`, `docs/ADAPTERS.md#L60-L64`).
+- Finish-line clarity, evidence clarity, and requirement-contract clarity before failure stay weak on this evidence base because the host does not reliably emit `SessionStart`; the main early surface is the static runtime doc rather than dynamic kernel session context (`claude/CLAUDE.md#L12-L16`, `claude/CLAUDE.md#L69-L71`, `claude/settings.json#L1-L33`).
+- Exact repair help is still compressed because Claude `Stop` returns blocked completion with a reason, not kernel `repair_targets` (`cortex/hooks/_shared.py#L96-L103`, `cortex/stop_runtime.py#L528-L588`).
+- User-facing legibility remains partial: the doc is clear, but lived startup support is host-limited and static rather than dynamic (`claude/CLAUDE.md#L12-L23`, `docs/ADAPTERS.md#L60-L64`).
 
 Host-limited missing surfaces:
 
@@ -154,15 +166,15 @@ Host-limited missing surfaces:
 
 Bridge-shaped realization:
 
-- Minimal. Claude is close to the kernel boundary because the runtime bridge mostly formats existing stop outcomes and tool decisions instead of composing a broader executive layer (`cortex/hooks/_shared.py#L80-L103`).
+- This is scored as minimal. Claude stays close to the kernel boundary because the runtime bridge mostly formats existing stop outcomes and tool decisions instead of composing a broader executive layer (`cortex/hooks/_shared.py#L80-L103`).
 
-Most important current blocker:
+Most important blocker on this evidence base:
 
 - Host-limited lack of reliable dynamic startup support. That keeps Claude from realizing the humane executive layer earlier even though the truthful boundary is strong (`claude/CLAUDE.md#L12-L16`, `claude/settings.json#L1-L33`).
 
 What would improve faithful realization most next:
 
-- A real host startup seam that can deliver kernel `SessionStart` material without turning Claude into a heavier runtime. Anything more bridge doctrine than that would be drift, not faithful realization (`cortex/core.py#L116-L219`, `docs/ADAPTERS.md#L8-L12`).
+- If Claude work resumes, the cleanest improvement would be a real host startup seam that can deliver kernel `SessionStart` material without turning Claude into a heavier runtime. Anything more bridge doctrine than that would be drift rather than faithful realization (`cortex/core.py#L116-L219`, `docs/ADAPTERS.md#L8-L12`).
 
 ### Gemini Native
 
@@ -171,33 +183,33 @@ Status and evidence basis:
 - Status: `Shipped with watchlist` on `gemini-cli 0.32.0`, last validated 2026-03-06 (`docs/ADAPTER_VALIDATION.md#L224`).
 - Confidence: `High` for startup preview, native stop rendering, and truthful boundary; `Medium` for repair-help completeness because the current repair brief is intentionally capped (`docs/ADAPTER_VALIDATION.md#L224`, `cortex_ops_cli/gemini_hooks.py#L269-L285`).
 
-What Gemini gets well:
+What the current evidence supports on Gemini:
 
-- Finish-line clarity before failure is strong because Gemini `SessionStart` prepends a short kernel-owned completion preview before heavier context, and `BeforeAgent` carries only Part B without repeating the preview (`cortex/core.py#L469-L533`, `cortex_ops_cli/gemini_hooks.py#L147-L162`, `cortex_ops_cli/gemini_hooks.py#L130-L134`, `gemini/GEMINI.md#L12-L16`).
-- Exact repair help after failed stop is stronger than Claude or native OpenAI because Gemini renders a short repair focus from kernel `repair_targets` on repairable failed stops (`cortex/stop_runtime.py#L528-L588`, `cortex_ops_cli/gemini_hooks.py#L89-L121`, `cortex_ops_cli/gemini_hooks.py#L269-L316`).
-- Truthful stuck and boundedness are strong because Gemini exits cleanly on stuck/halt and does not add extra correction loops (`cortex_ops_cli/gemini_hooks.py#L94-L99`, `cortex_ops_cli/gemini_hooks.py#L101-L121`, `docs/ADAPTERS.md#L72-L85`).
+- Finish-line clarity before failure is scored as strong because Gemini `SessionStart` prepends a short kernel-owned completion preview before heavier context, and `BeforeAgent` carries only Part B without repeating the preview (`cortex/core.py#L469-L533`, `cortex_ops_cli/gemini_hooks.py#L147-L162`, `cortex_ops_cli/gemini_hooks.py#L130-L134`, `gemini/GEMINI.md#L12-L16`).
+- Exact repair help after failed stop is stronger than Claude or native OpenAI on this evidence base because Gemini renders a short repair focus from kernel `repair_targets` on repairable failed stops (`cortex/stop_runtime.py#L528-L588`, `cortex_ops_cli/gemini_hooks.py#L89-L121`, `cortex_ops_cli/gemini_hooks.py#L269-L316`).
+- Truthful stuck and boundedness remain strong because Gemini exits cleanly on stuck/halt and does not add extra correction loops (`cortex_ops_cli/gemini_hooks.py#L94-L99`, `cortex_ops_cli/gemini_hooks.py#L101-L121`, `docs/ADAPTERS.md#L72-L85`).
 
-Where Gemini under-realizes the canonical contract:
+Where Gemini still under-realizes the canonical contract:
 
-- Evidence contract clarity before failure remains weak because Gemini gets the completion preview but not the assisted-only evidence expectation surface (`cortex/core.py#L535-L565`, `cortex_ops_cli/gemini_hooks.py#L147-L162`).
+- Evidence contract clarity before failure stays weak because Gemini gets the completion preview but not the assisted-only evidence expectation surface (`cortex/core.py#L535-L565`, `cortex_ops_cli/gemini_hooks.py#L147-L162`).
 - Requirement-contract clarity stays generic because Gemini does not surface explicit known requirement ids the way assisted OpenAI can (`cortex/core.py#L124-L129`, `cortex/core.py#L507-L515`, `cortex_ops_cli/openai_app_server_bridge.py#L434-L447`).
-- Repair help is strong but not near-canonical because Gemini caps the repair brief at the first two unique repair-target messages (`cortex_ops_cli/gemini_hooks.py#L269-L285`).
+- Repair help is strong but not near-canonical because Gemini caps the repair brief at the first two unique repair-target messages; the score is held down by that compression on multi-gap failures (`cortex_ops_cli/gemini_hooks.py#L269-L285`).
 
 Host-limited missing surfaces:
 
-- None of the main remaining gaps are obviously host-blocked. The watchlist is host/runtime-specific, but the main repair-focus compression is current bridge shaping (`docs/ADAPTERS.md#L84-L85`, `cortex_ops_cli/gemini_hooks.py#L269-L285`).
+- None of the main remaining gaps read as plainly host-blocked on this evidence base. The watchlist is host/runtime-specific, but the main repair-focus compression is bridge shaping rather than kernel absence (`docs/ADAPTERS.md#L84-L85`, `cortex_ops_cli/gemini_hooks.py#L269-L285`).
 
 Bridge-shaped realization:
 
-- Moderate. Gemini renders kernel meaning natively and adds fallback guards for retry-state quirks, but it still selects and caps repair help in the bridge (`docs/ADAPTERS.md#L72-L76`, `cortex_ops_cli/gemini_hooks.py#L269-L316`, `docs/ADAPTERS.md#L114-L120`).
+- This is scored as moderate. Gemini renders kernel meaning natively and adds fallback guards for retry-state quirks, but it still selects and caps repair help in the bridge (`docs/ADAPTERS.md#L72-L76`, `cortex_ops_cli/gemini_hooks.py#L269-L316`, `docs/ADAPTERS.md#L114-L120`).
 
-Most important current blocker:
+Most important blocker on this evidence base:
 
 - Multi-gap failed stops can still hide later actionable repair meaning because the Gemini bridge only keeps the first two repair-target messages (`cortex_ops_cli/gemini_hooks.py#L269-L285`).
 
 What would improve faithful realization most next:
 
-- Better prioritization of kernel-derived repair targets without adding planner-like weight. More messages by default would risk violating bounded, humane failure help (`cortex_ops_cli/gemini_hooks.py#L269-L316`, `docs/ALPHA_RELEASE_PLAN.md#L543-L549`).
+- If Gemini work resumes, the cleanest next move would be better prioritization of kernel-derived repair targets without adding planner-like weight. More messages by default would risk violating bounded, humane failure help (`cortex_ops_cli/gemini_hooks.py#L269-L316`, `docs/ALPHA_RELEASE_PLAN.md#L543-L549`).
 
 ### OpenAI Native
 
@@ -206,32 +218,32 @@ Status and evidence basis:
 - Status: `Experimental` on `codex-cli 0.111.0`, last validated 2026-03-09 (`docs/ADAPTER_VALIDATION.md#L223`).
 - Confidence: `High` for current blocker classification because the repo now has split terminality and semantic evidence (`tests/fixtures/adapter_validation/openai/probe_terminality.json#L65-L90`, `tests/fixtures/adapter_validation/openai/pass_minimal.json#L82-L110`).
 
-What OpenAI native gets well:
+What the current evidence supports on native OpenAI:
 
-- Runtime truthfulness is strong. The docs and validation ledger explicitly describe native OpenAI as the experimental honest baseline rather than overclaiming parity with stronger runtimes (`docs/ADAPTERS.md#L99-L112`, `openai/OPENAI.md#L77-L86`, `docs/ADAPTER_VALIDATION.md#L223`).
+- Runtime truthfulness is one of the stronger rows here. The docs and validation ledger describe native OpenAI as the experimental honest baseline rather than overclaiming parity with stronger runtimes (`docs/ADAPTERS.md#L99-L112`, `openai/OPENAI.md#L77-L86`, `docs/ADAPTER_VALIDATION.md#L223`).
 - Boundedness is strong in the narrow sense that native mode is only one App Server turn plus post-hoc stop evaluation, not a hidden loop (`cortex_ops_cli/openai_app_server_bridge.py#L591-L625`, `docs/ADAPTERS.md#L99-L105`).
 
-Where OpenAI native under-realizes the canonical contract:
+Where native OpenAI still under-realizes the canonical contract:
 
 - Finish-line clarity, evidence clarity, and requirement-contract clarity before failure are absent because native `run` does not call kernel `session_start` and provides no startup preview or evidence expectation (`cortex_ops_cli/openai_app_server_bridge.py#L591-L625`, `cortex/core.py#L193-L219`, `cortex/core.py#L469-L565`).
 - Exact repair help after failed stop is absent in the lived agent environment. Native mode exposes the stop summary to the caller after the turn rather than giving the agent an in-run repair brief (`cortex_ops_cli/openai_app_server_bridge.py#L366-L397`, `cortex_ops_cli/openai_app_server_bridge.py#L591-L625`).
-- User-facing legibility is only partial: the runtime is honest, but the humane executive layer mostly arrives after the work is over (`docs/ADAPTERS.md#L99-L112`, `openai/OPENAI.md#L77-L86`).
+- User-facing legibility is only partial: the runtime is honest, but the humane executive layer still arrives mostly after the work is over (`docs/ADAPTERS.md#L99-L112`, `openai/OPENAI.md#L77-L86`).
 
 Host-limited missing surfaces:
 
-- The current blocker is no longer terminality. `probe_terminality` now proves terminal bridge JSON, a usable session id, and a Stop event on the current stable surface (`tests/fixtures/adapter_validation/openai/probe_terminality.json#L65-L90`, `docs/ADAPTER_VALIDATION.md#L74-L83`).
+- On the 2026-03-09 evidence base, the blocker is no longer terminality. `probe_terminality` proves terminal bridge JSON, a usable session id, and a Stop event on the stable `codex-cli 0.111.0` surface (`tests/fixtures/adapter_validation/openai/probe_terminality.json#L65-L90`, `docs/ADAPTER_VALIDATION.md#L74-L83`, `tests/fixtures/adapter_validation/openai/install_bootstrap.json#L75-L82`).
 
 Bridge-shaped realization:
 
-- Moderate but still post-hoc. The bridge reconstructs tool/stop state honestly after the turn, but it does not provide early executive support or one bounded correction in native mode (`cortex_ops_cli/openai_app_server_bridge.py#L315-L397`, `cortex_ops_cli/openai_app_server_bridge.py#L591-L625`).
+- This is scored as moderate but still post-hoc. The bridge reconstructs tool/stop state honestly after the turn, but it does not provide early executive support or one bounded correction in native mode (`cortex_ops_cli/openai_app_server_bridge.py#L315-L397`, `cortex_ops_cli/openai_app_server_bridge.py#L591-L625`).
 
-Most important current blocker:
+Most important blocker on this evidence base:
 
-- Positive strict close still fails semantically at the challenge gate after terminality is proven, the bug is fixed, and the target test passes. The current failure is challenge-evidence shape, not host availability (`tests/fixtures/adapter_validation/openai/pass_minimal.json#L82-L100`, `docs/ADAPTERS.md#L110-L112`, `docs/ADAPTER_VALIDATION.md#L223`).
+- Positive strict close still fails semantically at the challenge gate after terminality is proven, the bug is fixed, and the target test passes. The failure class here is challenge-evidence shape, not host availability (`tests/fixtures/adapter_validation/openai/pass_minimal.json#L82-L100`, `docs/ADAPTERS.md#L110-L112`, `docs/ADAPTER_VALIDATION.md#L223`).
 
 What would improve faithful realization most next:
 
-- If native OpenAI work resumes, the next meaningful target is semantic strict-close help around the challenge gate. More availability probing on the same stable surface would not change the current product truth (`tests/fixtures/adapter_validation/openai/probe_terminality.json#L65-L90`, `tests/fixtures/adapter_validation/openai/pass_minimal.json#L82-L100`).
+- If native OpenAI work resumes, the next meaningful target would be semantic strict-close help around the challenge gate. More availability probing on the same stable surface would not change the product truth established by the current evidence (`tests/fixtures/adapter_validation/openai/probe_terminality.json#L65-L90`, `tests/fixtures/adapter_validation/openai/pass_minimal.json#L82-L100`).
 
 ### OpenAI Assisted
 
@@ -240,17 +252,17 @@ Status and evidence basis:
 - Status: explicit `Experimental` assisted mode on `codex-cli 0.111.0`; product-real but not a replacement for the native readiness ledger (`docs/ADAPTERS.md#L99-L112`, `openai/OPENAI.md#L66-L86`, `docs/ADAPTER_VALIDATION.md#L81-L83`).
 - Confidence: `Medium`. The code path is clear and assisted-preview proof is committed, but assisted mode does not populate the shared readiness rows (`docs/ADAPTER_VALIDATION.md#L81-L83`, `docs/ADAPTERS.md#L101-L112`).
 
-What assisted OpenAI gets well:
+What the current evidence supports on assisted OpenAI:
 
-- Finish-line clarity, evidence-contract clarity, and requirement-contract clarity are the strongest current OpenAI realization because assisted mode calls kernel `session_start`, renders the completion preview and evidence expectation before the task, and can pass explicit requirement ids into that startup surface (`cortex/core.py#L193-L219`, `cortex/core.py#L469-L565`, `cortex_ops_cli/openai_app_server_bridge.py#L400-L447`, `cortex_ops_cli/openai_app_server_bridge.py#L652-L673`, `openai/OPENAI.md#L66-L75`).
-- Task salience is strong because the task now appears before the heavier session context in the initial prompt (`cortex_ops_cli/openai_app_server_bridge.py#L413-L431`).
+- Finish-line clarity, evidence-contract clarity, and requirement-contract clarity are the strongest OpenAI realization on this evidence base because assisted mode calls kernel `session_start`, renders the completion preview and evidence expectation before the task, and can pass explicit requirement ids into that startup surface (`cortex/core.py#L193-L219`, `cortex/core.py#L469-L565`, `cortex_ops_cli/openai_app_server_bridge.py#L400-L447`, `cortex_ops_cli/openai_app_server_bridge.py#L652-L673`, `openai/OPENAI.md#L66-L75`).
+- Task salience is scored as strong because the task now appears before the heavier session context in the initial prompt (`cortex_ops_cli/openai_app_server_bridge.py#L413-L431`).
 - Exact repair help after failed stop is strong because the one corrective pass centers kernel `repair_targets` and the unresolved gap instead of generic scolding (`cortex_ops_cli/openai_app_server_bridge.py#L527-L564`, `docs/ALPHA_RELEASE_PLAN.md#L552-L579`).
 - Truthful stuck and boundedness are near-canonical because the runtime allows only one corrective turn and ends cleanly as completed, stuck, bounded halt, or bounded incomplete (`cortex_ops_cli/openai_app_server_bridge.py#L567-L588`, `cortex_ops_cli/openai_app_server_bridge.py#L692-L779`, `openai/OPENAI.md#L72-L75`).
 
-Where assisted OpenAI under-realizes the canonical contract:
+Where assisted OpenAI still under-realizes the canonical contract:
 
 - Task salience is better than before but not near-canonical because the heavier session context still resumes immediately after the task (`cortex_ops_cli/openai_app_server_bridge.py#L418-L431`).
-- Repair help is strong but not near-canonical because residual evidence-only findings can still lose source context and `reorient` can repeat the same stagnant-gap message twice (`cortex_ops_cli/openai_app_server_bridge.py#L460-L477`, `cortex_ops_cli/openai_app_server_bridge.py#L535-L555`).
+- Repair help is strong but not near-canonical because residual evidence-only findings can still lose source context and `reorient` can repeat the same stagnant-gap message twice; the score is held down by those remaining clarity costs (`cortex_ops_cli/openai_app_server_bridge.py#L460-L477`, `cortex_ops_cli/openai_app_server_bridge.py#L535-L555`).
 - Kernel-owned meaning vs bridge meaning is strong but not near-canonical because assisted mode necessarily shapes a bounded prompt layer on top of kernel outputs (`docs/ADAPTERS.md#L101-L105`, `cortex_ops_cli/openai_app_server_bridge.py#L527-L555`).
 
 Host-limited missing surfaces:
@@ -259,15 +271,15 @@ Host-limited missing surfaces:
 
 Bridge-shaped realization:
 
-- High but bounded. The bridge assembles the startup prompt and one correction pass from kernel-owned outputs while staying inside the Alpha assisted-mode constraints (`docs/ALPHA_RELEASE_PLAN.md#L531-L579`, `cortex_ops_cli/openai_app_server_bridge.py#L400-L431`, `cortex_ops_cli/openai_app_server_bridge.py#L527-L588`, `cortex_ops_cli/openai_app_server_bridge.py#L692-L779`).
+- This is scored as high but bounded. The bridge assembles the startup prompt and one correction pass from kernel-owned outputs while staying inside the Alpha assisted-mode constraints (`docs/ALPHA_RELEASE_PLAN.md#L531-L579`, `cortex_ops_cli/openai_app_server_bridge.py#L400-L431`, `cortex_ops_cli/openai_app_server_bridge.py#L527-L588`, `cortex_ops_cli/openai_app_server_bridge.py#L692-L779`).
 
-Most important current blocker:
+Most important blocker on this evidence base:
 
 - Residual secondary findings in the corrective pass can still be slightly opaque because evidence-only diagnostics lose source context (`cortex_ops_cli/openai_app_server_bridge.py#L460-L477`).
 
 What would improve faithful realization most next:
 
-- If assisted OpenAI work resumes, the next clean improvement is better labeling of residual secondary findings without adding new doctrine or repeating startup support (`cortex_ops_cli/openai_app_server_bridge.py#L460-L477`, `cortex_ops_cli/openai_app_server_bridge.py#L546-L555`).
+- If assisted OpenAI work resumes, the next clean improvement would be better labeling of residual secondary findings without adding new doctrine or repeating startup support (`cortex_ops_cli/openai_app_server_bridge.py#L460-L477`, `cortex_ops_cli/openai_app_server_bridge.py#L546-L555`).
 
 ## Score Audit Appendix
 
@@ -347,7 +359,7 @@ Do not confuse these three things:
 
 Examples from the current repo:
 
-- OpenAI native has high confidence in a low realization row: the repo now has explicit terminality-pass and semantic strict-fail evidence, so confidence in the blocker is high even though the runtime is still weak as an early executive environment (`tests/fixtures/adapter_validation/openai/probe_terminality.json#L65-L90`, `tests/fixtures/adapter_validation/openai/pass_minimal.json#L82-L100`, `docs/ADAPTER_VALIDATION.md#L223`).
+- OpenAI native has high confidence in a low realization row: the repo now has explicit terminality-pass and semantic strict-fail evidence, so confidence in the blocker is high even though the runtime is weak as an early executive environment on the 2026-03-09 evidence base (`tests/fixtures/adapter_validation/openai/probe_terminality.json#L65-L90`, `tests/fixtures/adapter_validation/openai/pass_minimal.json#L82-L100`, `docs/ADAPTER_VALIDATION.md#L223`).
 - Assisted OpenAI has stronger realization than native OpenAI on startup and repair help, but lower overall confidence than shared-harness rows because assisted proof is supplemental rather than a shared readiness row (`docs/ADAPTER_VALIDATION.md#L81-L83`, `docs/ADAPTERS.md#L101-L112`).
 - Claude can gain teaching clarity from its runtime doc even when startup behavior does not change, because that doc is part of the lived runtime surface on a host that does not reliably emit `SessionStart` (`claude/CLAUDE.md#L12-L16`, `claude/settings.json#L1-L33`).
 
