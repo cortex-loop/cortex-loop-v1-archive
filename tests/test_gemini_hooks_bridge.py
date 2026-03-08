@@ -20,6 +20,19 @@ class _FakeKernel:
         return dict(self._result)
 
 
+class _CapturingKernel:
+    last_event: str | None = None
+    last_payload: dict[str, object] | None = None
+
+    def __init__(self, *, result: dict[str, object]) -> None:
+        self._result = result
+
+    def dispatch(self, event: str, payload: dict[str, object]) -> dict[str, object]:
+        _CapturingKernel.last_event = event
+        _CapturingKernel.last_payload = dict(payload)
+        return dict(self._result)
+
+
 def test_gemini_bridge_maps_before_tool_policy_denial_to_deny(monkeypatch, capsys, tmp_project: Path) -> None:
     monkeypatch.setattr(
         gemini_hooks,
@@ -65,9 +78,10 @@ def test_gemini_bridge_session_start_includes_additional_context(
     monkeypatch.setattr(
         gemini_hooks,
         "CortexKernel",
-        lambda **_: _FakeKernel(
+        lambda **_: _CapturingKernel(
             result={
                 "warnings": ["Session initialized."],
+                "completion_preview": "## Completion preview\n- If you claim completion here, end with valid `STOP_FIELDS_JSON` on the final line.",
                 "context_blocks": ["part-a", "learned", "graveyard"],
             }
         ),
@@ -76,8 +90,28 @@ def test_gemini_bridge_session_start_includes_additional_context(
 
     assert gemini_hooks.main(["SessionStart", "--root", str(tmp_project)]) == 0
     payload = json.loads(capsys.readouterr().out)
-    assert payload["hookSpecificOutput"]["additionalContext"] == "part-a\n\nlearned\n\ngraveyard"
+    assert payload["hookSpecificOutput"]["additionalContext"] == (
+        "## Completion preview\n"
+        "- If you claim completion here, end with valid `STOP_FIELDS_JSON` on the final line.\n\n"
+        "part-a\n\nlearned\n\ngraveyard"
+    )
     assert "Session initialized." in payload["systemMessage"]
+    assert _CapturingKernel.last_event == "SessionStart"
+    assert _CapturingKernel.last_payload == {
+        "session_id": "sess-start",
+        "runtime_mode": "gemini_native",
+        "stop_trailer_marker": "STOP_FIELDS_JSON",
+    }
+
+
+def test_gemini_bridge_before_agent_keeps_part_b_without_completion_preview(monkeypatch, capsys) -> None:
+    _part_a, part_b = get_base_executive_function()
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"session_id": "sess-before-agent"})))
+
+    assert gemini_hooks.main(["BeforeAgent"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload == {"hookSpecificOutput": {"additionalContext": part_b}}
+    assert "Completion preview" not in payload["hookSpecificOutput"]["additionalContext"]
 
 
 def test_gemini_bridge_returns_empty_payload_for_clean_pass(monkeypatch, capsys, tmp_project: Path) -> None:

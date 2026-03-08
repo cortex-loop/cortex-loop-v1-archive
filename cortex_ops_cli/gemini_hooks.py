@@ -20,6 +20,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         payload = _read_payload()
         payload = _ensure_session_id(payload, event=args.event)
+        if args.event == "SessionStart":
+            payload = _session_start_kernel_payload(payload)
     except Exception as exc:  # noqa: BLE001
         print(f"[cortex] Gemini bridge error: {exc}", file=sys.stderr)
         return 1
@@ -136,15 +138,27 @@ def _payload_already_contains_anchor(payload: dict[str, Any], anchor: str) -> bo
 
 def _session_start_output(*, result: dict[str, Any], warnings: list[str]) -> dict[str, Any]:
     response: dict[str, Any] = {}
+    additional_parts: list[str] = []
+    completion_preview = str(result.get("completion_preview") or "").strip()
+    if completion_preview:
+        additional_parts.append(completion_preview)
     raw_blocks = result.get("context_blocks")
     context_blocks: list[str] = []
     if isinstance(raw_blocks, list):
         context_blocks = [str(item).strip() for item in raw_blocks if isinstance(item, str) and item.strip()]
-    if context_blocks:
-        response["hookSpecificOutput"] = {"additionalContext": "\n\n".join(context_blocks)}
+    additional_parts.extend(context_blocks)
+    if additional_parts:
+        response["hookSpecificOutput"] = {"additionalContext": "\n\n".join(additional_parts)}
     if warnings:
         response["systemMessage"] = _warnings_message(warnings)
     return response
+
+
+def _session_start_kernel_payload(payload: dict[str, Any]) -> dict[str, Any]:
+    updated = dict(payload)
+    updated.setdefault("runtime_mode", "gemini_native")
+    updated.setdefault("stop_trailer_marker", "STOP_FIELDS_JSON")
+    return updated
 
 
 def _requires_session_stop(result: dict[str, Any]) -> bool:

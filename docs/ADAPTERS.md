@@ -69,6 +69,7 @@ Purpose:
 
 Behavior:
 - Maps Gemini hook event names to kernel events
+- Gemini `SessionStart` renders one short kernel-owned completion preview before the heavier session context so the finish line is clearer earlier in the run; `BeforeAgent` still handles Part B anchoring and does not repeat the preview
 - Uses parsed `STOP_FIELDS_JSON` as structured stop evidence; malformed or absent marker content remains plain message text and does not count as structured stop fields
 - Stabilizes missing-session-id fallback on transcript/cwd identity so unchanged-gap escalation does not reset across Gemini retry callbacks
 - Native bridge renders kernel `stop_stage` directly: `repair` and `reorient` deny completion with the kernel reason; `halt` uses `continue=false`

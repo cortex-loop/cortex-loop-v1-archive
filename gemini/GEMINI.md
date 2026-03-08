@@ -35,6 +35,7 @@ If markers are omitted or malformed, Cortex will treat the completion claim as i
 
 ## Known Caveats And Status
 
+- Gemini `SessionStart` now front-loads one short kernel-owned completion preview before the heavier Cortex session context. It is a finish-line reminder, not a repeated checklist; the per-turn `BeforeAgent` hook still handles Part B executive anchoring separately.
 - Status: `Shipped with watchlist`. Gemini is a live-proven runtime surface and preserves the truthful boundary.
 - The remaining watchlist is operational: after a blocked malformed stop, Gemini CLI can stay resident until the operator terminates it, even though Cortex has already closed the session truthfully.
 - Non-blocking Cortex warnings are surfaced back to Gemini as `systemMessage` text.
