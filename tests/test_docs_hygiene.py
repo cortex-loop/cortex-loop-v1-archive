@@ -457,6 +457,7 @@ def test_install_authority_teaches_staged_install_truth() -> None:
     assert "uv tool install cortex-loop" in install
     assert "pipx inject cortex-loop pytest" in install
     assert "uv tool install --with pytest cortex-loop" in install
+    assert "openai-assisted" in install
     assert "pipx ensurepath" in install
     assert "uv tool update-shell" in install
     _assert_install_update_uninstall_triplet(install)
@@ -482,6 +483,7 @@ def test_onboarding_and_launch_site_copy_track_live_install_truth() -> None:
     assert "cortex check" in onboarding
     assert "pipx inject cortex-loop pytest" in onboarding
     assert "uv tool install --with pytest cortex-loop" in onboarding
+    assert "openai-assisted" in onboarding
     assert "HARDENING_INTAKE.md" in onboarding
     assert "docs/archive/" not in onboarding
 

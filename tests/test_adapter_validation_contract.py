@@ -96,9 +96,21 @@ def test_adapter_validation_fixture_layout_exists() -> None:
         FIXTURES_DIR / "claude" / "PROVENANCE.json",
         FIXTURES_DIR / "gemini" / "PROVENANCE.json",
         FIXTURES_DIR / "openai" / "PROVENANCE.json",
+        FIXTURES_DIR / "openai" / "assisted_preview.json",
+        FIXTURES_DIR / "openai" / "assisted_preview.session_events.json",
+        FIXTURES_DIR / "openai" / "assisted_preview.status.json",
     )
     for path in expected_paths:
         assert path.exists(), str(path)
+
+
+def test_adapter_validation_openai_assisted_preview_note_and_fixture_are_present() -> None:
+    text = CONTRACT_PATH.read_text(encoding="utf-8")
+    fixture = FIXTURES_DIR / "openai" / "assisted_preview.json"
+
+    assert "assisted_preview.*" in text
+    assert "does not populate the shared readiness rows" in text
+    assert fixture.exists()
 
 
 def test_adapter_validation_gemini_note_locks_strict_stop_guidance() -> None:

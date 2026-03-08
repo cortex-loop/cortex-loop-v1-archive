@@ -346,14 +346,19 @@ allow_message_stop_fallback = false
 - Assisted mode is explicit and bounded. It is not hidden inside native mode.
 - Cortex provides session-start executive/context material before the first turn.
 - Assisted mode may run one corrective turn when the first stop fails with kernel-owned `stop_stage = repair` or `reorient`.
-- After that bounded pass, the run ends cleanly as accepted completion, truthful stuck, or bounded halt.
+- After that bounded pass, the run ends cleanly as accepted completion, truthful stuck, bounded halt for unchanged-gap false progress or terminal kernel halt, or bounded incomplete when the gap materially moved but still does not support completion.
 - Assisted mode does not add tool micromanagement beyond the native App Server surface.
 
 ## Known Caveats And Status
 
+- Status: `Experimental`. Several critical paths are proven on latest-stable local `codex-cli 0.111.0`, including install/check wiring, truthful malformed-stop rejection, truthful `truth_gap` failure, and approval-blocking on the current App Server surface.
+- Assisted mode is the first explicit product-development step beyond native OpenAI. It is bounded and honest, and now has a committed assisted-preview live capture under `tests/fixtures/adapter_validation/openai/`, but it is not yet a launch-proof replacement for the native validation ledger.
+- `probe-model` and `probe-approval-blocking` are both live-proven. The mutating-workspace probe observed a real blocked decline; the network-sensitive and destructive-git probes still reported `pre_tool_use_approval_not_observed` as limitation gaps rather than hard failures.
+- The remaining blocker is the positive strict close. One run fixed the bug and passed the target test but failed challenge verification because the model used unverifiable pytest node ids in `challenge_coverage`, and a rerun timed out waiting for App Server response before any terminal output or session id was observed.
 - If command approval decline cannot be proven to block execution, the bridge must report `pre_tool_use_nonblocking_approval`.
-- Runs with unresolved coverage gaps are diagnostic and non-promotable.
-- OpenAI remains an experimental runtime surface until current live gates prove the boundary-critical lanes on the tested stable release.
+- Runs with unresolved coverage gaps are diagnostic only and should not be treated as product evidence.
+- Full runtime status and evidence stay in the main Cortex adapter reference and adapter validation ledger.
+- OpenAI remains an experimental runtime surface until the positive strict close is proven stable on the tested stable release.
 """,
     )
 

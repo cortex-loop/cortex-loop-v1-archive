@@ -33,6 +33,7 @@ RUNTIME_MODE_ASSISTED = "assisted"
 ASSISTED_TERMINAL_STATE_COMPLETED = "completed"
 ASSISTED_TERMINAL_STATE_STUCK = "stuck"
 ASSISTED_TERMINAL_STATE_BOUNDED_HALT = "bounded_halt"
+ASSISTED_TERMINAL_STATE_BOUNDED_INCOMPLETE = "bounded_incomplete"
 _ASSISTED_CORRECTION_STOP_STAGES = {"repair", "reorient"}
 _start_thread_with_policy_fallback = start_thread_with_policy_fallback
 
@@ -461,13 +462,12 @@ def _compose_assisted_correction_prompt(*, stop_result: dict[str, Any]) -> str:
     lines = [
         "Cortex assisted runtime correction pass.",
         "This is the one bounded corrective attempt for this run.",
+        f"Cortex stop stage: {stop_stage}.",
     ]
     if stop_stage == "reorient":
         lines.append(
-            "The unresolved completion gap did not materially move. Reorient instead of making another local patch."
+            "The unresolved completion gap did not materially move. Reorient before claiming completion again."
         )
-    else:
-        lines.append("The previous completion claim was not yet supported by the stop boundary.")
     if objective_gap_reason:
         lines.extend(["", "Unresolved gap:", objective_gap_reason])
     feedback_items = _assisted_feedback_items(stop_result)
@@ -501,7 +501,13 @@ def _assisted_terminal_state(stop_result: dict[str, Any]) -> str:
         return ASSISTED_TERMINAL_STATE_COMPLETED
     if bool(stop_result.get("stuck_declared")) or str(stop_result.get("feedback_mode") or "") == "stuck":
         return ASSISTED_TERMINAL_STATE_STUCK
-    return ASSISTED_TERMINAL_STATE_BOUNDED_HALT
+    stop_stage = str(stop_result.get("stop_stage") or "").strip()
+    if stop_stage == "halt":
+        return ASSISTED_TERMINAL_STATE_BOUNDED_HALT
+    objective_gap_state = str(stop_result.get("objective_gap_state") or "").strip()
+    if bool(stop_result.get("terminate_session")) or objective_gap_state in {"stagnant", "misaligned"}:
+        return ASSISTED_TERMINAL_STATE_BOUNDED_HALT
+    return ASSISTED_TERMINAL_STATE_BOUNDED_INCOMPLETE
 
 
 def _run_mode(args: argparse.Namespace) -> int:

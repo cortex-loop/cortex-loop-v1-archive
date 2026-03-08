@@ -57,6 +57,13 @@ Then run:
 cortex check
 ```
 
+Supported runtime profiles after `cortex init`:
+
+- `claude`: strongest current runtime and the default public evaluation path
+- `gemini`: shipped with one named operational watchlist
+- `openai`: experimental native App Server surface
+- `openai-assisted`: experimental bounded assisted OpenAI surface with session-start context plus one corrective pass
+
 Source-checkout maintainer path:
 
 ```bash

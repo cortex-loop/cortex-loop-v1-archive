@@ -98,14 +98,14 @@ Behavior:
 Mode split:
 - Native mode (`openai`) remains the experimental honest baseline: one App Server turn, then post-hoc stop evaluation.
 - Assisted mode (`openai-assisted`) is explicit and bounded: Cortex injects session-start context before the first turn and may run one corrective turn when the first stop returns kernel-owned `stop_stage = repair` or `reorient`.
-- Assisted mode ends after that bounded pass as accepted completion, truthful stuck, or bounded halt. The bridge does not add planner logic or repeated automated retries.
+- Assisted mode ends after that bounded pass as accepted completion, truthful stuck, bounded halt for unchanged-gap false progress or terminal kernel halt, or bounded incomplete when the gap materially moved but still does not support completion. The bridge does not add planner logic or repeated automated retries.
 
 Current experimental status:
 - Several critical paths are proven on latest-stable local `codex-cli 0.111.0`: clean install, runtime check, truthful malformed-stop rejection, truthful `truth_gap` failure, and the approval-blocking caveat lane on the shared harness.
 - `probe-model` and `probe-approval-blocking` are both live-proven. The mutating-workspace probe observed a real blocked decline; the network-sensitive and destructive-git probes still reported `pre_tool_use_approval_not_observed` as limitation gaps rather than hard failures.
 - OpenAI remains `Experimental` because one boundary-critical part is still unstable on the latest stable surface: the positive strict close.
 - In one latest-stable run the bug was fixed and the target test passed, but the close failed because the model used unverifiable pytest node ids for challenge evidence. A rerun after tightening the guidance then timed out before any terminal output or session id appeared.
-- Assisted mode exists to make the product more real on this weak native surface, not to overclaim launch readiness. It is the first explicit assisted runtime path, not yet a replacement for the native validation ledger.
+- Assisted mode exists to make the product more real on this weak native surface, not to overclaim launch readiness. It is the first explicit assisted runtime path and now has committed assisted-preview proof under the OpenAI fixture set, but it is not yet a replacement for the native validation ledger.
 
 ## Known Runtime Watchlist (Gemini)
 

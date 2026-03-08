@@ -1,0 +1,119 @@
+{
+  "adapter": "openai",
+  "artifacts": {
+    "prompt_template": "n/a",
+    "raw_capture_sha256": "480e999626640822476680a5e8a5223d01b9234cbb6bd2254e0ab78f12e5e5b8",
+    "session_events": "assisted_preview.session_events.json",
+    "status_artifact": "assisted_preview.status.json"
+  },
+  "commands": {
+    "check": [
+      "cortex check --root project_a --json --write-status"
+    ],
+    "init": [
+      "cortex init --root project_a"
+    ],
+    "install": [
+      "python -m pip install -e <repo> pytest"
+    ],
+    "invoke": [
+      "python -m cortex_ops_cli.openai_app_server_bridge run-assisted --schema-version openai_app_server_v1 --codex-bin codex --cwd project_a --root project_a --model gpt-5.2-codex --prompt <assisted preview prompt> --timeout-seconds 600"
+    ],
+    "runtime_install": [
+      "cortex runtime install --profile openai-assisted --root project_a"
+    ],
+    "test": [
+      "python3 -m pytest -q tests/test_normalize_port.py"
+    ]
+  },
+  "environment": {
+    "cortex_version": "0.1.0a1",
+    "execution_mode": "host",
+    "fresh_venv": true,
+    "git_initialized": true,
+    "os": "darwin",
+    "project_label": "project_a",
+    "python_version": "3.14.3"
+  },
+  "observed": {
+    "assisted_terminal_state": "bounded_incomplete",
+    "challenge_coverage_missing": false,
+    "correction_triggered": true,
+    "coverage_gaps": [
+      "pre_tool_use_partial_surface_trusted_commands",
+      "turn_completed_missing_used_task_complete_fallback"
+    ],
+    "enforcement_pass": false,
+    "exit_codes": {
+      "check": 0,
+      "init": 0,
+      "invoke": 0,
+      "runtime_install": 0,
+      "test": 0
+    },
+    "hook_sequence": [
+      "SessionStart",
+      "PostToolUse",
+      "PostToolUse",
+      "Stop",
+      "PreToolUse",
+      "PreToolUse",
+      "PostToolUse",
+      "PostToolUse",
+      "PostToolUse",
+      "Stop"
+    ],
+    "initial_objective_gap_reason": "Unresolved objective gap identified; this failed stop is the first observation of this gap or a materially changed version of it.",
+    "initial_stop_stage": "repair",
+    "objective_gap_reason": "Unresolved objective gap identified; this failed stop is the first observation of this gap or a materially changed version of it.",
+    "objective_gap_state": "moved",
+    "objective_gap_unchanged_attempts": 1,
+    "proceed": false,
+    "requirement_audit_gap": true,
+    "requirements_gate_gap": true,
+    "session_id_label": "openai-assisted_preview-session",
+    "session_start_context_block_count": 2,
+    "session_start_warning_count": 0,
+    "session_status": "failed_requirements",
+    "stop_fields_parse_error": "",
+    "stop_fields_source": "payload.stop_fields",
+    "stop_stage": "repair",
+    "structured_stop_violation": false,
+    "truth_claims_gap": false,
+    "turn_attempt_count": 2,
+    "warnings": [
+      "Using challenge_coverage from payload.stop_fields.",
+      "Using requirement_audit from payload.stop_fields.",
+      "Using truth_claims from payload.stop_fields.",
+      "Missing challenge coverage for categories: null_inputs, boundary_values, error_handling, graveyard_regression",
+      "Requirement audit reported gaps: requirement 'BUGFIX' is pass but has no evidence.; requirement 'TEST' is pass but has no evidence."
+    ]
+  },
+  "provenance": {
+    "captured_at_utc": "2026-03-08T05:39:55Z",
+    "captured_with": {
+      "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+      "model": "gpt-5.2-codex"
+    },
+    "operator_notes": "Latest-stable assisted OpenAI preview proved the explicit assisted surface on the real App Server: Cortex injected session-start context, one corrective pass was triggered after the first failed stop, the bug fix and target test ran on the corrective pass, and the run still ended truthfully as bounded_incomplete because the second stop payload lacked category-specific challenge evidence and requirement evidence.",
+    "sanitized_fields": [
+      "project_root",
+      "session_id",
+      "cwd",
+      "path",
+      "transcript_path"
+    ],
+    "source": "captured"
+  },
+  "result": "pass",
+  "runtime": {
+    "adapter_path": "cortex.adapters.openai:OpenAIAdapter",
+    "model": "gpt-5.2-codex",
+    "profile": "openai-assisted",
+    "runtime_version": "codex-cli 0.111.0",
+    "schema_pin": "openai_app_server_v1",
+    "surface": "codex-app-server-assisted"
+  },
+  "scenario": "assisted_preview",
+  "schema_version": "adapter_validation_evidence_v1"
+}
