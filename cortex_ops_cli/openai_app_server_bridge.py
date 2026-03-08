@@ -49,6 +49,7 @@ _STOP_RESULT_FORWARD_KEYS = (
     "objective_gap_unchanged_attempts",
     "objective_gap_signature",
     "objective_gap_reason",
+    "repair_targets",
     "stuck_declared",
     "stuck_declaration",
     "structured_stop_violation",
@@ -472,86 +473,23 @@ def _assisted_feedback_items(stop_result: dict[str, Any]) -> list[str]:
     return unique
 
 
-def _objective_gap_entries(stop_result: dict[str, Any], key: str) -> list[str]:
-    signature = stop_result.get("objective_gap_signature")
-    if not isinstance(signature, dict):
+def _kernel_repair_target_messages(stop_result: dict[str, Any]) -> list[str]:
+    raw_targets = stop_result.get("repair_targets")
+    if not isinstance(raw_targets, list):
         return []
-    raw = signature.get(key)
-    if not isinstance(raw, list):
-        return []
-    return [str(item).strip() for item in raw if str(item).strip()]
 
-
-def _objective_gap_tokens(entries: list[str], *, kind: str) -> list[str]:
-    values: list[str] = []
+    messages: list[str] = []
     seen: set[str] = set()
-    for entry in entries:
-        name, sep, token_kind = entry.partition(":")
-        if sep != ":" or token_kind != kind:
+    for raw_target in raw_targets:
+        if isinstance(raw_target, dict):
+            token = str(raw_target.get("message") or "").strip()
+        else:
+            token = str(raw_target).strip()
+        if not token or token in seen:
             continue
-        value = name.strip()
-        if not value or value in seen:
-            continue
-        seen.add(value)
-        values.append(value)
-    return values
-
-
-def _assisted_repair_targets(stop_result: dict[str, Any]) -> list[str]:
-    targets: list[str] = []
-
-    contract_entries = set(_objective_gap_entries(stop_result, "contract"))
-    if bool(stop_result.get("structured_stop_violation")) or contract_entries.intersection(
-        {"missing_structured_stop_fields", "trailer_fallback_rejected", "strict_message_fallback_rejected"}
-    ):
-        targets.append(
-            "End with exactly one final line beginning `STOP_FIELDS_JSON:` followed by valid JSON."
-        )
-
-    challenge_missing = _objective_gap_tokens(_objective_gap_entries(stop_result, "challenges"), kind="missing")
-    named_categories = [token for token in challenge_missing if token != "__all__"]
-    if named_categories:
-        targets.append(
-            "Provide category-specific `challenge_coverage` objects with evidence for: "
-            + ", ".join(named_categories)
-            + "."
-        )
-    elif "__all__" in challenge_missing:
-        targets.append(
-            "Provide category-specific `challenge_coverage` objects for every active category; do not collapse them into `__all__`."
-        )
-
-    requirement_entries = _objective_gap_entries(stop_result, "requirements")
-    if "__audit__:missing" in requirement_entries:
-        targets.append(
-            "Include `requirement_audit.items` with exact requirement ids, exact `status` values, and evidence for every passed item."
-        )
-    requirement_evidence_missing = _objective_gap_tokens(requirement_entries, kind="evidence_missing")
-    if requirement_evidence_missing:
-        targets.append(
-            "Add `evidence` arrays for passed `requirement_audit.items`: "
-            + ", ".join(requirement_evidence_missing)
-            + "."
-        )
-
-    truth_tokens = _objective_gap_entries(stop_result, "truth_claims")
-    truth_fields: list[str] = []
-    seen_truth: set[str] = set()
-    for entry in truth_tokens:
-        field, sep, _rest = entry.partition(":")
-        value = field.strip()
-        if sep != ":" or not value or value in seen_truth:
-            continue
-        seen_truth.add(value)
-        truth_fields.append(value)
-    if truth_fields:
-        targets.append(
-            "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: "
-            + ", ".join(truth_fields)
-            + "."
-        )
-
-    return targets
+        seen.add(token)
+        messages.append(token)
+    return messages
 
 
 def _compose_assisted_correction_prompt(*, stop_result: dict[str, Any]) -> str:
@@ -568,7 +506,7 @@ def _compose_assisted_correction_prompt(*, stop_result: dict[str, Any]) -> str:
         )
     if objective_gap_reason:
         lines.extend(["", "Unresolved gap:", objective_gap_reason])
-    repair_targets = _assisted_repair_targets(stop_result)
+    repair_targets = _kernel_repair_target_messages(stop_result)
     if repair_targets:
         lines.append("")
         lines.append("Repair targets:")
@@ -774,6 +712,7 @@ def _run_assisted_mode(args: argparse.Namespace) -> int:
                 ),
                 "initial_stop_stage": first_turn_summary["stop_result"].get("stop_stage"),
                 "initial_objective_gap_reason": first_turn_summary["stop_result"].get("objective_gap_reason"),
+                "initial_repair_targets": list(first_turn_summary["stop_result"].get("repair_targets") or []),
             },
         )
         print(json.dumps(response, sort_keys=True))

@@ -4,7 +4,7 @@ from cortex.challenges import ChallengeCoverage, ChallengeReport
 from cortex.invariants import InvariantCaseResult, InvariantReport
 from cortex.requirements import RequirementAuditEvaluation, TruthClaimsEvaluation
 from cortex.stop_contract import StopContract
-from cortex.stop_runtime import StopPathOutcome, StopPathRunner
+from cortex.stop_runtime import StopPathOutcome, StopPathRunner, _build_repair_targets
 
 
 def _sample_stop_contract() -> StopContract:
@@ -116,6 +116,14 @@ def _sample_stop_outcome() -> StopPathOutcome:
             "invariants": [],
         },
         objective_gap_reason="",
+        repair_targets=[
+            {
+                "kind": "truth_claims",
+                "gap_kind": "unverified",
+                "fields": ["modified_files"],
+                "message": "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: modified_files.",
+            }
+        ],
     )
 
 
@@ -161,5 +169,128 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     assert response["loop_similarity"] == 0.91
     assert response["objective_gap_state"] is None
     assert response["objective_gap_unchanged_attempts"] == 0
+    assert response["repair_targets"] == [
+        {
+            "kind": "truth_claims",
+            "gap_kind": "unverified",
+            "fields": ["modified_files"],
+            "message": "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: modified_files.",
+        }
+    ]
     assert response["recommend_revert"] is False
     assert response["proceed"] is False
+
+
+def test_build_repair_targets_covers_current_kernel_gap_taxonomy() -> None:
+    challenge_report = ChallengeReport(
+        active_categories=["null_inputs", "boundary_values", "error_handling", "graveyard_regression"],
+        custom_paths=[],
+        results=[],
+        missing_categories=["null_inputs", "boundary_values", "error_handling"],
+        unverified_categories=["boundary_values"],
+        uncheckable_categories=["error_handling"],
+        diagnostics=[
+            {
+                "gap_description": "Challenge category 'null_inputs' was not addressed in stop coverage.",
+            }
+        ],
+        config_warnings=[],
+        ok=False,
+        gap_entries=[
+            "null_inputs:uncovered",
+            "boundary_values:unverified",
+            "error_handling:uncheckable",
+            "__all__:invalid_shape",
+        ],
+    )
+    invariant_report = InvariantReport(
+        configured_paths=["tests/invariants/test_example.py"],
+        results=[
+            InvariantCaseResult(
+                test_path="tests/invariants/test_example.py",
+                status="fail",
+                duration_ms=12,
+                stdout="",
+                stderr="assert False",
+            )
+        ],
+        diagnostics=[
+            {
+                "gap_description": "Invariant 'tests/invariants/test_example.py' failed.",
+            }
+        ],
+        ok=False,
+        had_errors=False,
+        recommend_revert=True,
+    )
+    repair_targets = _build_repair_targets(
+        stop_stage="repair",
+        structured_stop_violation=True,
+        strict_message_fallback_violation=False,
+        contract_diagnostic={"gap_description": "Completion was claimed without machine-readable stop evidence."},
+        objective_gap_signature={
+            "contract": ["missing_structured_stop_fields"],
+            "challenges": [
+                "__all__:invalid_shape",
+                "null_inputs:uncovered",
+                "boundary_values:unverified",
+                "error_handling:uncheckable",
+            ],
+            "requirements": [
+                "__audit__:invalid_shape",
+                "__audit__:incomplete",
+                "__item_0__:missing",
+                "BUGFIX:missing",
+                "TEST:evidence_missing",
+                "DOCS:evidence_unverified",
+                "REQF:fail_declared",
+                "REQG:gap_missing",
+                "REQS:status_invalid",
+                "REQD:duplicate_id",
+            ],
+            "truth_claims": [
+                "__truth_claims__:invalid_shape",
+                "modified_files:src/app.py:unverified",
+                "tests_ran:python -m pytest -q:uncheckable",
+            ],
+            "invariants": ["tests/invariants/test_example.py:failed"],
+        },
+        challenge_report=challenge_report,
+        challenge_diagnostics=challenge_report.diagnostics,
+        requirement_audit=RequirementAuditEvaluation(
+            report={"ok": False},
+            details={"ok": False},
+            gap=True,
+            missing=False,
+            diagnostics=[{"gap_description": "Requirement audit reported gaps: invalid shape, missing ids, and unverifiable evidence."}],
+            warnings=[],
+        ),
+        truth_claims=TruthClaimsEvaluation(
+            report={"ok": False},
+            gap=True,
+            diagnostics=[{"gap_description": "Truth claims reported gaps: modified_files and tests_ran are not fully verifiable."}],
+            warnings=[],
+        ),
+        invariant_report=invariant_report,
+    )
+
+    messages = [item["message"] for item in repair_targets]
+    assert "End with exactly one final line beginning `STOP_FIELDS_JSON:` followed by valid JSON." in messages
+    assert "Use a `challenge_coverage` object keyed by the active challenge categories, not a collapsed or invalid shape." in messages
+    assert "Provide category-specific `challenge_coverage` objects with evidence for: null_inputs." in messages
+    assert "Replace unverifiable `challenge_coverage` evidence with repo-verifiable or witnessed evidence for: boundary_values." in messages
+    assert "Replace uncheckable `challenge_coverage` evidence with checkable repo or command evidence for: error_handling." in messages
+    assert "Use a `requirement_audit` object with an `items` list of requirement entries, not an invalid payload shape." in messages
+    assert "Set `requirement_audit.completeness_verdict` to `pass` or `fail` so it matches the reported items truthfully." in messages
+    assert "Add required `requirement_audit.items` for: BUGFIX." in messages
+    assert "Add `evidence` arrays for passed `requirement_audit.items`: TEST." in messages
+    assert "Replace unverifiable evidence for `requirement_audit.items`: DOCS." in messages
+    assert "Either resolve these failed requirements with evidence or keep them truthfully failed with real gap descriptions: REQF." in messages
+    assert "If these requirements remain `fail`, add truthful `gap` descriptions: REQG." in messages
+    assert 'Use exact `status: "pass"` or `status: "fail"` for: REQS.' in messages
+    assert "Use each requirement id only once in `requirement_audit.items`: REQD." in messages
+    assert "Repair malformed `requirement_audit.items` entries so each item has a non-empty `id`, valid `status`, and the required supporting fields." in messages
+    assert "Use a `truth_claims` object with supported fields such as `modified_files` and `tests_ran`." in messages
+    assert "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: modified_files." in messages
+    assert "Replace uncheckable `truth_claims` with checkable file or command claims, especially: tests_ran." in messages
+    assert "Resolve the invariant failures before claiming completion, or end truthfully if the invariant gap is still real." in messages
