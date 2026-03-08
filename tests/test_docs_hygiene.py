@@ -519,8 +519,10 @@ def test_openai_assisted_docs_teach_kernel_derived_bounded_correction() -> None:
     assert "short kernel-owned completion preview, and one kernel-derived corrective pass aimed at the unresolved completion gap" in install
     assert "short kernel-owned completion preview, and one kernel-derived corrective pass aimed at the unresolved completion gap" in onboarding
     assert "short kernel-owned completion preview" in openai_runtime
+    assert "front-loads one short kernel-owned completion preview before the longer session context" in openai_runtime
     assert "That corrective turn is derived from kernel-owned stop outputs" in openai_runtime
     assert "short kernel-owned completion preview" in adapters
+    assert "front-loads one short kernel-owned completion preview before the longer session context" in adapters
     assert "That corrective turn is derived from kernel-owned stop outputs" in adapters
 
 

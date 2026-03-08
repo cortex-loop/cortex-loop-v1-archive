@@ -41,27 +41,53 @@ def test_on_session_start_returns_structure_and_records_session(kernel: CortexKe
 
 
 def test_on_session_start_assisted_mode_returns_short_completion_preview(kernel: CortexKernel) -> None:
+    kernel.ctx.genome.invariants.run_on_stop = True
     kernel.ctx.genome.invariants.suite_paths = ["tests/invariants/test_example.py"]
     result = kernel.on_session_start(
         {
             "session_id": "sess-assisted-preview",
             "objective": "Add validation",
             "runtime_mode": "assisted",
+            "stop_trailer_marker": "STOP_FIELDS_JSON",
             "required_requirement_ids": ["BUGFIX", "TEST"],
         }
     )
 
     preview = result["completion_preview"]
     assert preview.startswith("## Completion preview")
-    assert "Claim completion only with valid `STOP_FIELDS_JSON`." in preview
+    assert "If you claim completion here, end with valid `STOP_FIELDS_JSON` on the final line." in preview
     assert "`challenge_coverage` must be category-specific for: null_inputs, boundary_values, error_handling, graveyard_regression." in preview
-    assert "`requirement_audit` should include: BUGFIX, TEST; every `pass` item needs evidence and every `fail` item needs a real `gap`." in preview
-    assert "Any `truth_claims` must match actual repo changes and commands run." in preview
-    assert "Configured invariants must pass before claiming completion" in preview
+    assert "If you include `requirement_audit`; cover: BUGFIX, TEST; every `pass` item needs evidence; every `fail` item needs a real `gap`." in preview
+    assert "If you include `truth_claims`, keep them aligned with actual repo changes and commands run." in preview
+    assert "Invariants will run for: tests/invariants/test_example.py; they must pass, or end truthfully if that gap remains real." in preview
     assert "best practice" not in preview.lower()
     assert "architecture" not in preview.lower()
     assert "plan" not in preview.lower()
     assert len(preview.splitlines()) == 6
+
+
+def test_on_session_start_assisted_preview_omits_irrelevant_surfaces(kernel: CortexKernel) -> None:
+    kernel.ctx.genome.challenges.require_coverage = False
+    kernel.ctx.genome.invariants.run_on_stop = False
+    kernel.ctx.genome.invariants.suite_paths = ["tests/invariants/test_example.py"]
+    kernel.ctx.genome.hooks.require_requirement_audit = False
+    kernel.ctx.genome.hooks.fail_on_requirement_audit_gap = False
+    kernel.ctx.genome.hooks.require_evidence_for_passed_requirement = False
+    result = kernel.on_session_start(
+        {
+            "session_id": "sess-assisted-preview-min",
+            "objective": "Add validation",
+            "runtime_mode": "assisted",
+            "stop_trailer_marker": "STOP_FIELDS_JSON",
+        }
+    )
+
+    preview = result["completion_preview"]
+    assert "`challenge_coverage`" not in preview
+    assert "`requirement_audit`" not in preview
+    assert "Invariants will run for:" not in preview
+    assert "If you include `truth_claims`, keep them aligned with actual repo changes and commands run." in preview
+    assert len(preview.splitlines()) == 3
 
 
 def test_on_session_start_native_mode_omits_completion_preview(kernel: CortexKernel) -> None:

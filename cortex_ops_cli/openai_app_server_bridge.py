@@ -407,10 +407,10 @@ def _compose_assisted_initial_prompt(
     ]
     completion_preview = str(session_start_result.get("completion_preview") or "").strip()
     warnings = [str(item).strip() for item in session_start_result.get("warnings", []) if str(item).strip()]
-    lines = [
-        "Cortex assisted runtime is active for this run.",
-        "Use the Cortex session context below while completing the task.",
-    ]
+    lines = ["Cortex assisted runtime is active for this run."]
+    if completion_preview:
+        lines.extend(["", completion_preview])
+    lines.extend(["", "Use the Cortex session context below while completing the task."])
     if context_blocks:
         lines.append("")
         lines.append("Cortex session context:")
@@ -419,9 +419,6 @@ def _compose_assisted_initial_prompt(
             lines.append("")
         if lines[-1] == "":
             lines.pop()
-    if completion_preview:
-        lines.append("")
-        lines.append(completion_preview)
     if warnings:
         lines.append("")
         lines.append("Session-start notes:")
@@ -622,6 +619,7 @@ def _run_assisted_mode(args: argparse.Namespace) -> int:
                 "task": args.prompt,
                 "objective": args.prompt,
                 "runtime_mode": RUNTIME_MODE_ASSISTED,
+                "stop_trailer_marker": "STOP_FIELDS_JSON",
             },
         )
         initial_prompt = _compose_assisted_initial_prompt(
@@ -701,6 +699,16 @@ def _run_assisted_mode(args: argparse.Namespace) -> int:
             runtime_mode=RUNTIME_MODE_ASSISTED,
             elapsed_seconds=elapsed_seconds,
             extra={
+                "session_start_completion_preview_present": bool(
+                    str(session_start_result.get("completion_preview") or "").strip()
+                ),
+                "session_start_completion_preview_line_count": len(
+                    [
+                        line
+                        for line in str(session_start_result.get("completion_preview") or "").splitlines()
+                        if line.strip()
+                    ]
+                ),
                 "turn_attempt_count": 2 if correction_triggered else 1,
                 "correction_triggered": correction_triggered,
                 "assisted_terminal_state": _assisted_terminal_state(final_turn_summary["stop_result"]),

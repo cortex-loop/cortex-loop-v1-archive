@@ -188,9 +188,9 @@ def test_run_assisted_mode_uses_session_start_context_and_one_bounded_correction
                     "context_blocks": ["Identity preamble", "Executive anchor"],
                     "completion_preview": (
                         "## Completion preview\n"
-                        "- Claim completion only with valid `STOP_FIELDS_JSON`.\n"
+                        "- If you claim completion here, end with valid `STOP_FIELDS_JSON` on the final line.\n"
                         "- `challenge_coverage` must be category-specific for: null_inputs, boundary_values, error_handling, graveyard_regression.\n"
-                        "- Any `truth_claims` must match actual repo changes and commands run."
+                        "- If you include `truth_claims`, keep them aligned with actual repo changes and commands run."
                     ),
                     "warnings": ["Relevant graveyard match found."],
                 }
@@ -323,6 +323,8 @@ def test_run_assisted_mode_uses_session_start_context_and_one_bounded_correction
     assert out["turn_attempt_count"] == 2
     assert out["correction_triggered"] is True
     assert out["assisted_terminal_state"] == bridge.ASSISTED_TERMINAL_STATE_COMPLETED
+    assert out["session_start_completion_preview_present"] is True
+    assert out["session_start_completion_preview_line_count"] == 4
     assert out["session_start_context_block_count"] == 2
     assert out["initial_stop_stage"] == "reorient"
     assert out["initial_repair_targets"] == [
@@ -347,11 +349,13 @@ def test_run_assisted_mode_uses_session_start_context_and_one_bounded_correction
     assert out["text"].startswith("Fixed.")
     assert len(prompts) == 2
     assert "Cortex assisted runtime is active for this run." in prompts[0]
-    assert "Identity preamble" in prompts[0]
     assert prompts[0].count("## Completion preview") == 1
-    assert "Claim completion only with valid `STOP_FIELDS_JSON`." in prompts[0]
+    assert prompts[0].index("## Completion preview") < prompts[0].index("Cortex session context:")
+    assert prompts[0].index("## Completion preview") < prompts[0].index("Identity preamble")
+    assert "Identity preamble" in prompts[0]
+    assert "If you claim completion here, end with valid `STOP_FIELDS_JSON` on the final line." in prompts[0]
     assert "`challenge_coverage` must be category-specific for: null_inputs, boundary_values, error_handling, graveyard_regression." in prompts[0]
-    assert "Any `truth_claims` must match actual repo changes and commands run." in prompts[0]
+    assert "If you include `truth_claims`, keep them aligned with actual repo changes and commands run." in prompts[0]
     assert "one bounded corrective attempt" in prompts[1]
     assert "The unresolved completion gap did not materially move." in prompts[1]
     assert "Repair targets:" in prompts[1]
@@ -369,17 +373,19 @@ def test_compose_assisted_initial_prompt_renders_completion_preview_once() -> No
             "context_blocks": ["Identity preamble", "Executive anchor"],
             "completion_preview": (
                 "## Completion preview\n"
-                "- Claim completion only with valid `STOP_FIELDS_JSON`.\n"
+                "- If you claim completion here, end with valid `STOP_FIELDS_JSON` on the final line.\n"
                 "- `challenge_coverage` must be category-specific for: null_inputs, boundary_values, error_handling, graveyard_regression.\n"
-                "- Any `truth_claims` must match actual repo changes and commands run."
+                "- If you include `truth_claims`, keep them aligned with actual repo changes and commands run."
             ),
             "warnings": ["Relevant graveyard match found."],
         },
     )
 
     assert prompt.count("## Completion preview") == 1
-    assert "Claim completion only with valid `STOP_FIELDS_JSON`." in prompt
+    assert "If you claim completion here, end with valid `STOP_FIELDS_JSON` on the final line." in prompt
     assert "Relevant graveyard match found." in prompt
+    assert prompt.index("## Completion preview") < prompt.index("Cortex session context:")
+    assert prompt.index("## Completion preview") < prompt.index("Identity preamble")
     assert prompt.index("## Completion preview") < prompt.index("Session-start notes:")
     assert prompt.index("## Completion preview") < prompt.index("User task:")
 

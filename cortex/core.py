@@ -192,6 +192,7 @@ class CortexKernel:
             context_blocks.append(graveyard_context)
         completion_preview = self._session_start_completion_preview(
             runtime_mode=runtime_mode,
+            stop_trailer_marker=str(payload.get("stop_trailer_marker") or "").strip(),
             required_requirement_ids=required_requirement_ids,
         )
 
@@ -464,17 +465,27 @@ class CortexKernel:
         self,
         *,
         runtime_mode: str,
+        stop_trailer_marker: str,
         required_requirement_ids: list[str],
     ) -> str:
         if runtime_mode != "assisted":
             return ""
 
         hooks_cfg = self.ctx.genome.hooks
-        challenge_categories = [str(item).strip() for item in self.ctx.genome.challenges.active_categories if str(item).strip()]
-        invariant_paths = [str(item).strip() for item in self.ctx.genome.invariants.suite_paths if str(item).strip()]
+        challenge_categories = (
+            [str(item).strip() for item in self.ctx.genome.challenges.active_categories if str(item).strip()]
+            if self.ctx.genome.challenges.require_coverage
+            else []
+        )
+        invariant_paths = (
+            [str(item).strip() for item in self.ctx.genome.invariants.suite_paths if str(item).strip()]
+            if self.ctx.genome.invariants.run_on_stop
+            else []
+        )
+        stop_marker = stop_trailer_marker or "STOP_FIELDS_JSON"
 
         lines = ["## Completion preview"]
-        lines.append("- Claim completion only with valid `STOP_FIELDS_JSON`.")
+        lines.append(f"- If you claim completion here, end with valid `{stop_marker}` on the final line.")
         if challenge_categories:
             lines.append(
                 "- `challenge_coverage` must be category-specific for: "
@@ -489,10 +500,12 @@ class CortexKernel:
         )
         if requirement_message:
             lines.append("- " + requirement_message)
-        lines.append("- Any `truth_claims` must match actual repo changes and commands run.")
+        lines.append("- If you include `truth_claims`, keep them aligned with actual repo changes and commands run.")
         if invariant_paths:
             lines.append(
-                "- Configured invariants must pass before claiming completion, or end truthfully if the invariant gap remains real."
+                "- Invariants will run for: "
+                + _preview_item_list(invariant_paths, max_items=2)
+                + "; they must pass, or end truthfully if that gap remains real."
             )
         return "\n".join(lines).strip()
 
@@ -658,12 +671,16 @@ def _requirement_completion_preview_line(
     fail_on_requirement_audit_gap: bool,
     require_evidence_for_passed_requirement: bool,
 ) -> str:
+    if not required_requirement_ids and not (
+        require_requirement_audit or fail_on_requirement_audit_gap or require_evidence_for_passed_requirement
+    ):
+        return ""
+
+    opener = "Provide `requirement_audit`" if require_requirement_audit else "If you include `requirement_audit`"
+    clauses: list[str] = []
     if required_requirement_ids:
-        return (
-            "`requirement_audit` should include: "
-            + _preview_item_list(required_requirement_ids, max_items=4)
-            + "; every `pass` item needs evidence and every `fail` item needs a real `gap`."
-        )
-    if require_requirement_audit or fail_on_requirement_audit_gap or require_evidence_for_passed_requirement:
-        return "If you include `requirement_audit`, every `pass` item needs evidence and every `fail` item needs a real `gap`."
-    return ""
+        clauses.append("cover: " + _preview_item_list(required_requirement_ids, max_items=4))
+    if require_evidence_for_passed_requirement:
+        clauses.append("every `pass` item needs evidence")
+    clauses.append("every `fail` item needs a real `gap`")
+    return opener + "; " + "; ".join(clauses) + "."
