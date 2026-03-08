@@ -447,10 +447,19 @@ def _assisted_required_requirement_ids(*, root: Path, cwd: Path, cli_ids: list[s
     return _unique_list(_as_string_list(data.get("required_requirement_ids")))
 
 
-def _assisted_feedback_items(stop_result: dict[str, Any]) -> list[str]:
+def _assisted_feedback_items(
+    stop_result: dict[str, Any],
+    *,
+    exclude: list[str] | None = None,
+    include_warnings: bool = True,
+    limit: int = 6,
+) -> list[str]:
     items: list[str] = []
+    excluded = {token.strip() for token in (exclude or []) if token and token.strip()}
 
     def _diagnostic_text(value: Any) -> str:
+        if value is None:
+            return ""
         if isinstance(value, dict):
             gap_description = str(value.get("gap_description") or "").strip()
             if gap_description:
@@ -464,6 +473,7 @@ def _assisted_feedback_items(stop_result: dict[str, Any]) -> list[str]:
                 parts.append("found: " + ", ".join(str(item).strip() for item in evidence_found if str(item).strip()))
             if parts:
                 return "; ".join(parts)
+            return ""
         return str(value).strip()
 
     def _append_many(values: Any) -> None:
@@ -471,16 +481,17 @@ def _assisted_feedback_items(stop_result: dict[str, Any]) -> list[str]:
             return
         for value in values:
             token = _diagnostic_text(value)
-            if token:
+            if token and token not in excluded:
                 items.append(token)
 
     contract_diagnostic = _diagnostic_text(stop_result.get("contract_diagnostic"))
-    if contract_diagnostic:
+    if contract_diagnostic and contract_diagnostic not in excluded:
         items.append(contract_diagnostic)
     _append_many(stop_result.get("challenge_diagnostics"))
     _append_many(stop_result.get("requirement_audit_diagnostics"))
     _append_many(stop_result.get("truth_claims_diagnostics"))
-    _append_many(stop_result.get("warnings"))
+    if include_warnings:
+        _append_many(stop_result.get("warnings"))
 
     unique: list[str] = []
     seen: set[str] = set()
@@ -489,7 +500,7 @@ def _assisted_feedback_items(stop_result: dict[str, Any]) -> list[str]:
             continue
         seen.add(item)
         unique.append(item if len(item) <= 320 else item[:317] + "...")
-        if len(unique) >= 6:
+        if len(unique) >= limit:
             break
     return unique
 
@@ -532,7 +543,12 @@ def _compose_assisted_correction_prompt(*, stop_result: dict[str, Any]) -> str:
         lines.append("")
         lines.append("Repair targets:")
         lines.extend(f"- {item}" for item in repair_targets)
-    feedback_items = _assisted_feedback_items(stop_result)
+    feedback_items = _assisted_feedback_items(
+        stop_result,
+        exclude=[objective_gap_reason, *repair_targets],
+        include_warnings=not bool(repair_targets),
+        limit=4 if repair_targets else 6,
+    )
     if feedback_items:
         lines.append("")
         lines.append("Kernel stop findings:")

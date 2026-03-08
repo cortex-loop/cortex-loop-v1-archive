@@ -762,6 +762,83 @@ def test_compose_assisted_correction_prompt_uses_readable_diagnostic_text() -> N
     assert "{'gap_description'" not in prompt
 
 
+def test_compose_assisted_correction_prompt_omits_placeholder_and_duplicate_secondary_findings() -> None:
+    prompt = bridge._compose_assisted_correction_prompt(
+        stop_result={
+            "stop_stage": "reorient",
+            "objective_gap_reason": "The unresolved completion gap did not materially move.",
+            "repair_targets": [
+                {
+                    "kind": "requirement_audit",
+                    "gap_kind": "evidence_unverified",
+                    "requirement_ids": ["BUGFIX"],
+                    "message": "Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.",
+                },
+                {
+                    "kind": "truth_claims",
+                    "gap_kind": "unverified",
+                    "fields": ["tests_ran"],
+                    "message": "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: tests_ran.",
+                },
+            ],
+            "contract_diagnostic": None,
+            "challenge_diagnostics": [{}],
+            "requirement_audit_diagnostics": [
+                {"gap_description": "Replace unverifiable evidence for `requirement_audit.items`: BUGFIX."}
+            ],
+            "truth_claims_diagnostics": [
+                {
+                    "gap_description": "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: tests_ran."
+                }
+            ],
+            "warnings": [
+                "Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.",
+                "The unresolved completion gap did not materially move.",
+            ],
+        }
+    )
+
+    assert "- None" not in prompt
+    assert "Kernel stop findings:" not in prompt
+    assert "Repair targets:" in prompt
+    assert "Evidence expectation:" not in prompt
+    assert "## Completion preview" not in prompt
+
+
+def test_compose_assisted_correction_prompt_keeps_only_nonduplicate_secondary_findings_when_targets_exist() -> None:
+    prompt = bridge._compose_assisted_correction_prompt(
+        stop_result={
+            "stop_stage": "repair",
+            "objective_gap_reason": "Completion is still unsupported.",
+            "repair_targets": [
+                {
+                    "kind": "contract",
+                    "contract_kind": "structured_stop",
+                    "message": "End with exactly one final line beginning `STOP_FIELDS_JSON:` followed by valid JSON.",
+                },
+                {
+                    "kind": "requirement_audit",
+                    "gap_kind": "evidence_unverified",
+                    "requirement_ids": ["BUGFIX"],
+                    "message": "Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.",
+                },
+            ],
+            "challenge_diagnostics": [
+                {"gap_description": "Challenge category 'boundary_values' was not addressed in stop coverage."}
+            ],
+            "warnings": [
+                "Structured stop payload is required.",
+                "Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.",
+            ],
+        }
+    )
+
+    assert "Repair targets:" in prompt
+    assert "Kernel stop findings:" in prompt
+    assert "Challenge category 'boundary_values' was not addressed in stop coverage." in prompt
+    assert "Structured stop payload is required." not in prompt
+
+
 def test_compose_assisted_correction_prompt_renders_broader_kernel_gap_families() -> None:
     prompt = bridge._compose_assisted_correction_prompt(
         stop_result={
