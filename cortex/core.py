@@ -716,7 +716,7 @@ def _requirement_completion_preview_line(
     opener = "Provide `requirement_audit`" if require_requirement_audit else "If you include `requirement_audit`"
     clauses: list[str] = []
     if required_requirement_ids:
-        clauses.append("cover: " + _preview_item_list(required_requirement_ids, max_items=4))
+        clauses.append("cover: " + ", ".join(str(item).strip() for item in required_requirement_ids if str(item).strip()))
     if require_evidence_for_passed_requirement:
         clauses.append("every `pass` item needs evidence")
     clauses.append("every `fail` item needs a real `gap`")

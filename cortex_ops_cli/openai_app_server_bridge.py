@@ -11,6 +11,7 @@ from typing import Any
 
 from cortex.core import CortexKernel
 from cortex.stop_payload import parse_stop_fields_json
+from cortex.utils import _as_string_list, _unique_list
 
 from ._openai_bridge_probe import probe_approval_blocking as _probe_approval_blocking_impl
 from ._openai_bridge_probe import probe_model as _probe_model_impl
@@ -36,6 +37,7 @@ ASSISTED_TERMINAL_STATE_BOUNDED_HALT = "bounded_halt"
 ASSISTED_TERMINAL_STATE_BOUNDED_INCOMPLETE = "bounded_incomplete"
 _ASSISTED_CORRECTION_STOP_STAGES = {"repair", "reorient"}
 _start_thread_with_policy_fallback = start_thread_with_policy_fallback
+_OPENAI_BRIDGE_PROFILE_FILENAME = "cortex_openai_bridge.json"
 
 
 _STOP_RESULT_FORWARD_KEYS = (
@@ -430,6 +432,22 @@ def _compose_assisted_initial_prompt(
     return "\n".join(lines).strip()
 
 
+def _assisted_required_requirement_ids(*, root: Path, cwd: Path, cli_ids: list[str]) -> list[str]:
+    explicit_cli_ids = _unique_list(_as_string_list(cli_ids))
+    if explicit_cli_ids:
+        return explicit_cli_ids
+    profile_path = (root / ".codex" / _OPENAI_BRIDGE_PROFILE_FILENAME).resolve()
+    if not profile_path.exists():
+        profile_path = (cwd / ".codex" / _OPENAI_BRIDGE_PROFILE_FILENAME).resolve()
+    try:
+        data = json.loads(profile_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    if not isinstance(data, dict):
+        return []
+    return _unique_list(_as_string_list(data.get("required_requirement_ids")))
+
+
 def _assisted_feedback_items(stop_result: dict[str, Any]) -> list[str]:
     items: list[str] = []
 
@@ -595,6 +613,7 @@ def _run_mode(args: argparse.Namespace) -> int:
 
 def _run_assisted_mode(args: argparse.Namespace) -> int:
     cwd = Path(args.cwd).resolve()
+    root = Path(args.root).resolve()
     kernel = CortexKernel(root=args.root, config_path=args.config_path, db_path=args.db_path)
     coverage_gaps: list[str] = []
     session_id_holder: dict[str, str] = {"value": ""}
@@ -622,7 +641,11 @@ def _run_assisted_mode(args: argparse.Namespace) -> int:
             "runtime_mode": RUNTIME_MODE_ASSISTED,
             "stop_trailer_marker": "STOP_FIELDS_JSON",
         }
-        required_requirement_ids = list(getattr(args, "required_requirement_ids", []) or [])
+        required_requirement_ids = _assisted_required_requirement_ids(
+            root=root,
+            cwd=cwd,
+            cli_ids=list(getattr(args, "required_requirement_ids", []) or []),
+        )
         if required_requirement_ids:
             session_start_payload["required_requirement_ids"] = required_requirement_ids
         session_start_result = kernel.dispatch(

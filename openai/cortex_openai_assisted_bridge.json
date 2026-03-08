@@ -1,6 +1,7 @@
 {
   "mode": "assisted",
   "schema_version": "openai_app_server_v1",
+  "required_requirement_ids": [],
   "bridge": {
     "command": "python3 -m cortex_ops_cli.openai_app_server_bridge run-assisted --schema-version openai_app_server_v1",
     "codex_bin": "codex",

@@ -486,6 +486,149 @@ def test_run_assisted_mode_does_not_infer_requirement_ids_from_prompt(
     ]
 
 
+def test_run_assisted_mode_uses_profile_required_requirement_ids_when_cli_ids_absent(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    class _KernelWithProfileContract:
+        def __init__(self) -> None:
+            self.calls: list[tuple[str, dict[str, object]]] = []
+
+        def dispatch(self, event: str, payload: dict[str, object]) -> dict[str, object]:
+            self.calls.append((event, dict(payload)))
+            if event == "session_start":
+                assert payload["required_requirement_ids"] == ["BUGFIX", "TEST", "VERIFY", "CLEANUP", "DOCS"]
+                return {
+                    "required_requirement_ids": ["BUGFIX", "TEST", "VERIFY", "CLEANUP", "DOCS"],
+                    "context_blocks": ["Executive anchor"],
+                    "completion_preview": (
+                        "## Completion preview\n"
+                        "- If you claim completion here, end with valid `STOP_FIELDS_JSON` on the final line.\n"
+                        "- If you include `requirement_audit`; cover: BUGFIX, TEST, VERIFY, CLEANUP, DOCS; every `pass` item needs evidence; every `fail` item needs a real `gap`.\n"
+                        "- If you include `truth_claims`, keep them aligned with actual repo changes and commands run."
+                    ),
+                    "warnings": [],
+                }
+            if event == "stop":
+                return {"enforcement_pass": True, "proceed": True, "feedback_mode": "normal", "stop_stage": None}
+            return {"proceed": True}
+
+    class _FakeClient:
+        def close(self) -> None:
+            return None
+
+    profile_dir = tmp_path / ".codex"
+    profile_dir.mkdir()
+    (profile_dir / "cortex_openai_bridge.json").write_text(
+        json.dumps(
+            {
+                "mode": "assisted",
+                "schema_version": bridge.SCHEMA_VERSION,
+                "required_requirement_ids": ["BUGFIX", "TEST", "VERIFY", "CLEANUP", "DOCS"],
+                "bridge": {
+                    "command": (
+                        "python3 -m cortex_ops_cli.openai_app_server_bridge run-assisted "
+                        f"--schema-version {bridge.SCHEMA_VERSION}"
+                    ),
+                    "codex_bin": "codex",
+                    "listen": "stdio://",
+                },
+            },
+            indent=2,
+            sort_keys=True,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    fake_kernel = _KernelWithProfileContract()
+    prompts: list[str] = []
+
+    monkeypatch.setattr(bridge, "CortexKernel", lambda **_: fake_kernel)
+    monkeypatch.setattr(
+        bridge,
+        "_open_bridge_session",
+        lambda **_: (_FakeClient(), "thread-assisted", "unlessTrusted"),
+    )
+
+    def _fake_execute_thread_turn(**kwargs: object) -> dict[str, object]:
+        prompts.append(str(kwargs["prompt"]))
+        return {
+            "thread_id": "thread-assisted",
+            "turn_id": "turn-1",
+            "text": (
+                "Closed.\n"
+                'STOP_FIELDS_JSON: {"truth_claims":{"modified_files":["src/app.py"],"tests_ran":["python -m pytest -q tests/test_app.py"]}}'
+            ),
+            "coverage_gaps": [],
+            "duplicate_turn_completed_count": 0,
+            "approval_requests": [],
+            "command_completion_items": [],
+            "elapsed_seconds": 0.2,
+            "command_surface": {},
+        }
+
+    monkeypatch.setattr(bridge, "_execute_thread_turn", _fake_execute_thread_turn)
+
+    args = Namespace(
+        command="run-assisted",
+        codex_bin="codex",
+        cwd=str(tmp_path),
+        root=str(tmp_path),
+        config_path=None,
+        db_path=None,
+        model=None,
+        prompt="repair the bug",
+        timeout_seconds=1.0,
+        required_requirement_ids=[],
+        approval_policy_candidates="untrusted,unlessTrusted,on-request",
+        schema_version=bridge.SCHEMA_VERSION,
+    )
+
+    rc = bridge._run_assisted_mode(args)
+    out = json.loads(capsys.readouterr().out)
+
+    assert rc == 0
+    assert out["ok"] is True
+    assert out["session_start_required_requirement_ids"] == ["BUGFIX", "TEST", "VERIFY", "CLEANUP", "DOCS"]
+    assert len(prompts) == 1
+    assert "cover: BUGFIX, TEST, VERIFY, CLEANUP, DOCS" in prompts[0]
+    assert "+1 more" not in prompts[0]
+
+
+def test_assisted_required_requirement_ids_prefers_explicit_cli_ids(tmp_path: Path) -> None:
+    profile_dir = tmp_path / ".codex"
+    profile_dir.mkdir()
+    (profile_dir / "cortex_openai_bridge.json").write_text(
+        json.dumps(
+            {
+                "mode": "assisted",
+                "schema_version": bridge.SCHEMA_VERSION,
+                "required_requirement_ids": ["PROFILE_A", "PROFILE_B"],
+                "bridge": {
+                    "command": (
+                        "python3 -m cortex_ops_cli.openai_app_server_bridge run-assisted "
+                        f"--schema-version {bridge.SCHEMA_VERSION}"
+                    ),
+                    "codex_bin": "codex",
+                    "listen": "stdio://",
+                },
+            },
+            indent=2,
+            sort_keys=True,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    resolved = bridge._assisted_required_requirement_ids(
+        root=tmp_path,
+        cwd=tmp_path,
+        cli_ids=["CLI_BUGFIX", "CLI_TEST"],
+    )
+
+    assert resolved == ["CLI_BUGFIX", "CLI_TEST"]
+
+
 def test_compose_assisted_initial_prompt_renders_completion_preview_once() -> None:
     prompt = bridge._compose_assisted_initial_prompt(
         prompt="repair the bug",
