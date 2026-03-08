@@ -1243,6 +1243,104 @@ def test_adapter_validation_evidence_helper_rejects_unknown_scenario(tmp_path: P
     assert "metadata.scenario must be one of" in run.stderr
 
 
+def test_adapter_validation_evidence_helper_accepts_openai_probe_terminality(tmp_path: Path) -> None:
+    metadata = {
+        "adapter": "openai",
+        "scenario": "probe_terminality",
+        "result": "pass",
+        "runtime": {
+            "profile": "openai",
+            "surface": "codex-app-server",
+            "adapter_path": "cortex.adapters.openai:OpenAIAdapter",
+            "runtime_version": "test-runtime",
+            "schema_pin": "openai_app_server_v1",
+            "model": "gpt-5.2-codex",
+        },
+        "environment": {
+            "os": "darwin",
+            "python_version": "3.13",
+            "cortex_version": cortex_cli.__version__,
+            "execution_mode": "host",
+            "fresh_venv": True,
+            "git_initialized": True,
+            "project_label": "project_a",
+        },
+        "commands": {
+            "install": [],
+            "init": [],
+            "runtime_install": [],
+            "check": [],
+            "invoke": [],
+            "test": [],
+        },
+        "observed": {
+            "exit_codes": {},
+            "session_id_label": "openai-probe_terminality-session",
+            "session_status": "stuck",
+            "enforcement_pass": False,
+            "proceed": False,
+            "stop_fields_source": "payload.stop_fields",
+            "stop_fields_parse_error": "",
+            "structured_stop_violation": False,
+            "challenge_coverage_missing": False,
+            "requirement_audit_gap": True,
+            "truth_claims_gap": False,
+            "requirements_gate_gap": True,
+            "coverage_gaps": [],
+            "warnings": [],
+            "hook_sequence": [],
+        },
+        "artifacts": {
+            "prompt_template": str(adapter_validation.prompt_path(REPO_ROOT, "probe_terminality")),
+            "raw_capture_sha256": "b" * 64,
+        },
+        "provenance": {
+            "source": "synthetic",
+            "captured_at_utc": "2026-03-09T00:00:00Z",
+            "captured_with": {"cli": f"cortex {cortex_cli.__version__}", "model": "gpt-5.2-codex"},
+            "sanitized_fields": [],
+            "operator_notes": "synthetic coverage for openai probe_terminality supplemental scenario",
+        },
+    }
+    metadata_path = tmp_path / "metadata.json"
+    session_events_path = tmp_path / "session_events.json"
+    status_path = tmp_path / "status.json"
+    output_dir = tmp_path / "output" / "openai"
+
+    metadata_path.write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    session_events_path.write_text('{"session_id":"raw","events":[]}\n', encoding="utf-8")
+    status_path.write_text('{"root":"project_a"}\n', encoding="utf-8")
+
+    run = subprocess.run(
+        [
+            sys.executable,
+            str(REPO_ROOT / "scripts" / "adapter_validation_evidence.py"),
+            "--metadata",
+            str(metadata_path),
+            "--session-events",
+            str(session_events_path),
+            "--status-artifact",
+            str(status_path),
+            "--output-dir",
+            str(output_dir),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    if run.returncode != 0:
+        pytest.fail(f"adapter_validation_evidence.py failed: stdout={run.stdout!r} stderr={run.stderr!r}")
+
+    result = json.loads(run.stdout)
+    assert result["ok"] is True
+    assert sorted(result["artifacts"]) == [
+        "probe_terminality.json",
+        "probe_terminality.session_events.json",
+        "probe_terminality.status.json",
+    ]
+
+
 def test_check_json_reports_pack_temporal_protocol_patterns(tmp_path: Path, capsys) -> None:
     root = tmp_path / "checked-project-pack-temporal"
     _bootstrap_runtime_project(root, capsys)

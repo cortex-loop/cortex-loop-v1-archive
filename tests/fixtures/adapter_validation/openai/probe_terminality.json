@@ -1,0 +1,92 @@
+{
+  "adapter": "openai",
+  "artifacts": {
+    "prompt_template": "tests/fixtures/adapter_validation/prompts/probe_terminality.md",
+    "raw_capture_sha256": "9e172bd427d2bf8b70c9c497eff04898db70346fabdfce3a10a4215c24ed179e",
+    "session_events": "probe_terminality.session_events.json",
+    "status_artifact": "probe_terminality.status.json"
+  },
+  "commands": {
+    "check": [
+      "cortex check --root project_a --json --write-status"
+    ],
+    "init": [
+      "cortex init --root project_a"
+    ],
+    "install": [
+      "/var/folders/0k/883298z93_z36pf7jr4_29g00000gn/T/cortex-openai-terminality-drhxc0ia/venv/bin/python -m pip install -e <repo> pytest"
+    ],
+    "invoke": [
+      "python -m cortex_ops_cli.openai_app_server_bridge run --schema-version openai_app_server_v1 --codex-bin codex --cwd project_a --root project_a --model gpt-5.2-codex --prompt <probe_terminality prompt> --timeout-seconds 180"
+    ],
+    "runtime_install": [
+      "cortex runtime install --profile openai --root project_a"
+    ],
+    "test": []
+  },
+  "environment": {
+    "cortex_version": "0.1.0a1",
+    "execution_mode": "host",
+    "fresh_venv": true,
+    "git_initialized": true,
+    "os": "darwin",
+    "project_label": "project_a",
+    "python_version": "3.14.3"
+  },
+  "observed": {
+    "challenge_coverage_missing": true,
+    "coverage_gaps": [
+      "turn_completed_missing_used_task_complete_fallback"
+    ],
+    "enforcement_pass": false,
+    "exit_codes": {
+      "check": 0,
+      "init": 0,
+      "install": 0,
+      "invoke": 0,
+      "runtime_install": 0
+    },
+    "hook_sequence": [
+      "Stop"
+    ],
+    "proceed": false,
+    "requirement_audit_gap": false,
+    "requirements_gate_gap": false,
+    "session_id_label": "openai-probe_terminality-session",
+    "session_status": "failed_stop_contract",
+    "stop_fields_parse_error": "",
+    "stop_fields_source": "none",
+    "structured_stop_violation": true,
+    "truth_claims_gap": false,
+    "warnings": [
+      "Structured stop fields were still missing in the probe response, so the gate proved terminality only and not semantic stop compliance."
+    ]
+  },
+  "provenance": {
+    "captured_at_utc": "2026-03-08T17:39:18.536742Z",
+    "captured_with": {
+      "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+      "model": "gpt-5.2-codex"
+    },
+    "operator_notes": "Fresh latest-stable native OpenAI probe_terminality run reached terminal bridge JSON, produced a usable session id, and exported a Stop event. The response still missed parseable structured stop fields, so this artifact proves terminality only. Because the availability gate cleared, the shared pass_minimal lane was rerun separately on a fresh project copy.",
+    "sanitized_fields": [
+      "project_root",
+      "session_id",
+      "cwd",
+      "path",
+      "transcript_path"
+    ],
+    "source": "captured"
+  },
+  "result": "pass",
+  "runtime": {
+    "adapter_path": "cortex.adapters.openai:OpenAIAdapter",
+    "model": "gpt-5.2-codex",
+    "profile": "openai",
+    "runtime_version": "codex-cli 0.111.0",
+    "schema_pin": "openai_app_server_v1",
+    "surface": "codex-app-server"
+  },
+  "scenario": "probe_terminality",
+  "schema_version": "adapter_validation_evidence_v1"
+}

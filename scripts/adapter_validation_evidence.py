@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from cortex_ops_cli._adapter_validation import VALIDATION_ADAPTERS, VALIDATION_SCENARIOS
+from cortex_ops_cli._adapter_validation import VALIDATION_ADAPTERS, evidence_scenarios
 
 EVIDENCE_SCHEMA_VERSION = "adapter_validation_evidence_v1"
 PROVENANCE_SCHEMA_VERSION = "adapter_validation_fixture_provenance_v1"
@@ -228,9 +228,10 @@ def _validate_metadata(metadata: dict[str, Any]) -> None:
             "metadata.adapter must be one of: " + ", ".join(VALIDATION_ADAPTERS)
         )
     scenario = metadata.get("scenario")
-    if scenario not in VALIDATION_SCENARIOS:
+    allowed_scenarios = evidence_scenarios(str(adapter))
+    if scenario not in allowed_scenarios:
         raise SystemExit(
-            "metadata.scenario must be one of: " + ", ".join(VALIDATION_SCENARIOS)
+            "metadata.scenario must be one of: " + ", ".join(allowed_scenarios)
         )
     for path in _REQUIRED_NESTED_KEYS:
         cursor: Any = metadata

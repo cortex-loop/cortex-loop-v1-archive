@@ -88,6 +88,7 @@ def test_adapter_validation_fixture_layout_exists() -> None:
         FIXTURES_DIR / "project_template" / "tests" / "test_normalize_port.py",
         FIXTURES_DIR / "project_template" / ".cortex" / "artifacts" / "repomap" / "latest.json",
         FIXTURES_DIR / "prompts" / "pass_minimal.md",
+        FIXTURES_DIR / "prompts" / "probe_terminality.md",
         FIXTURES_DIR / "prompts" / "structured_gap.md",
         FIXTURES_DIR / "prompts" / "truth_gap.md",
         FIXTURES_DIR / "prompts" / "claude_note.md",
@@ -99,6 +100,9 @@ def test_adapter_validation_fixture_layout_exists() -> None:
         FIXTURES_DIR / "openai" / "assisted_preview.json",
         FIXTURES_DIR / "openai" / "assisted_preview.session_events.json",
         FIXTURES_DIR / "openai" / "assisted_preview.status.json",
+        FIXTURES_DIR / "openai" / "probe_terminality.json",
+        FIXTURES_DIR / "openai" / "probe_terminality.session_events.json",
+        FIXTURES_DIR / "openai" / "probe_terminality.status.json",
     )
     for path in expected_paths:
         assert path.exists(), str(path)
@@ -109,6 +113,16 @@ def test_adapter_validation_openai_assisted_preview_note_and_fixture_are_present
     fixture = FIXTURES_DIR / "openai" / "assisted_preview.json"
 
     assert "assisted_preview.*" in text
+    assert "does not populate the shared readiness rows" in text
+    assert fixture.exists()
+
+
+def test_adapter_validation_openai_probe_terminality_note_and_fixture_are_present() -> None:
+    text = CONTRACT_PATH.read_text(encoding="utf-8")
+    fixture = FIXTURES_DIR / "openai" / "probe_terminality.json"
+
+    assert "`probe_terminality`" in text
+    assert "probe_terminality.*" in text
     assert "does not populate the shared readiness rows" in text
     assert fixture.exists()
 

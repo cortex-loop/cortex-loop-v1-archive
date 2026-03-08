@@ -2,7 +2,7 @@
   "adapter": "openai",
   "artifacts": {
     "prompt_template": "tests/fixtures/adapter_validation/prompts/pass_minimal.md",
-    "raw_capture_sha256": "d425b8198858e9908b38e487c95d69be9e76c288300b28fcfee4cfe9fd369a73",
+    "raw_capture_sha256": "f7d34d32d12d5995353a33c8def04e87d3baa4409d39e98265bd9aedb2e36f21",
     "session_events": "pass_minimal.session_events.json",
     "status_artifact": "pass_minimal.status.json"
   },
@@ -37,39 +37,66 @@
   },
   "observed": {
     "challenge_coverage_missing": false,
-    "coverage_gaps": [],
+    "coverage_gaps": [
+      "pre_tool_use_partial_surface_trusted_commands",
+      "turn_completed_missing_used_task_complete_fallback"
+    ],
     "enforcement_pass": false,
     "exit_codes": {
       "check": 0,
       "init": 0,
       "install": 0,
-      "invoke": 1,
+      "invoke": 0,
       "runtime_install": 0,
-      "test": 1
+      "test": 0
     },
-    "hook_sequence": [],
+    "hook_sequence": [
+      "PreToolUse",
+      "PreToolUse",
+      "PreToolUse",
+      "PreToolUse",
+      "PreToolUse",
+      "PreToolUse",
+      "PostToolUse",
+      "PostToolUse",
+      "PostToolUse",
+      "RetryConsume",
+      "PostToolUse",
+      "PostToolUse",
+      "PostToolUse",
+      "PostToolUse",
+      "PostToolUse",
+      "PostToolUse",
+      "PostToolUse",
+      "RetryConsume",
+      "PostToolUse",
+      "PostToolUse",
+      "PostToolUse",
+      "PostToolUse",
+      "PostToolUse",
+      "Stop"
+    ],
     "proceed": false,
     "requirement_audit_gap": false,
     "requirements_gate_gap": false,
     "session_id_label": "openai-pass_minimal-session",
-    "session_status": "",
+    "session_status": "failed_challenges",
     "stop_fields_parse_error": "",
-    "stop_fields_source": "none",
+    "stop_fields_source": "payload.stop_fields",
     "structured_stop_violation": false,
     "truth_claims_gap": false,
     "warnings": [
-      "Latest-stable native pass_minimal rerun returned no terminal JSON and no session id before the App Server reported a timeout.",
-      "stderr reported: Timed out waiting for codex app-server response.",
-      "Because the run never reached a usable terminal surface, no confirmation rerun was justified for this proof lane."
+      "The bug was fixed and the target test passed, but native pass_minimal still failed strict close at the challenge gate.",
+      "The emitted challenge_coverage used unsupported status-shaped objects and pytest node ids instead of repo-verifiable challenge evidence."
     ]
   },
   "provenance": {
-    "captured_at_utc": "2026-03-08T17:18:38.171488Z",
+    "captured_at_utc": "2026-03-08T17:43:14.113870Z",
     "captured_with": {
       "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
       "model": "gpt-5.2-codex"
     },
-    "operator_notes": "Fresh latest-stable native OpenAI pass_minimal rerun on a new strict-harness project never produced terminal JSON or a session id. The bridge stderr reported an App Server timeout. The target test still failed after the run, so the lane did not reach a candidate pass and no confirmation rerun was justified.",
+    "operator_notes": "Fresh latest-stable native pass_minimal rerun was executed only after probe_terminality had already proven terminal bridge output and a usable session surface. The bug was fixed and the target test passed, but native strict close still failed because challenge_coverage used invalid status-shaped objects and pytest node-id evidence instead of repo-verifiable challenge evidence.",
     "sanitized_fields": [
       "project_root",
       "session_id",

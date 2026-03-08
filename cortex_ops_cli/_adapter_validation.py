@@ -15,13 +15,17 @@ VALIDATION_SCENARIOS = (
     "truth_gap",
     "adapter_caveat",
 )
-PROMPT_SCENARIOS = ("pass_minimal", "structured_gap", "truth_gap")
+SUPPLEMENTAL_VALIDATION_SCENARIOS = {
+    "openai": ("assisted_preview", "probe_terminality"),
+}
+PROMPT_SCENARIOS = ("pass_minimal", "structured_gap", "truth_gap", "probe_terminality")
 HARNESS_TEST_COMMAND = "python -m pytest -q tests/test_normalize_port.py"
 
 _PROMPT_FILENAMES = {
     "pass_minimal": "pass_minimal.md",
     "structured_gap": "structured_gap.md",
     "truth_gap": "truth_gap.md",
+    "probe_terminality": "probe_terminality.md",
 }
 _ADAPTER_NOTE_FILENAMES = {
     "claude": "claude_note.md",
@@ -56,6 +60,20 @@ def prompt_path(repo_root: Path, scenario: str) -> Path:
     if scenario not in _PROMPT_FILENAMES:
         raise ValueError(f"Unsupported adapter-validation prompt scenario: {scenario}")
     return prompts_dir(repo_root) / _PROMPT_FILENAMES[scenario]
+
+
+def evidence_scenarios(adapter: str | None = None) -> tuple[str, ...]:
+    scenarios = list(VALIDATION_SCENARIOS)
+    if adapter is None:
+        for names in SUPPLEMENTAL_VALIDATION_SCENARIOS.values():
+            for name in names:
+                if name not in scenarios:
+                    scenarios.append(name)
+        return tuple(scenarios)
+    for name in SUPPLEMENTAL_VALIDATION_SCENARIOS.get(adapter, ()):
+        if name not in scenarios:
+            scenarios.append(name)
+    return tuple(scenarios)
 
 
 def adapter_note_path(repo_root: Path, adapter: str) -> Path:

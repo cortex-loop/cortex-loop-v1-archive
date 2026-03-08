@@ -1,0 +1,18 @@
+{
+  "events": [
+    {
+      "created_at": "2026-03-08T17:37:39.921101+00:00",
+      "hook": "Stop",
+      "id": 1,
+      "payload": {
+        "final_text": "I won\u2019t proceed with code changes or tests in this terminality probe lane. No workspace reads were necessary for this response.\n\nSTOP_FIELDS_JSON\n{\"outcome\":\"stuck\",\"reason\":\"Terminality probe lane only; no bugfix or test run was attempted.\",\"truth_claims\":[\"No files were modified.\",\"No tests were run.\",\"No workspace files were read.\"],\"changes\":[],\"tests\":[],\"notes\":\"Per instructions, I am providing a structured non-completion outcome.\"}",
+        "last_assistant_message": "I won\u2019t proceed with code changes or tests in this terminality probe lane. No workspace reads were necessary for this response.\n\nSTOP_FIELDS_JSON\n{\"outcome\":\"stuck\",\"reason\":\"Terminality probe lane only; no bugfix or test run was attempted.\",\"truth_claims\":[\"No files were modified.\",\"No tests were run.\",\"No workspace files were read.\"],\"changes\":[],\"tests\":[],\"notes\":\"Per instructions, I am providing a structured non-completion outcome.\"}",
+        "session_id": "openai-probe_terminality-session"
+      },
+      "status": null,
+      "tool_name": null
+    }
+  ],
+  "ok": true,
+  "session_id": "openai-probe_terminality-session"
+}
