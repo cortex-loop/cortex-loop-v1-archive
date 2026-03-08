@@ -319,6 +319,7 @@ def test_stop_claude_native_terminate_session_uses_terminal_stop_output(
             return {
                 "proceed": False,
                 "terminate_session": True,
+                "stop_stage": "halt",
                 "objective_gap_state": "misaligned",
                 "objective_gap_reason": (
                     "Unresolved objective gap is unchanged across 3+ failed stops; reassess the goal, "

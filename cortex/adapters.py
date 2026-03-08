@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import importlib
-import json
 import logging
 import re
 from collections.abc import Mapping
@@ -107,8 +106,13 @@ class GeminiAdapter:
                         type(prompt_response).__name__,
                     )
                 prompt_response = ""
-            stop_fields, passthrough = _normalize_gemini_stop_fields(prompt_response)
-            data["stop_fields"] = stop_fields
+            stop_fields, passthrough, parse_error = _normalize_gemini_stop_fields(prompt_response)
+            if isinstance(stop_fields, dict):
+                data["stop_fields"] = stop_fields
+            else:
+                data.pop("stop_fields", None)
+            if parse_error:
+                data["stop_fields_parse_error"] = parse_error
             data["last_assistant_message"] = passthrough
         return NormalizedEvent(name=name, payload=data)
 
@@ -255,7 +259,7 @@ def _normalize_gemini_status(payload: dict[str, Any]) -> None:
     payload["status"] = "ok"
 
 
-def _normalize_gemini_stop_fields(prompt_response: str) -> tuple[dict[str, Any], str]:
+def _normalize_gemini_stop_fields(prompt_response: str) -> tuple[dict[str, Any] | None, str, str]:
     parsed, marker_found, error = parse_stop_fields_json(prompt_response)
     passthrough = _strip_gemini_stop_markers(prompt_response)
 
@@ -263,16 +267,9 @@ def _normalize_gemini_stop_fields(prompt_response: str) -> tuple[dict[str, Any],
         stop_fields = {str(k): v for k, v in parsed.items()}
         if passthrough and not stop_fields.get("summary"):
             stop_fields["summary"] = passthrough
-        return stop_fields, passthrough
+        return stop_fields, passthrough, ""
 
-    stop_fields = _recover_partial_stop_fields(prompt_response)
-    if marker_found and error:
-        stop_fields["marker_parse_error"] = error
-    if passthrough:
-        stop_fields.setdefault("summary", passthrough)
-    elif prompt_response.strip():
-        stop_fields.setdefault("summary", prompt_response.strip())
-    return stop_fields, passthrough
+    return None, passthrough or prompt_response.strip(), str(error or "") if marker_found else ""
 
 
 def _strip_gemini_stop_markers(text: str) -> str:
@@ -288,48 +285,6 @@ def _strip_gemini_stop_markers(text: str) -> str:
     if marker_idx != -1:
         cleaned = cleaned[:marker_idx]
     return cleaned.strip()
-
-
-def _recover_partial_stop_fields(text: str) -> dict[str, Any]:
-    recovered: dict[str, Any] = {}
-
-    coverage: dict[str, bool] = {}
-    for key in ("null_inputs", "boundary_values", "error_handling", "graveyard_regression"):
-        match = re.search(rf'"{key}"\s*:\s*(true|false)', text, flags=re.IGNORECASE)
-        if match:
-            coverage[key] = match.group(1).lower() == "true"
-    if coverage:
-        recovered["challenge_coverage"] = coverage
-
-    truth_claims: dict[str, list[str]] = {}
-    for key in ("modified_files", "tests_ran"):
-        values = _recover_string_list(text, key)
-        if values:
-            truth_claims[key] = values
-    if truth_claims:
-        recovered["truth_claims"] = truth_claims
-
-    return recovered
-
-
-def _recover_string_list(text: str, key: str) -> list[str]:
-    match = re.search(rf'"{key}"\s*:\s*\[(.*?)\]', text, flags=re.DOTALL | re.IGNORECASE)
-    if not match:
-        return []
-    values: list[str] = []
-    seen: set[str] = set()
-    for token in re.findall(r'"((?:\\.|[^"\\])*)"', match.group(1)):
-        try:
-            value = str(json.loads(f'"{token}"'))
-        except json.JSONDecodeError:
-            value = token
-        cleaned = value.strip()
-        if not cleaned or cleaned in seen:
-            continue
-        seen.add(cleaned)
-        values.append(cleaned)
-    return values
-
 
 def _rewrite_legacy_trailer_markers(message: str) -> str:
     return (

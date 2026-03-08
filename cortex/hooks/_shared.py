@@ -96,7 +96,7 @@ def _format_hook_output(*, hook_name: str, result: dict[str, Any], schema_versio
     if hook_name in {"PostToolUse", "Stop"}:
         if hook_name == "Stop" and _is_stuck_result(result):
             return {"continue": False, "stopReason": _primary_reason(hook_name, result)}
-        if hook_name == "Stop" and bool(result.get("terminate_session")):
+        if hook_name == "Stop" and _stop_stage(result) == "halt":
             return {"continue": False, "stopReason": _primary_reason(hook_name, result)}
         if bool(result.get("proceed", True)):
             return {}
@@ -150,10 +150,13 @@ def _stop_reason(result: dict[str, Any]) -> str | None:
 
 
 def _objective_gap_priority_reason(result: dict[str, Any]) -> str:
-    state = str(result.get("objective_gap_state") or "").strip().lower()
-    if state not in {"stagnant", "misaligned"}:
+    if _stop_stage(result) not in {"reorient", "halt"}:
         return ""
     return str(result.get("objective_gap_reason") or "").strip()
+
+
+def _stop_stage(result: dict[str, Any]) -> str:
+    return str(result.get("stop_stage") or "").strip().lower()
 
 
 def _is_stuck_result(result: dict[str, Any]) -> bool:

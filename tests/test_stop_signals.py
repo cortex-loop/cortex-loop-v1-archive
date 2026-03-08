@@ -64,14 +64,15 @@ def test_build_objective_gap_signature_uses_canonical_shape_and_ignores_prose() 
         diagnostics=[
             {
                 "evidence_found": ["covered=false"],
-                "evidence_expected": ["challenge_coverage.boundary_values=true"],
-                "gap_description": "Challenge category 'boundary_values' remains uncovered.",
+                "evidence_expected": ["some unrelated presentation string"],
+                "gap_description": "Different prose should not matter once challenge gap entries are canonicalized.",
                 "gap_characterization": "comprehension_gap",
                 "distance_signal": "moderate",
             }
         ],
         config_warnings=[],
         ok=False,
+        gap_entries=["boundary_values:uncovered"],
     )
     requirement_eval = RequirementAuditEvaluation(
         report={"ok": False},
@@ -289,3 +290,34 @@ def test_build_objective_gap_signature_always_includes_all_top_level_keys() -> N
         "truth_claims": [],
         "invariants": [],
     }
+
+
+def test_build_objective_gap_signature_reads_invalid_challenge_shape_from_structured_gap_entries() -> None:
+    signature = build_objective_gap_signature(
+        stop_source="payload.stop_fields",
+        stop_fields_fallback_used=False,
+        structured_stop_violation=False,
+        strict_message_fallback_violation=False,
+        challenge_report=None,
+        challenge_diagnostics=[
+            {
+                "gap_entries": ["__all__:invalid_shape"],
+                "gap_description": "Challenge coverage used an invalid payload shape.",
+            }
+        ],
+        missing_challenge_coverage=False,
+        requirement_audit=RequirementAuditEvaluation(
+            report=None,
+            details=None,
+            gap=False,
+            missing=False,
+            diagnostics=[],
+            warnings=[],
+        ),
+        required_requirement_ids=[],
+        truth_claims_report=None,
+        truth_claims_gap=False,
+        invariant_report=None,
+    )
+
+    assert signature["challenges"] == ["__all__:invalid_shape"]

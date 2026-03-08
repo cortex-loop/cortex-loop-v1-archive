@@ -98,6 +98,7 @@ def _sample_stop_outcome() -> StopPathOutcome:
         proceed=False,
         feedback_mode="stuck",
         terminate_session=False,
+        stop_stage=None,
         stop_attempt_signature={
             "challenge_shape": ["null_inputs:covered=True"],
             "witnessed_commands": ["pytest -q"],
@@ -133,6 +134,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert metadata["stuck_declared"] is True
     assert metadata["feedback_mode"] == "stuck"
     assert metadata["terminate_session"] is False
+    assert metadata["stop_stage"] is None
     assert metadata["objective_gap_state"] is None
     assert metadata["objective_gap_unchanged_attempts"] == 0
     assert metadata["stop_fields_source"] == "payload.stop_fields"
@@ -154,6 +156,7 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     assert response["stuck_declared"] is True
     assert response["feedback_mode"] == "stuck"
     assert response["terminate_session"] is False
+    assert response["stop_stage"] is None
     assert response["loop_detected"] is True
     assert response["loop_similarity"] == 0.91
     assert response["objective_gap_state"] is None

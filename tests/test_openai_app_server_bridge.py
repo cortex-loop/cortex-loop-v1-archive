@@ -296,6 +296,7 @@ def test_run_mode_preserves_stuck_stop_semantics(
                     "recommend_revert": False,
                     "feedback_mode": "stuck",
                     "terminate_session": False,
+                    "stop_stage": None,
                     "objective_gap_state": None,
                     "objective_gap_unchanged_attempts": 0,
                     "objective_gap_reason": "",
@@ -348,6 +349,7 @@ def test_run_mode_preserves_stuck_stop_semantics(
     assert out["recommend_revert"] is False
     assert out["feedback_mode"] == "stuck"
     assert out["terminate_session"] is False
+    assert out["stop_stage"] is None
     assert out["objective_gap_state"] is None
     assert out["objective_gap_unchanged_attempts"] == 0
     assert out["stuck_declared"] is True
@@ -426,6 +428,7 @@ def test_run_mode_preserves_reconsider_approach_feedback(
                     "recommend_revert": True,
                     "feedback_mode": "reconsider_approach",
                     "terminate_session": True,
+                    "stop_stage": "halt",
                     "objective_gap_state": "misaligned",
                     "objective_gap_unchanged_attempts": 3,
                     "objective_gap_reason": (
@@ -479,6 +482,7 @@ def test_run_mode_preserves_reconsider_approach_feedback(
     assert out["recommend_revert"] is True
     assert out["feedback_mode"] == "reconsider_approach"
     assert out["terminate_session"] is True
+    assert out["stop_stage"] == "halt"
     assert out["objective_gap_state"] == "misaligned"
     assert out["objective_gap_unchanged_attempts"] == 3
     assert out["requirement_audit_gap"] is True

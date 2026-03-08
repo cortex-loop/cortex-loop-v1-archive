@@ -150,7 +150,7 @@ def _session_start_output(*, result: dict[str, Any], warnings: list[str]) -> dic
 def _requires_session_stop(result: dict[str, Any]) -> bool:
     if _is_stuck_result(result):
         return True
-    if bool(result.get("terminate_session")):
+    if _stop_stage(result) == "halt":
         return True
     invariant_report = result.get("invariant_report")
     if isinstance(invariant_report, dict) and invariant_report.get("ok") is False:
@@ -163,6 +163,8 @@ def _is_stuck_result(result: dict[str, Any]) -> bool:
 
 
 def _needs_after_agent_retry(result: dict[str, Any], *, proceed: bool) -> bool:
+    if _stop_stage(result) in {"repair", "reorient", "halt"}:
+        return True
     if not proceed:
         return True
     if bool(result.get("structured_stop_violation")):
@@ -209,8 +211,7 @@ def _retry_reason_from_result(result: dict[str, Any], *, warnings: list[str]) ->
 
 
 def _objective_gap_priority_reason(result: dict[str, Any]) -> str:
-    state = str(result.get("objective_gap_state") or "").strip().lower()
-    if state not in {"stagnant", "misaligned"}:
+    if _stop_stage(result) not in {"reorient", "halt"}:
         return ""
     return str(result.get("objective_gap_reason") or "").strip()
 
@@ -274,6 +275,9 @@ def _session_has_pending_after_agent_retry(*, root: Path, db_path: str | None, s
         return False
     if bool(metadata.get("stuck_declared")) or str(metadata.get("feedback_mode") or "") == "stuck":
         return False
+    stage = str(metadata.get("stop_stage") or "").strip().lower()
+    if stage:
+        return stage in {"repair", "reorient", "halt"}
     challenge_ok = metadata.get("challenge_ok")
     return (
         bool(metadata.get("structured_stop_violation"))
@@ -281,6 +285,10 @@ def _session_has_pending_after_agent_retry(*, root: Path, db_path: str | None, s
         or bool(metadata.get("requirements_gate_gap"))
         or challenge_ok is False
     )
+
+
+def _stop_stage(result: dict[str, Any]) -> str:
+    return str(result.get("stop_stage") or "").strip().lower()
 
 
 def _ensure_session_id(payload: dict[str, Any], *, event: str) -> dict[str, Any]:
@@ -292,7 +300,6 @@ def _ensure_session_id(payload: dict[str, Any], *, event: str) -> dict[str, Any]
     basis = "|".join(
         (
             event,
-            str(data.get("timestamp") or ""),
             str(data.get("transcript_path") or ""),
             str(data.get("cwd") or ""),
             str(data.get("hook_event_name") or ""),
