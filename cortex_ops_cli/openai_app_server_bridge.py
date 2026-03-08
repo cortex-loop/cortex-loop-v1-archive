@@ -415,7 +415,7 @@ def _compose_assisted_initial_prompt(
         lines.extend(["", completion_preview])
     if evidence_expectation:
         lines.extend(["", evidence_expectation])
-    lines.extend(["", "Use the Cortex session context below while completing the task."])
+    lines.extend(["", "User task:", prompt])
     if context_blocks:
         lines.append("")
         lines.append("Cortex session context:")
@@ -428,7 +428,6 @@ def _compose_assisted_initial_prompt(
         lines.append("")
         lines.append("Session-start notes:")
         lines.extend(f"- {warning}" for warning in warnings[:6])
-    lines.extend(["", "User task:", prompt])
     return "\n".join(lines).strip()
 
 

@@ -653,10 +653,14 @@ def test_compose_assisted_initial_prompt_renders_completion_preview_once() -> No
     assert prompt.count("Evidence expectation:") == 1
     assert "If you claim completion here, end with valid `STOP_FIELDS_JSON` on the final line." in prompt
     assert "Relevant graveyard match found." in prompt
+    assert prompt.index("User task:") < prompt.index("Cortex session context:")
+    assert prompt.index("User task:") < prompt.index("Session-start notes:")
+    assert prompt.index("repair the bug") > prompt.index("User task:")
     assert prompt.index("## Completion preview") < prompt.index("Cortex session context:")
     assert prompt.index("## Completion preview") < prompt.index("Identity preamble")
     assert prompt.index("## Completion preview") < prompt.index("Session-start notes:")
     assert prompt.index("## Completion preview") < prompt.index("User task:")
+    assert prompt.index("Evidence expectation:") < prompt.index("User task:")
     assert prompt.index("Evidence expectation:") < prompt.index("Cortex session context:")
     assert prompt.index("Evidence expectation:") < prompt.index("Identity preamble")
     assert prompt.index("Evidence expectation:") > prompt.index("## Completion preview")
