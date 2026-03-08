@@ -221,6 +221,8 @@ def test_runtime_install_creates_claude_profile_and_updates_adapter(tmp_path: Pa
         "## Enforcement Expectations"
     )
     assert "Claude does not reliably emit `SessionStart` on every build" in claude_md
+    assert "plus the enforced `PreToolUse` / `PostToolUse` hooks" in claude_md
+    assert "prepare `requirement_audit` only when traceability is configured" in claude_md
     assert "The goal is to make the finish line clearer before `Stop`" in claude_md
     assert "Treat hook output as policy, not optional advice." in claude_md
     assert "cortex.adapters.claude:ClaudeAdapter" in (root / "cortex.toml").read_text(encoding="utf-8")
