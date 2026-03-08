@@ -87,6 +87,20 @@ becoming a panic pivot. It forces the repo to state clearly:
 
 Without that discipline, assisted runtime will drift into a hack.
 
+### Why Now
+
+`0.1` alpha is the moment where Cortex stops being judged mainly as a kernel and
+starts being judged as a product.
+
+That makes this sequencing urgent.
+
+If the repo launches with a strong thesis but soft runtime truth, Cortex will be
+read as elegant but under-realized. If it reaches for runtime ownership before
+the native product is honest and calm, it will be read as control-hungry. The
+right move for this alpha moment is to lock the native truth first, then take
+one explicit step into assisted runtime where that truth proves native mode is
+not enough.
+
 ## Operating Law
 
 These laws govern both phases.
@@ -256,6 +270,9 @@ Pathological:
 
 ### Highest-Leverage Changes
 
+Phase 1 has exactly three priorities. They are ordered. If time, focus, or
+launch calmness runs out, the lower priority item loses.
+
 #### 1. Make launch honesty absolute
 
 Problem:
@@ -336,6 +353,13 @@ What should not change:
 - do not remove necessary runtime mitigations in the name of purity
 - do not pretend a mitigation is kernel policy if it is not
 
+Priority interpretation:
+
+- if only one thing lands, it should be Priority 1
+- if two things land, they should be Priorities 1 and 2
+- Priority 3 matters because it protects the long-term product shape, but it
+  must not become an excuse to postpone launch-critical truth or stop behavior
+
 ### Exact Files / Seams Likely Involved
 
 Core behavior:
@@ -389,6 +413,17 @@ Proof, not vibes:
   reorientation to halt stage
 - truthful stuck still overrides into clean terminal stuck behavior
 
+Exact objective-gap launch bar:
+
+- first failed stop with a new or materially changed unresolved gap must produce
+  ordinary repair feedback, not terminal halt
+- second failed stop with the same unresolved gap must produce explicit
+  reorientation feedback, not another generic repair prompt
+- third failed stop with the same unresolved gap must terminate the local native
+  correction path cleanly unless the agent declares truthful stuck earlier
+- this escalation must be derived only from stop-time unresolved gap state, not
+  from tool chatter, local activity volume, or bridge-side strategy guesses
+
 2. Native bridge proof
 - Claude maps terminal repeated unchanged-gap failures to native termination
   cleanly
@@ -422,11 +457,16 @@ Phase 1 is done when:
 
 - the launch story is crisp and honest
 - native mode has one clear product meaning
-- objective-gap escalation is real enough to interrupt false progress on native
-  surfaces
+- the exact objective-gap launch bar above is proven on the native surfaces that
+  can realize it
 - bridge ownership is calm and explicit
 - remaining dissatisfaction is mostly "native mode cannot do more on this host
   surface" rather than "the current base is internally confused"
+
+Phase 1 is not allowed to continue just because more cleanup is imaginable.
+Once launch truth is stable, objective-gap behavior is proven at the stop
+boundary, and native-mode caveats are calm and explicit, further Phase 1 work is
+probably disguised Phase 2, disguised polish, or launch-avoidance.
 
 After that point, more native-mode refinement is likely diminishing returns.
 
@@ -524,6 +564,19 @@ The user should feel:
 - less bluff-shaped completion
 - no sense of being trapped in a machine
 
+Phase 2 is only successful if that difference is legible without reading source
+code.
+
+A user should be able to observe all of the following in one assisted run:
+
+- Cortex is present at the start of the run, not just at the end
+- a failed completion claim can trigger one real corrective pass
+- the corrective pass is about the unresolved gap, not generic scolding
+- the run ends in one of three clean states: accepted completion, truthful
+  stuck, or bounded halt for unchanged-gap false progress
+- the assisted run feels more helpful than native OpenAI mode, not more
+  controlling
+
 ### Exact Seams / Files Likely Involved
 
 Kernel-owned signals:
@@ -588,6 +641,13 @@ Assisted mode must prove product behavior, not just architecture.
 - pass lane succeeds more often than current native OpenAI mode
 - truthful failure remains truthful
 - users can see the difference between native and assisted mode clearly
+
+Success should be judged as product proof, not bridge cleverness:
+
+- higher truthful completion quality on the shared harness than native OpenAI
+- fewer "audit after the fact" endings where the model never had a real chance
+  to correct
+- no growth in retry thrash or supervision theater
 
 ### Abort Conditions
 
