@@ -9,6 +9,12 @@ Cortex is enforcing completion-time quality gates on this project through Claude
 - `.claude/settings.json`
 - `.claude/CLAUDE.md`
 
+## What Cortex Gives You Before `Stop`
+
+- Claude does not reliably emit `SessionStart` on every build, so the main early Cortex surface is this runtime doc plus the enforced `PreToolUse` / `PostToolUse` / `Stop` hooks.
+- Use that boundary early: if you are heading toward completion, start gathering truthful `challenge_coverage`, `requirement_audit`, and `truth_claims` evidence before you claim the work is done.
+- The goal is to make the finish line clearer before `Stop`, not to add a repeated checklist. `Stop` is still the hard truthful boundary if completion evidence is missing or malformed.
+
 ## Enforcement Expectations
 
 - Treat hook output as policy, not optional advice.
