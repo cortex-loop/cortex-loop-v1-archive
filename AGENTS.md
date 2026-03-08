@@ -44,9 +44,21 @@ To keep the repository looking professionally maintained:
 
 ## Authority and planning
 
-- Active launch/status authority: `docs/LAUNCH_PLAN.md`, `docs/ALPHA_RELEASE_PLAN.md`, `docs/INSTALL.md`, `docs/ADAPTERS.md`, `docs/ADAPTER_VALIDATION.md`
+- Active launch/status authority: `docs/LAUNCH_PLAN.md`, `docs/ALPHA_RELEASE_PLAN.md`, `docs/INSTALL.md`, `docs/ADAPTERS.md`, `docs/ADAPTER_VALIDATION.md`, `docs/CORTEX_REALIZATION_MODEL.md`
 - Maintainer workflow authority: `REPO_WORKFLOW.md`
 - Historical context only: `docs/archive/plans/`, `_governance_archive/`
+
+## Realization model guard
+
+- `docs/CORTEX_REALIZATION_MODEL.md` is a protected truth surface. Do not edit realization scores, runtime-strength claims, blocker summaries, or host-limitation claims casually.
+- No realization-model score change, runtime-strength change, or major runtime summary change is allowed without exact evidence from the current repo or committed runtime evidence artifacts, including file + line citations and an explicit reason for the change.
+- If a landed change materially affects any scored runtime function, either update `docs/CORTEX_REALIZATION_MODEL.md` in the same change or state explicitly in the handoff why the realization score does not change.
+- Do not raise realization because confidence increased. Do not raise confidence because implementation improved. Update those separately and say which one changed.
+- If new evidence conflicts with prior evidence, do not overwrite the old story silently. Preserve the contradiction in notes/provenance, lower confidence or mark the affected runtime/function mixed or stale when appropriate, and keep the historical evidence legible.
+- If a host/runtime version changes, review the affected realization rows for staleness even if the score does not move yet.
+- Keep the realization model publicly readable. Do not turn it into maintainer shorthand, private jargon, or aspirational marketing copy.
+- If `docs/ADAPTERS.md`, `docs/ADAPTER_VALIDATION.md`, and `docs/CORTEX_REALIZATION_MODEL.md` disagree materially on runtime status, blocker shape, or realization claims, treat that as a truth mismatch and fix it before handoff.
+- Do not describe bridge- or assisted-mode compensation as a different Cortex philosophy. If a runtime-specific layer adds meaning the kernel does not own, treat that as drift, not realization.
 
 ## Session-close contract
 
