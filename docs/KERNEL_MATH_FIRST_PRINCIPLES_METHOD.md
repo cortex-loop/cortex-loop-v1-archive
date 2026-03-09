@@ -1,0 +1,391 @@
+# Kernel Math First-Principles Method
+
+Date: 2026-03-09
+
+## 1. Why This Document Exists
+
+Candidate A was valuable not only because it improved one kernel seam, but
+because it established a disciplined way to choose, implement, harden, and close
+kernel-math work without drifting into shallow patching or overbuilt redesign.
+
+That method is high ROI and should be reused.
+
+This document records the exact first-principles approach that Candidate A used
+so later kernel-math slices are judged by the same standard, not by convenience,
+elegance theater, or release pressure.
+
+It is not:
+
+- a substitute for `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md`;
+- a substitute for `docs/KERNEL_MATH_NOTE.md`;
+- a substitute for `docs/KERNEL_MATH_IMPLEMENTATION_DECISION.md`;
+- a license to skip comparative elimination and jump straight to code.
+
+## 2. Core Law
+
+The method starts from one question:
+
+- What is the smallest, strongest change that makes the kernel more truthful,
+  more mathematically honest, and easier to audit without widening the product?
+
+A candidate is only better if it is better in one of two ways:
+
+- more mathematically honest at equal primitive complexity;
+- equally honest with fewer primitive distinctions.
+
+If it does neither, it is not a real improvement.
+
+## 3. What Candidate A Actually Did
+
+Candidate A did not start from "what code change is easiest?"
+
+It started from the real weak seam:
+
+- old unresolved-gap comparison was binary changed/not-changed in the prior seam
+  selected by `docs/KERNEL_MATH_IMPLEMENTATION_DECISION.md`;
+- the current live replacement is the richer relation in
+  `cortex/stop_signals.py:110-129`;
+- the current controller consumes that relation directly in
+  `cortex/stop_runtime.py:322-355`.
+
+What made Candidate A in-depth rather than shallow:
+
+- it reduced the problem to first principles before touching code;
+- it separated irreducible requirements from implementation choices;
+- it reconstructed the current kernel formally from code;
+- it inventoried primitives instead of just admiring abstractions;
+- it compared serious candidates, not just one favorite;
+- it required primitive disappearance as proof of real simplification;
+- it used implementation, hardening review, and closure review as three distinct
+  gates.
+
+That is the standard later slices should follow.
+
+## 4. Step 1: Reduce The Problem To First Principles
+
+Before talking about current code, answer:
+
+- What claim is the kernel judging?
+- What makes that claim acceptable?
+- What makes that claim rejectable?
+- What support is humane?
+- What would become supervisory or fake?
+- What must stay a hard constraint?
+
+For Candidate A, that reduction was captured in
+`docs/KERNEL_MATH_NOTE.md`.
+
+Why this step matters:
+
+- it prevents code gravity from defining the problem too early;
+- it protects humane support from being replaced by more control;
+- it prevents a local patch from pretending to solve a deeper issue.
+
+## 5. Step 2: Separate Irreducible Requirements From Implementation Choices
+
+List what a Cortex-like kernel must represent or decide regardless of current
+encoding.
+
+Candidate A used the irreducible requirements in
+`docs/KERNEL_MATH_NOTE.md`:
+
+- completion claim validity;
+- evidence sufficiency;
+- unresolved-obligation tracking;
+- bounded correction or escalation;
+- truthful stuck;
+- persistence across attempts.
+
+Then it separated those from implementation choices such as:
+
+- string-encoded gap entries;
+- exact same/different comparison;
+- omnibus stop outcome transport;
+- hand-set thresholds and weights.
+
+Why this step matters:
+
+- it stops accidental defense of every current detail as if it were kernel law;
+- it shows where abstraction is allowed to compress;
+- it makes later candidate comparison honest.
+
+## 6. Step 3: Reconstruct The Current Kernel Formally From Code
+
+Do not write from memory. Reconstruct the live kernel from code.
+
+At minimum describe:
+
+- state;
+- inputs / observables;
+- derived quantities;
+- persisted quantities;
+- inferred quantities;
+- outputs;
+- transitions;
+- terminal conditions.
+
+Candidate A used the reconstruction in `docs/KERNEL_MATH_NOTE.md`.
+
+Key live seams that mattered:
+
+- hard verdict law in `cortex/stop_policy.py:16-88`;
+- bounded action set in `cortex/stop_policy.py:115-127`;
+- stop transition in `cortex/stop_runtime.py:120-399`;
+- objective-gap relation seam in `cortex/stop_signals.py:110-192`.
+
+Why this step matters:
+
+- it forces mathematical claims to match real code;
+- it exposes where behavior is deterministic versus heuristic;
+- it reveals whether a candidate would actually touch the claimed seam.
+
+## 7. Step 4: Inventory Primitive Distinctions
+
+Count primitives in a mathematically relevant way.
+
+Do not aim for fake exactness. Aim to understand:
+
+- major state objects;
+- major booleans and gate variables;
+- major signatures;
+- major control outputs;
+- major thresholds and weights;
+- major special-case branches.
+
+Candidate A used the inventory in `docs/KERNEL_MATH_NOTE.md`.
+
+Why this step matters:
+
+- it gives later simplicity claims something concrete to measure against;
+- it prevents "cleaner-looking" from being mistaken for simpler;
+- it shows where the system may be carrying duplicated or symptom-specific
+  machinery.
+
+## 8. Step 5: Name Anti-Candidates Early
+
+Before choosing a preferred candidate, reject mathematically tempting but wrong
+directions.
+
+Candidate A explicitly ruled out:
+
+- scalar completion scores;
+- reward-style optimization;
+- black-box learned truthfulness policy;
+- over-metricized progress models;
+- abstractions that add layers without removing primitives.
+
+Those rejections are captured in `docs/KERNEL_MATH_NOTE.md` and sharpened by the
+decision criteria in `docs/KERNEL_MATH_IMPLEMENTATION_DECISION.md`.
+
+Why this step matters:
+
+- it narrows the design space honestly;
+- it prevents math theater;
+- it keeps humane truth constraints from being traded for smoother-looking
+  control.
+
+## 9. Step 6: Compare Serious Candidates, Not Just One Favorite
+
+Candidate A was chosen only after the candidate set was reduced explicitly:
+
+- Candidate A: richer change relation first;
+- Candidate B: deficit algebra first;
+- Candidate C: deficit algebra plus richer relation together;
+- Candidate D: smaller object split first;
+- Candidate E: evidence algebra first.
+
+That comparison lives in `docs/KERNEL_MATH_IMPLEMENTATION_DECISION.md`.
+
+The required comparison questions are:
+
+- what exact seam does each candidate improve?
+- what primitives does it leave untouched?
+- what primitives could it actually remove?
+- what complexity does it add?
+- is it simpler, or only cleaner-looking?
+
+Why this step matters:
+
+- it prevents "best small solution" from meaning "favorite local patch";
+- it keeps broader candidates alive long enough to be judged seriously;
+- it creates a real elimination record instead of a post-hoc story.
+
+## 10. Step 7: Require Primitive Disappearance
+
+A candidate is not real unless the primitive it claims to replace actually
+disappears.
+
+Candidate A used this standard explicitly in
+`docs/KERNEL_MATH_IMPLEMENTATION_DECISION.md`.
+
+For Candidate A, real success meant:
+
+- the old boolean changed/not-changed helper disappeared;
+- `moved` disappeared as umbrella control terminology;
+- the new relation became the live control seam.
+
+Those success conditions are now true in the live code:
+
+- relation seam in `cortex/stop_signals.py:110-129`;
+- live classifier in `cortex/stop_signals.py:132-192`;
+- runtime consumption in `cortex/stop_runtime.py:322-355`.
+
+Why this step matters:
+
+- it prevents "same complexity in prettier clothes";
+- it turns simplicity from a vibe into an audit question;
+- it keeps new layers from being accepted as wins by narration alone.
+
+## 11. Step 8: Force The Three-Phase Order
+
+Every serious kernel-math slice should go through three distinct phases:
+
+1. implementation;
+2. hardening review;
+3. closure review.
+
+Candidate A used all three:
+
+- implementation targeted one seam and kept the rest stable;
+- hardening review re-tested first-principles honesty, primitive reduction,
+  boundedness, blast radius, and whether Candidate A was still the best first
+  move;
+- closure review decided whether stopping was integrity or fatigue.
+
+This sequencing is defined in `docs/KERNEL_MATH_IMPLEMENTATION_DECISION.md`.
+
+Why this step matters:
+
+- implementation alone can still be decorative;
+- hardening review catches "nice taxonomy over same seam";
+- closure review prevents endless tinkering and also prevents premature stop.
+
+## 12. Step 9: Use Worked Examples, Not Just Static Reading
+
+Candidate A was not judged only by code shape.
+
+It used representative example families:
+
+- genuine shrink;
+- repeated identical gap;
+- changed-but-not-clearly-improved gap;
+- truthful stuck.
+
+Those worked examples were first defined in `docs/KERNEL_MATH_NOTE.md` and then
+reused in implementation proof through:
+
+- relation/state tests in `tests/test_stop_signals.py:157-305`;
+- core stop-path tests in `tests/test_core.py:1115-1290`;
+- downstream contract proof in `tests/test_openai_app_server_bridge.py:1010-1109`.
+
+Why this step matters:
+
+- it tests whether the new seam is more honest in live behavior, not only in the
+  helper function;
+- it forces the controller to face ambiguous cases;
+- it distinguishes real gain from label churn.
+
+## 13. Step 10: Re-Evaluate The Chosen Candidate After Implementation
+
+Choosing a candidate on paper is not enough.
+
+After implementation, ask again:
+
+- is this still the best first move?
+- did the implementation reveal that another candidate should have come first?
+- did the slice stay small?
+- did it quietly seed broader redesign pressure?
+
+Candidate A passed that re-evaluation because:
+
+- it improved the weakest seam directly;
+- it kept challenge, requirement, truth, invariant, runtime, and release
+  surfaces untouched;
+- it did not reveal that deficit algebra, object split, or evidence algebra
+  needed to come first.
+
+Why this step matters:
+
+- it prevents sunk-cost reasoning;
+- it keeps the candidate ranking honest after code exists;
+- it stops the repo from treating "implemented" as "therefore correct."
+
+## 14. Step 11: Distinguish Residual Defects From Later-Phase Concerns
+
+Candidate A closure worked because it separated:
+
+- real residual defects inside Candidate A;
+- later-phase concerns like deficit algebra, object-model compression, evidence
+  algebra, or broader structural compression.
+
+That distinction is what allowed Candidate A to stop cleanly instead of either:
+
+- staying open forever because later work is imaginable;
+- or claiming total Phase C completion after one slice.
+
+Why this step matters:
+
+- it protects anti-bloat discipline;
+- it protects later structural work from being forgotten;
+- it keeps each slice honest about its own scope.
+
+## 15. What Future Slices Must Reproduce
+
+Any later kernel-math slice should reproduce the same depth as Candidate A:
+
+- first-principles reduction;
+- irreducible-vs-choice split;
+- formal reconstruction from code;
+- primitive inventory;
+- anti-candidate rejection;
+- candidate-space comparison;
+- primitive-disappearance standard;
+- three-phase implementation/hardening/closure order;
+- worked-example proof;
+- post-implementation candidate re-evaluation;
+- residual-defect vs later-phase separation.
+
+If a future slice skips those, it is lower-quality work than Candidate A.
+
+## 16. What Counts As Failure To Follow The Method
+
+The method has failed if any of these happen:
+
+- a slice is chosen because it is easy to patch, not because it wins the
+  comparison standard;
+- a new abstraction is added without removing primitives underneath;
+- a candidate is called "smaller" without a disappearance story;
+- implementation starts before a decision artifact exists;
+- hardening review does not re-test the chosen candidate against alternatives;
+- closure is granted while the slice still has unresolved defects inside its own
+  scope;
+- later concerns are ignored rather than explicitly separated.
+
+## 17. How To Use This Document
+
+Use this document whenever a new kernel-math slice is being considered.
+
+The required order is:
+
+1. read `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md` for current-cycle law;
+2. use `docs/KERNEL_MATH_NOTE.md` to reconstruct the current kernel and candidate
+   space;
+3. use `docs/KERNEL_MATH_IMPLEMENTATION_DECISION.md` if a decision-grade
+   comparison already exists;
+4. apply this method to decide whether the next slice is genuinely the best small
+   move;
+5. only then allow implementation.
+
+## 18. Bottom Line
+
+The main thing Candidate A proved is not just that one seam could be improved.
+
+It proved that Cortex can harden kernel math without drifting if it insists on:
+
+- first principles before code gravity;
+- primitive disappearance before elegance claims;
+- comparative elimination before implementation;
+- hardening and closure review after implementation;
+- stopping only when the slice is complete in its own scope.
+
+That is the method future slices should inherit.

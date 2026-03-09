@@ -6,14 +6,16 @@ It is not a generic roadmap, not a brainstorm, and not a substitute for runtime
 or kernel evidence. It exists to answer one question:
 
 How does Cortex reach a truthful `0.01a2` release without drifting, while also
-making the kernel math as coherent and reviewable as reasonably possible before
-external mathematical critique?
+hardening the kernel math to a genuinely solid alpha foundation before outside
+review and external mathematical critique?
 
 This cycle has two linked goals:
 
-1. ship `0.01a2` truthfully
-2. harden the kernel math far enough that an applied math PhD can critique the
-   real system rather than a vague story about it
+1. ship `0.01a2` truthfully, but only after the kernel is solid enough for
+   outside eyes
+2. harden the kernel math until the main mathematical and structural weaknesses
+   are fixed, bounded, or explicitly rejected with evidence so an applied math
+   PhD can critique the real system rather than a vague story about it
 
 Version note:
 
@@ -53,10 +55,19 @@ Current grounded truth:
   logic over structured stop evidence, failure memory, and canonicalized gap
   signatures. Some of that is strong. Some of it is still hand-tuned and
   under-specified.
+- Candidate A has already completed one real first-slice hardening move on the
+  objective-gap relation seam. That is a genuine gain, but it is not by itself
+  evidence that Phase C is complete.
 - The kernel also shows a real compression opportunity: some current
   distinctions may be mathematically real, while some may be accumulated local
   patches for separate failure symptoms. Phase C should pressure-test that
   difference before treating every current seam as sacred.
+- The two main structural overengineering pressures are still current-cycle
+  concerns, not merely post-cycle elegance work:
+  - accumulated symptom-specific mechanisms, flags, and local handlers that may
+    reflect a smaller missing abstraction
+  - state, evidence, and outcome surfaces that may be broader, more duplicated,
+    or more distributed than the kernel really needs
 - The main remaining public-release risk is not missing another runtime slice.
   It is truth drift between repo docs, installed runtime surfaces, package
   artifacts, and website-facing claims.
@@ -139,10 +150,13 @@ Each phase should touch only the seams needed for that phase to become true.
 
 ### 10. Release Discipline
 
-`0.01a2` should be a truthful release, not a perfection trap.
+`0.01a2` should be a truthful alpha for outside eyes, not a rushed publish and
+not a perfection trap.
 
-Unfinished deeper theory can be explicitly deferred if the release posture is
-already honest and coherent.
+Clean release posture is necessary but not sufficient. Publish remains parked
+until the kernel has reached a solid-foundation threshold: the main
+mathematical and structural weaknesses are fixed, bounded, or explicitly
+rejected with evidence.
 
 ### 11. Math Hardening Must Remain Useful
 
@@ -174,10 +188,10 @@ The phases are ordered, but not every phase blocks release equally.
 - Phase A must complete before Phase B can honestly declare release posture.
 - Phase B is the release gate. No tag or publish work should start before it is
   positively cleared.
-- Phase C is part of the same cycle, but it is not a blank check to delay the
-  release. It blocks `0.01a2` only if it reveals a real public-truth
-  contradiction, a materially misleading kernel claim, or a canonical contract
-  confusion that would make the release misleading.
+- Phase C is part of the same cycle and, for this `a2`, it is not merely
+  preparatory. Release remains parked until Phase C reaches a solid-foundation
+  threshold: the main mathematical and structural weaknesses are fixed, bounded,
+  or explicitly rejected with evidence.
 - Phase D exists to keep the cycle from absorbing next-release work.
 
 Advancement rule:
@@ -416,11 +430,13 @@ Phase B is done when:
 
 ### Phase C Thesis
 
-Phase C makes the kernel math explicit, coherent, and criticizable without
-pretending the kernel is more formal than it is.
+Phase C makes the kernel math explicit, coherent, criticizable, and solid
+enough for outside alpha eyes without pretending the kernel is more formal than
+it is.
 
-This is not a giant kernel rewrite. It is a theory-hardening and
-formal-clarification phase that prepares serious outside critique.
+This is not a giant kernel rewrite. It is a theory-hardening, comparative
+reduction, and selective small-slice implementation phase that should leave the
+kernel on a solid foundation before outside critique and alpha use.
 
 ### Entry Check
 
@@ -461,6 +477,25 @@ Phase C should explicitly pressure-test at least these abstraction hypotheses:
 Those are not adopted architecture. They are the main compression candidates
 Phase C should examine before polishing the existing object graph.
 
+### Current Phase C Status After Candidate A
+
+Candidate A is now complete as the first implementation slice:
+
+- the old binary objective-gap changed/not-changed seam has been replaced by a
+  richer relation over the current canonical signatures
+- that slice proved the Phase C method can produce a real honesty gain without
+  widening the controller
+
+Candidate A is not, by itself, evidence that Phase C is done.
+
+Phase C remains open until the remaining main mathematical and structural
+weaknesses are either:
+
+- fixed by additional small justified slices,
+- bounded tightly enough that outside reviewers and alpha users will not
+  mistake them for hidden rigor,
+- or explicitly rejected as poor candidates with evidence and a clear reason.
+
 ### What Success Means
 
 Phase C is successful when a mathematically serious reader can answer, from the
@@ -475,6 +510,17 @@ repo:
 - which interpretations are valid and which would overclaim the formalism
 - which current distinctions look irreducible and which look like good
   compression candidates for a later cycle
+
+And when all of the following are true:
+
+- Candidate A is recorded as a completed first-slice gain, not mistaken for
+  total Phase C completion
+- the remaining main weak seams have been pressure-tested deeply enough that
+  they are either current-cycle obligations or explicitly rejected
+- more than one serious candidate family has been examined where the kernel
+  still shows obvious brittleness or structural overengineering pressure
+- the kernel is no longer carrying an obvious weak seam simply because release
+  posture elsewhere is already clean
 
 ### Known Formal Concerns To Resolve Or Bound
 
@@ -512,13 +558,22 @@ Check these surfaces first and touch only what is necessary:
 
 ### Exact Deliverables
 
-Phase C must produce the smallest strong deliverable that makes outside critique
-useful:
+Phase C must produce the smallest strong deliverables that make outside critique
+useful and implementation quality repeatable:
 
 - a short `docs/KERNEL_MATH_NOTE.md` or equivalent narrow note that states the
   kernel's actual mathematical reading, its named state and transition objects,
   its hard constraints, its heuristics, its open formal questions, and the
   strongest current abstraction candidates
+- a short `docs/KERNEL_MATH_IMPLEMENTATION_DECISION.md` or equivalent decision
+  artifact when the repo is actually ready to choose a first or next
+  implementation target
+- a short `docs/KERNEL_MATH_FIRST_PRINCIPLES_METHOD.md` or equivalent method
+  artifact that captures the first-principles reduction, comparative
+  elimination, hardening-review, and closure-review discipline used for
+  Candidate A so later slices follow the same quality bar
+- additional small kernel-math slices when they are justified by the decision
+  and audit standards, one seam at a time
 - only the minimum code or terminology cleanup needed to remove materially
   misleading names, comments, or contract wording
 - a short external-review question set focused on the real weak seams rather than
@@ -543,6 +598,11 @@ For `a2`, Phase C may:
 - produce a stronger formal note and sharper external-review questions
 - identify the smallest promising kernel-object simplifications worth studying
   after `a2`
+- implement additional small kernel-math slices when they clearly improve
+  honesty or remove brittleness without widening the product or seeding a
+  stealth rewrite
+- require each such slice to follow the same decision, hardening, and closure
+  discipline that Candidate A used
 
 For `a2`, Phase C must not automatically:
 
@@ -552,9 +612,10 @@ For `a2`, Phase C must not automatically:
 - collapse config surfaces immediately
 - force a simplification campaign before release
 
-This cycle is for analysis and strategic hardening now. Major structural
-simplification belongs only to a later cycle if the evidence and review justify
-it.
+This cycle is for broad hardening and strategic reduction now. Major generalized
+structural simplification still belongs only to a later cycle if the evidence
+and review justify it, but obvious current-cycle brittleness or structural
+pressure must be fixed, bounded, or explicitly rejected before alpha release.
 
 ### What Not To Touch
 
@@ -613,6 +674,13 @@ Phase C is done when:
   instead of confused critique
 - the strongest compression candidates are named clearly enough that later work
   can decide whether they are real improvements or false simplification
+- Candidate A is closed and no longer confused with total kernel hardening
+- the remaining main mathematical and structural weaknesses are either:
+  - fixed by small justified slices,
+  - tightly bounded and explicitly accepted as current alpha limits,
+  - or explicitly rejected as the wrong next move with evidence
+- the kernel is on a solid enough foundation that outside alpha readers are not
+  being asked to overlook an obvious brittle seam for schedule reasons
 
 ## Part 5: Phase D - Post-A2 Deferred Work
 
@@ -634,9 +702,9 @@ Unless a prior phase proves one of these is truly release-blocking, defer:
 - broad scorecard redesign
 - broad evaluation-framework expansion
 - architecture cleanup justified only by elegance
-- kernel object compression or conceptual compression work that would reduce
-  state, config, or outcome sprawl through better deficit, evidence, or control
-  abstractions
+- broad kernel object compression or conceptual compression campaigns that go
+  beyond the specific structural weaknesses Phase C has already proved are
+  current-cycle obligations
 
 ### Kernel Object Compression / Conceptual Compression
 
@@ -703,6 +771,8 @@ The following count as drift:
 - using kernel-math work as prestige math instead of useful clarification
 - turning abstraction pressure-testing into a stealth rewrite before the release
   gate is cleared
+- treating Candidate A as proof that broader kernel hardening is done when the
+  remaining major weak seams are still unbounded
 - continuing native OpenAI work on an unchanged surface without new information
 - letting release truth outrun actual package or runtime truth
 - rewording the scorecard as if it were a computed benchmark
@@ -721,6 +791,8 @@ The following are premature for this cycle:
 - ambitious formal math that the code cannot honestly support
 - broad simplification or config-collapse campaigns before Phase C establishes
   which distinctions are actually compressible
+- declaring `a2` ready for publish merely because release posture is clean while
+  kernel hardening remains obviously unfinished
 - further product shaping on unchanged native OpenAI host limits if the blocker
   is already cleanly classified
 
@@ -750,6 +822,9 @@ This cycle succeeds when all of the following are true:
 - installed runtime surfaces, repo docs, and release copy tell the same story
 - the kernel remains one canonical humane contract across runtimes
 - the kernel-math story is explicit enough to invite high-value external critique
+- the kernel has reached a solid foundation threshold: the main mathematical and
+  structural weaknesses are fixed, bounded, or explicitly rejected with
+  evidence
 - deeper redesign work is deferred deliberately rather than by neglect
 
 If a proposed task does not move one of those truths, it is probably not part of

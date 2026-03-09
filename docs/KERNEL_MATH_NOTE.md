@@ -2,6 +2,16 @@
 
 Date: 2026-03-09
 
+Status note:
+
+- This note captures the first-principles reconstruction and candidate survey
+  that drove Candidate A.
+- Candidate A has since landed on `main` and replaced the old binary
+  objective-gap change seam with a richer live relation in
+  `cortex/stop_signals.py:110-192`.
+- Use this note as the formal baseline and candidate-comparison artifact, not as
+  a line-accurate post-Candidate-A description of every current kernel seam.
+
 ## 1. Why This Note Exists
 
 Phase C exists because the active cycle is not only a release cycle. It is also

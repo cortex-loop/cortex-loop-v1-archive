@@ -2,6 +2,14 @@
 
 Date: 2026-03-09
 
+Status note:
+
+- This note records why Candidate A was chosen as the first implementation
+  slice.
+- Candidate A has since been implemented, hardened, and closed on `main`.
+- Use this note as the decision artifact for why Candidate A came first, not as
+  evidence that broader Phase C hardening is complete.
+
 ## 1. Why This Note Exists
 
 `docs/KERNEL_MATH_NOTE.md` was the right Phase C research artifact, but it was not
