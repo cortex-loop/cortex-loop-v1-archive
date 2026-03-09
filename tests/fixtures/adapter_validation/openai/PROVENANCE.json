@@ -61,7 +61,7 @@
         "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
         "model": "gpt-5.2-codex"
       },
-      "operator_notes": "Latest-stable assisted OpenAI preview proved the explicit assisted surface on the real App Server: Cortex injected session-start context, one corrective pass was triggered after the first failed stop, the bug fix and target test ran on the corrective pass, and the run still ended truthfully as bounded_incomplete because the second stop payload lacked category-specific challenge evidence and requirement evidence.",
+      "operator_notes": "Latest-stable assisted OpenAI preview proved the explicit assisted surface on the real App Server: Cortex injected session-start context, one corrective pass was triggered after the first failed stop, the bug fix and target test ran on the corrective pass, and the run still ended truthfully as bounded_incomplete because the second stop payload lacked category-specific challenge evidence and requirement evidence. This capture predates the H2 objective-gap taxonomy rename and still records the legacy `moved` label, so it should not be read as current taxonomy proof.",
       "raw_capture_sha256": "480e999626640822476680a5e8a5223d01b9234cbb6bd2254e0ab78f12e5e5b8",
       "sanitized_fields": [
         "project_root",
@@ -79,7 +79,7 @@
         "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
         "model": "gpt-5.2-codex"
       },
-      "operator_notes": "Latest-stable assisted OpenAI preview proved the explicit assisted surface on the real App Server: Cortex injected session-start context, one corrective pass was triggered after the first failed stop, the bug fix and target test ran on the corrective pass, and the run still ended truthfully as bounded_incomplete because the second stop payload lacked category-specific challenge evidence and requirement evidence.",
+      "operator_notes": "Latest-stable assisted OpenAI preview proved the explicit assisted surface on the real App Server: Cortex injected session-start context, one corrective pass was triggered after the first failed stop, the bug fix and target test ran on the corrective pass, and the run still ended truthfully as bounded_incomplete because the second stop payload lacked category-specific challenge evidence and requirement evidence. This capture predates the H2 objective-gap taxonomy rename and still records the legacy `moved` label, so it should not be read as current taxonomy proof.",
       "raw_capture_sha256": "480e999626640822476680a5e8a5223d01b9234cbb6bd2254e0ab78f12e5e5b8",
       "sanitized_fields": [
         "project_root",
@@ -97,7 +97,7 @@
         "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
         "model": "gpt-5.2-codex"
       },
-      "operator_notes": "Latest-stable assisted OpenAI preview proved the explicit assisted surface on the real App Server: Cortex injected session-start context, one corrective pass was triggered after the first failed stop, the bug fix and target test ran on the corrective pass, and the run still ended truthfully as bounded_incomplete because the second stop payload lacked category-specific challenge evidence and requirement evidence.",
+      "operator_notes": "Latest-stable assisted OpenAI preview proved the explicit assisted surface on the real App Server: Cortex injected session-start context, one corrective pass was triggered after the first failed stop, the bug fix and target test ran on the corrective pass, and the run still ended truthfully as bounded_incomplete because the second stop payload lacked category-specific challenge evidence and requirement evidence. This capture predates the H2 objective-gap taxonomy rename and still records the legacy `moved` label, so it should not be read as current taxonomy proof.",
       "raw_capture_sha256": "480e999626640822476680a5e8a5223d01b9234cbb6bd2254e0ab78f12e5e5b8",
       "sanitized_fields": [
         "project_root",

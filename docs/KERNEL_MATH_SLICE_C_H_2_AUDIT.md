@@ -114,7 +114,10 @@ Date: 2026-03-09
   - runtime control consumes that label in
     `cortex/stop_runtime.py:330-349`
 - `observed`: the old live `misaligned` label no longer appears in `cortex/` or
-  `tests/`.
+  the active unit / bridge proof tests; a legacy captured assisted-preview
+  evidence artifact still preserves the pre-H2 label in
+  `tests/fixtures/adapter_validation/openai/assisted_preview.json:66-69`, so it
+  should not be read as current taxonomy proof.
 - `inferred`: this is not decorative renaming on top of the same live
   primitive; the controller itself now terminates on the observation-faithful
   label.

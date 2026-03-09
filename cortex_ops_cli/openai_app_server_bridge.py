@@ -583,7 +583,10 @@ def _assisted_terminal_state(stop_result: dict[str, Any]) -> str:
     if stop_stage == "halt":
         return ASSISTED_TERMINAL_STATE_BOUNDED_HALT
     objective_gap_state = str(stop_result.get("objective_gap_state") or "").strip()
-    if bool(stop_result.get("terminate_session")) or objective_gap_state in {"stagnant", "misaligned"}:
+    if bool(stop_result.get("terminate_session")) or objective_gap_state in {
+        "stagnant",
+        "terminal_identical_gap",
+    }:
         return ASSISTED_TERMINAL_STATE_BOUNDED_HALT
     return ASSISTED_TERMINAL_STATE_BOUNDED_INCOMPLETE
 

@@ -1188,6 +1188,19 @@ def test_run_assisted_mode_suppresses_correction_after_terminal_first_stop(
     assert [event for event, _payload in fake_kernel.calls].count("stop") == 1
 
 
+def test_assisted_terminal_state_treats_terminal_identical_gap_as_bounded_halt_without_legacy_label() -> None:
+    assert bridge._assisted_terminal_state(
+        {
+            "enforcement_pass": False,
+            "stuck_declared": False,
+            "feedback_mode": "normal",
+            "terminate_session": False,
+            "stop_stage": None,
+            "objective_gap_state": "terminal_identical_gap",
+        }
+    ) == bridge.ASSISTED_TERMINAL_STATE_BOUNDED_HALT
+
+
 def test_run_assisted_mode_suppresses_correction_on_truthful_first_stop_stuck(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
 ) -> None:

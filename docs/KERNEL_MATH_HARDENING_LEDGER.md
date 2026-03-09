@@ -77,6 +77,92 @@ Current reading:
 
 ## 5. Completed Slice Ledger
 
+### Slice C-H-5 — assisted taxonomy truth sync
+
+- `status`: closed on manual branch
+- `phase family`: heuristic / policy rationalization
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- the live assisted OpenAI terminal-state fallback still referenced the retired
+  pre-H2 label `misaligned` in
+  `cortex_ops_cli/openai_app_server_bridge.py:577-588`;
+- the committed supplemental assisted-preview capture still preserved the
+  pre-H2 taxonomy in
+  `tests/fixtures/adapter_validation/openai/assisted_preview.json:66-69`;
+- `docs/ADAPTER_VALIDATION.md:82` described `assisted_preview.*` as
+  supplemental live proof without qualifying that the capture predates the H2
+  taxonomy rename;
+- the H2 audit claim that the old live label was gone from `tests/` was too
+  broad given that preserved captured evidence artifact.
+
+`first-principles framing`
+
+- the honest move is not to rewrite captured observed evidence with post-H2
+  labels;
+- the smallest real fix is to remove the stale live bridge branch and scope the
+  legacy assisted-preview capture truthfully;
+- no stop-policy, stop-runtime, release, or broader authority rewrite belongs in
+  this slice.
+
+`decision artifact`
+
+- chosen seam:
+  - `cortex_ops_cli/openai_app_server_bridge.py`
+  - `tests/test_openai_app_server_bridge.py`
+  - `docs/ADAPTER_VALIDATION.md`
+  - `tests/fixtures/adapter_validation/openai/assisted_preview.json`
+  - `tests/fixtures/adapter_validation/openai/PROVENANCE.json`
+  - `tests/test_adapter_validation_contract.py`
+  - slice-local H2 audit / ledger truth-sync notes
+- exact stale primitive to disappear:
+  - legacy `misaligned` fallback logic in assisted terminal-state classification
+  - unqualified reading of `assisted_preview.*` as current taxonomy proof
+- invariants that could not move:
+  - bounded halt behavior for `stagnant` and `terminal_identical_gap`
+  - raw captured assisted-preview observed fields stay unchanged
+  - no runtime/product drift beyond the stale compatibility branch
+- strongest nearby alternative that lost:
+  - rewriting the captured observed payload itself, because that would falsify
+    committed evidence rather than honestly scoping it.
+
+`observed after closure`
+
+- `_assisted_terminal_state(...)` now treats `terminal_identical_gap` as the
+  current fallback halt state in
+  `cortex_ops_cli/openai_app_server_bridge.py:577-590`;
+- focused proof now locks that fallback in
+  `tests/test_openai_app_server_bridge.py:1191-1201`;
+- `docs/ADAPTER_VALIDATION.md:82` now marks `assisted_preview.*` as a pre-H2
+  taxonomy capture rather than current naming proof;
+- the committed assisted-preview proof now carries the same scope in
+  `tests/fixtures/adapter_validation/openai/assisted_preview.json:98` and
+  `tests/fixtures/adapter_validation/openai/PROVENANCE.json:58-100`;
+- contract proof now locks the note in
+  `tests/test_adapter_validation_contract.py:112-129`.
+
+`observed`
+
+- the stale live `misaligned` fallback branch is gone;
+- the legacy captured `moved` label remains preserved as evidence, but it is now
+  explicitly marked historical rather than current taxonomy proof;
+- no hard verdict/control behavior moved.
+
+`inferred`
+
+- this is a real truth-surface repair rather than cleanup narration, because it
+  removes one live stale control branch and closes one concrete proof-surface
+  overclaim.
+
+`later-phase concerns`
+
+- `docs/KERNEL_MATH_NOTE.md` still contains broader pre-H2 taxonomy language;
+- broader active-authority truth sync remains open;
+- evidence / deficit representation, state / object-model compression, and
+  heuristic / policy rationalization beyond this seam remain open.
+
 ### Slice C-B-4 — internal typed `RequirementAuditEvaluation.details["gap_entries"]`
 
 - `status`: closed on manual branch
@@ -1512,8 +1598,11 @@ Current reading:
 
 `observed`
 
-- the live `misaligned` terminal state label is gone from `cortex/` and
-  `tests/`;
+- the live `misaligned` terminal state label is gone from `cortex/` and the
+  active unit / bridge proof tests; a legacy captured assisted-preview evidence
+  artifact still preserves the pre-H2 label in
+  `tests/fixtures/adapter_validation/openai/assisted_preview.json:66-69`, so it
+  is historical proof of the assisted surface, not current taxonomy proof;
 - the classifier and runtime still preserve the same bounded escalation
   structure; only the terminal identical-gap state and explanatory reason
   changed;

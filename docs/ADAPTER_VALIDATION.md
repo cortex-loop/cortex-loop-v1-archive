@@ -79,7 +79,7 @@ Runtime-specific stop rendering rules:
 - Claude Stop hooks deliver completion evidence through `last_assistant_message`; pass and negative lanes may use one-line `STOP_FIELDS_JSON` when the Claude adapter normalizes it into `payload.stop_fields` before strict evaluation.
 - Gemini pass and negative lanes may use `STOP_FIELDS_JSON` because the shipped bridge normalizes it into `payload.stop_fields`.
 - OpenAI pass and negative lanes may use `STOP_FIELDS_JSON` because the shipped bridge parses it into `stop_fields` before kernel dispatch. That applies to both native and assisted OpenAI mode.
-- OpenAI assisted mode is product-real and now has committed supplemental live proof under `tests/fixtures/adapter_validation/openai/assisted_preview.*`. It is still not a separate shared-harness validation ledger and does not populate the shared readiness rows.
+- OpenAI assisted mode is product-real and now has committed supplemental live proof under `tests/fixtures/adapter_validation/openai/assisted_preview.*`. That capture predates the H2 objective-gap taxonomy rename, so it proves the assisted surface and bounded corrective-pass behavior, not the current `objective_gap_state` label vocabulary. It is still not a separate shared-harness validation ledger and does not populate the shared readiness rows.
 - OpenAI native terminality now has supplemental live proof under `tests/fixtures/adapter_validation/openai/probe_terminality.*`. It is a native precondition gate and does not populate the shared readiness rows by itself.
 
 ## Evidence Schema and Hygiene
