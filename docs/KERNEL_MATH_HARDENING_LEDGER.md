@@ -133,9 +133,9 @@ Current reading:
   `cortex/retry.py:285-298`;
 - targeted proof surfaces passed:
   - `python3 -m pytest -q tests/test_retry.py`
-    - result: `21 passed in 0.04s`
+    - result: `43 passed in 0.97s`
   - `python3 -m pytest -q tests/test_core.py -k 'retry'`
-    - result: `7 passed, 77 deselected in 0.27s`
+    - result: `1 passed, 83 deselected in 0.26s`
 
 `observed`
 

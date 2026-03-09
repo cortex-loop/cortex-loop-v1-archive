@@ -84,7 +84,9 @@
 
 - `observed`:
   - `python3 -m pytest -q tests/test_retry.py`
+    - result: `43 passed in 0.97s`
   - `python3 -m pytest -q tests/test_core.py -k 'retry'`
+    - result: `1 passed, 83 deselected in 0.26s`
   - `python3 scripts/repo_workflow.py finalize --message "kernel: remove retryable failure primitive"`
 
 ## 10. Blockers vs non-blockers
