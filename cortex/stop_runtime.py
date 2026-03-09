@@ -69,7 +69,6 @@ class StopPathOutcome:
     objective_gap_state: str | None
     objective_gap_unchanged_attempts: int
     objective_gap_signature: dict[str, list[ObjectiveGapEntry]]
-    repair_targets: list[dict[str, Any]]
 
 
 class StopPathRunner:
@@ -348,18 +347,6 @@ class StopPathRunner:
                     )
             elif loop_detected:
                 warnings.append(LOOP_WARNING)
-        repair_targets = _build_repair_targets(
-            stop_stage=verdict.stop_stage,
-            structured_stop_violation=structured_stop_violation,
-            strict_message_fallback_violation=strict_message_fallback_violation,
-            contract_diagnostic=contract_diagnostic,
-            objective_gap_signature=objective_gap_signature,
-            challenge_report=challenge_report,
-            challenge_diagnostics=challenge_diagnostics,
-            requirement_audit=requirement_audit,
-            truth_claims=truth_claims,
-            invariant_report=invariant_report,
-        )
         return StopPathOutcome(
             warnings=warnings,
             challenge_report=challenge_report,
@@ -382,7 +369,6 @@ class StopPathRunner:
             objective_gap_state=objective_gap_state,
             objective_gap_unchanged_attempts=objective_gap_unchanged_attempts,
             objective_gap_signature=objective_gap_signature,
-            repair_targets=repair_targets,
         )
 
     @staticmethod
@@ -402,6 +388,7 @@ class StopPathRunner:
         requirements_gate_gap = requirement_audit_gap or truth_claims_gap
         challenge_ok = None if challenge_report is None else challenge_report.ok
         invariant_ok = None if invariant_report is None else invariant_report.ok
+        repair_targets = _derived_repair_targets(outcome)
         return {
             "hook": "Stop",
             "enforcement_pass": _derived_enforcement_pass(outcome.session_status),
@@ -454,7 +441,7 @@ class StopPathRunner:
             "objective_gap_unchanged_attempts": outcome.objective_gap_unchanged_attempts,
             "objective_gap_signature": serialize_objective_gap_signature(outcome.objective_gap_signature),
             "objective_gap_reason": objective_gap_reason_for_state(outcome.objective_gap_state),
-            "repair_targets": outcome.repair_targets,
+            "repair_targets": repair_targets,
             "executive_last_stop_signature": executive_signature,
             "executive_memory_recorded": bool(executive_record),
             "executive_memory_record_id": None if executive_record is None else executive_record["id"],
@@ -469,6 +456,7 @@ class StopPathRunner:
         challenge_report = outcome.challenge_report
         requirement_audit = outcome.requirement_audit
         truth_claims = outcome.truth_claims
+        repair_targets = _derived_repair_targets(outcome)
         return {
             "session_status": outcome.session_status,
             "challenge_report": None if challenge_report is None else challenge_report.to_dict(),
@@ -508,7 +496,7 @@ class StopPathRunner:
             "objective_gap_unchanged_attempts": outcome.objective_gap_unchanged_attempts,
             "objective_gap_signature": serialize_objective_gap_signature(outcome.objective_gap_signature),
             "objective_gap_reason": objective_gap_reason_for_state(outcome.objective_gap_state),
-            "repair_targets": outcome.repair_targets,
+            "repair_targets": repair_targets,
             "recommend_revert": outcome.recommend_revert,
             "proceed": _derived_stop_response_proceed(
                 session_status=outcome.session_status,
@@ -556,6 +544,21 @@ def _derived_terminate_session(stop_stage: str | None) -> bool:
 
 def _derived_loop_detected(loop_similarity: float | None) -> bool:
     return bool(loop_similarity is not None and loop_similarity >= 0.85)
+
+
+def _derived_repair_targets(outcome: StopPathOutcome) -> list[dict[str, Any]]:
+    return _build_repair_targets(
+        stop_stage=outcome.stop_stage,
+        structured_stop_violation=_derived_structured_stop_violation(outcome.contract_diagnostic),
+        strict_message_fallback_violation=outcome.strict_message_fallback_violation,
+        contract_diagnostic=outcome.contract_diagnostic,
+        objective_gap_signature=outcome.objective_gap_signature,
+        challenge_report=outcome.challenge_report,
+        challenge_diagnostics=outcome.challenge_diagnostics,
+        requirement_audit=outcome.requirement_audit,
+        truth_claims=outcome.truth_claims,
+        invariant_report=outcome.invariant_report,
+    )
 
 
 def _build_repair_targets(

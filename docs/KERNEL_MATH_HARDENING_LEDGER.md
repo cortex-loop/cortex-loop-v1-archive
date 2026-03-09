@@ -69,15 +69,104 @@ Current reading:
   `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md`. Use that document before opening
   the next implementation slice so candidate selection starts from the whole
   branch state rather than the most recent local seam.
-- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_10.md` now selects
-  Slice C-S-10 from the formalism-grounded clean branch state.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_10.md` selected
+  Slice C-S-10 and is now consumed decision provenance.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION.md` selected Slice C-S-6
   and is now consumed decision provenance rather than a live next-slice
   artifact.
-- `inferred`: the next implementation prompt should implement C-S-10 or reject
-  it explicitly, not reopen the already-closed C-S-6 decision path.
+- `inferred`: the next implementation prompt should start from a fresh
+  candidate comparison rather than reuse consumed C-S-10 or C-S-6 decision
+  notes by momentum.
 
 ## 5. Completed Slice Ledger
+
+### Slice C-S-10 — internal `StopPathOutcome.repair_targets` transport removal
+
+- `status`: closed on manual branch
+- `phase family`: state / object-model structure
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- `StopPathOutcome` still stored `repair_targets` internally in
+  `cortex/stop_runtime.py:49-72`;
+- the runtime already derived that field from surviving stop evidence and
+  deficit surfaces via `_build_repair_targets(...)` in
+  `cortex/stop_runtime.py:561-837`;
+- after construction, internal enforcement did not consume
+  `outcome.repair_targets`; the field was only forwarded outward in
+  `cortex/stop_runtime.py:455-457` and `cortex/stop_runtime.py:509-511`;
+- outward assisted consumers depended on the emitted field, not the internal
+  stored copy, in `cortex_ops_cli/gemini_hooks.py:269-296` and
+  `cortex_ops_cli/openai_app_server_bridge.py:541-545`.
+
+`first-principles framing`
+
+- the ideal formalism now says later slices should delete fields outside
+  irreducible `B_t`, `D_t`, and `M_t`
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:248-340`);
+- internal `repair_targets` storage was a derived transport surface, not
+  irreducible state;
+- the smallest honest move was therefore to remove that field and keep the
+  outward field by deriving it at the metadata/response boundary.
+
+`decision artifact`
+
+- chosen seam:
+  - `cortex/stop_runtime.py`
+  - `tests/test_stop_runtime.py`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_10.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_10_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitive to disappear:
+  - internal `StopPathOutcome.repair_targets`
+- invariants that could not move:
+  - outward `repair_targets` compatibility
+  - repair-target taxonomy and wording
+  - hard verdict law
+  - bounded action set
+  - no evidence algebra redesign
+- strongest nearby alternative that lost:
+  - widening into repair-target taxonomy redesign or broader stop-object
+    compression beyond this one field.
+
+`observed after closure`
+
+- `StopPathOutcome` no longer stores `repair_targets` in
+  `cortex/stop_runtime.py:49-71`;
+- runtime `run(...)` no longer computes and stores that field during outcome
+  assembly in `cortex/stop_runtime.py:350-372`;
+- `_derived_repair_targets(...)` now derives the outward field from surviving
+  stop evidence/state in `cortex/stop_runtime.py:549-561`;
+- close-session metadata now emits derived `repair_targets` in
+  `cortex/stop_runtime.py:375-448`;
+- stop response payload now emits derived `repair_targets` in
+  `cortex/stop_runtime.py:451-506`;
+- proof now locks the absence of the internal field and the preservation of the
+  outward field in `tests/test_stop_runtime.py:127-159`,
+  `tests/test_stop_runtime.py:169-198`, and
+  `tests/test_stop_runtime.py:220-277`.
+
+`observed`
+
+- one stored derived stop-object field is gone;
+- outward `repair_targets` compatibility is preserved;
+- no stop-policy, relation, or taxonomy semantics moved.
+
+`inferred`
+
+- this is a real state/object-model compression slice because it removes a
+  stored derived transport field without weakening the boundary.
+
+`later-phase concerns`
+
+- `docs/KERNEL_MATH_NOTE.md` still contains broader stale pre-H2 wording outside
+  bounded reused passages;
+- broader state/object-model compression remains open beyond this one field;
+- evidence / deficit representation remains open, especially the truth-claims
+  typed-gap-entry seam;
+- heuristic / policy rationalization remains open.
 
 ### Slice C-F-2 — next slice decision selects C-S-10
 

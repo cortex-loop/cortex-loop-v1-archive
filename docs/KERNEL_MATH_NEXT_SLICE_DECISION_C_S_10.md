@@ -6,8 +6,9 @@ Status note:
 
 - This note records the next implementation-slice decision after
   `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`.
-- It is decision provenance, not an implementation, release note, or permission
-  to widen the kernel.
+- Slice C-S-10 has now been implemented on the active manual branch.
+- It remains decision provenance, not an implementation, release note, or
+  permission to widen the kernel.
 - If the selected slice turns out not to remove the named primitive cleanly, it
   should be rejected rather than widened by momentum.
 

@@ -112,14 +112,6 @@ def _sample_stop_outcome() -> StopPathOutcome:
             ],
             "invariants": [],
         },
-        repair_targets=[
-            {
-                "kind": "truth_claims",
-                "gap_kind": "unverified",
-                "fields": ["modified_files"],
-                "message": "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: modified_files.",
-            }
-        ],
     )
 
 
@@ -137,6 +129,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert not hasattr(outcome, "loop_detected")
     assert not hasattr(outcome, "terminate_session")
     assert not hasattr(outcome, "objective_gap_reason")
+    assert not hasattr(outcome, "repair_targets")
     assert not hasattr(outcome, "structured_stop_violation")
     assert metadata["hook"] == "Stop"
     assert metadata["enforcement_pass"] is False
@@ -159,14 +152,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
         "truth_claims": ["modified_files:src/app.py:unverified"],
         "invariants": [],
     }
-    assert metadata["repair_targets"] == [
-        {
-            "kind": "truth_claims",
-            "gap_kind": "unverified",
-            "fields": ["modified_files"],
-            "message": "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: modified_files.",
-        }
-    ]
+    assert metadata["repair_targets"] == []
     assert metadata["stop_fields_source"] == "payload.stop_fields"
     assert metadata["executive_last_stop_signature"] == "sig-1"
     assert metadata["executive_memory_recorded"] is True
@@ -185,6 +171,7 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     assert not hasattr(outcome, "loop_detected")
     assert not hasattr(outcome, "terminate_session")
     assert not hasattr(outcome, "objective_gap_reason")
+    assert not hasattr(outcome, "repair_targets")
     assert not hasattr(outcome, "structured_stop_violation")
     assert response["enforcement_pass"] is False
     assert response["challenge_report"]["ok"] is True
@@ -207,14 +194,7 @@ def test_response_payload_preserves_stop_result_surface() -> None:
         "truth_claims": ["modified_files:src/app.py:unverified"],
         "invariants": [],
     }
-    assert response["repair_targets"] == [
-        {
-            "kind": "truth_claims",
-            "gap_kind": "unverified",
-            "fields": ["modified_files"],
-            "message": "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: modified_files.",
-        }
-    ]
+    assert response["repair_targets"] == []
     assert response["recommend_revert"] is False
     assert response["proceed"] is False
 
@@ -235,6 +215,66 @@ def test_response_payload_derives_proceed_without_internal_field() -> None:
     assert response["recommend_revert"] is False
     assert response["terminate_session"] is False
     assert response["proceed"] is True
+
+
+def test_response_payload_derives_repair_targets_without_internal_field() -> None:
+    outcome = _sample_stop_outcome()
+    outcome.session_status = "failed_requirements"
+    outcome.stuck_declaration = None
+    outcome.stop_stage = "repair"
+    response = StopPathRunner.response_payload(
+        outcome=outcome,
+        stop_contract=_sample_stop_contract(),
+    )
+
+    assert not hasattr(outcome, "repair_targets")
+    assert response["repair_targets"] == [
+        {
+            "kind": "requirement_audit",
+            "gap_kind": "fail_declared",
+            "requirement_ids": ["REQ-1"],
+            "message": "Either resolve these failed requirements with evidence or keep them truthfully failed with real gap descriptions: REQ-1.",
+            "gap_description": "requirement",
+        },
+        {
+            "kind": "truth_claims",
+            "gap_kind": "unverified",
+            "fields": ["modified_files"],
+            "message": "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: modified_files.",
+            "gap_description": "truth",
+        }
+    ]
+
+
+def test_close_session_metadata_derives_repair_targets_without_internal_field() -> None:
+    outcome = _sample_stop_outcome()
+    outcome.session_status = "failed_requirements"
+    outcome.stuck_declaration = None
+    outcome.stop_stage = "repair"
+    metadata = StopPathRunner.close_session_metadata(
+        outcome=outcome,
+        stop_contract=_sample_stop_contract(),
+        executive_signature="sig-1",
+        executive_record={"id": 7},
+    )
+
+    assert not hasattr(outcome, "repair_targets")
+    assert metadata["repair_targets"] == [
+        {
+            "kind": "requirement_audit",
+            "gap_kind": "fail_declared",
+            "requirement_ids": ["REQ-1"],
+            "message": "Either resolve these failed requirements with evidence or keep them truthfully failed with real gap descriptions: REQ-1.",
+            "gap_description": "requirement",
+        },
+        {
+            "kind": "truth_claims",
+            "gap_kind": "unverified",
+            "fields": ["modified_files"],
+            "message": "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: modified_files.",
+            "gap_description": "truth",
+        }
+    ]
 
 
 def test_response_payload_derives_enforcement_pass_without_internal_field() -> None:
