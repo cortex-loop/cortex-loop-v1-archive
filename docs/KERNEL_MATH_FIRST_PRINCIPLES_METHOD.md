@@ -479,10 +479,13 @@ split across challenge, requirement, truth, and invariant evidence surfaces.
 Current pressure points:
 
 - evidence algebra inconsistency in `docs/KERNEL_MATH_NOTE.md`;
-- remaining string-encoded gap-entry transport at outward requirement/truth
-  boundaries in `cortex/requirements.py:235-245` and
-  `cortex/stop_signals.py:274-291`;
-- downstream repair-target reparsing in `cortex/stop_runtime.py:553-720`.
+- remaining string-encoded outward report compatibility at requirement/truth
+  boundaries in `cortex/requirements.py:234-243`;
+- partially split truth-claim internal versus outward transport in
+  `cortex/requirements.py:28-33`, `cortex/requirements.py:98-243`, and
+  `cortex/stop_signals.py:272-282`;
+- concentrated repair-target derivation at the stop-runtime boundary in
+  `cortex/stop_runtime.py:549-621`.
 
 Why it still matters:
 

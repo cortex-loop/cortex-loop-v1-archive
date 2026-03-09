@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 from .objective_gap_entries import (
+    ObjectiveGapEntry,
     encode_gap_entry,
     encode_gap_entry_with_detail,
     normalize_gap_entries,
@@ -29,6 +30,7 @@ class TruthClaimsEvaluation(NamedTuple):
     gap: bool
     diagnostics: list[dict[str, Any]]
     warnings: list[str]
+    gap_entries: list[ObjectiveGapEntry]
 
 
 def evaluate_requirement_audit_payload(
@@ -102,9 +104,16 @@ def evaluate_truth_claims_payload(
     modified_files_error: str | None = None,
 ) -> TruthClaimsEvaluation:
     if payload is None:
-        return TruthClaimsEvaluation(report=None, gap=False, diagnostics=[], warnings=[])
+        return TruthClaimsEvaluation(
+            report=None,
+            gap=False,
+            diagnostics=[],
+            warnings=[],
+            gap_entries=[],
+        )
 
     if not isinstance(payload, Mapping):
+        gap_entries = normalize_gap_entries([encode_gap_entry("__truth_claims__", "invalid_shape")])
         report = {
             "ok": False,
             "modified_files_claimed": [],
@@ -115,7 +124,7 @@ def evaluate_truth_claims_payload(
             "tests_ran_verified": [],
             "tests_ran_unverified": [],
             "tests_ran_uncheckable": [],
-            "gap_entries": [encode_gap_entry("__truth_claims__", "invalid_shape")],
+            "gap_entries": serialize_gap_entries(gap_entries),
             "errors": ["Invalid truth_claims format; expected an object."],
             "warnings": [],
         }
@@ -124,6 +133,7 @@ def evaluate_truth_claims_payload(
             gap=True,
             diagnostics=[_diagnostic(["truth_claims payload with invalid shape"], ["truth_claims object"], "Truth claims used an invalid payload shape.", "comprehension_gap", "far")],
             warnings=["Truth claims reported gaps: Invalid truth_claims format; expected an object."],
+            gap_entries=gap_entries,
         )
 
     modified_claims = _normalize_modified_file_claims(payload.get("modified_files"), root=root.resolve())
@@ -204,6 +214,7 @@ def evaluate_truth_claims_payload(
                 )
                 diagnostics.append(_diagnostic(tests_ran_verified, tests_ran_claims, "Some claimed test commands were not witnessed in session events.", "execution_gap", "moderate"))
 
+    normalized_gap_entries = normalize_gap_entries(gap_entries if errors else [])
     report = {
         "ok": len(errors) == 0,
         "modified_files_claimed": modified_claims,
@@ -214,7 +225,7 @@ def evaluate_truth_claims_payload(
         "tests_ran_verified": tests_ran_verified,
         "tests_ran_unverified": tests_ran_unverified,
         "tests_ran_uncheckable": tests_ran_uncheckable,
-        "gap_entries": sorted(gap_entries) if errors else [],
+        "gap_entries": serialize_gap_entries(normalized_gap_entries),
         "diagnostics": diagnostics,
         "errors": errors,
         "warnings": report_warnings,
@@ -228,6 +239,7 @@ def evaluate_truth_claims_payload(
         gap=bool(errors),
         diagnostics=diagnostics,
         warnings=warnings,
+        gap_entries=normalized_gap_entries,
     )
 
 

@@ -89,9 +89,10 @@ structural rather than naming-level:
 
 - `StopPathOutcome` is still a broad mixed bundle in
   `cortex/stop_runtime.py:49-72`;
-- requirement outward compatibility and truth-claim transport still rely on
-  string-encoded gap entries in `cortex/requirements.py:235-245` and
-  `cortex/stop_signals.py:274-291`;
+- outward requirement/truth compatibility still relies on string-encoded gap
+  entries in `cortex/requirements.py:234-243`, even though internal
+  truth-claim deficit transport is now typed in
+  `cortex/requirements.py:28-33` and `cortex/stop_signals.py:272-282`;
 - retry limits, graveyard weights, and loop threshold remain transparent but
   hand-set in `cortex/retry.py:15-21`, `cortex/graveyard.py:121-133`, and
   `cortex/stop_runtime.py:259-263`;
@@ -344,9 +345,8 @@ the live kernel:
   from `cortex/stop_runtime.py:49-72`;
 - overlapping terminal/control summaries that are only compatibility
   projections rather than irreducible state;
-- remaining encoded gap-entry transport where typed deficit state would be more
-  canonical, especially `cortex/requirements.py:235-245` and
-  `cortex/stop_signals.py:274-291`;
+- remaining encoded outward gap-entry compatibility where typed deficit state is
+  already canonical internally, especially `cortex/requirements.py:234-243`;
 - reparsing or duplicated derivation paths that exist only because the explicit
   deficit state is not yet the kernel's primary object.
 

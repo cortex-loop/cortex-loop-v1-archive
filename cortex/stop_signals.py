@@ -66,8 +66,7 @@ def build_objective_gap_signature(
     missing_challenge_coverage: bool,
     requirement_audit: Any,
     required_requirement_ids: list[str],
-    truth_claims_report: Mapping[str, Any] | None,
-    truth_claims_gap: bool,
+    truth_claims: Any,
     invariant_report: Any,
 ) -> ObjectiveGapSignature:
     return normalize_objective_gap_signature(
@@ -88,8 +87,7 @@ def build_objective_gap_signature(
                 required_requirement_ids=required_requirement_ids,
             ),
             "truth_claims": _truth_claims_gap_entries(
-                truth_claims_report=truth_claims_report,
-                truth_claims_gap=truth_claims_gap,
+                truth_claims=truth_claims,
             ),
             "invariants": _invariant_gap_entries(invariant_report=invariant_report),
         }
@@ -273,20 +271,13 @@ def _requirement_gap_entries(
 
 def _truth_claims_gap_entries(
     *,
-    truth_claims_report: Mapping[str, Any] | None,
-    truth_claims_gap: bool,
+    truth_claims: Any,
 ) -> list[ObjectiveGapEntry]:
-    if not truth_claims_gap or not isinstance(truth_claims_report, Mapping):
+    if not getattr(truth_claims, "gap", False):
         return []
-    entries = {
-        item
-        for item in (
-            parse_objective_gap_entry(str(raw))
-            for raw in _as_string_list(truth_claims_report.get("gap_entries"))
-        )
-        if item is not None
-    }
-    if not entries and truth_claims_report.get("errors"):
+    entries = set(normalize_gap_entries(getattr(truth_claims, "gap_entries", [])))
+    report = getattr(truth_claims, "report", None)
+    if not entries and isinstance(report, Mapping) and report.get("errors"):
         entries.add(ObjectiveGapEntry(namespace="__truth_claims__", gap_kind="invalid_shape"))
     return sorted(entries, key=lambda entry: entry.encode())
 

@@ -81,6 +81,9 @@ def _sample_stop_outcome() -> StopPathOutcome:
             gap=True,
             diagnostics=[{"gap_description": "truth"}],
             warnings=["Truth claims reported gaps: src/app.py was not observed."],
+            gap_entries=[
+                ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified")
+            ],
         ),
         required_requirement_ids=["REQ-1"],
         required_requirement_ids_source="session",
@@ -476,6 +479,11 @@ def test_build_repair_targets_covers_current_kernel_gap_taxonomy() -> None:
             gap=True,
             diagnostics=[{"gap_description": "Truth claims reported gaps: modified_files and tests_ran are not fully verifiable."}],
             warnings=[],
+            gap_entries=[
+                ObjectiveGapEntry(namespace="__truth_claims__", gap_kind="invalid_shape"),
+                ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified"),
+                ObjectiveGapEntry(namespace="tests_ran", detail="python -m pytest -q", gap_kind="uncheckable"),
+            ],
         ),
         invariant_report=invariant_report,
     )

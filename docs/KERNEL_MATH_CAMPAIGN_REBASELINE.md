@@ -214,10 +214,12 @@ the recent slices mostly serve that core rather than competing with it.
   `cortex/stop_runtime.py:48-75`, even after internal primitive removal.
 - `observed`: outward compatibility derivation is now cleaner, but also more
   concentrated in one place in `cortex/stop_runtime.py:413-516`.
-- `observed`: unresolved obligations are no longer uniformly string-encoded,
-  but truth-claim transport and outward compatibility seams still rely on
-  encoded entries via `cortex/objective_gap_entries.py:6-64`,
-  `cortex/requirements.py:235-245`, and `cortex/stop_signals.py:274-291`.
+- `observed`: unresolved obligations are no longer uniformly string-encoded.
+  Internal truth-claim deficit transport is now typed in
+  `cortex/requirements.py:28-33`, `cortex/requirements.py:98-243`, and
+  `cortex/stop_signals.py:272-282`, but outward requirement/truth report
+  compatibility still uses encoded entries via
+  `cortex/objective_gap_entries.py:6-64` and `cortex/requirements.py:234-243`.
 - `observed`: graveyard weights, retry ceilings, and loop threshold remain
   transparent but hand-set in
   `cortex/graveyard.py:121-133`,
@@ -270,11 +272,10 @@ rebaseline agrees with that inventory.
 
 ### 10.1 Evidence / deficit representation
 
-- `observed`: objective-gap entries are now canonicalized, and challenge plus
-  requirement surfaces carry typed internal entries, but outward
-  requirement-audit compatibility and truth-claim transport still use encoded
-  strings in `cortex/objective_gap_entries.py:6-64`,
-  `cortex/requirements.py:235-245`, and `cortex/stop_signals.py:274-291`.
+- `observed`: objective-gap entries are now canonicalized, and challenge,
+  requirement, and truth surfaces carry typed internal entries, but outward
+  requirement/truth compatibility still uses encoded strings in
+  `cortex/objective_gap_entries.py:6-64` and `cortex/requirements.py:234-243`.
 - `observed`: challenge, requirement, and truth surfaces still remain only
   partially unified in `cortex/challenges.py:110-159`,
   `cortex/requirements.py:35-94`,

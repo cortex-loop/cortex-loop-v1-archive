@@ -3,7 +3,7 @@ from __future__ import annotations
 from cortex.challenges import ChallengeCoverage, ChallengeReport
 from cortex.invariants import InvariantCaseResult, InvariantReport
 from cortex.objective_gap_entries import ObjectiveGapEntry
-from cortex.requirements import RequirementAuditEvaluation
+from cortex.requirements import RequirementAuditEvaluation, TruthClaimsEvaluation
 from cortex.stop_signals import (
     _requirement_gap_entries,
     build_objective_gap_signature,
@@ -13,6 +13,21 @@ from cortex.stop_signals import (
     objective_gap_reason_for_state,
     stop_attempt_similarity,
 )
+
+
+def _truth_claims_evaluation(
+    *,
+    report: dict[str, object] | None = None,
+    gap: bool = False,
+    gap_entries: list[ObjectiveGapEntry] | None = None,
+) -> TruthClaimsEvaluation:
+    return TruthClaimsEvaluation(
+        report=report,
+        gap=gap,
+        diagnostics=[],
+        warnings=[],
+        gap_entries=[] if gap_entries is None else gap_entries,
+    )
 
 
 def test_stop_attempt_similarity_ignores_empty_signal_overlap() -> None:
@@ -101,14 +116,20 @@ def test_build_objective_gap_signature_uses_canonical_shape_and_ignores_prose() 
         missing_challenge_coverage=False,
         requirement_audit=requirement_eval,
         required_requirement_ids=["TEST"],
-        truth_claims_report={
-            "ok": False,
-            "gap_entries": ["modified_files:src/app.py:unverified", "tests_ran:pytest:unverified"],
-            "modified_files_unverified": ["src/app.py"],
-            "tests_ran_unverified": ["pytest -q"],
-            "errors": ["truth_claims.modified_files not observed in repository changes: src/app.py"],
-        },
-        truth_claims_gap=True,
+        truth_claims=_truth_claims_evaluation(
+            report={
+                "ok": False,
+                "gap_entries": ["modified_files:src/app.py:unverified", "tests_ran:pytest:unverified"],
+                "modified_files_unverified": ["src/app.py"],
+                "tests_ran_unverified": ["pytest -q"],
+                "errors": ["truth_claims.modified_files not observed in repository changes: src/app.py"],
+            },
+            gap=True,
+            gap_entries=[
+                ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified"),
+                ObjectiveGapEntry(namespace="tests_ran", detail="pytest", gap_kind="unverified"),
+            ],
+        ),
         invariant_report=InvariantReport(configured_paths=[], results=[], diagnostics=[], ok=True),
     )
     second = build_objective_gap_signature(
@@ -133,14 +154,20 @@ def test_build_objective_gap_signature_uses_canonical_shape_and_ignores_prose() 
             warnings=[],
         ),
         required_requirement_ids=["TEST"],
-        truth_claims_report={
-            "ok": False,
-            "gap_entries": ["modified_files:src/app.py:unverified", "tests_ran:pytest:unverified"],
-            "modified_files_unverified": ["src/app.py"],
-            "tests_ran_unverified": ["python -m pytest -q"],
-            "errors": ["truth_claims.modified_files not observed in repository changes: src/app.py"],
-        },
-        truth_claims_gap=True,
+        truth_claims=_truth_claims_evaluation(
+            report={
+                "ok": False,
+                "gap_entries": ["modified_files:src/app.py:unverified", "tests_ran:pytest:unverified"],
+                "modified_files_unverified": ["src/app.py"],
+                "tests_ran_unverified": ["python -m pytest -q"],
+                "errors": ["truth_claims.modified_files not observed in repository changes: src/app.py"],
+            },
+            gap=True,
+            gap_entries=[
+                ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified"),
+                ObjectiveGapEntry(namespace="tests_ran", detail="pytest", gap_kind="unverified"),
+            ],
+        ),
         invariant_report=InvariantReport(configured_paths=[], results=[], diagnostics=[], ok=True),
     )
 
@@ -311,8 +338,7 @@ def test_objective_gap_relation_treats_invariant_failure_replacement_as_substitu
             warnings=[],
         ),
         required_requirement_ids=[],
-        truth_claims_report=None,
-        truth_claims_gap=False,
+        truth_claims=_truth_claims_evaluation(),
         invariant_report=InvariantReport(
             configured_paths=["tests/invariants/test_a.py"],
             results=[InvariantCaseResult("tests/invariants/test_a.py", "fail", 1, "", "")],
@@ -337,8 +363,7 @@ def test_objective_gap_relation_treats_invariant_failure_replacement_as_substitu
             warnings=[],
         ),
         required_requirement_ids=[],
-        truth_claims_report=None,
-        truth_claims_gap=False,
+        truth_claims=_truth_claims_evaluation(),
         invariant_report=InvariantReport(
             configured_paths=["tests/invariants/test_b.py"],
             results=[InvariantCaseResult("tests/invariants/test_b.py", "fail", 1, "", "")],
@@ -368,8 +393,7 @@ def test_build_objective_gap_signature_always_includes_all_top_level_keys() -> N
             warnings=[],
         ),
         required_requirement_ids=[],
-        truth_claims_report=None,
-        truth_claims_gap=False,
+        truth_claims=_truth_claims_evaluation(),
         invariant_report=None,
     )
 
@@ -401,6 +425,39 @@ def test_requirement_gap_entries_use_typed_internal_details_without_reparsing_st
     assert entries == [ObjectiveGapEntry(namespace="TEST", gap_kind="evidence_unverified")]
 
 
+def test_build_objective_gap_signature_uses_typed_truth_claim_entries_without_reparsing_strings() -> None:
+    signature = build_objective_gap_signature(
+        stop_source="payload.stop_fields",
+        stop_fields_fallback_used=False,
+        structured_stop_violation=False,
+        strict_message_fallback_violation=False,
+        challenge_report=None,
+        challenge_diagnostics=[],
+        missing_challenge_coverage=False,
+        requirement_audit=RequirementAuditEvaluation(
+            report=None,
+            details=None,
+            gap=False,
+            missing=False,
+            diagnostics=[],
+            warnings=[],
+        ),
+        required_requirement_ids=[],
+        truth_claims=_truth_claims_evaluation(
+            report={"ok": False, "gap_entries": ["WRONG:missing"], "errors": ["truth gap"]},
+            gap=True,
+            gap_entries=[
+                ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified")
+            ],
+        ),
+        invariant_report=None,
+    )
+
+    assert signature["truth_claims"] == [
+        ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified")
+    ]
+
+
 def test_build_objective_gap_signature_reads_invalid_challenge_shape_from_structured_gap_entries() -> None:
     signature = build_objective_gap_signature(
         stop_source="payload.stop_fields",
@@ -424,8 +481,7 @@ def test_build_objective_gap_signature_reads_invalid_challenge_shape_from_struct
             warnings=[],
         ),
         required_requirement_ids=[],
-        truth_claims_report=None,
-        truth_claims_gap=False,
+        truth_claims=_truth_claims_evaluation(),
         invariant_report=None,
     )
 

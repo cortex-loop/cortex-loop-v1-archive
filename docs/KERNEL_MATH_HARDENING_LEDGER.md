@@ -69,16 +69,111 @@ Current reading:
   `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md`. Use that document before opening
   the next implementation slice so candidate selection starts from the whole
   branch state rather than the most recent local seam.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_5.md` selected
+  Slice C-B-5 and is now consumed decision provenance.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_10.md` selected
   Slice C-S-10 and is now consumed decision provenance.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION.md` selected Slice C-S-6
   and is now consumed decision provenance rather than a live next-slice
   artifact.
 - `inferred`: the next implementation prompt should start from a fresh
-  candidate comparison rather than reuse consumed C-S-10 or C-S-6 decision
-  notes by momentum.
+  candidate comparison rather than reuse consumed C-B-5, C-S-10, or C-S-6
+  decision notes by momentum.
 
 ## 5. Completed Slice Ledger
+
+### Slice C-B-5 — internal typed `TruthClaimsEvaluation.gap_entries`
+
+- `status`: closed on manual branch
+- `phase family`: evidence / deficit representation
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-S-10`, the branch required a fresh candidate comparison before any
+  new implementation slice;
+- the selected winner was `C-B-5`, recorded in
+  `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_5.md`;
+- the campaign still identified evidence / deficit representation as genuinely
+  open in `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md`;
+- the strongest losing alternative was another small stop-object provenance
+  transport removal, not a deficit-state seam.
+
+`first-principles framing`
+
+- the ideal formalism still defines irreducible stop-time state as
+  `X_t = (B_t, D_t, M_t)`
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:246-267`);
+- truth-claim gap entries belong to explicit deficit state `D_t`, so internal
+  string transport plus reparsing was the smallest honest remaining primitive to
+  remove on that surface;
+- the slice had to preserve outward truth-claim report compatibility, hard
+  verdict law, bounded action set, and current truth-gap taxonomy.
+
+`decision artifact`
+
+- chosen seam:
+  - `cortex/requirements.py`
+  - `cortex/stop_signals.py`
+  - `cortex/stop_runtime.py`
+  - `tests/test_requirements.py`
+  - `tests/test_stop_signals.py`
+  - `tests/test_stop_runtime.py`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_5.md`
+  - `docs/KERNEL_MATH_SLICE_C_B_5_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitive to disappear:
+  - internal string transport for truth-claim gap entries
+  - reparsing of those strings inside `_truth_claims_gap_entries(...)`
+- invariants that could not move:
+  - outward `truth_claims_report["gap_entries"]` compatibility
+  - truth-claim taxonomy
+  - objective-gap relation/state law
+  - hard verdict law
+  - bounded action set
+  - no broader truth-report redesign
+- strongest nearby alternative that lost:
+  - internal `StopPathOutcome.required_requirement_ids_source` transport
+    removal, because it compressed provenance more than deficit state.
+
+`observed after closure`
+
+- `TruthClaimsEvaluation` now owns typed internal `gap_entries` in
+  `cortex/requirements.py:28-33`;
+- `evaluate_truth_claims_payload(...)` now builds typed internal gap entries
+  while keeping outward string report encoding in
+  `cortex/requirements.py:98-243`;
+- `build_objective_gap_signature(...)` now consumes the truth-claims evaluation
+  object in `cortex/stop_signals.py:58-71`;
+- `_truth_claims_gap_entries(...)` now consumes typed internal entries instead
+  of reparsing `report["gap_entries"]` strings in
+  `cortex/stop_signals.py:272-282`;
+- stop runtime now passes the typed truth-claims evaluation into the
+  objective-gap builder in `cortex/stop_runtime.py:263-274`;
+- proof now locks typed internal truth-claim entries and preserved outward
+  string reports in `tests/test_requirements.py:197-280` and
+  `tests/test_stop_signals.py:428-458`.
+
+`observed`
+
+- the truth-claims surface no longer depends on internal string transport for
+  objective-gap entries;
+- the live reparsing path inside `_truth_claims_gap_entries(...)` is gone;
+- outward truth-claim report compatibility is preserved.
+
+`inferred`
+
+- this is a real evidence / deficit representation slice because it removes a
+  remaining encoded internal deficit seam without weakening the boundary.
+
+`later-phase concerns`
+
+- outward requirement/truth compatibility still uses encoded gap entries;
+- broader state/object-model compression remains open;
+- heuristic / policy rationalization remains open;
+- `docs/KERNEL_MATH_NOTE.md` still contains broader stale pre-H2 wording outside
+  bounded reused passages.
 
 ### Slice C-S-10 — internal `StopPathOutcome.repair_targets` transport removal
 
@@ -2154,7 +2249,7 @@ areas.
 
 | Area | Status | Strongest live seams | Why still open | Candidate families still alive |
 | --- | --- | --- | --- | --- |
-| Evidence / deficit representation | open | `cortex/requirements.py:235-245`, `cortex/stop_signals.py:274-291`, `cortex/stop_runtime.py:561-621`, `docs/KERNEL_MATH_NOTE.md:401-418` | truth-claim and outward-compatibility seams still use string-encoded entries, and evidence surfaces remain only partially unified | deficit algebra first; deficit algebra + richer relation; minimal evidence algebra |
+| Evidence / deficit representation | open | `cortex/requirements.py:28-33`, `cortex/requirements.py:234-243`, `cortex/stop_signals.py:272-282`, `cortex/stop_runtime.py:564-620`, `docs/KERNEL_MATH_NOTE.md:401-418` | internal truth-claim transport is now typed, but outward requirement/truth compatibility still uses string-encoded entries and evidence surfaces remain only partially unified | deficit algebra first; deficit algebra + richer relation; minimal evidence algebra |
 | State / object-model structure | open | `cortex/stop_runtime.py:47-77`, `cortex/stop_policy.py:81-88`, `docs/KERNEL_MATH_NOTE.md:414-446` | terminal/control meaning and outcome transport remain broader and more distributed than ideal | smaller kernel object model; object compression after stronger representation work |
 | Heuristic / policy rationalization | open | `cortex/graveyard.py:121-133`, `cortex/retry.py:15-23`, `cortex/retry.py:96-112`, `cortex/executive.py:67-74`, `cortex/stop_signals.py:156-168` | transparent heuristics and local special cases remain real mathematical seams | narrow heuristic cleanup slices; broader abstraction if it removes local branches |
 

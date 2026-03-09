@@ -270,8 +270,7 @@ class StopPathRunner:
             missing_challenge_coverage=missing_challenge_coverage,
             requirement_audit=requirement_audit,
             required_requirement_ids=required_requirement_ids,
-            truth_claims_report=truth_claims.report,
-            truth_claims_gap=truth_claims.gap,
+            truth_claims=truth_claims,
             invariant_report=invariant_report,
         )
         verdict = compute_stop_outcome(
