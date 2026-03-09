@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 from collections.abc import Mapping
 from functools import lru_cache
@@ -70,7 +71,8 @@ def effective_weight(entry: dict[str, Any], current_session_count: int, halflife
     last_accessed = max(0, int(entry.get("last_accessed_at_session", 0)))
     strength = max(1, int(entry.get("strength", 1)))
     sessions_since = max(0, current - last_accessed)
-    recency = 1.0 / (1.0 + (sessions_since / half))
+    # Honor the config surface literally: each configured half-life halves weight.
+    recency = math.pow(0.5, sessions_since / half)
     return strength * recency
 
 

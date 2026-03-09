@@ -111,6 +111,16 @@ def test_effective_weight_and_run_decay_prunes_old_weak_keeps_recent_strong(stor
     assert remaining[0]["id"] == strong["id"]
 
 
+def test_effective_weight_uses_true_half_life_decay() -> None:
+    entry = {"strength": 2, "last_accessed_at_session": 10}
+
+    one_half_life = effective_weight(entry, current_session_count=40, halflife_sessions=30)
+    two_half_lives = effective_weight(entry, current_session_count=70, halflife_sessions=30)
+
+    assert one_half_life == 1.0
+    assert two_half_lives == 0.5
+
+
 def test_get_learned_executive_function_filters_and_updates_access(store) -> None:
     _advance_sessions(store, 1)
     first = store.record_executive_event(

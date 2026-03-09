@@ -68,6 +68,122 @@ Current reading:
 
 ## 5. Completed Slice Ledger
 
+### Slice C-H-1 — executive half-life honesty
+
+- `status`: closed on manual branch
+- `phase family`: heuristic / policy rationalization
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- executive recency weighting is computed in `cortex/executive.py:67-74`;
+- the public config surface names the parameter `halflife_sessions` in
+  `cortex/genome.py:79-88` and `cortex/genome.py:264-270`;
+- the current formula is `1 / (1 + sessions_since / half)`, which equals `0.5`
+  at one configured half-life but does not continue as true repeated halving
+  beyond that first point;
+- the same weight influences pruning at `cortex/executive.py:147-157`,
+  learned-pattern injection at `cortex/executive.py:248-267`, and CLI memory
+  state labeling through the shared thresholds exercised in
+  `tests/test_executive_layer2.py:80-150` and `tests/test_cli.py:650-695`.
+
+`first-principles framing`
+
+- the kernel's humane executive support should be mathematically honest about how
+  remembered guidance fades across sessions;
+- if the surface is called `halflife_sessions`, the underlying relation should
+  actually be half-life decay unless the repo is prepared to widen into config
+  and public-surface renaming;
+- this slice does not try to redesign executive memory, injection thresholds, or
+  learned-pattern policy; it only replaces the least honest primitive in the
+  current recency seam.
+
+`decision artifact`
+
+- chosen seam: executive recency decay relation in `cortex/executive.py:67-74`
+- target files:
+  - `cortex/executive.py`
+  - `tests/test_executive_layer2.py`
+  - `tests/test_cli.py` only if current threshold-band assertions need explicit
+    recalibration
+  - targeted audit/ledger docs for this slice
+- primitive expected to disappear:
+  - the current rational decay relation masquerading behind the
+    `halflife_sessions` parameter name
+- invariants that must not move:
+  - hard verdict law in `cortex/stop_policy.py:16-88`
+  - bounded action set in `cortex/stop_policy.py:115-127`
+  - truthful stuck behavior
+  - runtime and release surfaces
+  - executive thresholds and bands remain threshold-based rather than planner-
+    like policy
+- strongest alternative that lost:
+  - `misaligned` renaming/policy repair first; it is more central to stop
+    control, but it widens into runtime-surface terminology and later
+    state/object work too early for the next small slice
+  - graveyard/retry heuristic calibration first; both remain live candidates,
+    but neither has as clear an honesty defect with as small a blast radius
+- what is deliberately not touched:
+  - executive memory schema
+  - injection/prune threshold semantics beyond whatever the honest decay relation
+    implies
+  - graveyard weighting
+  - retry budgets
+  - stop-stage naming or object-model structure
+
+`verification plan`
+
+- prove exact half-life behavior at one and two configured half-lives
+- prove pruning and injection still operate through the same thresholds
+- prove CLI memory state bands remain coherent under the new decay relation
+- re-run targeted executive and CLI tests
+- abort if fixing the decay relation forces config/schema/public-surface renaming
+  or broader policy redesign
+
+`observed after implementation`
+
+- the live recency seam now uses true half-life decay in
+  `cortex/executive.py:68-76`;
+- `effective_weight(...)` is still the single live seam consumed by
+  `run_decay(...)` in `cortex/executive.py:147-157` and by
+  `get_learned_executive_function(...)` in `cortex/executive.py:248-267`;
+- the config surface remained `halflife_sessions`, so the implementation made
+  the existing surface more honest instead of widening into schema or public
+  renaming;
+- targeted proof surfaces passed:
+  - `python3 -m pytest -q tests/test_executive_layer2.py`
+    - result: `8 passed in 0.30s`
+  - `python3 -m pytest -q tests/test_cli.py -k 'memory_list_labels_fading_band_as_not_injected'`
+    - result: `1 passed, 66 deselected in 0.15s`
+  - `python3 -m pytest -q tests/test_genome.py`
+    - result: `13 passed in 0.03s`
+  - `python3 -m pytest -q tests/test_executive_layer2.py tests/test_core.py -k 'layer2 or session_start'`
+    - result: `34 passed, 58 deselected in 1.66s`
+
+`observed`
+
+- the old rational-decay primitive is gone from the live seam;
+- one humane-support behavior changed in a now-explicit way: an old weak hidden
+  entry that previously hovered above the prune threshold now decays below it
+  and is pruned during session start, as proven in
+  `tests/test_core.py:402-431`;
+- hard verdict law, bounded action set, truthful stuck behavior, runtime
+  surfaces, and release surfaces did not move.
+
+`inferred`
+
+- this slice removed a real dishonest primitive rather than renaming it;
+- it stayed small because it did not touch schema, public config naming,
+  graveyard/retry heuristics, state/object-model structure, or release work.
+
+`later-phase concerns`
+
+- graveyard weighting is still open;
+- retry-budget/no-delta rationalization is still open;
+- `misaligned` naming/policy inference is still open;
+- broader state/object-model compression is still open.
+
 ### Slice C-B-1 — canonical objective-gap entry codec
 
 - `status`: closed on manual branch

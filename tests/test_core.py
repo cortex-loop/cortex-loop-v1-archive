@@ -399,7 +399,9 @@ def test_on_session_start_graveyard_context_applies_caps(kernel: CortexKernel) -
     assert max(1, len(graveyard_block) // 4) <= kernel.ctx.genome.graveyard.context_max_tokens
 
 
-def test_on_session_start_layer2_updates_loaded_entries_only(kernel: CortexKernel) -> None:
+def test_on_session_start_layer2_updates_loaded_entries_and_prunes_decayed_hidden_entries(
+    kernel: CortexKernel,
+) -> None:
     kernel.on_session_start({"session_id": "sess-layer2-load", "objective": "Prime"})
     loaded = kernel.ctx.store.record_executive_event(
         "metacognitive",
@@ -425,7 +427,8 @@ def test_on_session_start_layer2_updates_loaded_entries_only(kernel: CortexKerne
     after = {item["id"]: item for item in kernel.ctx.store.get_executive_memory()}
     current = kernel.ctx.store.get_session_count()
     assert after[loaded["id"]]["last_accessed_at_session"] == current
-    assert after[hidden["id"]]["last_accessed_at_session"] == before[hidden["id"]]["last_accessed_at_session"]
+    assert hidden["id"] in before
+    assert hidden["id"] not in after
 
 
 def test_on_stop_records_single_executive_memory_for_first_failure_then_dedupes(kernel: CortexKernel) -> None:
