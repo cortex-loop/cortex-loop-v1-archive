@@ -69,6 +69,10 @@ Current reading:
   `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md`. Use that document before opening
   the next implementation slice so candidate selection starts from the whole
   branch state rather than the most recent local seam.
+- `observed`: the current next-slice decision now lives in
+  `docs/KERNEL_MATH_NEXT_SLICE_DECISION.md`. Use that document before the next
+  implementation prompt so the next slice starts from a fresh campaign-level
+  comparison rather than local momentum.
 
 ## 5. Completed Slice Ledger
 
