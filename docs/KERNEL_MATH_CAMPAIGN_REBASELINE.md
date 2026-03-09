@@ -214,9 +214,10 @@ the recent slices mostly serve that core rather than competing with it.
   `cortex/stop_runtime.py:48-75`, even after internal primitive removal.
 - `observed`: outward compatibility derivation is now cleaner, but also more
   concentrated in one place in `cortex/stop_runtime.py:413-516`.
-- `observed`: unresolved obligations are still fundamentally string-encoded,
-  even though transport/parsing is now canonicalized via
-  `cortex/objective_gap_entries.py:6-64`.
+- `observed`: unresolved obligations are no longer uniformly string-encoded,
+  but truth-claim transport and outward compatibility seams still rely on
+  encoded entries via `cortex/objective_gap_entries.py:6-64`,
+  `cortex/requirements.py:235-245`, and `cortex/stop_signals.py:274-291`.
 - `observed`: graveyard weights, retry ceilings, and loop threshold remain
   transparent but hand-set in
   `cortex/graveyard.py:121-133`,
@@ -269,12 +270,15 @@ rebaseline agrees with that inventory.
 
 ### 10.1 Evidence / deficit representation
 
-- `observed`: objective-gap entries are now canonicalized, but still stringly in
-  `cortex/objective_gap_entries.py:6-64`.
+- `observed`: objective-gap entries are now canonicalized, and challenge plus
+  requirement surfaces carry typed internal entries, but outward
+  requirement-audit compatibility and truth-claim transport still use encoded
+  strings in `cortex/objective_gap_entries.py:6-64`,
+  `cortex/requirements.py:235-245`, and `cortex/stop_signals.py:274-291`.
 - `observed`: challenge, requirement, and truth surfaces still remain only
   partially unified in `cortex/challenges.py:110-159`,
-  `cortex/requirements.py:38-45`,
-  and `cortex/stop_signals.py:223-284`.
+  `cortex/requirements.py:35-94`,
+  and `cortex/stop_signals.py:225-291`.
 - `inferred`: this area is improved, but still genuinely open.
 
 ### 10.2 State / object-model structure

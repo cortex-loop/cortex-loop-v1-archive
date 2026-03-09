@@ -156,8 +156,10 @@ completion-boundary controller.
 The following are not clearly irreducible. They are current implementation
 choices:
 
-- string-encoded gap entries like `REQ-1:missing` or
-  `modified_files:src/app.py:unverified` in `cortex/stop_signals.py:232-284`;
+- remaining string-encoded gap-entry compatibility at outward requirement/truth
+  report boundaries, such as `REQ-1:missing` or
+  `modified_files:src/app.py:unverified`, in `cortex/requirements.py:235-245`
+  and `cortex/stop_signals.py:274-291`;
 - exact signature equality as the only change relation in
   `cortex/stop_signals.py:110-114`;
 - the omnibus `StopPathOutcome` object in `cortex/stop_runtime.py:47-77`;
@@ -637,9 +639,9 @@ Current weakness addressed:
 Primitive distinctions it could remove or compress:
 
 - some remaining stringly gap-entry manipulation across
-  `_requirement_gap_entries`, `_truth_claims_gap_entries`,
-  diagnostic fallback handling, and `_invariant_gap_entries`
-  (`cortex/stop_signals.py:224-320`);
+  `_truth_claims_gap_entries`, diagnostic fallback handling, and outward
+  requirement/truth report serialization
+  (`cortex/stop_signals.py:274-317`, `cortex/requirements.py:235-245`);
 - some downstream parsing of gap-entry strings in repair-target generation
   (`cortex/stop_runtime.py:553-588`, `cortex/stop_runtime.py:591-640`).
 
@@ -946,7 +948,8 @@ following.
 If the candidate is a real simplification, some current primitives should go
 away rather than get wrapped:
 
-- some string-encoded gap-entry manipulation in `cortex/stop_signals.py:200-284`;
+- some remaining string-encoded gap-entry manipulation in
+  `cortex/requirements.py:235-245` and `cortex/stop_signals.py:274-317`;
 - some gap-entry parsing in repair-target generation
   (`cortex/stop_runtime.py:553-588`, `cortex/stop_runtime.py:591-640`);
 - some overloaded reliance on `moved` for all non-identical changes

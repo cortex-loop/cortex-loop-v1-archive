@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from cortex.objective_gap_entries import ObjectiveGapEntry
 from cortex.requirements import (
     evaluate_evidence_reference,
     evaluate_requirement_audit_payload,
@@ -20,7 +21,10 @@ def test_evaluate_requirement_audit_missing_payload_when_required(tmp_path: Path
         witness=None,
     )
     assert result.report is None
-    assert result.details == {"ok": False, "gap_entries": ["R1:missing"]}
+    assert result.details == {
+        "ok": False,
+        "gap_entries": [ObjectiveGapEntry(namespace="R1", gap_kind="missing")],
+    }
     assert result.missing is True
     assert result.gap is False
     assert result.diagnostics[0]["gap_characterization"] == "comprehension_gap"
@@ -64,8 +68,31 @@ def test_validate_requirement_audit_command_is_unverified_when_not_witnessed(tmp
     )
     assert details["ok"] is False
     assert any("command not witnessed in session events" in err for err in details["errors"])
-    assert "R1:evidence_unverified" in details["gap_entries"]
+    assert ObjectiveGapEntry(namespace="R1", gap_kind="evidence_unverified") in details["gap_entries"]
     assert details["diagnostics"][0]["gap_characterization"] == "execution_gap"
+
+
+def test_evaluate_requirement_audit_payload_keeps_typed_details_and_string_report_gap_entries(
+    tmp_path: Path,
+) -> None:
+    payload = {
+        "items": [{"id": "R1", "status": "pass", "evidence": ["cmd:pytest -q"]}],
+        "completeness_verdict": "fail",
+    }
+    result = evaluate_requirement_audit_payload(
+        payload,
+        require_requirement_audit=True,
+        require_evidence_for_passed_requirement=True,
+        required_requirement_ids=["R1"],
+        root=tmp_path,
+        witness={"commands": ["npm test"], "tools": []},
+    )
+    assert result.details is not None
+    assert result.report is not None
+    assert result.details["gap_entries"] == [
+        ObjectiveGapEntry(namespace="R1", gap_kind="evidence_unverified")
+    ]
+    assert result.report["gap_entries"] == ["R1:evidence_unverified"]
 
 
 def test_validate_requirement_audit_command_is_verified_when_witnessed(tmp_path: Path) -> None:
@@ -146,7 +173,7 @@ def test_validate_requirement_audit_reports_missing_required_ids_without_categor
     )
     assert details["ok"] is False
     assert details["missing_required_ids"] == ["R2"]
-    assert "R2:missing" in details["gap_entries"]
+    assert ObjectiveGapEntry(namespace="R2", gap_kind="missing") in details["gap_entries"]
     assert any("missing required ids" in err for err in details["errors"])
 
 

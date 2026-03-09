@@ -259,14 +259,7 @@ def _requirement_gap_entries(
         return []
 
     details = getattr(requirement_audit, "details", None)
-    entries = {
-        item
-        for item in (
-            parse_objective_gap_entry(str(raw))
-            for raw in _as_string_list((details or {}).get("gap_entries"))
-        )
-        if item is not None
-    }
+    entries = set(normalize_gap_entries((details or {}).get("gap_entries")))
     if not entries and getattr(requirement_audit, "missing", False):
         if required_requirement_ids:
             entries.update(

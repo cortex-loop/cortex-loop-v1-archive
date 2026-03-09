@@ -6,7 +6,12 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, NamedTuple
 
-from .objective_gap_entries import encode_gap_entry, encode_gap_entry_with_detail
+from .objective_gap_entries import (
+    encode_gap_entry,
+    encode_gap_entry_with_detail,
+    normalize_gap_entries,
+    serialize_gap_entries,
+)
 from .utils import _as_string_list, _normalize_repo_relative_path, _unique_list
 
 
@@ -41,8 +46,13 @@ def evaluate_requirement_audit_payload(
                 report=None,
                 details={
                     "ok": False,
-                    "gap_entries": [encode_gap_entry(item_id, "missing") for item_id in required_requirement_ids]
-                    or [encode_gap_entry("__audit__", "missing")],
+                    "gap_entries": normalize_gap_entries(
+                        [
+                            encode_gap_entry(item_id, "missing")
+                            for item_id in required_requirement_ids
+                        ]
+                        or [encode_gap_entry("__audit__", "missing")]
+                    ),
                 },
                 gap=False,
                 missing=True,
@@ -225,7 +235,7 @@ def minimal_requirement_audit_report(report: Mapping[str, Any]) -> dict[str, Any
     return {
         "ok": bool(report.get("ok")),
         "errors": [str(v) for v in _as_string_list(report.get("errors"))],
-        "gap_entries": [str(v) for v in _as_string_list(report.get("gap_entries"))],
+        "gap_entries": serialize_gap_entries(report.get("gap_entries")),
         "missing_required_ids": [str(v) for v in _as_string_list(report.get("missing_required_ids"))],
         "item_count": int(report.get("item_count") or 0),
         "pass_count": int(report.get("pass_count") or 0),
@@ -277,7 +287,7 @@ def validate_requirement_audit(
     errors: list[str] = []
     warnings: list[str] = []
     diagnostics: list[dict[str, Any]] = []
-    gap_entries: set[str] = set()
+    gap_entries: set[Any] = set()
     pass_count = 0
     fail_count = 0
     unique_ids: set[str] = set()
@@ -292,10 +302,12 @@ def validate_requirement_audit(
             "pass_count": 0,
             "fail_count": 0,
             "missing_required_ids": list(required_requirement_ids),
-            "gap_entries": [
-                encode_gap_entry("__audit__", "invalid_shape"),
-                *(encode_gap_entry(item_id, "missing") for item_id in required_requirement_ids),
-            ],
+            "gap_entries": normalize_gap_entries(
+                [
+                    encode_gap_entry("__audit__", "invalid_shape"),
+                    *(encode_gap_entry(item_id, "missing") for item_id in required_requirement_ids),
+                ]
+            ),
             "diagnostics": [_diagnostic(["requirement_audit payload with invalid shape"], ["requirement_audit object with items"], "Requirement audit used an invalid payload shape.", "comprehension_gap", "far")],
             "warnings": [],
             "errors": ["Invalid requirement_audit format; expected an object."],
@@ -387,7 +399,7 @@ def validate_requirement_audit(
         "pass_count": pass_count,
         "fail_count": fail_count,
         "missing_required_ids": missing_required_ids,
-        "gap_entries": sorted(gap_entries),
+        "gap_entries": normalize_gap_entries(gap_entries),
         "diagnostics": diagnostics,
         "warnings": warnings,
         "errors": errors,

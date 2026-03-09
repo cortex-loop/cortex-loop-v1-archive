@@ -5,6 +5,7 @@ from cortex.invariants import InvariantCaseResult, InvariantReport
 from cortex.objective_gap_entries import ObjectiveGapEntry
 from cortex.requirements import RequirementAuditEvaluation
 from cortex.stop_signals import (
+    _requirement_gap_entries,
     build_objective_gap_signature,
     build_stop_attempt_signature,
     classify_objective_gap_state,
@@ -81,7 +82,7 @@ def test_build_objective_gap_signature_uses_canonical_shape_and_ignores_prose() 
         details={
             "ok": False,
             "missing_required_ids": [],
-            "gap_entries": ["TEST:evidence_unverified"],
+            "gap_entries": [ObjectiveGapEntry(namespace="TEST", gap_kind="evidence_unverified")],
             "errors": ["requirement 'TEST' evidence is unverified: command not observed: pytest -q"],
         },
         gap=True,
@@ -123,7 +124,7 @@ def test_build_objective_gap_signature_uses_canonical_shape_and_ignores_prose() 
             details={
                 "ok": False,
                 "missing_required_ids": [],
-                "gap_entries": ["TEST:evidence_unverified"],
+                "gap_entries": [ObjectiveGapEntry(namespace="TEST", gap_kind="evidence_unverified")],
                 "errors": ["requirement 'TEST' evidence is unverified: command not observed: python -m pytest -q"],
             },
             gap=True,
@@ -379,6 +380,25 @@ def test_build_objective_gap_signature_always_includes_all_top_level_keys() -> N
         "truth_claims": [],
         "invariants": [],
     }
+
+
+def test_requirement_gap_entries_use_typed_internal_details_without_reparsing_strings() -> None:
+    entries = _requirement_gap_entries(
+        requirement_audit=RequirementAuditEvaluation(
+            report={"ok": False, "gap_entries": ["WRONG:missing"]},
+            details={
+                "ok": False,
+                "gap_entries": [ObjectiveGapEntry(namespace="TEST", gap_kind="evidence_unverified")],
+            },
+            gap=True,
+            missing=False,
+            diagnostics=[],
+            warnings=[],
+        ),
+        required_requirement_ids=["TEST"],
+    )
+
+    assert entries == [ObjectiveGapEntry(namespace="TEST", gap_kind="evidence_unverified")]
 
 
 def test_build_objective_gap_signature_reads_invalid_challenge_shape_from_structured_gap_entries() -> None:

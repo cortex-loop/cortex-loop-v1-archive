@@ -77,6 +77,89 @@ Current reading:
 
 ## 5. Completed Slice Ledger
 
+### Slice C-B-4 — internal typed `RequirementAuditEvaluation.details["gap_entries"]`
+
+- `status`: closed on manual branch
+- `phase family`: evidence / deficit representation
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before closure`
+
+- the active worktree was not at a clean slice boundary; the unfinished seam was
+  already live in `cortex/requirements.py`, `cortex/stop_signals.py`,
+  `tests/test_requirements.py`, and `tests/test_stop_signals.py`;
+- `RequirementAuditEvaluation.details["gap_entries"]` was the intended active
+  slice and no broader candidate had been selected;
+- outward requirement-audit payload compatibility still needed to remain
+  string-encoded at the report boundary.
+
+`first-principles framing`
+
+- the kernel should carry internal requirement gap entries as
+  `ObjectiveGapEntry`, not as strings that are immediately reparsed;
+- the smallest honest move was to finish that already-started seam, preserve
+  outward string serialization, and avoid widening into truth-claim transport or
+  evidence algebra redesign;
+- this slice did not authorize truth-claim transport changes, repair-target
+  redesign, adapter work, or release work.
+
+`decision artifact`
+
+- chosen seam:
+  - `cortex/requirements.py`
+  - `cortex/stop_signals.py`
+  - proof in `tests/test_requirements.py` and `tests/test_stop_signals.py`
+- exact primitive to disappear:
+  - internal string transport for
+    `RequirementAuditEvaluation.details["gap_entries"]`
+  - reparsing of those internal strings in `_requirement_gap_entries(...)`
+- invariants that could not move:
+  - outward `requirement_audit.report["gap_entries"]` stays string-encoded
+  - requirement gap taxonomy
+  - objective-gap relation semantics
+  - repair-target taxonomy
+  - hard verdict law and bounded action set
+- strongest nearby alternative that lost:
+  - widening the same slice to typed truth-claim transport, because that would
+    have turned one active seam into a broader evidence-algebra move.
+
+`observed after closure`
+
+- `RequirementAuditEvaluation.details["gap_entries"]` is now typed internally in
+  `cortex/requirements.py:35-94` and `cortex/requirements.py:280-407`;
+- outward requirement-audit compatibility still serializes through
+  `serialize_gap_entries(...)` in `cortex/requirements.py:235-245`;
+- `_requirement_gap_entries(...)` now consumes typed internal entries through
+  `normalize_gap_entries(...)` in `cortex/stop_signals.py:253-271`;
+- focused proof now covers both internal typed transport and outward string
+  compatibility:
+  - `python3 -m pytest -q tests/test_requirements.py tests/test_stop_signals.py`
+    - result: `37 passed in 0.07s`
+  - `python3 -m pytest -q tests/test_objective_gap_entries.py`
+    - result: `6 passed in 0.01s`
+  - `python3 -m pytest -q tests/test_stop_runtime.py`
+    - result: `11 passed in 0.01s`
+
+`observed`
+
+- the live requirement-details string transport and reparsing path are gone;
+- outward report serialization remains unchanged;
+- no hard verdict/control behavior moved.
+
+`inferred`
+
+- this is a real representation improvement rather than “same complexity in
+  prettier clothes” because the internal requirement path no longer depends on
+  string transport or reparsing to reach the objective-gap signature seam.
+
+`later-phase concerns`
+
+- truth-claim gap-entry transport is still string-based;
+- broader evidence / deficit algebra is still open;
+- state / object-model compression is still open;
+- heuristic / policy rationalization is still open.
+
 ### Slice C-B-3 — internal typed `ChallengeReport.gap_entries`
 
 - `status`: closed on manual branch
@@ -1709,7 +1792,7 @@ areas.
 
 | Area | Status | Strongest live seams | Why still open | Candidate families still alive |
 | --- | --- | --- | --- | --- |
-| Evidence / deficit representation | open | `cortex/stop_signals.py:200-284`, `cortex/stop_runtime.py:553-720`, `docs/KERNEL_MATH_NOTE.md:395-412` | unresolved obligations still travel through string-encoded entries and partially split evidence surfaces | deficit algebra first; deficit algebra + richer relation; minimal evidence algebra |
+| Evidence / deficit representation | open | `cortex/requirements.py:235-245`, `cortex/stop_signals.py:274-291`, `cortex/stop_runtime.py:561-621`, `docs/KERNEL_MATH_NOTE.md:401-418` | truth-claim and outward-compatibility seams still use string-encoded entries, and evidence surfaces remain only partially unified | deficit algebra first; deficit algebra + richer relation; minimal evidence algebra |
 | State / object-model structure | open | `cortex/stop_runtime.py:47-77`, `cortex/stop_policy.py:81-88`, `docs/KERNEL_MATH_NOTE.md:414-446` | terminal/control meaning and outcome transport remain broader and more distributed than ideal | smaller kernel object model; object compression after stronger representation work |
 | Heuristic / policy rationalization | open | `cortex/graveyard.py:121-133`, `cortex/retry.py:15-23`, `cortex/retry.py:96-112`, `cortex/executive.py:67-74`, `cortex/stop_signals.py:156-168` | transparent heuristics and local special cases remain real mathematical seams | narrow heuristic cleanup slices; broader abstraction if it removes local branches |
 
