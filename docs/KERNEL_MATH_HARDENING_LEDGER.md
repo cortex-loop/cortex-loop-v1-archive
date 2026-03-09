@@ -77,6 +77,93 @@ Current reading:
 
 ## 5. Completed Slice Ledger
 
+### Slice C-S-7 — internal `StopVerdict.feedback_mode` removal
+
+- `status`: closed on manual branch
+- `phase family`: state / object-model structure
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- `StopVerdict` still stored `feedback_mode` internally in
+  `cortex/stop_policy.py:6-10`;
+- `compute_stop_outcome(...)` still populated that field directly in
+  `cortex/stop_policy.py:59-81`;
+- no live runtime code consumed `verdict.feedback_mode`; runtime metadata and
+  response had already moved to derived `feedback_mode` in
+  `cortex/stop_runtime.py:445-449` and `cortex/stop_runtime.py:497-501`;
+- the remaining live uses were stop-policy tests asserting the verdict field
+  directly.
+
+`first-principles framing`
+
+- `feedback_mode` remains a real outward compatibility field for hooks and
+  bridges, but the stop-policy verdict no longer needed to store it internally
+  once stop-runtime had moved to derivation;
+- the smallest honest move was to remove internal
+  `StopVerdict.feedback_mode` and keep outward `feedback_mode` derived from
+  stronger surviving stop primitives;
+- this was a bounded state/object-model slice, not a stop-runtime rewrite and
+  not a bridge/runtime cleanup.
+
+`decision artifact`
+
+- chosen seam: internal stop-policy transport in:
+  - `cortex/stop_policy.py`
+  - targeted proof in `tests/test_stop_policy.py`
+  - bounded compatibility proof in `tests/test_stop_runtime.py`,
+    `tests/test_core.py`, and `tests/test_hooks.py`
+- primitive expected to disappear:
+  - `StopVerdict.feedback_mode`
+- invariants that could not move:
+  - hard verdict law in `cortex/stop_policy.py`
+  - bounded action set / `stop_stage`
+  - outward `feedback_mode` field in response/metadata
+  - stuck detection behavior in hooks/bridges
+- strongest nearby alternative that lost:
+  - broader evidence/representation and heuristic candidates, because this was
+    the strongest remaining bounded state/object-model primitive-disappearance
+    win after `C-S-6`
+
+`observed after implementation`
+
+- `StopVerdict.feedback_mode` is gone from `cortex/stop_policy.py:6-9`;
+- `compute_stop_outcome(...)` now returns only `session_status`,
+  `recommend_revert`, and `stop_stage` in `cortex/stop_policy.py:59-79`;
+- stop-policy tests now derive compatibility `feedback_mode` from the surviving
+  verdict fields and assert the internal field is absent in
+  `tests/test_stop_policy.py:13-20` and
+  `tests/test_stop_policy.py:31-38`;
+- targeted proof surfaces passed:
+  - `python3 -m pytest -q tests/test_stop_policy.py`
+    - result: `7 passed in 0.02s`
+  - `python3 -m pytest -q tests/test_stop_runtime.py`
+    - result: `8 passed in 0.02s`
+  - `python3 -m pytest -q tests/test_core.py -k 'stop_observability'`
+    - result: `1 passed, 83 deselected in 0.06s`
+  - `python3 -m pytest -q tests/test_hooks.py -k 'stop'`
+    - result: `9 passed, 15 deselected in 0.08s`
+
+`observed`
+
+- the old internal `feedback_mode` primitive is gone from the stop-policy
+  verdict object;
+- outward `feedback_mode` compatibility remains intact for current live cases;
+- no hard verdict/control behavior moved.
+
+`inferred`
+
+- this is a real primitive reduction rather than a wrapper because the stored
+  verdict field disappeared and no live runtime code needed a replacement
+  internal alias.
+
+`later-phase concerns`
+
+- broader state/object-model compression is still open;
+- evidence / deficit representation is still open;
+- heuristic / policy rationalization is still open.
+
 ### Slice C-S-6 — internal `StopPathOutcome.feedback_mode` removal
 
 - `status`: closed on manual branch

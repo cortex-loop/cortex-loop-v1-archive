@@ -11,6 +11,14 @@ def _derived_proceed(verdict: object) -> bool:
     )
 
 
+def _derived_feedback_mode(verdict: object) -> str:
+    if getattr(verdict, "session_status") == "stuck":
+        return "stuck"
+    if getattr(verdict, "stop_stage") in {"reorient", "halt"}:
+        return "reconsider_approach"
+    return "normal"
+
+
 def test_compute_stop_outcome_blocks_on_strict_structured_violation() -> None:
     verdict = compute_stop_outcome(
         mode="strict",
@@ -28,8 +36,9 @@ def test_compute_stop_outcome_blocks_on_strict_structured_violation() -> None:
     assert verdict.session_status == "failed_stop_contract"
     assert verdict.recommend_revert is True
     assert _derived_proceed(verdict) is False
-    assert verdict.feedback_mode == "normal"
+    assert _derived_feedback_mode(verdict) == "normal"
     assert verdict.stop_stage == "repair"
+    assert not hasattr(verdict, "feedback_mode")
     assert not hasattr(verdict, "terminate_session")
 
 
@@ -50,8 +59,9 @@ def test_compute_stop_outcome_respects_advisory_mode_for_structured_violation() 
     assert verdict.session_status == "failed_stop_contract"
     assert verdict.recommend_revert is False
     assert _derived_proceed(verdict) is True
-    assert verdict.feedback_mode == "normal"
+    assert _derived_feedback_mode(verdict) == "normal"
     assert verdict.stop_stage == "repair"
+    assert not hasattr(verdict, "feedback_mode")
     assert not hasattr(verdict, "proceed")
     assert not hasattr(verdict, "terminate_session")
 
@@ -94,8 +104,9 @@ def test_compute_stop_outcome_marks_failed_challenges_without_parsing_payload_sh
     assert verdict.session_status == "failed_challenges"
     assert verdict.recommend_revert is True
     assert _derived_proceed(verdict) is False
-    assert verdict.feedback_mode == "normal"
+    assert _derived_feedback_mode(verdict) == "normal"
     assert verdict.stop_stage == "repair"
+    assert not hasattr(verdict, "feedback_mode")
     assert not hasattr(verdict, "terminate_session")
 
 
@@ -117,8 +128,9 @@ def test_compute_stop_outcome_marks_reconsider_feedback_mode_from_reconsider_req
     assert verdict.session_status == "failed_challenges"
     assert verdict.recommend_revert is True
     assert _derived_proceed(verdict) is False
-    assert verdict.feedback_mode == "reconsider_approach"
+    assert _derived_feedback_mode(verdict) == "reconsider_approach"
     assert verdict.stop_stage == "reorient"
+    assert not hasattr(verdict, "feedback_mode")
     assert not hasattr(verdict, "terminate_session")
 
 
@@ -141,8 +153,9 @@ def test_compute_stop_outcome_terminate_session_blocks_even_without_revert_signa
     assert verdict.session_status == "failed_stop_contract"
     assert verdict.recommend_revert is False
     assert _derived_proceed(verdict) is False
-    assert verdict.feedback_mode == "reconsider_approach"
+    assert _derived_feedback_mode(verdict) == "reconsider_approach"
     assert verdict.stop_stage == "halt"
+    assert not hasattr(verdict, "feedback_mode")
     assert not hasattr(verdict, "terminate_session")
 
 
@@ -164,6 +177,7 @@ def test_compute_stop_outcome_promotes_stuck_to_session_verdict() -> None:
     assert verdict.session_status == "stuck"
     assert verdict.recommend_revert is False
     assert _derived_proceed(verdict) is False
-    assert verdict.feedback_mode == "stuck"
+    assert _derived_feedback_mode(verdict) == "stuck"
     assert verdict.stop_stage is None
+    assert not hasattr(verdict, "feedback_mode")
     assert not hasattr(verdict, "terminate_session")

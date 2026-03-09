@@ -503,7 +503,7 @@ outcome transport.
 Current pressure points:
 
 - terminal/control meaning split across `session_status`, `recommend_revert`,
-  `feedback_mode`, and `stop_stage`, with outward derived compatibility fields
+  `stop_stage`, with outward derived compatibility fields
   such as `terminate_session` and `proceed`, in `cortex/stop_policy.py:79-85`
   and `cortex/stop_runtime.py:382-393`, `cortex/stop_runtime.py:475-540`;
 - omnibus outcome transport in `cortex/stop_runtime.py:47-77`.

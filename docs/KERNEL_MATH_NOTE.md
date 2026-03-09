@@ -248,10 +248,10 @@ The controller emits:
   (`cortex/stop_policy.py:48-68`);
 - control posture: `repair`, `reorient`, `halt`, or `None`
   (`cortex/stop_policy.py:115-127`);
-- internal control outputs including `recommend_revert`, `feedback_mode`, and
-  `stop_stage`, plus response-level compatibility fields such as derived
+- internal control outputs including `recommend_revert` and `stop_stage`, plus
+  response-level compatibility fields such as derived
   `feedback_mode`, `terminate_session`, `enforcement_pass`, and `proceed`
-  (`cortex/stop_policy.py:68-85`, `cortex/stop_runtime.py:445-540`).
+  (`cortex/stop_policy.py:68-84`, `cortex/stop_runtime.py:445-540`).
 
 ### Transitions
 
@@ -332,7 +332,7 @@ parts honestly enough to compare later candidates.
 | Report/evaluation objects | `ChallengeReport`, `RequirementAuditEvaluation`, `TruthClaimsEvaluation`, `InvariantReport` (`cortex/challenges.py:25-50`, `cortex/requirements.py:12-25`, `cortex/invariants.py:35-52`) | 4 major evidence objects | This is where evidence sufficiency is represented today. |
 | Gate booleans | `challenge_ok`, `invariant_ok`, `missing_challenge_coverage`, `requirements_gate_gap`, `requirement_audit_missing`, `structured_stop_violation`, `reconsider_required`, `terminate_session`, `stuck_declared` (`cortex/stop_runtime.py:250-255`, `cortex/stop_runtime.py:327-328`, `cortex/stop_policy.py:17-30`) | about 9 control booleans | These are the primitive inputs to the small deterministic verdict law. |
 | Canonical signatures | `stop_attempt_signature`, `objective_gap_signature`, plus unchanged-attempt count (`cortex/stop_runtime.py:256-268`, `cortex/stop_runtime.py:310-322`) | 2 signatures plus 1 counter | This is the memory-bearing part of the stop controller. |
-| Control outputs | internal: `session_status`, `recommend_revert`, `feedback_mode`, `stop_stage`; outward compatibility includes derived `feedback_mode`, `terminate_session`, `enforcement_pass`, and `proceed` (`cortex/stop_policy.py:79-85`, `cortex/stop_runtime.py:445-540`) | 4 internal policy fields plus 4 derived response fields | This is the controller's action surface plus compatibility projections that remain for runtime/hook consumers. |
+| Control outputs | internal: `session_status`, `recommend_revert`, `stop_stage`; outward compatibility includes derived `feedback_mode`, `terminate_session`, `enforcement_pass`, and `proceed` (`cortex/stop_policy.py:79-84`, `cortex/stop_runtime.py:445-540`) | 3 internal policy fields plus 4 derived response fields | This is the controller's action surface plus compatibility projections that remain for runtime/hook consumers. |
 | Heuristic surfaces | loop threshold `0.85`, unchanged-attempt thresholds `2/3`, graveyard weights `0.45/0.25/0.30`, retry reason limits, executive recency decay (`cortex/stop_runtime.py:264-268`, `cortex/stop_signals.py:138-154`, `cortex/graveyard.py:121-133`, `cortex/retry.py:15-21`, `cortex/executive.py:67-74`) | 5 major heuristic families | These are the hand-set seams most likely to deserve later formal pressure. |
 | Special-case branches | strict message-fallback rejection, `unknown_stop_failure`, required-id source reconciliation, invariant host-policy block, delta-sensitive retry suppression when repeated failures show no objective file delta (`cortex/stop_runtime.py:128-139`, `cortex/stop_runtime.py:299-309`, `cortex/stop_contract.py:178-194`, `cortex/invariants.py:74-98`, `cortex/retry.py:96-112`) | about 5 notable local branches | These are the main accretion-risk seams. |
 
@@ -422,10 +422,10 @@ Weakness type:
 What is actually happening:
 
 - terminal or control meaning is split across `session_status`,
-  `recommend_revert`, `feedback_mode`, and `stop_stage`, with outward derived
+  `recommend_revert`, and `stop_stage`, with outward derived
   compatibility fields such as `feedback_mode`, `terminate_session`, and
   `proceed`
-  (`cortex/stop_policy.py:79-85`, `cortex/stop_runtime.py:382-393`,
+  (`cortex/stop_policy.py:79-84`, `cortex/stop_runtime.py:382-393`,
   `cortex/stop_runtime.py:445-540`).
 
 Why it is weak:
@@ -1028,7 +1028,7 @@ These are the sharpest current questions for an applied math reviewer:
    requirement/truth/invariant surfaces justify a minimal evidence algebra, or
    are those surfaces too genuinely different?
 5. Is the current split across `session_status`, `recommend_revert`,
-   `feedback_mode`, and `stop_stage`, with outward derived compatibility fields
+   `stop_stage`, with outward derived compatibility fields
    such as `terminate_session` and `proceed`, mathematically acceptable, or is
    that one of the best compression seams?
 6. Which current distinctions look irreducible, and which look like patch
