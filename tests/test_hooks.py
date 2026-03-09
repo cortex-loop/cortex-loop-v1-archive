@@ -320,13 +320,13 @@ def test_stop_claude_native_terminate_session_uses_terminal_stop_output(
                 "proceed": False,
                 "terminate_session": True,
                 "stop_stage": "halt",
-                "objective_gap_state": "misaligned",
+                "objective_gap_state": "terminal_identical_gap",
                 "objective_gap_reason": (
-                    "Unresolved objective gap is unchanged across 3+ failed stops; reassess the goal, "
-                    "mechanism, and whether the current path is actually solving the task."
+                    "Unresolved objective gap is identical across 3+ failed stops; bounded terminal control "
+                    "is triggered because the same gap remains unresolved."
                 ),
                 "warnings": [
-                    "Unresolved objective gap is unchanged across 3+ failed stops; reassess the goal, mechanism, and whether the current path is actually solving the task."
+                    "Unresolved objective gap is identical across 3+ failed stops; bounded terminal control is triggered because the same gap remains unresolved."
                 ],
             }
 
@@ -339,7 +339,7 @@ def test_stop_claude_native_terminate_session_uses_terminal_stop_output(
     assert rc == 0
     assert data == {
         "continue": False,
-        "stopReason": "Unresolved objective gap is unchanged across 3+ failed stops; reassess the goal, mechanism, and whether the current path is actually solving the task.",
+        "stopReason": "Unresolved objective gap is identical across 3+ failed stops; bounded terminal control is triggered because the same gap remains unresolved.",
     }
 
 

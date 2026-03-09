@@ -503,8 +503,8 @@ repo:
 
 - what object the kernel is evaluating at stop time
 - what counts as state, evidence, and transition
-- what `moved`, `stagnant`, `misaligned`, `repair`, `reorient`, `halt`, and
-  truthful `stuck` actually mean
+- what the current objective-gap relation and escalation labels, `repair`,
+  `reorient`, `halt`, and truthful `stuck` actually mean
 - which parts are hard constraints versus heuristics
 - which thresholds and weights are hand-set
 - which interpretations are valid and which would overclaim the formalism
@@ -530,7 +530,8 @@ Phase C must explicitly engage with these concerns:
   state machine over structured stop evidence and canonicalized failure
   signatures
 - `moved` currently means changed, not necessarily improved
-- `misaligned` is partly an inference layered onto repeated unchanged signatures
+- terminal unchanged-gap naming can drift into stronger inference than the
+  current signatures actually justify
 - challenge, requirement, truth, and invariant evidence do not yet read as one
   fully unified evidence algebra
 - terminal-state encoding and naming may still be slightly awkward

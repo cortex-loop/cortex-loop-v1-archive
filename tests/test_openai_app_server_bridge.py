@@ -918,8 +918,8 @@ def test_run_assisted_mode_stops_after_bounded_failed_correction(
                     "feedback_mode": "terminal_halt",
                     "terminate_session": True,
                     "stop_stage": "halt",
-                    "objective_gap_state": "misaligned",
-                    "objective_gap_reason": "The unresolved completion gap is still unchanged after the bounded correction.",
+                    "objective_gap_state": "terminal_identical_gap",
+                    "objective_gap_reason": "The unresolved completion gap is still identical after the bounded correction, so terminal control applies.",
                     "warnings": ["Stop the correction loop and report the remaining gap truthfully."],
                 }
             return {"proceed": True}
@@ -1127,7 +1127,7 @@ def test_run_assisted_mode_suppresses_correction_after_terminal_first_stop(
                     "feedback_mode": "terminal_halt",
                     "terminate_session": True,
                     "stop_stage": "halt",
-                    "objective_gap_state": "misaligned",
+                    "objective_gap_state": "terminal_identical_gap",
                     "objective_gap_reason": "The unsupported completion loop is already terminal.",
                     "warnings": ["Do not start a corrective pass."],
                 }
@@ -1532,7 +1532,7 @@ def test_run_mode_preserves_reconsider_approach_feedback(
                     "feedback_mode": "reconsider_approach",
                     "terminate_session": True,
                     "stop_stage": "halt",
-                    "objective_gap_state": "misaligned",
+                    "objective_gap_state": "terminal_identical_gap",
                     "objective_gap_unchanged_attempts": 3,
                     "objective_gap_reason": (
                         "Unresolved objective gap is unchanged across 3+ failed stops; reassess the goal, "
@@ -1586,7 +1586,7 @@ def test_run_mode_preserves_reconsider_approach_feedback(
     assert out["feedback_mode"] == "reconsider_approach"
     assert out["terminate_session"] is True
     assert out["stop_stage"] == "halt"
-    assert out["objective_gap_state"] == "misaligned"
+    assert out["objective_gap_state"] == "terminal_identical_gap"
     assert out["objective_gap_unchanged_attempts"] == 3
     assert out["requirement_audit_gap"] is True
     assert out["truth_claims_gap"] is False

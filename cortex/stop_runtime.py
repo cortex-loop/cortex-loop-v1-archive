@@ -327,8 +327,8 @@ class StopPathRunner:
             session_status=verdict.session_status,
             stuck_declared=stop_contract.stuck_declaration is not None,
         )
-        reconsider_required = objective_gap_state in {"stagnant", "misaligned"}
-        terminate_session = objective_gap_state == "misaligned"
+        reconsider_required = objective_gap_state in {"stagnant", "terminal_identical_gap"}
+        terminate_session = objective_gap_state == "terminal_identical_gap"
         verdict = compute_stop_outcome(
             mode=self.genome.hooks.mode,
             fail_on_missing_challenge_coverage=self.genome.hooks.fail_on_missing_challenge_coverage,
@@ -346,7 +346,7 @@ class StopPathRunner:
             stuck_declared=stop_contract.stuck_declaration is not None,
         )
         if verdict.session_status != "completed":
-            if objective_gap_state in {"stagnant", "misaligned"}:
+            if objective_gap_state in {"stagnant", "terminal_identical_gap"}:
                 warnings.append(objective_gap_reason)
                 if loop_detected:
                     warnings.append(

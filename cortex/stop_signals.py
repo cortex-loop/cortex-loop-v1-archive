@@ -159,9 +159,9 @@ def classify_objective_gap_state(
         attempts = previous_attempts + 1
         if attempts >= 3:
             return (
-                "misaligned",
+                "terminal_identical_gap",
                 attempts,
-                "Unresolved objective gap is identical across 3+ failed stops; reassess the goal, mechanism, and whether the current path is actually solving the task.",
+                "Unresolved objective gap is identical across 3+ failed stops; bounded terminal control is triggered because the same gap remains unresolved.",
             )
         return (
             "stagnant",

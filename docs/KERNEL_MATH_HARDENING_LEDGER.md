@@ -68,6 +68,122 @@ Current reading:
 
 ## 5. Completed Slice Ledger
 
+### Slice C-H-2 — terminal identical-gap honesty
+
+- `status`: closed on manual branch
+- `phase family`: heuristic / policy rationalization
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- the objective-gap classifier still emits `misaligned` after three identical
+  failed gaps in `cortex/stop_signals.py:157-165`;
+- runtime termination still keys on that label in
+  `cortex/stop_runtime.py:330-349`;
+- the state label is carried downstream in bridge/hook contract tests such as
+  `tests/test_core.py:1118-1245`, `tests/test_openai_app_server_bridge.py:900-1133`,
+  `tests/test_gemini_hooks_bridge.py:244-273`, and `tests/test_hooks.py:317-330`;
+- the code only observes repeated identical unresolved-gap signatures, not goal
+  misalignment itself.
+
+`first-principles framing`
+
+- the kernel should name stop-boundary states according to what it actually
+  observes and what bounded control follows from that observation;
+- after three identical unresolved gaps, the kernel honestly knows that the gap
+  is still identical and that bounded terminal control now applies;
+- it does not honestly know that the agent is goal-misaligned in a stronger
+  semantic sense;
+- this slice does not alter thresholds, bounded action set, hard verdict law, or
+  runtime philosophy; it only replaces the least honest terminal state label.
+
+`decision artifact`
+
+- chosen seam: terminal unchanged-gap state naming and consumption in:
+  - `cortex/stop_signals.py`
+  - `cortex/stop_runtime.py`
+- target files:
+  - `cortex/stop_signals.py`
+  - `cortex/stop_runtime.py`
+  - targeted downstream contract tests
+  - slice-local audit/ledger docs
+  - narrow active-authority truth-sync docs if they still describe `misaligned`
+    as a live remaining concern
+- primitive expected to disappear:
+  - the live `misaligned` terminal state label and its direct runtime-control
+    dependency
+- invariants that must not move:
+  - objective-gap relation categories already landed in Candidate A
+  - hard verdict law in `cortex/stop_policy.py:16-88`
+  - bounded action set in `cortex/stop_policy.py:115-127`
+  - truthful stuck suppression
+  - unchanged-gap thresholds and bounded escalation structure
+  - runtime/public behavior beyond the state label and its explanatory reason
+- strongest alternative that lost:
+  - graveyard weighting first; still heuristic, but less directly tied to the
+    stop-boundary control language and less obviously dishonest
+  - retry-budget/no-delta rationalization first; still live, but broader and
+    more branchy than the current naming seam
+  - state/object-model split first; cleaner-looking, but not the best next small
+    honesty gain
+- what is deliberately not touched:
+  - objective-gap relation taxonomy
+  - thresholds for `stagnant` / terminal escalation
+  - repair-target taxonomy
+  - adapters / public release surfaces
+  - broader object-model compression
+
+`verification plan`
+
+- prove the classifier now emits an honest terminal label after three identical
+  failed gaps
+- prove runtime termination still occurs on the same bounded threshold
+- prove core, bridge, and hook contract surfaces now carry the new label
+- prove truthful stuck and reduced/expanded/substituted behavior remain unchanged
+- abort if the rename requires broader object/state redesign or public/runtime
+  philosophy changes to stay coherent
+
+`observed after implementation`
+
+- the objective-gap classifier now emits `terminal_identical_gap` after three
+  identical failed gaps in `cortex/stop_signals.py:157-165`;
+- runtime reconsideration/termination still key on the same bounded threshold
+  in `cortex/stop_runtime.py:330-349`, but now use the observation-faithful
+  terminal label;
+- targeted proof surfaces passed:
+  - `python3 -m pytest -q tests/test_stop_signals.py tests/test_core.py -k 'objective_gap or terminal_identical or stagnant'`
+    - result: `17 passed, 82 deselected in 0.65s`
+  - `python3 -m pytest -q tests/test_openai_app_server_bridge.py -k 'terminal or substituted or objective_gap_state'`
+    - result: `2 passed, 32 deselected in 0.11s`
+  - `python3 -m pytest -q tests/test_gemini_hooks_bridge.py -k 'terminal_identical or stopReason'`
+    - result: `1 passed, 27 deselected in 0.09s`
+  - `python3 -m pytest -q tests/test_hooks.py -k 'terminal_stop_output'`
+    - result: `1 passed, 37 deselected in 0.09s`
+
+`observed`
+
+- the live `misaligned` terminal state label is gone from `cortex/` and
+  `tests/`;
+- the classifier and runtime still preserve the same bounded escalation
+  structure; only the terminal identical-gap state and explanatory reason
+  changed;
+- hard verdict law, bounded action set, truthful stuck behavior, runtime
+  surfaces, and release surfaces did not move.
+
+`inferred`
+
+- this slice removed a real overclaiming control primitive rather than just
+  polishing wording;
+- it stayed small because it did not change objective-gap relations, thresholds,
+  repair-target taxonomy, object model, or runtime philosophy.
+
+`later-phase concerns`
+
+- graveyard weighting is still open;
+- retry-budget/no-delta rationalization is still open;
+- broader state/object-model compression is still open.
+
 ### Slice C-H-1 — executive half-life honesty
 
 - `status`: closed on manual branch
@@ -181,7 +297,6 @@ Current reading:
 
 - graveyard weighting is still open;
 - retry-budget/no-delta rationalization is still open;
-- `misaligned` naming/policy inference is still open;
 - broader state/object-model compression is still open.
 
 ### Slice C-B-1 — canonical objective-gap entry codec

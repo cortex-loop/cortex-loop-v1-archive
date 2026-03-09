@@ -226,9 +226,9 @@ def test_classify_objective_gap_state_uses_unchanged_gap_escalation_thresholds()
         "Unresolved objective gap is identical across failed stops; local activity is not reducing the real gap.",
     )
     assert third == (
-        "misaligned",
+        "terminal_identical_gap",
         3,
-        "Unresolved objective gap is identical across 3+ failed stops; reassess the goal, mechanism, and whether the current path is actually solving the task.",
+        "Unresolved objective gap is identical across 3+ failed stops; bounded terminal control is triggered because the same gap remains unresolved.",
     )
 
 

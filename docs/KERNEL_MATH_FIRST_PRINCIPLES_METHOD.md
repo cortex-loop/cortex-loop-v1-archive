@@ -531,8 +531,8 @@ Current pressure points:
 - retry reason limits and delta-sensitive no-delta branch in
   `cortex/retry.py:15-23` and `cortex/retry.py:96-112`;
 - executive recency weighting in `cortex/executive.py:67-74`;
-- remaining escalation naming/policy inference such as `misaligned` in
-  `cortex/stop_signals.py:156-168`;
+- escalation naming/control seams should stay observation-faithful rather than
+  inferring more semantics than the current signatures justify;
 - local special-case branches noted in `docs/KERNEL_MATH_NOTE.md`.
 
 Why it still matters:

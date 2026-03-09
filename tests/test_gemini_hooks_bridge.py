@@ -241,7 +241,7 @@ def test_gemini_bridge_after_agent_requirements_gap_uses_report_errors(
     assert payload["systemMessage"] == "[cortex] Requirement audit reported gaps: requirement 'tests_ran' evidence is unverified: command not observed: pytest -q\n[cortex] Top graveyard match resembles current approach"
 
 
-def test_gemini_bridge_after_agent_terminates_on_misaligned_objective_gap(
+def test_gemini_bridge_after_agent_terminates_on_terminal_identical_gap(
     monkeypatch, capsys, tmp_project: Path
 ) -> None:
     monkeypatch.setattr(
@@ -253,23 +253,23 @@ def test_gemini_bridge_after_agent_terminates_on_misaligned_objective_gap(
                 "terminate_session": True,
                 "stop_stage": "halt",
                 "feedback_mode": "reconsider_approach",
-                "objective_gap_state": "misaligned",
+                "objective_gap_state": "terminal_identical_gap",
                 "objective_gap_reason": (
-                    "Unresolved objective gap is unchanged across 3+ failed stops; reassess the goal, "
-                    "mechanism, and whether the current path is actually solving the task."
+                    "Unresolved objective gap is identical across 3+ failed stops; bounded terminal control "
+                    "is triggered because the same gap remains unresolved."
                 ),
                 "warnings": [
-                    "Unresolved objective gap is unchanged across 3+ failed stops; reassess the goal, mechanism, and whether the current path is actually solving the task."
+                    "Unresolved objective gap is identical across 3+ failed stops; bounded terminal control is triggered because the same gap remains unresolved."
                 ],
             }
         ),
     )
-    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"session_id": "sess-misaligned"})))
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"session_id": "sess-terminal-identical"})))
 
     assert gemini_hooks.main(["AfterAgent", "--root", str(tmp_project)]) == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["continue"] is False
-    assert payload["stopReason"].startswith("Unresolved objective gap is unchanged across 3+ failed stops")
+    assert payload["stopReason"].startswith("Unresolved objective gap is identical across 3+ failed stops")
 
 
 def test_gemini_bridge_after_agent_repair_stage_denies_without_shadow_policy_fields(

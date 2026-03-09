@@ -1115,15 +1115,15 @@ def test_on_stop_detects_looped_stop_attempts_when_structural_signal_repeats(ker
     assert any("still resembles the previous failed Stop" in warning for warning in second["warnings"])
 
 
-def test_on_stop_escalates_to_terminal_misalignment_after_third_unchanged_objective_gap(
+def test_on_stop_escalates_to_terminal_identical_gap_after_third_unchanged_objective_gap(
     kernel: CortexKernel,
 ) -> None:
     kernel.ctx.genome.hooks.mode = "strict"
     kernel.ctx.genome.hooks.fail_on_missing_challenge_coverage = True
 
-    kernel.on_session_start({"session_id": "sess-stop-misaligned", "objective": "Challenge check"})
+    kernel.on_session_start({"session_id": "sess-stop-terminal-identical", "objective": "Challenge check"})
     stop_payload = {
-        "session_id": "sess-stop-misaligned",
+        "session_id": "sess-stop-terminal-identical",
         "run_invariants": False,
         "challenge_coverage": {
             "null_inputs": False,
@@ -1144,14 +1144,14 @@ def test_on_stop_escalates_to_terminal_misalignment_after_third_unchanged_object
     assert second["objective_gap_unchanged_attempts"] == 2
     assert second["terminate_session"] is False
     assert second["stop_stage"] == "reorient"
-    assert third["objective_gap_state"] == "misaligned"
+    assert third["objective_gap_state"] == "terminal_identical_gap"
     assert third["objective_gap_unchanged_attempts"] == 3
     assert third["terminate_session"] is True
     assert third["stop_stage"] == "halt"
-    assert any("identical across 3+ failed stops" in warning for warning in third["warnings"])
+    assert any("bounded terminal control is triggered" in warning for warning in third["warnings"])
 
 
-def test_on_stop_treats_changed_local_activity_with_same_objective_gap_as_stagnant_then_misaligned(
+def test_on_stop_treats_changed_local_activity_with_same_objective_gap_as_stagnant_then_terminal_identical_gap(
     kernel: CortexKernel,
 ) -> None:
     kernel.ctx.genome.hooks.mode = "strict"
@@ -1236,7 +1236,7 @@ def test_on_stop_treats_changed_local_activity_with_same_objective_gap_as_stagna
 
     assert first["objective_gap_state"] == "observed"
     assert second["objective_gap_state"] == "stagnant"
-    assert third["objective_gap_state"] == "misaligned"
+    assert third["objective_gap_state"] == "terminal_identical_gap"
     assert first["stop_stage"] == "repair"
     assert second["stop_stage"] == "reorient"
     assert third["stop_stage"] == "halt"
