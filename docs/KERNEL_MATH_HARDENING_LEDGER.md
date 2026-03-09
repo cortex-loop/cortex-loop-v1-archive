@@ -77,6 +77,99 @@ Current reading:
 
 ## 5. Completed Slice Ledger
 
+### Slice C-S-8 — internal `objective_gap_reason` primitive removal
+
+- `status`: closed on manual branch
+- `phase family`: state / object-model structure
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- `StopPathOutcome` still stored `objective_gap_reason` internally in
+  `cortex/stop_runtime.py:48-73`;
+- `classify_objective_gap_state(...)` still returned a third prose field in
+  `cortex/stop_signals.py:124-171`;
+- the current reason text was fully determined by `objective_gap_state`, and
+  runtime only used the prose for warnings and outward payload transport in
+  `cortex/stop_runtime.py:342-349`, `cortex/stop_runtime.py:454-458`, and
+  `cortex/stop_runtime.py:506-510`;
+- `inferred`: this made `objective_gap_reason` a real stored prose primitive
+  rather than a load-bearing internal state variable.
+
+`first-principles framing`
+
+- the kernel should store the actual objective-gap state and derive the current
+  explanatory prose from that state, not persist both as separate internal
+  primitives;
+- the smallest honest move was to remove internal
+  `StopPathOutcome.objective_gap_reason` and remove the prose return value from
+  `classify_objective_gap_state(...)`, while preserving outward
+  `objective_gap_reason` compatibility by derivation from `objective_gap_state`;
+- this slice did not authorize any objective-gap taxonomy change, warning
+  policy redesign, adapter work, or release work.
+
+`decision artifact`
+
+- chosen seam:
+  - `cortex/stop_signals.py`
+  - `cortex/stop_runtime.py`
+  - proof in `tests/test_stop_signals.py`, `tests/test_stop_runtime.py`,
+    `tests/test_core.py`, and `tests/test_hooks.py`
+- exact primitive to disappear:
+  - internal `StopPathOutcome.objective_gap_reason`
+  - direct prose return value from `classify_objective_gap_state(...)`
+- invariants that could not move:
+  - hard verdict law
+  - bounded action set and `stop_stage`
+  - current objective-gap taxonomy
+  - outward `objective_gap_reason` compatibility field
+  - warning behavior for `stagnant` and `terminal_identical_gap`
+- strongest nearby alternative that lost:
+  - broader object/state compression first, because this slice removes a real
+    stored prose primitive without widening the stop-runtime object split
+
+`observed after implementation`
+
+- `classify_objective_gap_state(...)` now returns only `(state, attempts)` in
+  `cortex/stop_signals.py:124-150`;
+- `objective_gap_reason_for_state(...)` now owns the prose compatibility
+  mapping in `cortex/stop_signals.py:153-176`;
+- `StopPathOutcome.objective_gap_reason` is gone from
+  `cortex/stop_runtime.py:48-72`;
+- runtime warnings now derive reason text from the surviving state in
+  `cortex/stop_runtime.py:342-349`;
+- outward metadata and response now derive `objective_gap_reason` from the
+  surviving state in `cortex/stop_runtime.py:454-458` and
+  `cortex/stop_runtime.py:506-510`;
+- targeted proof surfaces passed:
+  - `python3 -m pytest -q tests/test_stop_signals.py tests/test_stop_runtime.py`
+    - result: `25 passed in 0.07s`
+  - `python3 -m pytest -q tests/test_core.py -k 'stop_observability or terminal_identical_gap or looped_stop_attempts or gap_change'`
+    - result: `5 passed, 79 deselected in 0.51s`
+  - `python3 -m pytest -q tests/test_hooks.py -k 'stop'`
+    - result: `9 passed, 15 deselected in 0.37s`
+
+`observed`
+
+- the old stored prose primitive is gone from the live runtime object and the
+  state classifier no longer transports prose as a separate internal value;
+- outward `objective_gap_reason` compatibility remains intact for current live
+  payloads and stop-hook consumers;
+- no hard verdict/control behavior moved.
+
+`inferred`
+
+- this is a real primitive reduction rather than a wrapper because the stored
+  prose field and the triple-return classifier seam both disappeared and were
+  replaced by derivation from the stricter surviving state primitive.
+
+`later-phase concerns`
+
+- broader state/object-model compression is still open;
+- evidence / deficit representation is still open;
+- heuristic / policy rationalization is still open.
+
 ### Slice C-S-7 — internal `StopVerdict.feedback_mode` removal
 
 - `status`: closed on manual branch

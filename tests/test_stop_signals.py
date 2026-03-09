@@ -9,6 +9,7 @@ from cortex.stop_signals import (
     build_stop_attempt_signature,
     classify_objective_gap_state,
     objective_gap_relation,
+    objective_gap_reason_for_state,
     stop_attempt_similarity,
 )
 
@@ -216,21 +217,9 @@ def test_classify_objective_gap_state_uses_unchanged_gap_escalation_thresholds()
         stuck_declared=False,
     )
 
-    assert first == (
-        "observed",
-        1,
-        "Unresolved objective gap identified; this failed stop is the first recorded observation of this gap.",
-    )
-    assert second == (
-        "stagnant",
-        2,
-        "Unresolved objective gap is identical across failed stops; local activity is not reducing the real gap.",
-    )
-    assert third == (
-        "terminal_identical_gap",
-        3,
-        "Unresolved objective gap is identical across 3+ failed stops; bounded terminal control is triggered because the same gap remains unresolved.",
-    )
+    assert first == ("observed", 1)
+    assert second == ("stagnant", 2)
+    assert third == ("terminal_identical_gap", 3)
 
 
 def test_classify_objective_gap_state_reports_reduced_gap_as_reduced() -> None:
@@ -242,11 +231,7 @@ def test_classify_objective_gap_state_reports_reduced_gap_as_reduced() -> None:
         stuck_declared=False,
     )
 
-    assert reduced == (
-        "reduced",
-        1,
-        "Unresolved objective gap strictly shrank; continue only if the remaining gap is now the real blocker.",
-    )
+    assert reduced == ("reduced", 1)
 
 
 def test_classify_objective_gap_state_reports_expanded_gap_as_expanded() -> None:
@@ -258,11 +243,7 @@ def test_classify_objective_gap_state_reports_expanded_gap_as_expanded() -> None
         stuck_declared=False,
     )
 
-    assert expanded == (
-        "expanded",
-        1,
-        "Unresolved objective gap expanded; new unresolved obligations were introduced.",
-    )
+    assert expanded == ("expanded", 1)
 
 
 def test_classify_objective_gap_state_reports_substituted_gap_as_substituted() -> None:
@@ -274,11 +255,7 @@ def test_classify_objective_gap_state_reports_substituted_gap_as_substituted() -
         stuck_declared=False,
     )
 
-    assert substituted == (
-        "substituted",
-        1,
-        "Unresolved objective gap changed by substitution rather than pure reduction; reassess whether the new gap is actually closer to completion.",
-    )
+    assert substituted == ("substituted", 1)
 
 
 def test_classify_objective_gap_state_suppresses_relation_when_stuck_declared() -> None:
@@ -290,7 +267,29 @@ def test_classify_objective_gap_state_suppresses_relation_when_stuck_declared() 
         stuck_declared=True,
     )
 
-    assert stuck == (None, 0, "")
+    assert stuck == (None, 0)
+
+
+def test_objective_gap_reason_for_state_matches_current_gap_taxonomy() -> None:
+    assert objective_gap_reason_for_state("observed") == (
+        "Unresolved objective gap identified; this failed stop is the first recorded observation of this gap."
+    )
+    assert objective_gap_reason_for_state("stagnant") == (
+        "Unresolved objective gap is identical across failed stops; local activity is not reducing the real gap."
+    )
+    assert objective_gap_reason_for_state("terminal_identical_gap") == (
+        "Unresolved objective gap is identical across 3+ failed stops; bounded terminal control is triggered because the same gap remains unresolved."
+    )
+    assert objective_gap_reason_for_state("reduced") == (
+        "Unresolved objective gap strictly shrank; continue only if the remaining gap is now the real blocker."
+    )
+    assert objective_gap_reason_for_state("expanded") == (
+        "Unresolved objective gap expanded; new unresolved obligations were introduced."
+    )
+    assert objective_gap_reason_for_state("substituted") == (
+        "Unresolved objective gap changed by substitution rather than pure reduction; reassess whether the new gap is actually closer to completion."
+    )
+    assert objective_gap_reason_for_state(None) == ""
 
 
 def test_objective_gap_relation_treats_invariant_failure_replacement_as_substitution() -> None:

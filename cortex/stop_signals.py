@@ -124,60 +124,58 @@ def classify_objective_gap_state(
     current_signature: Mapping[str, Any] | None,
     session_status: str,
     stuck_declared: bool,
-) -> tuple[str | None, int, str]:
+) -> tuple[str | None, int]:
     normalized_current = normalize_objective_gap_signature(current_signature)
     if session_status == "completed":
-        return None, 0, ""
+        return None, 0
     if stuck_declared or session_status == "stuck":
-        return None, 0, ""
+        return None, 0
     if not any(normalized_current.values()):
-        return None, 0, ""
+        return None, 0
 
     normalized_previous = normalize_objective_gap_signature(previous_signature)
     if previous_attempts <= 0 or not any(normalized_previous.values()):
-        return (
-            "observed",
-            1,
-            "Unresolved objective gap identified; this failed stop is the first recorded observation of this gap.",
-        )
+        return "observed", 1
 
     relation = objective_gap_relation(normalized_previous, normalized_current)
     if relation == "identical":
         attempts = previous_attempts + 1
         if attempts >= 3:
-            return (
-                "terminal_identical_gap",
-                attempts,
-                "Unresolved objective gap is identical across 3+ failed stops; bounded terminal control is triggered because the same gap remains unresolved.",
-            )
-        return (
-            "stagnant",
-            attempts,
-            "Unresolved objective gap is identical across failed stops; local activity is not reducing the real gap.",
-        )
+            return "terminal_identical_gap", attempts
+        return "stagnant", attempts
     if relation == "reduced":
-        return (
-            "reduced",
-            1,
-            "Unresolved objective gap strictly shrank; continue only if the remaining gap is now the real blocker.",
-        )
+        return "reduced", 1
     if relation == "expanded":
-        return (
-            "expanded",
-            1,
-            "Unresolved objective gap expanded; new unresolved obligations were introduced.",
-        )
+        return "expanded", 1
     if relation == "substituted":
+        return "substituted", 1
+    return "observed", 1
+
+
+def objective_gap_reason_for_state(objective_gap_state: str | None) -> str:
+    if objective_gap_state == "observed":
         return (
-            "substituted",
-            1,
-            "Unresolved objective gap changed by substitution rather than pure reduction; reassess whether the new gap is actually closer to completion.",
+            "Unresolved objective gap identified; this failed stop is the first recorded observation of this gap."
         )
-    return (
-        "observed",
-        1,
-        "Unresolved objective gap identified; this failed stop is the first recorded observation of this gap.",
-    )
+    if objective_gap_state == "stagnant":
+        return (
+            "Unresolved objective gap is identical across failed stops; local activity is not reducing the real gap."
+        )
+    if objective_gap_state == "terminal_identical_gap":
+        return (
+            "Unresolved objective gap is identical across 3+ failed stops; bounded terminal control is triggered because the same gap remains unresolved."
+        )
+    if objective_gap_state == "reduced":
+        return (
+            "Unresolved objective gap strictly shrank; continue only if the remaining gap is now the real blocker."
+        )
+    if objective_gap_state == "expanded":
+        return "Unresolved objective gap expanded; new unresolved obligations were introduced."
+    if objective_gap_state == "substituted":
+        return (
+            "Unresolved objective gap changed by substitution rather than pure reduction; reassess whether the new gap is actually closer to completion."
+        )
+    return ""
 
 
 def stop_attempt_similarity(previous: Mapping[str, Any] | None, current: Mapping[str, Any]) -> float | None:

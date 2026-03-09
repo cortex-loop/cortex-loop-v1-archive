@@ -113,7 +113,6 @@ def _sample_stop_outcome() -> StopPathOutcome:
             ],
             "invariants": [],
         },
-        objective_gap_reason="",
         repair_targets=[
             {
                 "kind": "truth_claims",
@@ -138,6 +137,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert not hasattr(outcome, "feedback_mode")
     assert not hasattr(outcome, "loop_detected")
     assert not hasattr(outcome, "terminate_session")
+    assert not hasattr(outcome, "objective_gap_reason")
     assert metadata["hook"] == "Stop"
     assert metadata["enforcement_pass"] is False
     assert metadata["requirement_audit_gap"] is True
@@ -175,6 +175,7 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     assert not hasattr(outcome, "feedback_mode")
     assert not hasattr(outcome, "loop_detected")
     assert not hasattr(outcome, "terminate_session")
+    assert not hasattr(outcome, "objective_gap_reason")
     assert response["enforcement_pass"] is False
     assert response["challenge_report"]["ok"] is True
     assert response["requirement_audit_gap"] is True
@@ -255,6 +256,21 @@ def test_response_payload_derives_loop_detected_without_internal_field() -> None
     assert response["loop_similarity"] is None
     assert response["loop_detected"] is False
     assert response["feedback_mode"] == "stuck"
+
+
+def test_response_payload_derives_objective_gap_reason_without_internal_field() -> None:
+    outcome = _sample_stop_outcome()
+    outcome.session_status = "failed_requirements"
+    outcome.objective_gap_state = "stagnant"
+    response = StopPathRunner.response_payload(
+        outcome=outcome,
+        stop_contract=_sample_stop_contract(),
+    )
+
+    assert not hasattr(outcome, "objective_gap_reason")
+    assert response["objective_gap_reason"] == (
+        "Unresolved objective gap is identical across failed stops; local activity is not reducing the real gap."
+    )
 
 
 def test_response_payload_derives_terminate_session_without_internal_field() -> None:

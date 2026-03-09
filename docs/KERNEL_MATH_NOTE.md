@@ -646,7 +646,8 @@ Primitive distinctions it could remove or compress:
 What it might make derivable or unnecessary:
 
 - some current gap-entry string conventions;
-- some `objective_gap_reason` prose as logic carrier;
+- some remaining outward reason prose as a compatibility projection rather than
+  an internal logic carrier;
 - potentially the local `moved` label if change relation becomes explicit.
 
 Risk:

@@ -34,6 +34,7 @@ from .stop_signals import (
     build_stop_attempt_signature,
     classify_objective_gap_state,
     normalize_objective_gap_signature,
+    objective_gap_reason_for_state,
     stop_attempt_similarity,
 )
 from .store import SQLiteStore
@@ -69,7 +70,6 @@ class StopPathOutcome:
     objective_gap_state: str | None
     objective_gap_unchanged_attempts: int
     objective_gap_signature: dict[str, list[ObjectiveGapEntry]]
-    objective_gap_reason: str
     repair_targets: list[dict[str, Any]]
 
 
@@ -315,7 +315,7 @@ class StopPathRunner:
             ),
             default=0,
         )
-        objective_gap_state, objective_gap_unchanged_attempts, objective_gap_reason = classify_objective_gap_state(
+        objective_gap_state, objective_gap_unchanged_attempts = classify_objective_gap_state(
             previous_signature=previous_objective_gap_signature,
             previous_attempts=previous_unchanged_attempts,
             current_signature=objective_gap_signature,
@@ -342,7 +342,7 @@ class StopPathRunner:
         )
         if verdict.session_status != "completed":
             if objective_gap_state in {"stagnant", "terminal_identical_gap"}:
-                warnings.append(objective_gap_reason)
+                warnings.append(objective_gap_reason_for_state(objective_gap_state))
                 if loop_detected:
                     warnings.append(
                         "Local stop attempt still resembles the previous failed Stop while the unresolved objective gap remains unchanged."
@@ -385,7 +385,6 @@ class StopPathRunner:
             objective_gap_state=objective_gap_state,
             objective_gap_unchanged_attempts=objective_gap_unchanged_attempts,
             objective_gap_signature=objective_gap_signature,
-            objective_gap_reason=objective_gap_reason,
             repair_targets=repair_targets,
         )
 
@@ -455,7 +454,7 @@ class StopPathRunner:
             "objective_gap_state": outcome.objective_gap_state,
             "objective_gap_unchanged_attempts": outcome.objective_gap_unchanged_attempts,
             "objective_gap_signature": serialize_objective_gap_signature(outcome.objective_gap_signature),
-            "objective_gap_reason": outcome.objective_gap_reason,
+            "objective_gap_reason": objective_gap_reason_for_state(outcome.objective_gap_state),
             "repair_targets": outcome.repair_targets,
             "executive_last_stop_signature": executive_signature,
             "executive_memory_recorded": bool(executive_record),
@@ -507,7 +506,7 @@ class StopPathRunner:
             "objective_gap_state": outcome.objective_gap_state,
             "objective_gap_unchanged_attempts": outcome.objective_gap_unchanged_attempts,
             "objective_gap_signature": serialize_objective_gap_signature(outcome.objective_gap_signature),
-            "objective_gap_reason": outcome.objective_gap_reason,
+            "objective_gap_reason": objective_gap_reason_for_state(outcome.objective_gap_state),
             "repair_targets": outcome.repair_targets,
             "recommend_revert": outcome.recommend_revert,
             "proceed": _derived_stop_response_proceed(
