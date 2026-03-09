@@ -590,9 +590,21 @@ The required order is:
    space;
 3. use `docs/KERNEL_MATH_IMPLEMENTATION_DECISION.md` if a decision-grade
    comparison already exists;
-4. apply this method to decide whether the next slice is genuinely the best small
+4. update `docs/KERNEL_MATH_HARDENING_LEDGER.md` with the current repo state,
+   remaining inventory, and the next slice's decision trace;
+5. apply this method to decide whether the next slice is genuinely the best small
    move;
-5. only then allow implementation.
+6. only then allow implementation.
+
+Every slice should leave the ledger with enough information that a later
+reviewer can answer:
+
+- what was chosen;
+- what lost and why;
+- what primitive was supposed to disappear;
+- what commands and tests were run;
+- what remains open;
+- whether the slice closed honestly.
 
 ## 19. Bottom Line
 

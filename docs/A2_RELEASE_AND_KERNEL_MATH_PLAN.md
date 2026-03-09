@@ -572,6 +572,9 @@ useful and implementation quality repeatable:
   artifact that captures the first-principles reduction, comparative
   elimination, hardening-review, and closure-review discipline used for
   Candidate A so later slices follow the same quality bar
+- a living `docs/KERNEL_MATH_HARDENING_LEDGER.md` that records slice-by-slice
+  repo state, decision traces, commands, strongest proofs, residuals, and the
+  current remaining hardening inventory
 - additional small kernel-math slices when they are justified by the decision
   and audit standards, one seam at a time
 - only the minimum code or terminology cleanup needed to remove materially
@@ -640,6 +643,8 @@ Phase C verification must include:
 - targeted tests for any renamed or clarified kernel behavior
 - a review pass checking that public kernel language is more exact, not more
   ornate
+- an up-to-date ledger of completed slices, open hardening areas, rejected
+  candidates, and the current proof surface for each status
 
 Phase C should also answer these review-prep questions:
 
@@ -679,6 +684,9 @@ Phase C is done when:
   - fixed by small justified slices,
   - tightly bounded and explicitly accepted as current alpha limits,
   - or explicitly rejected as the wrong next move with evidence
+- the hardening ledger is current enough that a later reviewer can reconstruct
+  what changed, what lost, what remains open, and why the current status is
+  trustworthy
 - the kernel is on a solid enough foundation that outside alpha readers are not
   being asked to overlook an obvious brittle seam for schedule reasons
 

@@ -7,6 +7,8 @@ Status note:
 - This note records why Candidate A was chosen as the first implementation
   slice.
 - Candidate A has since been implemented, hardened, and closed on `main`.
+- Use `docs/KERNEL_MATH_HARDENING_LEDGER.md` for current slice/campaign status,
+  not this note.
 - Use this note as the decision artifact for why Candidate A came first, not as
   evidence that broader Phase C hardening is complete.
 

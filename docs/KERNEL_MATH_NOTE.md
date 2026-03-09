@@ -9,6 +9,8 @@ Status note:
 - Candidate A has since landed on `main` and replaced the old binary
   objective-gap change seam with a richer live relation in
   `cortex/stop_signals.py:110-192`.
+- Use `docs/KERNEL_MATH_HARDENING_LEDGER.md` for current slice/campaign status,
+  not this note.
 - Use this note as the formal baseline and candidate-comparison artifact, not as
   a line-accurate post-Candidate-A description of every current kernel seam.
 
