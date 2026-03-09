@@ -1,7 +1,7 @@
 """Tests for cortex.retry — bounded corrective retry semantics.
 
 Covers:
-- Failure classification taxonomy (retryable vs terminal)
+- Failure classification taxonomy (corrective vs hard-stop)
 - Hard-stop policy for non-retryable failure classes
 - Kernel integration via on_post_tool_use
 """
@@ -35,27 +35,28 @@ class TestClassifyFailure:
     def test_retryable_failure_without_non_retryable_reason(self, status: str) -> None:
         verdict = classify_failure({"status": status, "reason": "timeout"})
         assert verdict is not None
-        assert verdict.retryable is True
+        assert not hasattr(verdict, "retryable")
         assert verdict.hard_stop is False
 
     def test_retryable_failure_with_empty_reason(self) -> None:
         verdict = classify_failure({"status": "error"})
         assert verdict is not None
-        assert verdict.retryable is True
+        assert not hasattr(verdict, "retryable")
+        assert verdict.hard_stop is False
         assert verdict.reason == "tool_error"
 
     @pytest.mark.parametrize("reason", sorted(NON_RETRYABLE_REASONS))
     def test_non_retryable_reasons_are_hard_stop(self, reason: str) -> None:
         verdict = classify_failure({"status": "error", "failure_reason": reason})
         assert verdict is not None
-        assert verdict.retryable is False
+        assert not hasattr(verdict, "retryable")
         assert verdict.hard_stop is True
         assert verdict.reason == reason
 
     def test_reason_alias_via_reason_key(self) -> None:
         verdict = classify_failure({"status": "error", "reason": "policy_violation"})
         assert verdict is not None
-        assert verdict.retryable is False
+        assert not hasattr(verdict, "retryable")
         assert verdict.hard_stop is True
 
     def test_failure_reason_takes_precedence_over_reason(self) -> None:
@@ -65,30 +66,34 @@ class TestClassifyFailure:
             "reason": "timeout",
         })
         assert verdict is not None
-        assert verdict.retryable is False
+        assert not hasattr(verdict, "retryable")
+        assert verdict.hard_stop is True
         assert verdict.reason == "invariant_violation"
 
     def test_shape_range_format_aliases_map_to_retryable_classes(self) -> None:
         shape = classify_failure({"status": "error", "reason": "Shape mismatch in output"})
         assert shape is not None
-        assert shape.retryable is True
+        assert not hasattr(shape, "retryable")
+        assert shape.hard_stop is False
         assert shape.reason == "shape_mismatch"
 
         fmt = classify_failure({"status": "error", "reason": "format error in json"})
         assert fmt is not None
-        assert fmt.retryable is True
+        assert not hasattr(fmt, "retryable")
+        assert fmt.hard_stop is False
         assert fmt.reason == "format_error"
 
     def test_alias_can_be_inferred_from_error_text_when_reason_missing(self) -> None:
         shape = classify_failure({"status": "error", "error": "Shape mismatch in output"})
         assert shape is not None
-        assert shape.retryable is True
+        assert not hasattr(shape, "retryable")
+        assert shape.hard_stop is False
         assert shape.reason == "shape_mismatch"
 
     def test_unknown_explicit_reason_is_terminal(self) -> None:
         verdict = classify_failure({"status": "error", "reason": "disk_full"})
         assert verdict is not None
-        assert verdict.retryable is False
+        assert not hasattr(verdict, "retryable")
         assert verdict.hard_stop is True
         assert verdict.reason == "disk_full"
 
@@ -96,7 +101,7 @@ class TestClassifyFailure:
     def test_substring_false_positive_reasons_remain_terminal(self, reason: str) -> None:
         verdict = classify_failure({"status": "error", "reason": reason})
         assert verdict is not None
-        assert verdict.retryable is False
+        assert not hasattr(verdict, "retryable")
         assert verdict.hard_stop is True
         assert verdict.reason == reason
 

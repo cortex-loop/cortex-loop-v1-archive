@@ -27,7 +27,6 @@ _OBJECTIVE_FILE_DELTA_SENSITIVE_REASONS: frozenset[str] = frozenset(
 
 @dataclass(slots=True)
 class FailureVerdict:
-    retryable: bool
     reason: str
     hard_stop: bool = False
 
@@ -287,15 +286,15 @@ def classify_failure(payload: Mapping[str, Any]) -> FailureVerdict | None:
         return None
     reason = _canonical_reason(payload.get("failure_reason") or payload.get("reason"))
     if reason in NON_RETRYABLE_REASONS:
-        return FailureVerdict(retryable=False, reason=reason, hard_stop=True)
+        return FailureVerdict(reason=reason, hard_stop=True)
     if not reason:
         inferred = _canonical_reason(payload.get("error") or payload.get("message") or payload.get("stderr"))
         if inferred in _CORRECTIVE_CANONICAL:
-            return FailureVerdict(retryable=True, reason=inferred)
-        return FailureVerdict(retryable=True, reason="tool_error")
+            return FailureVerdict(reason=inferred)
+        return FailureVerdict(reason="tool_error")
     if reason in _CORRECTIVE_CANONICAL:
-        return FailureVerdict(retryable=True, reason=reason)
-    return FailureVerdict(retryable=False, reason=reason, hard_stop=True)
+        return FailureVerdict(reason=reason)
+    return FailureVerdict(reason=reason, hard_stop=True)
 
 
 def _normalize_token(value: Any) -> str:

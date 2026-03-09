@@ -68,6 +68,95 @@ Current reading:
 
 ## 5. Completed Slice Ledger
 
+### Slice C-S-4 — internal `FailureVerdict.retryable` primitive removal
+
+- `status`: closed on manual branch
+- `phase family`: state / object-model structure
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- `FailureVerdict` still stored `retryable` in `cortex/retry.py:28-32`;
+- the live retry controller only consumed `reason` and `hard_stop` in
+  `cortex/retry.py:54-90`;
+- repo search found `.retryable` reads only in `tests/test_retry.py`;
+- the field carried no live decision information beyond `hard_stop`.
+
+`first-principles framing`
+
+- the retry layer should not store a second internal classification primitive
+  when the live kernel already decides from a stricter surviving field;
+- `hard_stop` remains the load-bearing retry terminality primitive;
+- this slice removes one redundant internal retry primitive without changing
+  retry budgets, decision codes, or outward retry payload shape.
+
+`decision artifact`
+
+- chosen seam: internal retry failure-classification transport in:
+  - `cortex/retry.py`
+  - `tests/test_retry.py`
+- target files:
+  - `cortex/retry.py`
+  - `tests/test_retry.py`
+  - slice-local audit/ledger docs
+- primitive expected to disappear:
+  - internal `FailureVerdict.retryable`
+- invariants that must not move:
+  - failure classification taxonomy by `reason`
+  - hard-stop retry behavior
+  - retry decision codes
+  - retry budget behavior
+  - outward retry payload shape
+- strongest alternative that lost:
+  - retry-budget redesign first; it would widen behavior/policy before removing
+    this concrete redundant primitive
+  - broader state/object split first; it is larger than the actual live
+    redundancy
+- what is deliberately not touched:
+  - retry budgets and reason ceilings
+  - delta-sensitive suppression logic
+  - graveyard scoring
+  - stop-boundary verdict/control law
+
+`verification plan`
+
+- prove `FailureVerdict` no longer exposes `retryable`
+- prove `classify_failure(...)` still preserves `reason` and `hard_stop`
+- prove outward retry behavior is unchanged in kernel integration
+- abort if the slice needs retry payload redesign or broader policy changes
+
+`observed after implementation`
+
+- `FailureVerdict` no longer stores `retryable` in `cortex/retry.py:28-31`;
+- `classify_failure(...)` now returns only `reason` plus `hard_stop` semantics in
+  `cortex/retry.py:285-298`;
+- targeted proof surfaces passed:
+  - `python3 -m pytest -q tests/test_retry.py`
+    - result: `21 passed in 0.04s`
+  - `python3 -m pytest -q tests/test_core.py -k 'retry'`
+    - result: `7 passed, 77 deselected in 0.27s`
+
+`observed`
+
+- the old internal `FailureVerdict.retryable` primitive is gone;
+- retry classification still distinguishes corrective vs hard-stop behavior via
+  `reason` and `hard_stop`;
+- outward retry payload shape and retry-budget behavior stayed unchanged.
+
+`inferred`
+
+- this slice removed a real internal retry primitive rather than just renaming
+  it;
+- it stayed small because it did not widen into retry-budget redesign or
+  broader state/object work.
+
+`later-phase concerns`
+
+- retry-budget rationalization is still open;
+- graveyard weighting is still open;
+- broader state/object-model compression is still open.
+
 ### Slice C-S-3 — internal `enforcement_pass` primitive removal
 
 - `status`: closed on manual branch
