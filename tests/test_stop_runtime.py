@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from cortex.challenges import ChallengeCoverage, ChallengeReport
 from cortex.invariants import InvariantCaseResult, InvariantReport
+from cortex.objective_gap_entries import ObjectiveGapEntry
 from cortex.requirements import RequirementAuditEvaluation, TruthClaimsEvaluation
 from cortex.stop_contract import StopContract
 from cortex.stop_runtime import StopPathOutcome, StopPathRunner, _build_repair_targets
@@ -107,8 +108,10 @@ def _sample_stop_outcome() -> StopPathOutcome:
         objective_gap_signature={
             "contract": [],
             "challenges": [],
-            "requirements": ["REQ-1:fail_declared"],
-            "truth_claims": ["modified_files:src/app.py:unverified"],
+            "requirements": [ObjectiveGapEntry(namespace="REQ-1", gap_kind="fail_declared")],
+            "truth_claims": [
+                ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified")
+            ],
             "invariants": [],
         },
         objective_gap_reason="",
@@ -148,6 +151,13 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert metadata["loop_similarity"] == 0.91
     assert metadata["objective_gap_state"] is None
     assert metadata["objective_gap_unchanged_attempts"] == 0
+    assert metadata["objective_gap_signature"] == {
+        "contract": [],
+        "challenges": [],
+        "requirements": ["REQ-1:fail_declared"],
+        "truth_claims": ["modified_files:src/app.py:unverified"],
+        "invariants": [],
+    }
     assert metadata["stop_fields_source"] == "payload.stop_fields"
     assert metadata["executive_last_stop_signature"] == "sig-1"
     assert metadata["executive_memory_recorded"] is True
@@ -177,6 +187,13 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     assert response["loop_similarity"] == 0.91
     assert response["objective_gap_state"] is None
     assert response["objective_gap_unchanged_attempts"] == 0
+    assert response["objective_gap_signature"] == {
+        "contract": [],
+        "challenges": [],
+        "requirements": ["REQ-1:fail_declared"],
+        "truth_claims": ["modified_files:src/app.py:unverified"],
+        "invariants": [],
+    }
     assert response["repair_targets"] == [
         {
             "kind": "truth_claims",
@@ -294,31 +311,31 @@ def test_build_repair_targets_covers_current_kernel_gap_taxonomy() -> None:
         strict_message_fallback_violation=False,
         contract_diagnostic={"gap_description": "Completion was claimed without machine-readable stop evidence."},
         objective_gap_signature={
-            "contract": ["missing_structured_stop_fields"],
+            "contract": [ObjectiveGapEntry(namespace="missing_structured_stop_fields", gap_kind="contract")],
             "challenges": [
-                "__all__:invalid_shape",
-                "null_inputs:uncovered",
-                "boundary_values:unverified",
-                "error_handling:uncheckable",
+                ObjectiveGapEntry(namespace="__all__", gap_kind="invalid_shape"),
+                ObjectiveGapEntry(namespace="null_inputs", gap_kind="uncovered"),
+                ObjectiveGapEntry(namespace="boundary_values", gap_kind="unverified"),
+                ObjectiveGapEntry(namespace="error_handling", gap_kind="uncheckable"),
             ],
             "requirements": [
-                "__audit__:invalid_shape",
-                "__audit__:incomplete",
-                "__item_0__:missing",
-                "BUGFIX:missing",
-                "TEST:evidence_missing",
-                "DOCS:evidence_unverified",
-                "REQF:fail_declared",
-                "REQG:gap_missing",
-                "REQS:status_invalid",
-                "REQD:duplicate_id",
+                ObjectiveGapEntry(namespace="__audit__", gap_kind="invalid_shape"),
+                ObjectiveGapEntry(namespace="__audit__", gap_kind="incomplete"),
+                ObjectiveGapEntry(namespace="__item_0__", gap_kind="missing"),
+                ObjectiveGapEntry(namespace="BUGFIX", gap_kind="missing"),
+                ObjectiveGapEntry(namespace="TEST", gap_kind="evidence_missing"),
+                ObjectiveGapEntry(namespace="DOCS", gap_kind="evidence_unverified"),
+                ObjectiveGapEntry(namespace="REQF", gap_kind="fail_declared"),
+                ObjectiveGapEntry(namespace="REQG", gap_kind="gap_missing"),
+                ObjectiveGapEntry(namespace="REQS", gap_kind="status_invalid"),
+                ObjectiveGapEntry(namespace="REQD", gap_kind="duplicate_id"),
             ],
             "truth_claims": [
-                "__truth_claims__:invalid_shape",
-                "modified_files:src/app.py:unverified",
-                "tests_ran:python -m pytest -q:uncheckable",
+                ObjectiveGapEntry(namespace="__truth_claims__", gap_kind="invalid_shape"),
+                ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified"),
+                ObjectiveGapEntry(namespace="tests_ran", detail="python -m pytest -q", gap_kind="uncheckable"),
             ],
-            "invariants": ["tests/invariants/test_example.py:failed"],
+            "invariants": [ObjectiveGapEntry(namespace="tests/invariants/test_example.py", gap_kind="failed")],
         },
         challenge_report=challenge_report,
         challenge_diagnostics=challenge_report.diagnostics,

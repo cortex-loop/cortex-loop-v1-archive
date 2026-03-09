@@ -72,6 +72,123 @@ Current reading:
 
 ## 5. Completed Slice Ledger
 
+### Slice C-B-2 — internal typed objective-gap signature
+
+- `status`: closed on manual branch
+- `phase family`: evidence / deficit representation
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- `build_objective_gap_signature(...)` still returns a string-encoded internal
+  signature in `cortex/stop_signals.py:49-82`;
+- internal comparison still normalizes to `dict[str, list[str]]` in
+  `cortex/stop_signals.py:85-95`;
+- `StopPathOutcome` still stores the string-encoded signature internally in
+  `cortex/stop_runtime.py:72`;
+- repair-target construction still reparses those strings in
+  `cortex/stop_runtime.py:620-624`,
+  `cortex/stop_runtime.py:700-704`, and
+  `cortex/stop_runtime.py:788-792`;
+- outward response and metadata also carry the same string form in
+  `cortex/stop_runtime.py:456` and `cortex/stop_runtime.py:505`.
+
+`first-principles framing`
+
+- the kernel now has one canonical objective-gap entry codec, but it still uses
+  the encoded wire form as its live internal representation;
+- the next best small solution is to make the internal signature typed and only
+  serialize at persistence/response boundaries;
+- this is a bounded evidence/representation slice, not typed deficit algebra,
+  not evidence-algebra unification, and not a broader object split.
+
+`decision artifact`
+
+- chosen seam: internal objective-gap signature representation across:
+  - `cortex/objective_gap_entries.py`
+  - `cortex/stop_signals.py`
+  - `cortex/stop_runtime.py`
+  - targeted tests for stop signals/runtime and objective-gap entries
+- target files:
+  - `cortex/objective_gap_entries.py`
+  - `cortex/stop_signals.py`
+  - `cortex/stop_runtime.py`
+  - targeted tests
+  - narrow kernel-math docs and slice-local audit/ledger docs
+- primitive expected to disappear:
+  - internal `dict[str, list[str]]` objective-gap signature transport
+  - internal set-comparison over raw string entries
+  - internal reparsing of objective-gap entry strings in repair-target builders
+- invariants that must not move:
+  - outward metadata/response `objective_gap_signature` stays string-encoded
+  - persisted session metadata stays string-encoded
+  - objective-gap relation semantics stay the same
+  - repair-target taxonomy and wording stay the same
+  - hard verdict law and bounded action set stay unchanged
+- strongest alternative that lost:
+  - broader object split first; it widens state/object work before removing the
+    still-live stringly internal representation
+  - feedback-mode removal first; it is still contract-sensitive and less
+    canonical than making unresolved-obligation transport typed internally
+- what is deliberately not touched:
+  - report generation object shapes
+  - outward `objective_gap_signature` wire format
+  - retry / graveyard / executive heuristics
+  - runtime adapters / bridges
+  - release surfaces
+
+`verification plan`
+
+- prove internal stop-signal signatures are now typed `ObjectiveGapEntry`
+  objects rather than strings
+- prove objective-gap relation and unchanged-gap escalation still classify the
+  same representative cases
+- prove repair-target builders no longer call `parse_objective_gap_entry(...)`
+  on internal signature entries
+- prove outward metadata/response still expose the current string wire format
+- abort if the slice forces typed deficits, evidence-algebra redesign, or
+  public/runtime contract changes
+
+`observed after implementation`
+
+- `cortex/objective_gap_entries.py:20-82` now owns the canonical internal
+  objective-gap signature normalization and outward serialization helpers;
+- `build_objective_gap_signature(...)` now returns `ObjectiveGapSignature` in
+  `cortex/stop_signals.py:56-82`;
+- `StopPathOutcome.objective_gap_signature` is now typed internally over
+  `ObjectiveGapEntry` in `cortex/stop_runtime.py:69-72`;
+- repair-target builders now consume typed entries directly in
+  `cortex/stop_runtime.py:548-831`;
+- outward metadata/response still expose the string wire format by serializing
+  only at the boundary in `cortex/stop_runtime.py:453-456` and
+  `cortex/stop_runtime.py:502-505`;
+- targeted proof surfaces passed:
+  - `python3 -m pytest -q tests/test_objective_gap_entries.py tests/test_stop_signals.py tests/test_stop_runtime.py`
+    - result: `28 passed in 0.06s`
+  - `python3 -m pytest -q tests/test_core.py -k 'objective_gap or stop_observability or stop_runtime'`
+    - result: `5 passed, 79 deselected in 0.44s`
+
+`observed`
+
+- the old internal string signature primitive is gone from live stop-runtime
+  transport;
+- the old internal reparsing path is gone from repair-target builders;
+- outward compatibility and objective-gap relation semantics stayed unchanged.
+
+`inferred`
+
+- this slice removed a real representation primitive rather than adding
+  decorative typing;
+- it stayed small because it did not widen into typed deficits, evidence
+  algebra redesign, or broader object splitting.
+
+`later-phase concerns`
+
+- broader evidence / deficit algebra is still open;
+- broader state / object-model compression is still open;
+- heuristic / policy rationalization is still open.
+
 ### Slice C-S-5 — internal `terminate_session` primitive removal
 
 - `status`: closed on manual branch

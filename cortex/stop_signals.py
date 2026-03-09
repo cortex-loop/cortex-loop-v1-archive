@@ -3,10 +3,13 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from .objective_gap_entries import encode_gap_entry
+from .objective_gap_entries import (
+    ObjectiveGapEntry,
+    ObjectiveGapSignature,
+    normalize_objective_gap_signature,
+    parse_objective_gap_entry,
+)
 from .utils import _as_string_list
-
-_OBJECTIVE_GAP_KEYS = ("contract", "challenges", "requirements", "truth_claims", "invariants")
 
 
 def build_stop_attempt_signature(
@@ -65,7 +68,7 @@ def build_objective_gap_signature(
     truth_claims_report: Mapping[str, Any] | None,
     truth_claims_gap: bool,
     invariant_report: Any,
-) -> dict[str, list[str]]:
+) -> ObjectiveGapSignature:
     return normalize_objective_gap_signature(
         {
             "contract": _contract_gap_entries(
@@ -92,22 +95,6 @@ def build_objective_gap_signature(
     )
 
 
-def normalize_objective_gap_signature(signature: Mapping[str, Any] | None) -> dict[str, list[str]]:
-    normalized: dict[str, list[str]] = {key: [] for key in _OBJECTIVE_GAP_KEYS}
-    if not isinstance(signature, Mapping):
-        return normalized
-    for key in _OBJECTIVE_GAP_KEYS:
-        values = sorted(
-            {
-                str(value).strip()
-                for value in _as_string_list(signature.get(key))
-                if str(value).strip()
-            }
-        )
-        normalized[key] = values
-    return normalized
-
-
 def objective_gap_relation(
     previous: Mapping[str, Any] | None,
     current: Mapping[str, Any] | None,
@@ -121,11 +108,11 @@ def objective_gap_relation(
 
     previous_sets = {key: set(values) for key, values in normalized_previous.items()}
     current_sets = {key: set(values) for key, values in normalized_current.items()}
-    current_within_previous = all(current_sets[key] <= previous_sets[key] for key in _OBJECTIVE_GAP_KEYS)
-    previous_within_current = all(previous_sets[key] <= current_sets[key] for key in _OBJECTIVE_GAP_KEYS)
-    if current_within_previous and any(current_sets[key] < previous_sets[key] for key in _OBJECTIVE_GAP_KEYS):
+    current_within_previous = all(current_sets[key] <= previous_sets[key] for key in normalized_previous)
+    previous_within_current = all(previous_sets[key] <= current_sets[key] for key in normalized_previous)
+    if current_within_previous and any(current_sets[key] < previous_sets[key] for key in normalized_previous):
         return "reduced"
-    if previous_within_current and any(previous_sets[key] < current_sets[key] for key in _OBJECTIVE_GAP_KEYS):
+    if previous_within_current and any(previous_sets[key] < current_sets[key] for key in normalized_previous):
         return "expanded"
     return "substituted"
 
@@ -226,14 +213,14 @@ def _contract_gap_entries(
     stop_fields_fallback_used: bool,
     structured_stop_violation: bool,
     strict_message_fallback_violation: bool,
-) -> list[str]:
+) -> list[ObjectiveGapEntry]:
     if not structured_stop_violation:
         return []
     if strict_message_fallback_violation:
-        return ["strict_message_fallback_rejected"]
+        return [ObjectiveGapEntry(namespace="strict_message_fallback_rejected", gap_kind="contract")]
     if stop_fields_fallback_used or stop_source == "message_fallback":
-        return ["trailer_fallback_rejected"]
-    return ["missing_structured_stop_fields"]
+        return [ObjectiveGapEntry(namespace="trailer_fallback_rejected", gap_kind="contract")]
+    return [ObjectiveGapEntry(namespace="missing_structured_stop_fields", gap_kind="contract")]
 
 
 def _challenge_gap_entries(
@@ -241,20 +228,23 @@ def _challenge_gap_entries(
     challenge_report: Any,
     challenge_diagnostics: list[dict[str, Any]],
     missing_challenge_coverage: bool,
-) -> list[str]:
+) -> list[ObjectiveGapEntry]:
     if challenge_report is None:
         entries = _diagnostic_gap_entries(challenge_diagnostics)
         if entries:
             return entries
-        return ["__all__:missing"] if missing_challenge_coverage else []
+        return [ObjectiveGapEntry(namespace="__all__", gap_kind="missing")] if missing_challenge_coverage else []
 
     entries = {
-        str(item).strip()
-        for item in _as_string_list(getattr(challenge_report, "gap_entries", []))
-        if str(item).strip()
+        item
+        for item in (
+            parse_objective_gap_entry(str(raw))
+            for raw in _as_string_list(getattr(challenge_report, "gap_entries", []))
+        )
+        if item is not None
     }
     if entries:
-        return sorted(entries)
+        return sorted(entries, key=lambda entry: entry.encode())
 
     entries = set()
     unverified = set(getattr(challenge_report, "unverified_categories", []))
@@ -264,71 +254,79 @@ def _challenge_gap_entries(
             failure_class = "uncheckable" if category in uncheckable else "unverified"
         else:
             failure_class = "uncovered"
-        entries.add(encode_gap_entry(category, failure_class))
-    return sorted(entries)
+        entries.add(ObjectiveGapEntry(namespace=category, gap_kind=failure_class))
+    return sorted(entries, key=lambda entry: entry.encode())
 
 
 def _requirement_gap_entries(
     *,
     requirement_audit: Any,
     required_requirement_ids: list[str],
-) -> list[str]:
+) -> list[ObjectiveGapEntry]:
     if not getattr(requirement_audit, "gap", False) and not getattr(requirement_audit, "missing", False):
         return []
 
     details = getattr(requirement_audit, "details", None)
     entries = {
-        str(item).strip()
-        for item in _as_string_list((details or {}).get("gap_entries"))
-        if str(item).strip()
+        item
+        for item in (
+            parse_objective_gap_entry(str(raw))
+            for raw in _as_string_list((details or {}).get("gap_entries"))
+        )
+        if item is not None
     }
     if not entries and getattr(requirement_audit, "missing", False):
         if required_requirement_ids:
-            entries.update(encode_gap_entry(item_id, "missing") for item_id in sorted(set(required_requirement_ids)))
+            entries.update(
+                ObjectiveGapEntry(namespace=item_id, gap_kind="missing")
+                for item_id in sorted(set(required_requirement_ids))
+            )
         else:
-            entries.add(encode_gap_entry("__audit__", "missing"))
-    return sorted(entries)
+            entries.add(ObjectiveGapEntry(namespace="__audit__", gap_kind="missing"))
+    return sorted(entries, key=lambda entry: entry.encode())
 
 
 def _truth_claims_gap_entries(
     *,
     truth_claims_report: Mapping[str, Any] | None,
     truth_claims_gap: bool,
-) -> list[str]:
+) -> list[ObjectiveGapEntry]:
     if not truth_claims_gap or not isinstance(truth_claims_report, Mapping):
         return []
     entries = {
-        str(item).strip()
-        for item in _as_string_list(truth_claims_report.get("gap_entries"))
-        if str(item).strip()
+        item
+        for item in (
+            parse_objective_gap_entry(str(raw))
+            for raw in _as_string_list(truth_claims_report.get("gap_entries"))
+        )
+        if item is not None
     }
     if not entries and truth_claims_report.get("errors"):
-        entries.add("__truth_claims__:invalid_shape")
-    return sorted(entries)
+        entries.add(ObjectiveGapEntry(namespace="__truth_claims__", gap_kind="invalid_shape"))
+    return sorted(entries, key=lambda entry: entry.encode())
 
 
-def _invariant_gap_entries(*, invariant_report: Any) -> list[str]:
+def _invariant_gap_entries(*, invariant_report: Any) -> list[ObjectiveGapEntry]:
     if invariant_report is None:
         return []
-    entries: list[str] = []
+    entries: list[ObjectiveGapEntry] = []
     for result in getattr(invariant_report, "results", []):
         status = str(getattr(result, "status", "") or "").strip().lower()
         test_path = str(getattr(result, "test_path", "") or "").strip() or "__invariant__"
         if status == "missing":
-            entries.append(encode_gap_entry(test_path, "missing_path"))
+            entries.append(ObjectiveGapEntry(namespace=test_path, gap_kind="missing_path"))
         elif status == "error":
-            entries.append(encode_gap_entry(test_path, "execution_failed"))
+            entries.append(ObjectiveGapEntry(namespace=test_path, gap_kind="execution_failed"))
         elif status == "fail":
-            entries.append(encode_gap_entry(test_path, "failed"))
-    return sorted(set(entries))
+            entries.append(ObjectiveGapEntry(namespace=test_path, gap_kind="failed"))
+    return sorted(set(entries), key=lambda entry: entry.encode())
 
 
-def _diagnostic_gap_entries(diagnostics: list[dict[str, Any]]) -> list[str]:
-    entries: set[str] = set()
+def _diagnostic_gap_entries(diagnostics: list[dict[str, Any]]) -> list[ObjectiveGapEntry]:
+    entries: set[ObjectiveGapEntry] = set()
     for diagnostic in diagnostics:
-        entries.update(
-            str(item).strip()
-            for item in _as_string_list(diagnostic.get("gap_entries"))
-            if str(item).strip()
-        )
-    return sorted(entries)
+        for raw in _as_string_list(diagnostic.get("gap_entries")):
+            parsed = parse_objective_gap_entry(str(raw))
+            if parsed is not None:
+                entries.add(parsed)
+    return sorted(entries, key=lambda entry: entry.encode())

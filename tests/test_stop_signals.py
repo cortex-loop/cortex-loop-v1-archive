@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from cortex.challenges import ChallengeCoverage, ChallengeReport
 from cortex.invariants import InvariantCaseResult, InvariantReport
+from cortex.objective_gap_entries import ObjectiveGapEntry
 from cortex.requirements import RequirementAuditEvaluation
 from cortex.stop_signals import (
     build_objective_gap_signature,
@@ -144,11 +145,11 @@ def test_build_objective_gap_signature_uses_canonical_shape_and_ignores_prose() 
     assert first == second
     assert first == {
         "contract": [],
-        "challenges": ["boundary_values:uncovered"],
-        "requirements": ["TEST:evidence_unverified"],
+        "challenges": [ObjectiveGapEntry(namespace="boundary_values", gap_kind="uncovered")],
+        "requirements": [ObjectiveGapEntry(namespace="TEST", gap_kind="evidence_unverified")],
         "truth_claims": [
-            "modified_files:src/app.py:unverified",
-            "tests_ran:pytest:unverified",
+            ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified"),
+            ObjectiveGapEntry(namespace="tests_ran", detail="pytest", gap_kind="unverified"),
         ],
         "invariants": [],
     }
@@ -409,4 +410,6 @@ def test_build_objective_gap_signature_reads_invalid_challenge_shape_from_struct
         invariant_report=None,
     )
 
-    assert signature["challenges"] == ["__all__:invalid_shape"]
+    assert signature["challenges"] == [
+        ObjectiveGapEntry(namespace="__all__", gap_kind="invalid_shape")
+    ]

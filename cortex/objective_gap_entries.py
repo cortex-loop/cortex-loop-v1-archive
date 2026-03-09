@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
+from typing import Any
 
 
 @dataclass(frozen=True, slots=True)
@@ -13,6 +15,11 @@ class ObjectiveGapEntry:
         if self.detail is None:
             return f"{self.namespace}:{self.gap_kind}"
         return f"{self.namespace}:{self.detail}:{self.gap_kind}"
+
+
+OBJECTIVE_GAP_KEYS = ("contract", "challenges", "requirements", "truth_claims", "invariants")
+
+ObjectiveGapSignature = dict[str, list[ObjectiveGapEntry]]
 
 
 def encode_gap_entry(namespace: str, gap_kind: str) -> str:
@@ -49,12 +56,51 @@ def parse_objective_gap_entry(entry: str) -> ObjectiveGapEntry | None:
     return ObjectiveGapEntry(namespace=namespace, detail=detail, gap_kind=gap_kind)
 
 
+def normalize_objective_gap_signature(signature: Mapping[str, Any] | None) -> ObjectiveGapSignature:
+    normalized: ObjectiveGapSignature = {key: [] for key in OBJECTIVE_GAP_KEYS}
+    if not isinstance(signature, Mapping):
+        return normalized
+
+    for key in OBJECTIVE_GAP_KEYS:
+        entries: set[ObjectiveGapEntry] = set()
+        for raw in _iter_gap_values(signature.get(key)):
+            parsed = _normalize_gap_entry(raw)
+            if parsed is not None:
+                entries.add(parsed)
+        normalized[key] = sorted(entries, key=lambda entry: entry.encode())
+    return normalized
+
+
+def serialize_objective_gap_signature(signature: Mapping[str, Any] | None) -> dict[str, list[str]]:
+    normalized = normalize_objective_gap_signature(signature)
+    return {
+        key: [entry.encode() for entry in normalized[key]]
+        for key in OBJECTIVE_GAP_KEYS
+    }
+
+
 def _split_head(head: str) -> tuple[str, str | None]:
     namespace, sep, detail = head.partition(":")
     namespace = namespace.strip()
     if sep != ":":
         return namespace, None
     return namespace, detail.strip()
+
+
+def _iter_gap_values(value: Any) -> Iterable[Any]:
+    if value is None:
+        return ()
+    if isinstance(value, (str, ObjectiveGapEntry)):
+        return (value,)
+    if isinstance(value, Iterable):
+        return value
+    return ()
+
+
+def _normalize_gap_entry(value: Any) -> ObjectiveGapEntry | None:
+    if isinstance(value, ObjectiveGapEntry):
+        return value
+    return parse_objective_gap_entry(str(value))
 
 
 def _require_token(value: str) -> str:

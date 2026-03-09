@@ -16,7 +16,7 @@ from .core_helpers import (
 from .genome import CortexGenome
 from .graveyard import Graveyard
 from .invariants import InvariantReport, InvariantRunner
-from .objective_gap_entries import parse_objective_gap_entry
+from .objective_gap_entries import ObjectiveGapEntry, serialize_objective_gap_signature
 from .requirements import (
     RequirementAuditEvaluation,
     TruthClaimsEvaluation,
@@ -69,7 +69,7 @@ class StopPathOutcome:
     loop_similarity: float | None
     objective_gap_state: str | None
     objective_gap_unchanged_attempts: int
-    objective_gap_signature: dict[str, list[str]]
+    objective_gap_signature: dict[str, list[ObjectiveGapEntry]]
     objective_gap_reason: str
     repair_targets: list[dict[str, Any]]
 
@@ -453,7 +453,7 @@ class StopPathRunner:
             "loop_similarity": outcome.loop_similarity,
             "objective_gap_state": outcome.objective_gap_state,
             "objective_gap_unchanged_attempts": outcome.objective_gap_unchanged_attempts,
-            "objective_gap_signature": outcome.objective_gap_signature,
+            "objective_gap_signature": serialize_objective_gap_signature(outcome.objective_gap_signature),
             "objective_gap_reason": outcome.objective_gap_reason,
             "repair_targets": outcome.repair_targets,
             "executive_last_stop_signature": executive_signature,
@@ -502,7 +502,7 @@ class StopPathRunner:
             "loop_similarity": outcome.loop_similarity,
             "objective_gap_state": outcome.objective_gap_state,
             "objective_gap_unchanged_attempts": outcome.objective_gap_unchanged_attempts,
-            "objective_gap_signature": outcome.objective_gap_signature,
+            "objective_gap_signature": serialize_objective_gap_signature(outcome.objective_gap_signature),
             "objective_gap_reason": outcome.objective_gap_reason,
             "repair_targets": outcome.repair_targets,
             "recommend_revert": outcome.recommend_revert,
@@ -548,7 +548,7 @@ def _build_repair_targets(
     structured_stop_violation: bool,
     strict_message_fallback_violation: bool,
     contract_diagnostic: Mapping[str, Any] | None,
-    objective_gap_signature: Mapping[str, list[str]],
+    objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]],
     challenge_report: ChallengeReport | None,
     challenge_diagnostics: list[dict[str, Any]],
     requirement_audit: RequirementAuditEvaluation,
@@ -567,7 +567,7 @@ def _build_repair_targets(
                 entry[key] = value
         targets.append(entry)
 
-    contract_entries = set(objective_gap_signature.get("contract", []))
+    contract_entries = {entry.encode() for entry in objective_gap_signature.get("contract", [])}
     if structured_stop_violation or contract_entries:
         contract_kind = "invalid_message_fallback" if strict_message_fallback_violation else "structured_stop"
         _append(
@@ -606,7 +606,7 @@ def _build_repair_targets(
 
 
 def _challenge_repair_targets(
-    entries: list[str],
+    entries: list[ObjectiveGapEntry],
     *,
     challenge_report: ChallengeReport | None,
     challenge_diagnostics: list[dict[str, Any]],
@@ -616,10 +616,7 @@ def _challenge_repair_targets(
 
     grouped: dict[str, list[str]] = {}
     invalid_shape = False
-    for entry in entries:
-        parsed = parse_objective_gap_entry(str(entry))
-        if parsed is None:
-            continue
+    for parsed in entries:
         category = parsed.namespace
         gap_kind = parsed.gap_kind
         if category == "__all__" and gap_kind == "invalid_shape":
@@ -687,7 +684,7 @@ def _challenge_repair_targets(
 
 
 def _requirement_repair_targets(
-    entries: list[str],
+    entries: list[ObjectiveGapEntry],
     *,
     requirement_audit: RequirementAuditEvaluation,
 ) -> list[dict[str, Any]]:
@@ -696,10 +693,7 @@ def _requirement_repair_targets(
 
     def _group() -> dict[str, list[str]]:
         grouped: dict[str, list[str]] = {}
-        for entry in entries:
-            parsed = parse_objective_gap_entry(str(entry))
-            if parsed is None:
-                continue
+        for parsed in entries:
             item_id = parsed.namespace
             gap_kind = parsed.gap_kind
             grouped.setdefault(gap_kind, [])
@@ -776,7 +770,7 @@ def _requirement_repair_targets(
 
 
 def _truth_claim_repair_targets(
-    entries: list[str],
+    entries: list[ObjectiveGapEntry],
     *,
     truth_claims: TruthClaimsEvaluation,
 ) -> list[dict[str, Any]]:
@@ -784,10 +778,7 @@ def _truth_claim_repair_targets(
         return []
 
     grouped: dict[str, list[str]] = {}
-    for entry in entries:
-        parsed = parse_objective_gap_entry(str(entry))
-        if parsed is None:
-            continue
+    for parsed in entries:
         field_name = parsed.namespace
         if not field_name:
             continue
@@ -831,7 +822,7 @@ def _truth_claim_repair_targets(
 
 
 def _invariant_repair_targets(
-    entries: list[str],
+    entries: list[ObjectiveGapEntry],
     *,
     invariant_report: InvariantReport | None,
 ) -> list[dict[str, Any]]:
