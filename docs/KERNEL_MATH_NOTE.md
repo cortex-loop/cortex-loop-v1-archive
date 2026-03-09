@@ -2,449 +2,1047 @@
 
 Date: 2026-03-09
 
-## Purpose
+## 1. Why This Note Exists
 
-This note exists to make the current Cortex kernel mathematically legible before outside critique and before any code changes.
+Phase C exists because the active cycle is not only a release cycle. It is also
+the point where Cortex is supposed to make the kernel math "coherent and
+reviewable" before external critique, without inflating it into prestige
+machinery or a hidden rewrite
+(`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:3-10`,
+`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:147-153`,
+`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:417-423`).
 
-Phase C is trying to answer one bounded question:
+Release execution is paused behind this work intentionally, not because the
+release gate is confused. Phase B already narrowed the remaining publish blocker
+to version/tag/changelog reconciliation; Phase C exists to make the kernel
+formalism criticizable before code changes, and it only blocks release if it
+discovers a real public-truth contradiction or materially misleading kernel
+claim (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:172-180`,
+`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:537-557`).
 
-- What mathematical object is the kernel now, where is it already strong, and which stronger formalisms are worth serious consideration later?
+This note is trying to answer one question:
+
+- What is the smallest, strongest mathematical structure that can carry
+  Cortex's humane completion-boundary mission without losing truth?
 
 This note is not trying to:
 
-- redesign the kernel;
-- justify a rewrite during `a2`;
-- invent scalar scores or prestige math;
-- settle the parked release blocker around version/tag/changelog reconciliation.
+- rewrite the kernel;
+- replace the current control law now;
+- collapse all complexity immediately;
+- invent scalar completion scores, reward logic, or prestige math;
+- reopen runtime or release work, including the parked release blocker.
 
-## Reading Discipline
-
-This note separates three things on purpose:
+Reading discipline:
 
 - `Clarification of current mathematics`: what the kernel already is in code.
-- `Candidate stronger mathematics`: what could be better later.
-- `Implementation-worthiness`: what would have to be true before any candidate deserves code changes.
+- `Candidate stronger mathematics`: what could honestly be better later.
+- `Implementation-worthiness`: what would justify code changes later.
 
 If those three layers blur together, the note stops being useful.
 
-## Current Formal Reconstruction
+## 2. First-Principles Problem Statement
 
-### Observed Inputs
+Any humane completion-boundary controller has to judge one claim:
 
-The stop path consumes machine-readable Stop evidence plus session-scoped witness and baseline state:
+- "The work is complete enough that the session may stop truthfully."
 
-- stop payload fields are resolved by `resolve_stop_contract(...)` into `challenge_coverage`, `requirement_audit`, `truth_claims`, `required_requirement_ids`, `failed_approach`, and `stuck_declaration` in `cortex/stop_contract.py:37-99`;
-- session-scoped baseline state is loaded from prior session metadata in `cortex/stop_runtime.py:121-127`;
-- session witness is loaded only when challenge, requirement, or truth verification needs it in `cortex/stop_runtime.py:145-158`;
-- current repo delta is observed only when `truth_claims.modified_files` is present in `cortex/stop_runtime.py:200-214`;
-- invariants are observed only if configured and allowed at Stop in `cortex/stop_runtime.py:233-240`.
+From first principles, that claim is acceptable only if:
+
+- the completion claim is machine-readable enough to audit;
+- the remaining required obligations are either actually satisfied or truthfully
+  declared unresolved;
+- the evidence offered for satisfaction is sufficient and checkable enough for
+  the boundary to trust it;
+- any remaining failure is surfaced as real gap, not hidden by fluent summary.
+
+In current Cortex, those principles are not just philosophy. They are already
+implemented as structured stop evidence plus challenge, requirement, truth, and
+invariant gates in `cortex/stop_contract.py:37-99`,
+`cortex/stop_policy.py:16-88`, and `cortex/stop_runtime.py:141-346`.
+
+From first principles, a completion claim is rejectable if:
+
+- there is no machine-readable stop evidence;
+- required obligations remain unresolved;
+- evidence is missing, unverified, or contradicted by repo or session witness;
+- invariants fail;
+- the system can tell that local activity is not reducing the real unresolved
+  gap.
+
+Those rejection modes appear concretely in
+`cortex/stop_contract.py:67-99`, `cortex/challenges.py:85-136`,
+`cortex/requirements.py:28-82`, `cortex/requirements.py:85-213`,
+`cortex/invariants.py:71-120`, and `cortex/stop_signals.py:117-154`.
+
+From first principles, humane support means:
+
+- making the finish line legible before failure;
+- making acceptable evidence shape legible before failure;
+- giving bounded repair or reorientation after failure;
+- allowing truthful stuck as a respected terminal outcome.
+
+Current code already reflects that intent in the session-start completion preview
+and evidence expectation in `cortex/core.py:193-201` and
+`cortex/core.py:469-565`, plus the truthful-stuck branch in
+`cortex/stop_policy.py:60-68`.
+
+From first principles, control becomes supervisory or fake when it:
+
+- rewards more activity rather than more truth;
+- adds checklist ritual detached from actual unresolved obligations;
+- turns support into planner control;
+- softens hard truth constraints in exchange for smoother-looking progress.
+
+The active cycle law already rejects those directions explicitly in
+`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:89-109`,
+`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:147-153`, and
+`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:559-568`.
+
+Hard constraints that must stay hard:
+
+- machine-readable stop evidence;
+- truthful obligation accounting;
+- evidence-backed pass claims;
+- truthful stuck when real gaps remain;
+- bounded control outputs rather than open-ended optimization.
+
+## 3. Irreducible Requirements Of The Kernel
+
+The irreducible requirements of a Cortex-like kernel are:
+
+1. Decide whether a completion claim is valid.
+   Grounding: `compute_stop_outcome(...)` produces the terminal session verdict
+   from hard gate inputs in `cortex/stop_policy.py:16-88`.
+
+2. Represent whether evidence is sufficient for each obligation surface.
+   Grounding: challenge, requirement, truth, and invariant surfaces each produce
+   explicit reports and diagnostics in `cortex/challenges.py:25-50`,
+   `cortex/requirements.py:12-25`, and `cortex/invariants.py:35-52`.
+
+3. Track unresolved obligations across attempts.
+   Grounding: the stop path builds and persists an objective-gap signature plus
+   unchanged-attempt count in `cortex/stop_runtime.py:269-330` and
+   `cortex/stop_runtime.py:419-466`.
+
+4. Produce bounded correction or escalation.
+   Grounding: the controller resolves to `repair`, `reorient`, `halt`, or `None`
+   in `cortex/stop_policy.py:115-127`.
+
+5. Preserve truthful stuck as a terminal outcome.
+   Grounding: `stuck_declared` converts a non-complete failure verdict into
+   `session_status="stuck"` in `cortex/stop_policy.py:60-68`.
+
+6. Persist enough state to recognize repeated failed closure attempts.
+   Grounding: prior `stop_attempt_signature` and `objective_gap_signature` are
+   reloaded from session metadata in `cortex/stop_runtime.py:263-267` and
+   `cortex/stop_runtime.py:310-321`.
+
+These are irreducible because without them the system stops being a
+completion-boundary controller.
+
+The following are not clearly irreducible. They are current implementation
+choices:
+
+- string-encoded gap entries like `REQ-1:missing` or
+  `modified_files:src/app.py:unverified` in `cortex/stop_signals.py:232-284`;
+- exact signature equality as the only change relation in
+  `cortex/stop_signals.py:110-114`;
+- the omnibus `StopPathOutcome` object in `cortex/stop_runtime.py:47-77`;
+- the exact loop threshold `0.85` in `cortex/stop_runtime.py:264-268`;
+- fixed graveyard weights in `cortex/graveyard.py:121-133`;
+- reason-specific retry budgets in `cortex/retry.py:15-21`.
+
+## 4. Current Kernel Formal Reconstruction
+
+### State
+
+The current kernel state is not one explicit object. It is a distributed state
+bundle made from:
+
+- stop contract fields in `StopContract` (`cortex/stop_contract.py:20-34`);
+- report/evaluation objects for challenge, requirement, truth, and invariants
+  (`cortex/challenges.py:25-50`, `cortex/requirements.py:12-25`,
+  `cortex/invariants.py:35-52`);
+- prior session metadata such as baseline git snapshot, prior stop signature,
+  prior objective-gap signature, and unchanged-attempt count
+  (`cortex/stop_runtime.py:121-127`, `cortex/stop_runtime.py:310-321`);
+- control outputs and warnings in `StopPathOutcome`
+  (`cortex/stop_runtime.py:47-77`).
+
+### Inputs / Observables
+
+Observed inputs at stop time are:
+
+- machine-readable stop payload and fallback provenance
+  (`cortex/stop_contract.py:37-99`);
+- session witness data, when needed
+  (`cortex/stop_runtime.py:145-158`);
+- baseline and current git snapshots for modified-file truth claims
+  (`cortex/stop_runtime.py:123-127`, `cortex/stop_runtime.py:208-214`);
+- invariant subprocess results, when enabled
+  (`cortex/invariants.py:71-120`).
 
 ### Derived Quantities
 
-From those inputs, the kernel derives structured reports:
+Derived quantities include:
 
-- `ChallengeReport` with `missing_categories`, `unverified_categories`, `uncheckable_categories`, `diagnostics`, and canonical `gap_entries` in `cortex/challenges.py:25-50` and `cortex/challenges.py:58-136`;
-- `RequirementAuditEvaluation` with `report`, `details`, `gap`, `missing`, and diagnostics in `cortex/requirements.py:12-19` and `cortex/requirements.py:28-82`;
-- `TruthClaimsEvaluation` with `report`, `gap`, diagnostics, and warnings in `cortex/requirements.py:21-25` and `cortex/requirements.py:85-213`;
-- `InvariantReport` with per-test results plus diagnostics in `cortex/invariants.py:25-43` and `cortex/invariants.py:55-101`.
+- challenge, requirement, truth, and invariant reports
+  (`cortex/stop_runtime.py:159-240`);
+- `requirements_gate_gap`
+  (`cortex/stop_runtime.py:253-255`);
+- local stop-attempt signature
+  (`cortex/stop_runtime.py:256-268`);
+- objective-gap signature
+  (`cortex/stop_runtime.py:269-282`);
+- first-pass stop verdict
+  (`cortex/stop_runtime.py:283-298`);
+- second-pass stop verdict after escalation flags
+  (`cortex/stop_runtime.py:331-346`);
+- repair targets
+  (`cortex/stop_runtime.py:357-368`, `cortex/stop_runtime.py:528-588`).
 
-The kernel also derives two canonicalized signatures:
+### Persisted Quantities
 
-- a local stop-attempt signature over `challenge_shape`, `witnessed_commands`, and `file_signal` in `cortex/stop_signals.py:11-50`;
-- an objective-gap signature over `contract`, `challenges`, `requirements`, `truth_claims`, and `invariants` in `cortex/stop_signals.py:53-91`.
+Persisted quantities include:
 
-### Persisted State
+- session-start required requirement ids and git baseline
+  (`cortex/core.py:124-131`, `cortex/core.py:159-164`);
+- stop metadata such as `stop_attempt_signature`,
+  `objective_gap_signature`, `objective_gap_unchanged_attempts`,
+  `stop_stage`, and `repair_targets`
+  (`cortex/stop_runtime.py:419-470`, `cortex/core.py:399-408`).
 
-The kernel persists stop-relevant memory in session metadata rather than in a separate formal state object:
+### Inferred Quantities
 
-- session start stores `required_requirement_ids` and a git baseline snapshot in `cortex/core.py:124-131` and `cortex/core.py:159-164`;
-- stop close stores `stop_attempt_signature`, `objective_gap_signature`, `objective_gap_unchanged_attempts`, `stop_stage`, `repair_targets`, and related fields in `cortex/stop_runtime.py:419-470`;
-- the next stop rehydrates prior `stop_attempt_signature` and prior `objective_gap_signature` from session metadata in `cortex/stop_runtime.py:263-267` and `cortex/stop_runtime.py:310-321`.
+Inferred quantities include:
 
-So the kernel is persistent, but the persisted state is an emergent metadata bundle rather than one explicit state type.
-
-### Inferred State
-
-Some important stop-path quantities are not directly observed:
-
-- `loop_similarity` is the mean Jaccard overlap of three signals in `cortex/stop_signals.py:157-166`;
-- `loop_detected` is inferred from `loop_similarity >= 0.85` in `cortex/stop_runtime.py:264-268`;
-- `objective_gap_state` is inferred by comparing the current normalized objective-gap signature to the previous one and counting unchanged attempts in `cortex/stop_signals.py:117-154`;
-- `stop_stage` is inferred from `base_status`, `reconsider_required`, and `terminate_session` in `cortex/stop_policy.py:115-127`.
+- `loop_similarity` and `loop_detected`
+  (`cortex/stop_signals.py:157-166`, `cortex/stop_runtime.py:264-268`);
+- `objective_gap_state` as `moved`, `stagnant`, or `misaligned`
+  (`cortex/stop_signals.py:117-154`);
+- `reconsider_required` and `terminate_session`
+  (`cortex/stop_runtime.py:329-330`);
+- `stop_stage`
+  (`cortex/stop_policy.py:115-127`).
 
 ### Outputs
 
-The stop path outputs a broad cross-layer result:
+The controller emits:
 
-- `StopPathOutcome` contains reports, gate flags, control outputs, signatures, warnings, and repair targets in `cortex/stop_runtime.py:47-77`;
-- the public Stop response includes `session_status`, gap booleans, signatures, `feedback_mode`, `terminate_session`, `stop_stage`, `repair_targets`, `recommend_revert`, and `proceed` in `cortex/stop_runtime.py:472-518`.
+- a session verdict: `completed`, `stuck`, or failure class
+  (`cortex/stop_policy.py:48-68`);
+- control posture: `repair`, `reorient`, `halt`, or `None`
+  (`cortex/stop_policy.py:115-127`);
+- response-level fields including `recommend_revert`, `proceed`,
+  `feedback_mode`, signatures, and repair targets
+  (`cortex/stop_runtime.py:472-518`).
+
+### Transitions
+
+The stop transition currently is:
+
+1. normalize stop evidence;
+2. evaluate per-surface reports;
+3. build signatures;
+4. compute first verdict;
+5. inject `unknown_stop_failure` if failure produced no explicit gap;
+6. compare current objective gap to prior objective gap;
+7. derive escalation flags;
+8. recompute verdict;
+9. emit repair targets and persist resulting stop-state.
+
+That exact transition is implemented in `cortex/stop_runtime.py:120-399`.
 
 ### Terminal Conditions
 
-The kernel has two terminal notions:
+The current kernel has two terminal layers:
 
-- `session_status` can be `completed`, `stuck`, or a failure class such as `failed_stop_contract`, `failed_requirements`, `failed_challenges`, or `failed_invariants` in `cortex/stop_policy.py:48-58`;
-- control posture is separately encoded by `stop_stage` as `None`, `repair`, `reorient`, or `halt` in `cortex/stop_policy.py:115-127`.
+- session terminal status in `session_status`;
+- control terminal posture in `stop_stage`.
 
-This is mathematically workable, but awkward: terminality is split across `session_status`, `proceed`, `terminate_session`, `feedback_mode`, and `stop_stage` in `cortex/stop_policy.py:60-88` and `cortex/stop_runtime.py:386-399`.
+That split is why a stop can be "failed_stop_contract" and still have
+`stop_stage="repair"` or `proceed=True` in advisory mode
+(`cortex/stop_policy.py:81-88`, `tests/test_stop_policy.py:28-47`).
 
-### Transition Sketch
+## 5. What Mathematical Object The Kernel Currently Is
 
-The current stop transition is:
+The strongest current description is:
 
-1. Parse and normalize Stop evidence into `StopContract` in `cortex/stop_contract.py:37-99`.
-2. Build challenge, requirement, truth, and invariant reports in `cortex/stop_runtime.py:141-240`.
-3. Build stop-attempt and objective-gap signatures in `cortex/stop_runtime.py:255-282`.
-4. Compute a first deterministic verdict from gate booleans in `cortex/stop_runtime.py:283-298` and `cortex/stop_policy.py:16-88`.
-5. If the verdict fails but the objective-gap signature is empty, inject `unknown_stop_failure` into the contract gap in `cortex/stop_runtime.py:299-309`.
-6. Classify objective-gap state from prior persisted signature and unchanged-attempt count in `cortex/stop_runtime.py:310-330` and `cortex/stop_signals.py:117-154`.
-7. Recompute the verdict with `reconsider_required` and `terminate_session` in `cortex/stop_runtime.py:331-346`.
-8. Emit warnings and repair targets in `cortex/stop_runtime.py:347-399` and `cortex/stop_runtime.py:528-588`.
-9. Persist the resulting stop-state into session metadata in `cortex/core.py:399-418` and `cortex/stop_runtime.py:419-470`.
-
-## What Mathematical Object The Kernel Currently Is
-
-The strongest description is:
-
-- `a deterministic bounded controller over structured stop evidence, with persistent failure signatures and heuristic escalation thresholds`
+- `a deterministic bounded controller over structured stop evidence, with
+  persistent canonicalized failure signatures and heuristic escalation`
 
 Why this is the strongest description:
 
-- the final verdict function is deterministic and pure given its boolean inputs in `cortex/stop_policy.py:16-88`;
-- the stop path has bounded control outputs: `repair`, `reorient`, `halt`, or `None` in `cortex/stop_policy.py:115-127`;
-- the transition depends on persisted prior signatures and counters in `cortex/stop_runtime.py:310-330`;
-- escalation is bounded by discrete thresholds rather than open-ended search in `cortex/stop_signals.py:133-154`.
+- the core verdict function is deterministic and small
+  (`cortex/stop_policy.py:16-88`);
+- the controller has a finite action set: `repair`, `reorient`, `halt`, or no
+  further control action (`cortex/stop_policy.py:115-127`);
+- the transition reuses persisted stop-state and therefore is not memoryless
+  (`cortex/stop_runtime.py:310-330`);
+- some key transitions depend on thresholds and counters rather than on exact
+  logic alone (`cortex/stop_signals.py:133-154`,
+  `cortex/stop_runtime.py:264-268`).
 
 Useful but partial analogies:
 
-- `finite-state control system`: partly true because the control outputs and escalation stages are finite. It breaks because the kernel state is not finite in the strict sense; it carries high-dimensional reports, signatures, and diagnostics in `cortex/stop_runtime.py:47-77`.
-- `state machine with persistence`: partly true because prior stop signatures are persisted and reused in `cortex/stop_runtime.py:310-321`. It breaks because the transition function depends on structured evidence objects, not only a compact enumerated state.
-- `partially ordered failure-signature system`: partly true because objective gaps are canonicalized into comparable signatures in `cortex/stop_signals.py:53-114`. It breaks because the code does not define an order stronger than equality versus inequality.
-- `heuristic classifier with bounded escalation`: partly true because loop detection, unchanged-gap escalation, graveyard similarity, and retry budgets all use thresholds or weights in `cortex/stop_runtime.py:264-268`, `cortex/stop_signals.py:138-154`, `cortex/graveyard.py:121-133`, and `cortex/retry.py:15-21`. It breaks because the kernel is not only classifying; it is also producing control decisions and persisted state.
+- `finite-state control system`: partly right because the control outputs are
+  finite. It breaks because the state carried by reports, signatures, and
+  diagnostics is not truly finite in the strict formal sense
+  (`cortex/stop_runtime.py:47-77`).
+- `state machine with persistence`: partly right because the controller uses
+  prior signatures and counters. It breaks because the state is not compactly
+  encoded as one explicit state variable.
+- `canonicalized deficit-signature system`: partly right because unresolved
+  deficits are normalized into comparable signatures
+  (`cortex/stop_signals.py:53-114`). It breaks because the code still lacks a
+  richer relation than equality versus inequality.
+- `heuristic classifier with escalation`: partly right because loop detection,
+  unchanged-gap escalation, graveyard matching, retry classification, and
+  executive decay all depend on thresholds or weights
+  (`cortex/stop_runtime.py:264-268`, `cortex/graveyard.py:121-133`,
+  `cortex/retry.py:45-137`, `cortex/executive.py:67-74`). It breaks because the
+  kernel is not only classifying; it is enforcing a boundary and emitting
+  control outputs.
 
-## Where The Current Math Is Strong
+## 6. Primitive Structure Inventory
 
-- `Hard truth constraints stay hard.` Structured stop evidence, requirement gaps, challenge gaps, truth-claim mismatches, and invariant failures remain actual gates in `cortex/stop_policy.py:48-58`, not advisory flavor text.
-- `The final policy seam is small.` `compute_stop_outcome(...)` is a narrow deterministic map from gate booleans and escalation flags to verdict and stop stage in `cortex/stop_policy.py:16-88`.
-- `Canonicalization reduces prose sensitivity.` Objective-gap entries are normalized into canonical string sets in `cortex/stop_signals.py:94-107`, and tests confirm that different prose can yield the same canonical gap signature in `tests/test_stop_signals.py:56-154`.
-- `Truthful stuck is a real terminal outcome, not a failure euphemism.` If a gap remains real and the agent declares stuck truthfully, the verdict becomes `stuck` with `stop_stage=None` in `cortex/stop_policy.py:60-68`; the objective-gap state is also cleared in `cortex/stop_signals.py:126-131`.
-- `Repair targets are structured by gap taxonomy.` The current controller turns unresolved gap entries into targeted repair guidance rather than only status codes in `cortex/stop_runtime.py:528-588` and `tests/test_stop_runtime.py:184-296`.
+The goal here is not fake exactness. It is to count the current primitive moving
+parts honestly enough to compare later candidates.
 
-## Where The Current Math Is Weak, Heuristic, Or Overclaimed
+| Primitive family | Current primitives | Rough footprint | Why it matters mathematically |
+| --- | --- | --- | --- |
+| Stop contract fields | `challenge_coverage`, `requirement_audit`, `truth_claims`, `required_requirement_ids`, `failed_approach`, `stuck_declaration`, plus source/fallback flags (`cortex/stop_contract.py:10-17`, `cortex/stop_contract.py:20-34`) | about 6 payload surfaces plus provenance flags | This is the raw claim surface the kernel judges. |
+| Report/evaluation objects | `ChallengeReport`, `RequirementAuditEvaluation`, `TruthClaimsEvaluation`, `InvariantReport` (`cortex/challenges.py:25-50`, `cortex/requirements.py:12-25`, `cortex/invariants.py:35-52`) | 4 major evidence objects | This is where evidence sufficiency is represented today. |
+| Gate booleans | `challenge_ok`, `invariant_ok`, `missing_challenge_coverage`, `requirements_gate_gap`, `requirement_audit_missing`, `structured_stop_violation`, `reconsider_required`, `terminate_session`, `stuck_declared` (`cortex/stop_runtime.py:250-255`, `cortex/stop_runtime.py:329-330`, `cortex/stop_policy.py:18-31`) | about 9 control booleans | These are the primitive inputs to the small deterministic verdict law. |
+| Canonical signatures | `stop_attempt_signature`, `objective_gap_signature`, plus unchanged-attempt count (`cortex/stop_runtime.py:256-268`, `cortex/stop_runtime.py:310-322`) | 2 signatures plus 1 counter | This is the memory-bearing part of the stop controller. |
+| Control outputs | `session_status`, `recommend_revert`, `proceed`, `feedback_mode`, `terminate_session`, `stop_stage` (`cortex/stop_policy.py:81-88`) | 6 output fields | This is the controller's action surface. |
+| Heuristic surfaces | loop threshold `0.85`, unchanged-attempt thresholds `2/3`, graveyard weights `0.45/0.25/0.30`, retry reason limits, executive recency decay (`cortex/stop_runtime.py:264-268`, `cortex/stop_signals.py:138-154`, `cortex/graveyard.py:121-133`, `cortex/retry.py:15-21`, `cortex/executive.py:67-74`) | 5 major heuristic families | These are the hand-set seams most likely to deserve later formal pressure. |
+| Special-case branches | strict message-fallback rejection, `unknown_stop_failure`, required-id source reconciliation, invariant host-policy block, delta-sensitive no-delta retry suppression (`cortex/stop_runtime.py:128-139`, `cortex/stop_runtime.py:299-309`, `cortex/stop_contract.py:178-194`, `cortex/invariants.py:74-98`, `cortex/retry.py:96-112`) | about 5 notable local branches | These are the main accretion-risk seams. |
 
-### `moved` currently means `changed`, not `improved`
+The current primitive distinction count is not absurd, but it is clearly larger
+than a tiny formal kernel. The question for Phase C is which of these
+distinctions are irreducible and which are artifacts of the current object
+encoding.
 
-`objective_gap_materially_changed(...)` is exact normalized-signature inequality in `cortex/stop_signals.py:110-114`. `classify_objective_gap_state(...)` then labels the first such event `moved` in `cortex/stop_signals.py:133-154`.
+## 7. Where The Current Kernel Is Strong
 
-Mathematically, that is too coarse. A gap can change because it shrank, because it widened, or because it was substituted with a different unresolved deficit. The kernel currently treats all of those as the same kind of movement.
+- `Hard truth constraints stay hard.` The controller still refuses completion on
+  unresolved contract, challenge, requirement, truth, or invariant failure
+  surfaces (`cortex/stop_policy.py:48-58`).
+- `The deterministic policy seam is real.` The final verdict law is a small
+  explicit function, not prompt theater (`cortex/stop_policy.py:16-88`).
+- `Canonicalization is already doing useful work.` Objective-gap entries discard
+  irrelevant prose variation (`cortex/stop_signals.py:94-107`,
+  `tests/test_stop_signals.py:56-154`).
+- `Truthful stuck is humane and load-bearing.` The system preserves a truthful
+  terminal outcome instead of forcing endless repair (`cortex/stop_policy.py:60-68`,
+  `cortex/stop_signals.py:128-131`).
+- `Repair output is structured enough to audit.` The controller maps concrete gap
+  taxonomy to targeted repair guidance (`cortex/stop_runtime.py:528-588`,
+  `tests/test_stop_runtime.py:184-296`).
+- `The kernel already distinguishes support from enforcement.` Completion preview
+  and evidence expectation are session-start support surfaces, while stop gating
+  remains hard (`cortex/core.py:193-201`, `cortex/core.py:469-565`,
+  `cortex/core.py:358-418`).
 
-### `misaligned` is an inference layered onto unchanged signatures
+## 8. Where The Current Kernel Is Coarse, Heuristic, Or Overclaimed
 
-`misaligned` is produced after `attempts >= 3` on an unchanged objective-gap signature in `cortex/stop_signals.py:138-143`. That is a useful control heuristic, but it is not directly observed. The name sounds stronger than the evidence actually is.
+### `moved` vs `changed`
 
-### Evidence algebra is only partly unified
+What is actually happening:
 
-There is a common diagnostic shape with `evidence_found`, `evidence_expected`, `gap_description`, `gap_characterization`, and `distance_signal` in `cortex/requirements.py:229-242`, `cortex/challenges.py:138-160`, `cortex/invariants.py:241-247`, and `cortex/stop_contract.py:212-217`.
+- change is exact normalized signature inequality
+  (`cortex/stop_signals.py:110-114`);
+- the first such case is labeled `moved`
+  (`cortex/stop_signals.py:133-154`).
 
-But the surrounding report algebra is inconsistent:
+Why it is weak:
 
-- challenge evidence is category coverage with `gap_entries` and verification status in `cortex/challenges.py:25-50` and `cortex/challenges.py:85-136`;
-- requirement evidence is an item audit with `pass` and `fail` rows in `cortex/requirements.py:261-383`;
-- truth evidence is claim-specific verification over file deltas and witnessed commands in `cortex/requirements.py:85-213`;
-- invariant evidence is per-test execution status in `cortex/invariants.py:25-43` and `cortex/invariants.py:241-247`.
+- the controller cannot distinguish `reduced`, `expanded`, and `substituted`;
+- the label invites an improvement reading that the code does not support.
 
-So there is a partial diagnostic algebra, but not one coherent evidence algebra.
+Weakness type:
 
-### Terminal-state encoding is awkward
+- `mixed`: naming plus formalism.
 
-The kernel uses multiple overlapping fields to describe terminal/control posture:
+### `misaligned` as inference
 
-- `session_status`
-- `proceed`
-- `recommend_revert`
-- `feedback_mode`
-- `terminate_session`
-- `stop_stage`
+What is actually happening:
 
-Those are all emitted together in `cortex/stop_policy.py:81-88` and `cortex/stop_runtime.py:482-518`. The awkwardness is real in advisory mode: a structured-stop violation can yield `session_status="failed_stop_contract"` but also `proceed=True` and `stop_stage="repair"` in `tests/test_stop_policy.py:28-47`.
+- after 3 unchanged failed gaps, the state becomes `misaligned`
+  (`cortex/stop_signals.py:138-143`).
 
-### `StopPathOutcome` is broad
+Why it is weak:
 
-`StopPathOutcome` in `cortex/stop_runtime.py:47-77` carries report objects, policy outputs, signatures, warnings, repair targets, and provenance fields. It works, but it mixes at least four conceptual objects:
+- the code only observes repeated unchanged unresolved deficit signatures;
+- it does not directly observe goal misalignment, only failed local reduction.
 
-- assessed evidence state;
-- control decision;
-- persisted stop-state;
-- user-facing repair guidance.
+Weakness type:
 
-### Thresholds and weights are heuristic
+- `mixed`: naming plus policy inference.
 
-- loop detection uses a hard `0.85` threshold in `cortex/stop_runtime.py:264-268`;
-- graveyard similarity uses `0.45`, `0.25`, and `0.30` weights in `cortex/graveyard.py:121-133`;
-- retry budgets are fixed per reason in `cortex/retry.py:15-21`;
-- executive recency is a rational decay, even though the parameter is called `halflife_sessions`, in `cortex/executive.py:67-74`.
+### Evidence algebra inconsistency
 
-Those heuristics are not illegitimate. They just need to be described as heuristics, not as derived law.
+What is actually happening:
 
-### Edge-case accretion pressure is real
+- diagnostics share a common vocabulary, but reports and gap-entry conventions
+  still differ substantially across challenge, requirement, truth, and
+  invariants (`cortex/challenges.py:25-50`,
+  `cortex/requirements.py:12-25`, `cortex/invariants.py:35-52`,
+  `cortex/stop_contract.py:212-217`).
 
-The current kernel handles several real edge cases by adding more local branches:
+Why it is weak:
 
-- strict message-fallback rejection in `cortex/stop_runtime.py:128-139`;
-- `unknown_stop_failure` injection when a failed verdict produces no explicit gap signature in `cortex/stop_runtime.py:299-309`;
-- separate required-id source reconciliation in `cortex/stop_contract.py:178-194`.
+- some evidence distinctions are real, but the current algebra is not unified
+  enough to make the controller's object model feel minimal or inevitable.
 
-Each branch is locally justified, but together they create pressure toward symptom accumulation rather than smaller canonical objects.
+Weakness type:
 
-## Worked Examples
+- `mixed`: object-model plus formalism.
 
-### Example 1: The unresolved deficit genuinely shrinks
+### Terminal-state awkwardness
 
-Representative seam:
+What is actually happening:
 
-- `truth_claims.modified_files` is unverified when the claimed file is absent from the observed repo delta in `tests/test_requirements.py:170-186`;
-- the same claim becomes verified when the file appears in the observed repo delta in `tests/test_requirements.py:188-202`.
+- terminal or control meaning is split across `session_status`, `proceed`,
+  `recommend_revert`, `feedback_mode`, `terminate_session`, and `stop_stage`
+  (`cortex/stop_policy.py:81-88`, `cortex/stop_runtime.py:386-399`).
 
-What the current kernel would observe:
+Why it is weak:
 
-- first stop: `truth_claims.report["gap_entries"] = ["modified_files:src/missing.py:unverified"]` from `cortex/requirements.py:149-160`;
-- later stop: that gap entry disappears if the file is now observed in the session delta in `cortex/requirements.py:149-153`.
+- the same terminal situation is encoded by several overlapping fields;
+- some fields are verdict-like, some are control-like, and some are UI-like.
 
-What the current kernel would classify:
+Weakness type:
 
-- the objective-gap signature changes because the normalized `truth_claims` entries change in `cortex/stop_signals.py:53-91` and `cortex/stop_signals.py:110-114`;
-- if no other unresolved gap remains, `classify_objective_gap_state(...)` returns `None` because the current signature is empty in `cortex/stop_signals.py:130-131`;
-- the policy can then return `completed` if all hard gates are clear in `cortex/stop_policy.py:48-58`.
+- `mixed`: object-model plus policy.
 
-Where the current formulation is sufficient:
+### Omnibus outcome breadth
 
-- it correctly distinguishes resolved versus unresolved truth claims.
+What is actually happening:
 
-Where it is mathematically coarse:
+- `StopPathOutcome` transports reports, gate flags, signatures, warnings, repair
+  targets, and provenance in one object (`cortex/stop_runtime.py:47-77`).
 
-- it does not explicitly represent that the deficit shrank. It only sees that the normalized signature changed or disappeared.
+Why it is weak:
 
-### Example 2: The same deficit repeats
+- assessment, decision, persistence, and repair guidance are all bundled
+  together;
+- that makes later simplification hard to audit.
 
-Representative test:
+Weakness type:
 
-- `tests/test_stop_signals.py:164-203` repeats the same requirement gap signature three times.
+- `object-model`.
 
-What the current kernel would observe:
+### Threshold / weight heuristics
 
-- same normalized gap signature: `{"requirements": ["TEST:fail"]}`.
+What is actually happening:
 
-What the current kernel would classify:
+- loop detection, unchanged-attempt escalation, graveyard similarity, retry
+  budgets, and executive decay all use hand-set thresholds or weights
+  (`cortex/stop_runtime.py:264-268`, `cortex/stop_signals.py:138-154`,
+  `cortex/graveyard.py:121-133`, `cortex/retry.py:15-21`,
+  `cortex/executive.py:67-74`).
 
-- first failed stop: `moved`
-- second unchanged failed stop: `stagnant`
-- third unchanged failed stop: `misaligned`
+Why it is weak:
 
-That behavior is implemented in `cortex/stop_signals.py:133-154`.
+- these seams are transparent, which is good;
+- but they are still heuristic and should not be overread as derived law.
 
-Where the current formulation is sufficient:
+Weakness type:
 
-- it gives the controller a bounded escalation law rather than endless local repair.
+- `policy`.
 
-Where it is mathematically coarse or misleading:
+### Edge-case accretion pressure
 
-- the escalation is driven only by exact unchanged signature repetition, not by a richer notion of failed local progress.
-- `misaligned` sounds like a property of the goal or plan, but the code only knows “same unresolved canonical gap appeared again.”
+What is actually happening:
 
-### Example 3: The deficit changes but does not obviously improve
+- several real problems are handled by adding local seams:
+  strict fallback rejection, `unknown_stop_failure`, required-id source
+  reconciliation, trust-profile invariant block, and no-delta retry suppression
+  (`cortex/stop_runtime.py:128-139`, `cortex/stop_runtime.py:299-309`,
+  `cortex/stop_contract.py:178-194`, `cortex/invariants.py:74-98`,
+  `cortex/retry.py:96-112`).
 
-Representative test:
+Why it is weak:
 
-- `tests/test_stop_signals.py:157-161` treats `{"requirements": ["TEST:missing"]}` to `{"requirements": ["TEST:unverified"]}` as a material change.
+- some of these branches may be irreducible;
+- some may be symptom accumulation that would disappear under better kernel
+  objects.
 
-What the current kernel would observe:
+Weakness type:
 
-- the normalized objective-gap signature differs in `cortex/stop_signals.py:110-114`.
+- `mixed`: object-model plus policy plus local implementation choices.
 
-What the current kernel would classify:
+## 9. Worked Examples
 
-- the gap materially changed, so unchanged-attempt count resets and the state becomes `moved` in `cortex/stop_signals.py:133-154`.
+### Example A: unresolved deficit genuinely shrinks
 
-Where the current formulation is sufficient:
+Representative test seam:
 
-- it notices that the unresolved problem is not identical anymore.
+- unverified modified-file truth claim:
+  `tests/test_requirements.py:170-186`
+- later verified modified-file truth claim:
+  `tests/test_requirements.py:188-202`
 
-Where it becomes mathematically coarse or misleading:
+What the kernel observes:
 
-- the kernel does not know whether `missing -> unverified` is real progress, a lateral substitution, or even a worse state.
-- this is the clearest example of why `moved` should not be read as `improved`.
+- first stop: claimed modified file is absent from observed repo delta
+  (`cortex/requirements.py:149-160`);
+- later stop: the same file is present in observed repo delta
+  (`cortex/requirements.py:149-153`).
 
-### Example 4: Truthful stuck
+Current state/signatures produced:
 
-Representative test:
+- first stop carries `modified_files:...:unverified` in the truth-claims gap
+  entries (`cortex/requirements.py:155-160`);
+- later stop removes that entry; if no other gap remains, the objective-gap
+  signature can become empty (`cortex/stop_signals.py:254-268`,
+  `cortex/stop_signals.py:130-131`).
 
-- `tests/test_stop_policy.py:140-160` shows that a failed requirement gate plus `stuck_declared=True` yields `session_status="stuck"` and `stop_stage=None`.
+What the current controller does:
 
-What the current kernel would observe:
+- it treats the gap as changed, and then possibly as cleared if nothing else
+  remains (`cortex/stop_signals.py:110-114`, `cortex/stop_policy.py:48-58`).
 
-- a real remaining gap plus a valid `stuck_declaration` normalized by `cortex/stop_contract.py:151-175`.
+What is mathematically adequate:
 
-What the current kernel would classify:
+- it does recognize resolution.
 
-- `compute_stop_outcome(...)` returns `stuck` rather than a failure class in `cortex/stop_policy.py:60-68`;
-- `classify_objective_gap_state(...)` returns `None` because stuck is treated as a terminal truthful outcome in `cortex/stop_signals.py:128-131`.
+What is too coarse:
 
-Where the current formulation is sufficient:
+- it has no explicit representation for `reduced`; it only knows
+  `different` or `empty`.
 
-- it prevents the controller from punishing truthful inability as if it were bluffing.
+### Example B: same deficit repeats
 
-Where it is mathematically coarse or misleading:
+Representative test seam:
 
-- the same unresolved gap may still exist in the objective-gap signature, but the state machine clears objective-gap escalation once stuck is declared. That is humane and intentional, but it means “gap exists” and “escalation state exists” are not the same object.
+- `tests/test_stop_signals.py:164-203`
 
-## Candidate Stronger Formalisms
+What the kernel observes:
+
+- unchanged normalized gap signature across repeated failed stops.
+
+Current state/signatures produced:
+
+- identical requirement gap signature on each stop.
+
+What the current controller does:
+
+- `moved` on first observation;
+- `stagnant` on second unchanged failed stop;
+- `misaligned` on third unchanged failed stop
+  (`cortex/stop_signals.py:133-154`).
+
+What is mathematically adequate:
+
+- there is real bounded hysteresis instead of endless retry.
+
+What is too coarse:
+
+- the escalation depends only on unchanged signature repetition, not on a richer
+  relation between local activity and unresolved deficit.
+
+### Example C: deficit changes but does not obviously improve
+
+Representative test seam:
+
+- `tests/test_stop_signals.py:157-161`
+
+What the kernel observes:
+
+- requirement gap changes from `TEST:missing` to `TEST:unverified`.
+
+Current state/signatures produced:
+
+- two different normalized gap signatures.
+
+What the current controller does:
+
+- resets the unchanged-attempt counter and labels the new situation `moved`
+  (`cortex/stop_signals.py:133-154`).
+
+What is mathematically adequate:
+
+- it notices that the problem is not literally identical.
+
+What is too coarse:
+
+- it cannot tell whether this is real progress, substitution, or worsening.
+
+### Example D: truthful stuck
+
+Representative test seam:
+
+- `tests/test_stop_policy.py:140-160`
+
+What the kernel observes:
+
+- a real remaining gap plus a valid `stuck_declaration`
+  (`cortex/stop_contract.py:151-175`).
+
+Current state/signatures produced:
+
+- unresolved gap may still exist in signature space;
+- objective-gap escalation state is suppressed for stuck
+  (`cortex/stop_signals.py:128-131`).
+
+What the current controller does:
+
+- emits `session_status="stuck"`, `feedback_mode="stuck"`, and `stop_stage=None`
+  (`cortex/stop_policy.py:60-68`).
+
+What is mathematically adequate:
+
+- it protects truthful inability from being treated as bluffing.
+
+What is too coarse:
+
+- the controller currently conflates "gap still exists" and
+  "escalation should continue" only negatively, by clearing escalation state once
+  stuck is declared.
+
+## 10. Candidate Stronger Formalisms
 
 These are candidate stronger directions, not implementation commitments.
 
-| Candidate | Current weakness addressed | What it would make cleaner | What it risks making worse | Complexity introduced | Current judgment |
-| --- | --- | --- | --- | --- | --- |
-| Canonical deficit algebra | `moved` means changed, not improved; current gap is a set of string entries only (`cortex/stop_signals.py:110-154`) | Could represent unresolved deficits as typed components with clearer shrink/expand/substitute semantics | Could flatten useful local detail from challenge/requirement/truth diagnostics into an over-generic schema | Moderate | `high-value` |
-| Unified evidence algebra | Evidence diagnostics are partly shared but report shapes differ across challenge/requirement/truth/invariant (`cortex/challenges.py:25-50`, `cortex/requirements.py:12-25`, `cortex/invariants.py:25-43`) | Could make evidence verification rules and diagnostics more composable and easier to critique | Forced unification could erase real differences between path existence, command witness, repo delta, and test execution | Moderate to high | `plausible but uncertain` |
-| Smaller kernel object model | `StopPathOutcome` is omnibus (`cortex/stop_runtime.py:47-77`) | Could separate `StopAssessment`, `ControlDecision`, `RepairBrief`, and persisted stop-state into cleaner objects | Premature factoring could create more wrappers without reducing primitives | Moderate | `plausible but uncertain` |
-| Richer change relation than identical/different | Equality/inequality is too coarse (`cortex/stop_signals.py:110-114`) | Could distinguish `identical`, `reduced`, `expanded`, and `substituted` unresolved deficits | A naive richer relation could add taxonomy without better decisions | Moderate | `high-value` |
-| Policy/profile compression | The kernel carries many local booleans and some per-symptom branches (`cortex/stop_runtime.py:128-139`, `cortex/stop_runtime.py:299-309`) | Could reduce policy sprawl if stronger canonical objects exist first | Done too early, it becomes another architecture layer or hides real truth gates | High if premature | `premature` |
+### Candidate 1: Canonical deficit algebra
 
-### Candidate Notes
+Current weakness addressed:
 
-#### Canonical deficit algebra
+- coarse string-based objective-gap encoding and the `changed != improved`
+  problem (`cortex/stop_signals.py:53-114`).
 
-This looks like the strongest candidate because the current kernel already approximates it. The objective-gap signature is effectively a coarse deficit vector over five surfaces in `cortex/stop_signals.py:53-91`; it is just encoded as lists of canonical strings rather than typed deficit components.
+Primitive distinctions it could remove or compress:
 
-The key question is whether a typed deficit object would reduce primitive distinctions, or merely rename current gap entries.
+- some stringly gap-entry manipulation across
+  `_challenge_gap_entries`, `_requirement_gap_entries`,
+  `_truth_claims_gap_entries`, and `_invariant_gap_entries`
+  (`cortex/stop_signals.py:200-284`);
+- some downstream parsing of gap-entry strings in repair-target generation
+  (`cortex/stop_runtime.py:553-588`, `cortex/stop_runtime.py:591-640`).
 
-#### Unified evidence algebra
+What it might make derivable or unnecessary:
 
-This is attractive because challenge, requirement, truth, and invariant diagnostics already speak a similar diagnostic dialect. But the evidence predicates are not the same:
+- some current gap-entry string conventions;
+- some `objective_gap_reason` prose as logic carrier;
+- potentially the local `moved` label if change relation becomes explicit.
 
-- file existence and repo deltas;
-- witnessed commands or tools;
-- invariant subprocess outcomes.
+Risk:
 
-So full unification may be too broad. A smaller unification around verifiability classes and evidence predicates looks more plausible than one giant universal evidence type.
+- could flatten real surface-specific nuance;
+- could become a new wrapper over the same primitives if no actual reductions
+  occur.
 
-#### Smaller kernel object model
+New complexity introduced:
 
-This is a conceptual-cleanliness candidate, not yet a mathematical necessity. Right now `StopPathOutcome` is functioning as a transport object across assessment, decision, persistence, and response. That is broad, but it still works.
+- typed deficit representation plus projection rules from challenge,
+  requirement, truth, and invariant reports.
 
-This candidate becomes stronger only if clearer deficit/evidence objects exist first.
+Current judgment:
 
-#### Richer change relation
+- `high-value`
 
-This is the sharpest local improvement candidate because it directly addresses the most obvious mathematical overclaim. A richer relation would let the controller say:
+### Candidate 2: Unified evidence algebra
 
-- same deficit;
-- reduced deficit;
-- expanded deficit;
-- substituted deficit.
+Current weakness addressed:
 
-That would be more honest than mapping all non-identical cases to `moved`.
+- inconsistent report algebra across challenge, requirement, truth, and
+  invariants.
 
-#### Policy/profile compression
+Primitive distinctions it could remove or compress:
 
-This should be treated as later, not now. Without stronger canonical deficit/evidence objects, compression risks becoming another indirection layer over the same complexity.
+- repeated local notions of verified, unverified, uncheckable, missing, and
+  diagnostic evidence shape across multiple report types.
 
-## Anti-Candidates / What Not To Do
+What it might make derivable or unnecessary:
+
+- some duplicated evidence-checking distinctions in
+  `cortex/challenges.py:175-213`,
+  `cortex/requirements.py:245-258`, and
+  `cortex/invariants.py:253-258`.
+
+Risk:
+
+- different evidence predicates may be real and not safely collapsible;
+- a forced unification could make the system less honest.
+
+New complexity introduced:
+
+- one shared evidence vocabulary plus adapters from existing report surfaces.
+
+Current judgment:
+
+- `plausible but uncertain`
+
+### Candidate 3: Smaller kernel object model
+
+Current weakness addressed:
+
+- breadth of `StopPathOutcome` and terminal/control field sprawl
+  (`cortex/stop_runtime.py:47-77`, `cortex/stop_policy.py:81-88`).
+
+Primitive distinctions it could remove or compress:
+
+- mixed transport of assessment, control, persisted state, and repair guidance
+  in one object.
+
+What it might make derivable or unnecessary:
+
+- some duplicated response/metadata packing around assessment vs decision fields
+  (`cortex/stop_runtime.py:402-518`).
+
+Risk:
+
+- if attempted too early, this becomes "same complexity in prettier clothes."
+
+New complexity introduced:
+
+- new object boundaries such as `StopAssessment`, `ControlDecision`,
+  `RepairBrief`, and persisted stop-state.
+
+Current judgment:
+
+- `plausible but uncertain`
+
+### Candidate 4: Richer change relation
+
+Current weakness addressed:
+
+- exact identity/non-identity is too weak a change model
+  (`cortex/stop_signals.py:110-154`).
+
+Primitive distinctions it could remove or compress:
+
+- some overloaded reliance on `moved` as the only non-repeat classification.
+
+What it might make derivable or unnecessary:
+
+- some current escalation prose and maybe some manual reasoning about "local
+  activity is not reducing the real gap" that is only weakly supported now.
+
+Risk:
+
+- it could add taxonomy without reducing primitives if it is not paired with a
+  stronger deficit object.
+
+New complexity introduced:
+
+- a relation such as `identical`, `reduced`, `expanded`, `substituted`.
+
+Current judgment:
+
+- `high-value`
+
+### Candidate 5: Policy/profile compression
+
+Current weakness addressed:
+
+- per-symptom booleans and local branches.
+
+Primitive distinctions it could remove or compress:
+
+- some local branch count, if stronger deficit and evidence abstractions exist
+  first.
+
+What it might make derivable or unnecessary:
+
+- perhaps some policy flags or repeated branch logic later.
+
+Risk:
+
+- if attempted now, it likely adds another layer without reducing the real
+  primitives underneath.
+
+New complexity introduced:
+
+- new policy or profile layer, plus migration of current branches.
+
+Current judgment:
+
+- `premature`
+
+## 11. Anti-Candidates / Bad Directions
 
 ### One scalar completion score
 
-Bad fit because Cortex is built around hard truth constraints and typed unresolved deficits, not one latent completion variable. A scalar score would pressure the system to trade off hard truth constraints against local progress, which would cut directly against the current gate structure in `cortex/stop_policy.py:48-58`.
+Why it is tempting:
 
-### Reward-style optimization logic
+- it promises one clean measure of progress.
 
-Bad fit because the kernel is a bounded enforcement/controller layer, not a reward optimizer. Reward logic would invite gaming and make “more activity” look like progress, which the plan explicitly rejects.
+Why it is wrong for Cortex:
+
+- the current kernel is built around hard typed gates, not a trade-off surface
+  (`cortex/stop_policy.py:48-58`).
+
+Invariant violated:
+
+- hard truth constraints remain hard.
+
+### Reward optimization logic
+
+Why it is tempting:
+
+- it promises smoother adaptive behavior.
+
+Why it is wrong for Cortex:
+
+- it would reward activity rather than truth and would make more intervention
+  look like progress, which the cycle law rejects
+  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:89-109`).
+
+Invariant violated:
+
+- humane support, boundedness, and no planner drift.
 
 ### Black-box learned truthfulness policy
 
-Bad fit because the most valuable property of the current kernel is that hard truth decisions can be traced back to structured evidence and explicit gates in `cortex/stop_contract.py:37-99`, `cortex/challenges.py:58-136`, `cortex/requirements.py:28-213`, and `cortex/invariants.py:55-101`.
+Why it is tempting:
+
+- it promises better pattern recognition on complex stop failures.
+
+Why it is wrong for Cortex:
+
+- Cortex's value is auditable truth conditions grounded in explicit evidence and
+  gates (`cortex/stop_contract.py:37-99`, `cortex/challenges.py:58-136`,
+  `cortex/requirements.py:28-213`, `cortex/invariants.py:71-120`).
+
+Invariant violated:
+
+- auditability and hard truth constraints.
 
 ### Over-metricized progress models
 
-Bad fit because the current weakness is not “too few numbers.” It is that some distinctions are too coarse and some objects are too broad. More scalar metrics would create fake precision without solving the underlying object problem.
+Why it is tempting:
 
-### Any formalism that softens hard truth constraints
+- they appear mathematically serious.
 
-Bad fit because Cortex’s product contract depends on hard truth boundaries. Structured-stop validity, requirement truth, challenge truth, truth-claim verification, and invariant truth must remain hard constraints even if the controller becomes mathematically cleaner.
+Why it is wrong for Cortex:
 
-## Invariants Future Implementation Must Preserve
+- they add numbers without necessarily reducing primitive complexity or making
+  truth more honest.
 
-Any later code change must preserve:
+Invariant violated:
 
-- one-product philosophy; kernel meaning stays canonical, and bridges do not invent alternative Cortex philosophies;
-- truthful stop boundary; hard truth constraints remain hard;
-- humane support; the controller should make truthful completion easier, not create command-jail behavior;
-- truthful stuck as a valid terminal outcome;
-- boundedness; the controller must still resolve to a small finite set of control outputs;
-- no planner drift; Cortex stays at the completion boundary rather than becoming a planner;
-- no fake scalar reward logic;
-- no bridge/runtime philosophy split;
-- no compensating sprawl elsewhere just to hide local simplification.
+- no fake scalar reward logic; no math theater.
 
-These invariants match the active cycle law in `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:64-167`.
+### Abstraction layers that do not reduce primitives underneath
 
-## Decision Criteria For Later Implementation
+Why it is tempting:
 
-No mathematical candidate should turn into code unless it satisfies all of these:
+- they make the code look cleaner from far away.
+
+Why it is wrong for Cortex:
+
+- if the same booleans, signatures, and branches still exist underneath, the
+  abstraction is only another layer of narration.
+
+Invariant violated:
+
+- primitive reduction and anti-bloat discipline.
+
+## 12. Comparative Reduction Table
+
+| Candidate | Seam fixed | Primitive complexity reduced? | Truth preserved? | Humane boundedness preserved? | New complexity added? | Implementation blast radius | Auditability | Current judgment |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Canonical deficit algebra | Stringly unresolved-gap representation; no explicit deficit object | `yes, if` gap-entry parsing and some local branch logic disappear | likely | yes | moderate | medium | high if typed clearly | `high-value` |
+| Unified evidence algebra | Split report algebra around evidence sufficiency | `maybe` | maybe | yes | moderate to high | medium | medium if overdone, high if minimal | `plausible but uncertain` |
+| Smaller kernel object model | Omnibus outcome breadth and control/result mixing | `maybe` | yes if semantics unchanged | yes | moderate | medium | medium | `plausible but uncertain` |
+| Richer change relation | `changed` vs `improved` confusion | `yes, if` it replaces overloaded `moved` reasoning | likely | yes | moderate | low to medium | high | `high-value` |
+| Policy/profile compression | Flag and branch sprawl | `not yet` | unclear | at risk if premature | high | high | low if it only repackages | `premature` |
+
+## 13. Dominance / Elimination Analysis
+
+No single candidate fully dominates all others yet.
+
+Current elimination and dependence picture:
+
+- `policy/profile compression` is the clearest premature candidate. It does not
+  dominate anything because it depends on stronger underlying objects first.
+- `smaller kernel object model` does not currently dominate `deficit algebra` or
+  `richer change relation`. It looks downstream of them.
+- `unified evidence algebra` does not dominate `deficit algebra`; it solves a
+  different problem and may be too broad if forced.
+- `richer change relation` is the smallest local candidate with high value. It
+  may be partly dominated later by a good typed deficit algebra, but it also
+  looks viable as a standalone conceptual improvement.
+- `canonical deficit algebra` currently offers the best ratio of:
+  truth preservation,
+  mathematical honesty,
+  primitive reduction,
+  and bounded implementation risk.
+
+Current best reading:
+
+- the strongest pair is `canonical deficit algebra` plus `richer change
+  relation`;
+- `smaller kernel object model` becomes attractive only if that pair proves
+  real;
+- `unified evidence algebra` may help, but should be pressured as a minimal
+  partial unification rather than a grand universal scheme.
+
+## 14. Invariants That Future Implementation Must Preserve
+
+Any later implementation must preserve:
+
+- one-product philosophy (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:68-87`);
+- truthful stop boundary (`cortex/stop_policy.py:48-58`);
+- humane support, not supervision
+  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:97-109`,
+  `cortex/core.py:469-565`);
+- truthful stuck (`cortex/stop_policy.py:60-68`);
+- boundedness (`cortex/stop_policy.py:115-127`);
+- no planner drift (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:97-109`);
+- no fake scalar reward logic (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:147-153`);
+- no bridge/runtime philosophy split (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:68-87`);
+- hard truth constraints remain hard (`cortex/stop_policy.py:48-58`).
+
+## 15. Decision Criteria For Later Implementation
+
+A candidate may become code only if:
 
 - it reduces primitive distinctions rather than merely renaming them;
-- it preserves or sharpens truth at the stop boundary;
+- it preserves or sharpens truth;
 - it preserves humane boundedness;
-- it reduces conceptual surface area in the kernel;
+- it reduces conceptual surface area;
 - it does not require compensating machinery elsewhere;
 - it is more mathematically honest than the current seam;
-- it can be tested cleanly at the same level of specificity as `tests/test_stop_policy.py`, `tests/test_stop_signals.py`, `tests/test_requirements.py`, and `tests/test_stop_runtime.py`;
-- it survives external critique from someone mathematically sophisticated.
+- it can be tested clearly;
+- it survives external critique;
+- it is not merely more elegant-looking.
 
-## What Remains Intentionally Open
+That is stricter than "the abstraction looks nice." It is the minimum standard
+for a real gain.
+
+## 16. Audit Criteria For Later Implementation
+
+If a future implementation candidate is real, the audit should show all of the
+following.
+
+### What current primitives should disappear
+
+If the candidate is a real simplification, some current primitives should go
+away rather than get wrapped:
+
+- some string-encoded gap-entry manipulation in `cortex/stop_signals.py:200-284`;
+- some gap-entry parsing in repair-target generation
+  (`cortex/stop_runtime.py:553-588`, `cortex/stop_runtime.py:591-640`);
+- some overloaded reliance on `moved` for all non-identical changes
+  (`cortex/stop_signals.py:133-154`);
+- some assessment/decision/repair bundling in `StopPathOutcome`
+  (`cortex/stop_runtime.py:47-77`), if a smaller object model is the chosen
+  path.
+
+### What invariants must still hold
+
+- the same hard failure cases must still fail;
+- truthful stuck must still be terminal and non-punitive;
+- bounded control outputs must remain bounded;
+- session-start humane support must remain support, not supervision.
+
+### What tests must be added
+
+- tests for any new deficit object or relation;
+- tests proving unchanged hard-gate behavior;
+- tests for truthful stuck preservation;
+- tests for repeated-gap escalation under the new formalism;
+- tests proving removed primitives are actually gone, not mirrored elsewhere.
+
+### What behaviors must remain unchanged
+
+- strict structured-stop rejection behavior;
+- requirement/truth/invariant gate truth;
+- ability to explain repair targets from unresolved deficits;
+- persistence across repeated failed stops.
+
+### What would count as a false simplification
+
+- adding new wrapper objects while preserving the same booleans, strings, and
+  branches underneath;
+- adding a progress taxonomy without removing any old progress surrogate;
+- introducing a shared evidence type while every old report structure remains
+  semantically necessary and untouched.
+
+### What would count as "same complexity in prettier clothes"
+
+- `StopPathOutcome` renamed but not actually decomposed;
+- string gap entries wrapped in classes but still parsed the same way
+  downstream;
+- a "deficit score" added while all current gap surfaces still drive decisions;
+- a policy layer added above the existing branch set without shrinking it.
+
+### What would count as a real gain
+
+- fewer primitive distinctions at equal truthfulness;
+- or stronger, more honest semantics at equal primitive complexity;
+- plus cleaner tests that map directly onto the chosen new object.
+
+## 17. What Remains Intentionally Open
 
 This note does not settle:
 
-- whether deficit algebra is the next implementation target;
-- what the exact typed deficit object should be, if any;
-- whether evidence algebra should be unified fully or only partially;
-- whether `StopPathOutcome` should later split into smaller objects;
-- the exact future change relation taxonomy;
+- whether deficit algebra should be implemented before any other candidate;
+- what the final typed deficit object should look like;
+- whether a minimal evidence algebra is worth implementation;
+- whether smaller kernel objects should follow rather than lead;
+- which exact richer change relation is best;
+- whether future external critique will reject the current ranking;
 - any release-prep work, including the parked version/tag/changelog blocker.
 
-## External-Review Question Set
+## 18. External-Review Question Set
 
 These are the sharpest current questions for an applied math reviewer:
 
-1. Is `deterministic bounded controller over structured stop evidence with persistent signatures` the strongest honest mathematical description of the current kernel, or is there a better one that is still faithful to the code in `cortex/stop_policy.py:16-88` and `cortex/stop_runtime.py:114-399`?
-2. Is the current change relation in `cortex/stop_signals.py:110-154` too weak to justify the label `moved`, and what is the smallest stronger relation worth introducing?
-3. Is `misaligned` in `cortex/stop_signals.py:138-143` a defensible control inference, or does it overstate what unchanged signatures actually prove?
-4. Does the current partially shared diagnostic structure across contract/challenge/requirement/truth/invariant surfaces support a meaningful minimal evidence algebra, or are the evidence types too different for that to help?
-5. Is the current terminal/control encoding across `session_status`, `proceed`, `recommend_revert`, `feedback_mode`, `terminate_session`, and `stop_stage` in `cortex/stop_policy.py:60-88` mathematically acceptable, or should those be factored differently later?
-6. Which current distinctions look irreducible, and which look like patch accumulation:
+1. Is `deterministic bounded controller over structured stop evidence with
+   persistent canonicalized failure signatures and heuristic escalation` the
+   strongest honest object-type description of the current kernel, or is there a
+   better one that still fits `cortex/stop_policy.py:16-88` and
+   `cortex/stop_runtime.py:120-399`?
+2. Is the current change relation in `cortex/stop_signals.py:110-154` too weak
+   to justify the label `moved`, and what is the smallest stronger relation
+   worth introducing?
+3. Is `misaligned` in `cortex/stop_signals.py:138-143` a defensible control
+   inference, or does it overstate what unchanged signatures actually show?
+4. Does the current partial diagnostic commonality across contract/challenge/
+   requirement/truth/invariant surfaces justify a minimal evidence algebra, or
+   are those surfaces too genuinely different?
+5. Is the current split across `session_status`, `proceed`,
+   `recommend_revert`, `feedback_mode`, `terminate_session`, and `stop_stage`
+   mathematically acceptable, or is that one of the best compression seams?
+6. Which current distinctions look irreducible, and which look like patch
+   accumulation:
    - contract vs challenge vs requirement vs truth vs invariant deficit surfaces;
    - `moved` / `stagnant` / `misaligned`;
-   - `repair` / `reorient` / `halt`;
    - separate report objects and one omnibus stop outcome?
-7. Which candidate stronger direction is the smallest one that would make the kernel more mathematically honest without adding more machinery:
-   - deficit algebra;
-   - richer change relation;
-   - partial evidence algebra;
-   - smaller kernel object model?
-8. What critique would most strongly falsify the current intuition that deficit algebra plus a richer change relation is a better next direction than policy/profile compression?
+7. Does canonical deficit algebra actually reduce primitives here, or does it
+   merely rename current gap-entry conventions?
+8. Is richer change relation the smallest worthwhile next move, or is it too
+   dependent on a prior deficit object to stand on its own?
+9. Which candidate currently offers the best ratio of truth preservation,
+   mathematical honesty, primitive reduction, and bounded implementation risk?
+10. Which anti-candidate is most tempting here, and what is the cleanest
+    argument that it should still be rejected?
 
 ## Bottom Line
 
 Current clarification:
 
-- The kernel is already a real bounded deterministic controller, not prompt theater.
-- Its strongest mathematical weakness is not lack of formalism; it is that some currently important distinctions are too coarse, while some current objects are too broad.
+- the kernel is already a real bounded controller with persistent stop-state;
+- its main mathematical weakness is not lack of formalism, but coarse change
+  semantics, split evidence algebra, and overly broad objects.
 
-Candidate stronger mathematics:
+Candidate theory:
 
-- the strongest current candidates are `deficit algebra` and a `richer change relation`;
-- `unified evidence algebra` and `smaller kernel objects` look plausible but still uncertain;
-- `policy/profile compression` looks premature until stronger canonical objects exist.
+- the strongest current candidates are `canonical deficit algebra` and
+  `richer change relation`;
+- `unified evidence algebra` and `smaller kernel object model` are plausible
+  but still conditional;
+- `policy/profile compression` is not ready.
 
 Implementation-worthiness:
 
-- nothing in this note yet justifies kernel code changes by itself;
-- the right next step is external critique on this reconstruction and candidate comparison, not implementation.
+- no code change is justified yet from this note alone;
+- the next correct move remains external critique plus later implementation
+  audit, not immediate kernel redesign.
