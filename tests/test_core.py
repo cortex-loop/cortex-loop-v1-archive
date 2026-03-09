@@ -673,6 +673,7 @@ def test_on_stop_exposes_enforcement_and_stop_observability_metadata(kernel: Cor
     assert stop["stop_key_normalization_count"] == 0
     assert stop["feedback_mode"] == "normal"
     assert stop["loop_detected"] is False
+    assert stop["repair_targets"] == []
     assert stop["stop_attempt_signature"]["challenge_shape"] == [
         "boundary_values:covered=True",
         "error_handling:covered=True",
@@ -690,6 +691,7 @@ def test_on_stop_exposes_enforcement_and_stop_observability_metadata(kernel: Cor
     assert metadata["stop_fields_fallback_used"] is False
     assert metadata["stop_key_normalization_count"] == 0
     assert metadata["feedback_mode"] == "normal"
+    assert metadata["repair_targets"] == []
 
 
 def test_gemini_after_agent_real_fixture_keeps_plain_text_unstructured(

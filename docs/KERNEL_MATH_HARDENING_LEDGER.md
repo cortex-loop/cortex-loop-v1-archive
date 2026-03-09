@@ -77,6 +77,91 @@ Current reading:
 
 ## 5. Completed Slice Ledger
 
+### Slice C-S-9 — internal `structured_stop_violation` primitive removal
+
+- `status`: closed on manual branch
+- `phase family`: state / object-model structure
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- `StopPathOutcome` still stored `structured_stop_violation` internally in
+  `cortex/stop_runtime.py`;
+- `contract_diagnostic is not None` was already the stricter surviving source
+  for the same fact;
+- metadata, response payloads, and executive recording only needed the outward
+  compatibility field, not a second stored runtime copy;
+- `inferred`: this made `structured_stop_violation` a real stored compatibility
+  projection rather than a load-bearing internal runtime primitive.
+
+`first-principles framing`
+
+- the kernel should carry the stricter fact (`contract_diagnostic`) and derive
+  `structured_stop_violation` where compatibility requires it, not persist both
+  as internal state;
+- the smallest honest move was to remove internal
+  `StopPathOutcome.structured_stop_violation` and derive the compatibility
+  field in runtime metadata/response and executive failure recording;
+- this slice did not authorize repair-target redesign, objective-gap changes,
+  adapter work, or release work.
+
+`decision artifact`
+
+- chosen seam:
+  - `cortex/stop_runtime.py`
+  - `cortex/core.py`
+  - proof in `tests/test_stop_runtime.py`, `tests/test_core.py`,
+    `tests/test_hooks.py`, and `tests/test_gemini_hooks_bridge.py`
+- exact primitive to disappear:
+  - internal `StopPathOutcome.structured_stop_violation`
+  - direct transport of that stored field into metadata/response and executive
+    recording
+- invariants that could not move:
+  - hard verdict law
+  - bounded action set and `stop_stage`
+  - outward `structured_stop_violation` compatibility field
+  - executive stop-failure recording semantics
+- strongest nearby alternative that lost:
+  - bundled `repair_targets` removal, because it would have widened the slice
+    beyond the smaller boolean transport seam
+
+`observed after implementation`
+
+- `StopPathOutcome.structured_stop_violation` is gone from the runtime outcome;
+- metadata and response now derive `structured_stop_violation` from
+  `contract_diagnostic`;
+- executive failure recording now derives the same value directly from
+  `stop_outcome.contract_diagnostic is not None`;
+- targeted proof surfaces passed:
+  - `python3 -m pytest -q tests/test_stop_runtime.py`
+    - result: `11 passed in 0.04s`
+  - `python3 -m pytest -q tests/test_core.py -k 'structured_stop_violation or stop_observability'`
+    - result: `1 passed, 83 deselected in 0.05s`
+  - `python3 -m pytest -q tests/test_hooks.py -k 'structured_stop_violation or stop'`
+    - result: `9 passed, 15 deselected in 0.28s`
+  - `python3 -m pytest -q tests/test_gemini_hooks_bridge.py -k 'structured_stop_violation'`
+    - result: `1 passed, 27 deselected in 0.02s`
+
+`observed`
+
+- the old stored boolean primitive is gone from the runtime outcome object;
+- outward compatibility remains intact for current live payloads and hook/bridge
+  consumers;
+- no hard verdict/control behavior moved.
+
+`inferred`
+
+- this is a real primitive reduction rather than a wrapper because the stored
+  outcome field disappeared and all surviving uses now derive from the stricter
+  surviving diagnostic primitive.
+
+`later-phase concerns`
+
+- broader state/object-model compression is still open;
+- evidence / deficit representation is still open;
+- heuristic / policy rationalization is still open.
+
 ### Slice C-S-8 — internal `objective_gap_reason` primitive removal
 
 - `status`: closed on manual branch

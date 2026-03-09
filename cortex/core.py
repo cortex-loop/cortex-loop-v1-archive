@@ -388,7 +388,7 @@ class CortexKernel:
             executive_record, executive_signature = record_stop_failure_event(
                 self.ctx.store,
                 session_id=session_id,
-                structured_stop_violation=stop_outcome.structured_stop_violation,
+                structured_stop_violation=stop_outcome.contract_diagnostic is not None,
                 challenge_coverage_missing=stop_outcome.missing_challenge_coverage,
                 challenge_report=None if challenge_report is None else challenge_report.to_dict(),
                 requirements_gate_gap=requirements_gate_gap,

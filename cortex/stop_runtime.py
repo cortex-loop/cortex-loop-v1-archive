@@ -60,7 +60,6 @@ class StopPathOutcome:
     contract_diagnostic: dict[str, Any] | None
     git_snapshot: dict[str, Any] | None
     stuck_declaration: dict[str, Any] | None
-    structured_stop_violation: bool
     strict_message_fallback_violation: bool
     session_status: str
     recommend_revert: bool
@@ -361,7 +360,6 @@ class StopPathRunner:
             truth_claims=truth_claims,
             invariant_report=invariant_report,
         )
-
         return StopPathOutcome(
             warnings=warnings,
             challenge_report=challenge_report,
@@ -375,7 +373,6 @@ class StopPathRunner:
             contract_diagnostic=contract_diagnostic,
             git_snapshot=baseline_git_snapshot,
             stuck_declaration=stop_contract.stuck_declaration,
-            structured_stop_violation=structured_stop_violation,
             strict_message_fallback_violation=strict_message_fallback_violation,
             session_status=verdict.session_status,
             recommend_revert=verdict.recommend_revert,
@@ -436,7 +433,9 @@ class StopPathRunner:
             "git_snapshot": outcome.git_snapshot,
             "stuck_declared": outcome.stuck_declaration is not None,
             "stuck_declaration": outcome.stuck_declaration,
-            "structured_stop_violation": outcome.structured_stop_violation,
+            "structured_stop_violation": _derived_structured_stop_violation(
+                outcome.contract_diagnostic
+            ),
             "stop_source": stop_contract.stop_source,
             "stop_fields_source": stop_contract.stop_fields_source,
             "stop_fields_fallback_used": stop_contract.stop_fields_fallback_used,
@@ -489,7 +488,9 @@ class StopPathRunner:
             "contract_diagnostic": outcome.contract_diagnostic,
             "stuck_declared": outcome.stuck_declaration is not None,
             "stuck_declaration": outcome.stuck_declaration,
-            "structured_stop_violation": outcome.structured_stop_violation,
+            "structured_stop_violation": _derived_structured_stop_violation(
+                outcome.contract_diagnostic
+            ),
             "stop_source": stop_contract.stop_source,
             "stop_fields_source": stop_contract.stop_fields_source,
             "stop_fields_fallback_used": stop_contract.stop_fields_fallback_used,
@@ -535,6 +536,10 @@ def _derived_stop_response_proceed(
 
 def _derived_enforcement_pass(session_status: str) -> bool:
     return session_status == "completed"
+
+
+def _derived_structured_stop_violation(contract_diagnostic: Mapping[str, Any] | None) -> bool:
+    return contract_diagnostic is not None
 
 
 def _derived_feedback_mode(*, session_status: str, stop_stage: str | None) -> str:

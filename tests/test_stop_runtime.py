@@ -30,7 +30,7 @@ def _sample_stop_contract() -> StopContract:
             "obstacle": "delta mismatch",
         },
         structured_stop_violation=False,
-        contract_diagnostic={"gap_description": "structured"},
+        contract_diagnostic=None,
     )
 
 
@@ -84,14 +84,13 @@ def _sample_stop_outcome() -> StopPathOutcome:
         ),
         required_requirement_ids=["REQ-1"],
         required_requirement_ids_source="session",
-        contract_diagnostic={"gap_description": "structured"},
+        contract_diagnostic=None,
         git_snapshot={"available": True, "changed_files": ["src/baseline.py"], "error": None},
         stuck_declaration={
             "check": "truth_claims",
             "approaches_tried": ["pytest -q"],
             "obstacle": "delta mismatch",
         },
-        structured_stop_violation=False,
         strict_message_fallback_violation=False,
         session_status="stuck",
         recommend_revert=False,
@@ -138,12 +137,14 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert not hasattr(outcome, "loop_detected")
     assert not hasattr(outcome, "terminate_session")
     assert not hasattr(outcome, "objective_gap_reason")
+    assert not hasattr(outcome, "structured_stop_violation")
     assert metadata["hook"] == "Stop"
     assert metadata["enforcement_pass"] is False
     assert metadata["requirement_audit_gap"] is True
     assert metadata["truth_claims_gap"] is True
     assert metadata["requirements_gate_gap"] is True
     assert metadata["stuck_declared"] is True
+    assert metadata["structured_stop_violation"] is False
     assert metadata["feedback_mode"] == "stuck"
     assert metadata["terminate_session"] is False
     assert metadata["stop_stage"] is None
@@ -158,6 +159,14 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
         "truth_claims": ["modified_files:src/app.py:unverified"],
         "invariants": [],
     }
+    assert metadata["repair_targets"] == [
+        {
+            "kind": "truth_claims",
+            "gap_kind": "unverified",
+            "fields": ["modified_files"],
+            "message": "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: modified_files.",
+        }
+    ]
     assert metadata["stop_fields_source"] == "payload.stop_fields"
     assert metadata["executive_last_stop_signature"] == "sig-1"
     assert metadata["executive_memory_recorded"] is True
@@ -176,12 +185,14 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     assert not hasattr(outcome, "loop_detected")
     assert not hasattr(outcome, "terminate_session")
     assert not hasattr(outcome, "objective_gap_reason")
+    assert not hasattr(outcome, "structured_stop_violation")
     assert response["enforcement_pass"] is False
     assert response["challenge_report"]["ok"] is True
     assert response["requirement_audit_gap"] is True
     assert response["truth_claims_gap"] is True
     assert response["requirements_gate_gap"] is True
     assert response["stuck_declared"] is True
+    assert response["structured_stop_violation"] is False
     assert response["feedback_mode"] == "stuck"
     assert response["terminate_session"] is False
     assert response["stop_stage"] is None
@@ -273,6 +284,20 @@ def test_response_payload_derives_objective_gap_reason_without_internal_field() 
     )
 
 
+def test_response_payload_derives_structured_stop_violation_without_internal_field() -> None:
+    outcome = _sample_stop_outcome()
+    outcome.contract_diagnostic = {
+        "gap_description": "Completion was claimed without machine-readable stop evidence."
+    }
+    response = StopPathRunner.response_payload(
+        outcome=outcome,
+        stop_contract=_sample_stop_contract(),
+    )
+
+    assert not hasattr(outcome, "structured_stop_violation")
+    assert response["structured_stop_violation"] is True
+
+
 def test_response_payload_derives_terminate_session_without_internal_field() -> None:
     outcome = _sample_stop_outcome()
     outcome.session_status = "failed_challenges"
@@ -303,6 +328,23 @@ def test_close_session_metadata_derives_reorient_feedback_mode_without_internal_
 
     assert not hasattr(outcome, "feedback_mode")
     assert metadata["feedback_mode"] == "reconsider_approach"
+
+
+def test_close_session_metadata_derives_structured_stop_violation_without_internal_field() -> None:
+    outcome = _sample_stop_outcome()
+    outcome.contract_diagnostic = {
+        "gap_description": "Completion was claimed without machine-readable stop evidence."
+    }
+
+    metadata = StopPathRunner.close_session_metadata(
+        outcome=outcome,
+        stop_contract=_sample_stop_contract(),
+        executive_signature="sig-1",
+        executive_record=None,
+    )
+
+    assert not hasattr(outcome, "structured_stop_violation")
+    assert metadata["structured_stop_violation"] is True
 
 
 def test_build_repair_targets_covers_current_kernel_gap_taxonomy() -> None:
