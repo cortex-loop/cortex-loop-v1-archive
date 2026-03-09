@@ -65,6 +65,10 @@ Current reading:
   `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:669-684`.
 - `inferred`: the current cycle is ready for further implementation slices, but
   only one seam at a time and only after a fresh decision artifact wins.
+- `observed`: the current campaign-level whole-branch judgment now lives in
+  `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md`. Use that document before opening
+  the next implementation slice so candidate selection starts from the whole
+  branch state rather than the most recent local seam.
 
 ## 5. Completed Slice Ledger
 
