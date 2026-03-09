@@ -1,0 +1,381 @@
+# Kernel Math Ideal Formalism
+
+Date: 2026-03-10
+
+Status note:
+
+- This note defines the bounded target mathematical object for later Phase C
+  kernel work.
+- It is a design target, not an implemented architecture.
+- It does not authorize a kernel rewrite, release-surface drift, or realization
+  score change.
+- If this note disagrees with live code, live code wins.
+
+## 1. Why This Note Exists
+
+`docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md:198-344` concludes that the current
+branch is coherent and materially stronger than before, but not yet elegant in
+the strong mathematical sense. It also says the next move should be answered in
+writing before more implementation begins.
+
+That conclusion leaves one narrower design question:
+
+- what is the smallest honest mathematical object Cortex should converge toward?
+
+This note exists to answer that question without pretending the answer is
+already implemented.
+
+It is not:
+
+- a permission slip for broad architecture cleanup;
+- a proof that the current kernel already matches the target;
+- a replacement for the hardening ledger;
+- a benchmark or scoring framework.
+
+## 2. Mission Constraints The Formalism Must Obey
+
+The formalism has to remain inside the product Cortex actually is.
+
+`SOUL.md:45-47` says the stop path is the product and the verdict is
+mechanical. `SOUL.md:69-77` and `SOUL.md:95-97` also make two constraints
+non-negotiable:
+
+- boundaries are load-bearing;
+- added complexity only earns its place if it makes bluffing harder than doing
+  the work.
+
+The active assisted runtime contract stays bounded as well:
+
+- one normal attempt;
+- at most one corrective attempt driven by kernel-owned gap output;
+- then truthful stuck or clean halt if the real gap is unchanged or truthfully
+  blocked (`docs/ALPHA_RELEASE_PLAN.md:531-548`).
+
+So any ideal kernel formalism must stay:
+
+- evidence-anchored;
+- deterministic at the hard boundary;
+- bounded in its control outputs;
+- auditable without hidden planner behavior;
+- small enough that later slices can remove live primitives rather than add a
+  theory layer on top of them.
+
+## 3. Current Grounded Kernel
+
+The strongest live description still is:
+
+- a deterministic bounded controller over structured stop evidence, with
+  persistence and some transparent heuristics
+  (`docs/KERNEL_MATH_NOTE.md:286-321`).
+
+The current code supports that reading:
+
+- stop-time evidence is assembled from stop contract, challenges,
+  requirements, truth claims, and invariants in
+  `cortex/stop_runtime.py:109-277`;
+- unresolved obligations are normalized into a typed objective-gap signature in
+  `cortex/stop_signals.py:58-96`;
+- the live gap relation is now `identical`, `reduced`, `expanded`, or
+  `substituted` in `cortex/stop_signals.py:99-118`;
+- repeated identical nonzero gaps escalate through `observed`, `stagnant`, and
+  `terminal_identical_gap` in `cortex/stop_signals.py:121-153`;
+- the hard verdict law remains a small deterministic function in
+  `cortex/stop_policy.py:13-79`;
+- the bounded action set remains `repair`, `reorient`, `halt`, or no further
+  control action in `cortex/stop_policy.py:106-118`.
+
+The branch is still not yet elegant because the main remaining gaps are now
+structural rather than naming-level:
+
+- `StopPathOutcome` is still a broad mixed bundle in
+  `cortex/stop_runtime.py:49-72`;
+- requirement outward compatibility and truth-claim transport still rely on
+  string-encoded gap entries in `cortex/requirements.py:235-245` and
+  `cortex/stop_signals.py:274-291`;
+- retry limits, graveyard weights, and loop threshold remain transparent but
+  hand-set in `cortex/retry.py:15-21`, `cortex/graveyard.py:121-133`, and
+  `cortex/stop_runtime.py:259-263`;
+- the current campaign still identifies evidence/deficit representation,
+  state/object-model structure, and heuristic/policy rationalization as the
+  remaining big areas (`docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md:266-301`).
+
+## 4. The Ideal Mathematical Object
+
+The smallest honest target is not a scalar score and not a plain finite-state
+machine.
+
+It is better described as:
+
+- an extended finite-state controller over explicit completion deficits
+
+The ideal object is:
+
+`K_t = (E_t, B_t, D_t, M_t, rho_t, a_t)`
+
+where each term has one job only.
+
+### 4.1 Observations `E_t`
+
+`E_t` is the structured stop-time evidence observed at step `t`.
+
+It is not a score. It is the raw evidence bundle needed to evaluate completion:
+
+- stop-contract evidence;
+- challenge coverage evidence;
+- requirement evidence;
+- truth-claim evidence;
+- invariant results;
+- bounded historical context such as prior attempt signal and persisted failure
+  memory.
+
+This matches the current stop runner evidence assembly and persisted-signal
+lookup in `cortex/stop_runtime.py:109-277` and
+`cortex/stop_runtime.py:258-325`.
+
+### 4.2 Boundary Verdict `B_t`
+
+`B_t` is the hard completion-boundary verdict derived from `E_t` and policy
+flags.
+
+In live code this is the `base_status` / `stuck` law in
+`cortex/stop_policy.py:45-79`.
+
+Its purpose is narrow:
+
+- preserve the hard truth boundary;
+- keep truthful stuck terminal;
+- prevent softer progress math from overriding contract, requirement,
+  challenge-policy, or invariant failures.
+
+So the ideal formalism keeps the hard verdict law separate from supportive
+control. This separation is mission-critical, not cosmetic.
+
+### 4.3 Deficit State `D_t`
+
+`D_t` is the explicit unresolved-obligation state at stop time.
+
+The ideal form is a product of finite typed deficit sets:
+
+`D_t = (D_contract, D_challenges, D_requirements, D_truth, D_invariants)`
+
+where each component is a finite set of typed objective-gap entries describing
+what remains unresolved on that surface.
+
+Why this is the right state:
+
+- it matches the actual completion surfaces Cortex enforces in `SOUL.md:33-45`;
+- it stays vector-like rather than collapsing different obligations into one
+  scalar;
+- it is consistent with the realization ledger's anti-aggregation rule in
+  `docs/CORTEX_REALIZATION_MODEL.md:28-39` and
+  `docs/CORTEX_REALIZATION_MODEL.md:93-99`;
+- it is already partly present in the live objective-gap signature machinery in
+  `cortex/stop_signals.py:58-96`.
+
+The zero state is:
+
+- `D_t = 0` when every component is empty and the hard boundary verdict is
+  complete
+
+That is enough. The kernel does not need a latent utility score.
+
+### 4.4 Memory `M_t`
+
+The controller is not memoryless. But the ideal memory layer should be minimal.
+
+The smallest plausible persisted memory bundle is:
+
+- prior deficit state `D_(t-1)`;
+- identical-gap persistence count `k_(t-1)`;
+- prior local-attempt signal `S_(t-1)` if loop-similarity support remains
+  justified.
+
+This is grounded in the live persisted signatures and counters in
+`cortex/stop_runtime.py:251-263` and `cortex/stop_runtime.py:305-325`.
+
+Anything beyond that needs a stronger justification than "it might be useful."
+
+### 4.5 Change Relation `rho_t`
+
+`rho_t` is the relation between the prior deficit state and the current one.
+
+For nonzero deficits, the ideal minimal relation family is:
+
+- `initial`
+- `identical`
+- `reduced`
+- `expanded`
+- `substituted`
+
+This is already close to the live relation law in
+`cortex/stop_signals.py:99-118`, except that the ideal target makes the role of
+the deficit state explicit rather than leaving it implicit inside a broader
+runtime object.
+
+Why this relation family is enough:
+
+- `identical` captures honest non-progress;
+- `reduced` captures real improvement without requiring full completion;
+- `expanded` captures newly introduced obligations;
+- `substituted` captures change that is not pure reduction;
+- anything coarser loses useful structure, and anything much richer risks
+  premature formalism inflation before the state is minimal.
+
+### 4.6 Control Action `a_t`
+
+`a_t` is the bounded control output.
+
+The ideal action set stays:
+
+- `none`
+- `repair`
+- `reorient`
+- `halt`
+
+This matches the current live control law in `cortex/stop_policy.py:106-118`
+and the runtime's identical-gap escalation path in
+`cortex/stop_runtime.py:317-350`.
+
+That finite action set is important. It keeps Cortex as completion-boundary
+enforcement rather than planner supervision.
+
+## 5. What The Ideal Kernel State Actually Is
+
+The ideal kernel is not just one enum and not just the action set.
+
+The irreducible state at stop time is best described as:
+
+`X_t = (B_t, D_t, M_t)`
+
+with:
+
+- `B_t` derived from the hard boundary law;
+- `D_t` as the current explicit deficit state;
+- `M_t` as the minimal persisted memory needed for bounded non-memoryless
+  control.
+
+This means the clean target is not "turn Cortex into a pure FSM."
+
+It is:
+
+- keep the control outputs finite;
+- make the state explicit and smaller;
+- derive as much terminal/control meaning as possible from `B_t`, `D_t`, and
+  `M_t` instead of storing many overlapping projections.
+
+That is why the right end state is closer to an extended finite-state
+controller than to a plain finite-state machine.
+
+## 6. Hard Constraints Versus Legitimate Heuristics
+
+The formalism should harden one separation:
+
+- truth constraints are hard;
+- support heuristics are secondary.
+
+Hard constraints should continue to own:
+
+- stop-contract failure;
+- requirement/truth gate failure;
+- invariant failure;
+- strict challenge-gate failure when configured;
+- truthful stuck as a terminal declaration on non-completion.
+
+That is the actual law in `cortex/stop_policy.py:45-79`.
+
+Heuristics may remain, but only as bounded support around the hard boundary:
+
+- loop similarity in `cortex/stop_runtime.py:259-263`;
+- graveyard similarity weighting in `cortex/graveyard.py:121-133`;
+- retry budgets in `cortex/retry.py:15-21`.
+
+Those heuristics may inform warnings, retry posture, or candidate later slices.
+They should not become a back door that relaxes hard truth.
+
+## 7. What This Formalism Rejects
+
+This target rejects five tempting but wrong simplifications.
+
+### 7.1 A Scalar Completion Score
+
+The kernel should not reduce completion to one number.
+
+The realization ledger already refuses composite scores because different rows
+are distinct constructs, not one latent scalar
+(`docs/CORTEX_REALIZATION_MODEL.md:28-39`,
+`docs/CORTEX_REALIZATION_MODEL.md:93-99`).
+
+The kernel should stay consistent with that epistemic posture by carrying an
+explicit deficit vector rather than a reward or score.
+
+### 7.2 A Plain Finite-State Machine
+
+A pure FSM is too weak because the completion state is not only one of a few
+labels. It includes typed unresolved obligations and minimal persistence.
+
+What Cortex wants is finite control over explicit state, not a one-hot control
+chart with hidden meaning pushed into prose.
+
+### 7.3 A Learned Or Black-Box Truth Policy
+
+Truth gates should stay auditable and deterministic. Learned scoring may be
+useful for analysis later, but not as the authority for closure.
+
+### 7.4 A Planner Shell
+
+The ideal kernel does not become a command supervisor, task planner, or
+multi-turn autonomous manager. That is explicitly outside the bounded product
+shape in `docs/ALPHA_RELEASE_PLAN.md:531-548`.
+
+### 7.5 A Theory Layer That Deletes Nothing
+
+If a proposed abstraction does not make live fields, transports, or branches
+disappear, it is not the right formalism for Cortex yet.
+
+## 8. Deletion Pressure If This Model Is Right
+
+This note does not itself remove code primitives. It does define where real
+primitive-disappearance pressure should now land.
+
+If this formalism is right, later slices should pressure-test and remove from
+the live kernel:
+
+- broad mixed outcome transport that is not part of `B_t`, `D_t`, or `M_t`
+  from `cortex/stop_runtime.py:49-72`;
+- overlapping terminal/control summaries that are only compatibility
+  projections rather than irreducible state;
+- remaining encoded gap-entry transport where typed deficit state would be more
+  canonical, especially `cortex/requirements.py:235-245` and
+  `cortex/stop_signals.py:274-291`;
+- reparsing or duplicated derivation paths that exist only because the explicit
+  deficit state is not yet the kernel's primary object.
+
+This aligns with the two strongest remaining candidate families already named in
+the current method and campaign docs:
+
+- evidence / deficit representation
+  (`docs/KERNEL_MATH_FIRST_PRINCIPLES_METHOD.md:474-498`);
+- state / object-model structure
+  (`docs/KERNEL_MATH_FIRST_PRINCIPLES_METHOD.md:500-520`).
+
+## 9. How To Use This Note
+
+Use this note as a filter for later Phase C slices.
+
+A future slice wins only if:
+
+- it preserves the hard boundary law;
+- it preserves the bounded action set;
+- it makes one live primitive disappear;
+- it moves the code toward explicit `B_t`, `D_t`, or `M_t` rather than adding a
+  parallel abstraction;
+- it stays small enough that a reviewer can explain the gain in one pass.
+
+A future slice loses if:
+
+- it adds a score, utility, or benchmark layer;
+- it widens Cortex into a planner or supervisor;
+- it claims more elegance than the code has earned;
+- it leaves all the current live primitives in place and only adds terminology.
+
+That is the bounded target state for the next round of Phase C work.

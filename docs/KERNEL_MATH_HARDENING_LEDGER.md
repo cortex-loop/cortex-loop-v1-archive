@@ -77,6 +77,101 @@ Current reading:
 
 ## 5. Completed Slice Ledger
 
+### Slice C-F-1 — ideal kernel formalism target
+
+- `status`: closed on manual branch
+- `phase family`: formalism / design grounding
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- the branch was back at a clean slice boundary, but the campaign-level
+  rebaseline had already concluded that the next move should be answered in
+  writing before more implementation momentum took over
+  (`docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md:198-344`);
+- the live kernel is materially stronger than the earlier boolean
+  equality-versus-inequality controller:
+  - typed objective-gap signature construction in
+    `cortex/stop_signals.py:58-96`
+  - live relation family in `cortex/stop_signals.py:99-118`
+  - bounded action set in `cortex/stop_policy.py:106-118`
+- the remaining elegance gaps are now mostly structural:
+  - broad mixed `StopPathOutcome` transport in `cortex/stop_runtime.py:49-72`
+  - remaining encoded gap-entry boundaries in
+    `cortex/requirements.py:235-245` and `cortex/stop_signals.py:274-291`
+  - hand-set heuristics in `cortex/retry.py:15-21`,
+    `cortex/graveyard.py:121-133`, and `cortex/stop_runtime.py:259-263`
+
+`first-principles framing`
+
+- the smallest honest next move was not another code micro-slice by momentum;
+- Cortex still needs a target mathematical object that stays inside its mission:
+  evidence-anchored, deterministic at the boundary, bounded in action, and free
+  of planner drift (`SOUL.md:45-47`, `SOUL.md:69-77`,
+  `docs/ALPHA_RELEASE_PLAN.md:531-548`);
+- a docs-only slice is justified here because the campaign-level open question
+  was design grounding, not a newly discovered runtime defect.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-1_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact ambiguity to disappear:
+  - the repo should no longer continue Phase C as if the target formalism were
+    implicit or obvious
+- primitives explicitly expected to disappear in later winning slices if this
+  target is right:
+  - broad mixed outcome transport not part of irreducible kernel state
+  - overlapping terminal/control compatibility projections
+  - remaining encoded gap-entry transport where explicit typed deficit state
+    should be primary
+- invariants that could not move:
+  - hard verdict law in `cortex/stop_policy.py:13-79`
+  - bounded action set in `cortex/stop_policy.py:106-118`
+  - no runtime/product drift
+  - no realization-score drift
+- strongest nearby alternative that lost:
+  - starting another code slice first, because that would have resumed local
+    implementation momentum before the target object was explicit.
+
+`observed after closure`
+
+- `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md` now defines the bounded target
+  object as an extended finite-state controller over explicit completion
+  deficits;
+- the note formalizes the target bundle as `K_t = (E_t, B_t, D_t, M_t, rho_t,
+  a_t)` and the irreducible stop-time state as `X_t = (B_t, D_t, M_t)`;
+- the note grounds each component against live code and active authority rather
+  than stale pre-H2 wording;
+- the note explicitly rejects scalar score collapse, plain-FSM
+  oversimplification, planner-shell drift, black-box truth policy, and theory
+  layers that delete nothing.
+
+`observed`
+
+- no runtime code moved in this slice;
+- the branch now has an explicit target mathematical object for later Phase C
+  candidate selection;
+- this slice does not justify any realization-model score change because runtime
+  behavior is unchanged.
+
+`inferred`
+
+- this is a real hardening slice, not decorative docs, because it removes one
+  active source of campaign risk: continuing implementation without an explicit
+  target object.
+
+`later-phase concerns`
+
+- `docs/KERNEL_MATH_NOTE.md` still contains broader stale pre-H2 wording outside
+  the bounded passages reused here;
+- state/object-model compression is still open;
+- evidence / deficit representation is still open;
+- heuristic / policy rationalization is still open.
+
 ### Slice C-H-5 — assisted taxonomy truth sync
 
 - `status`: closed on manual branch
