@@ -61,6 +61,33 @@ What made Candidate A in-depth rather than shallow:
 
 That is the standard later slices should follow.
 
+### What made Candidate A strong rather than merely clever
+
+Candidate A was strong for six concrete reasons:
+
+- `It attacked the weakest honest seam first.` The chosen seam was the old
+  binary changed/not-changed objective-gap comparison rather than broader typed
+  deficit or object work. That seam was the live controller weakness in the
+  earlier decision artifact and is now the live relation seam in
+  `cortex/stop_signals.py:110-192`.
+- `It improved honesty without widening the product.` The hard verdict law in
+  `cortex/stop_policy.py:16-88` and the bounded action set in
+  `cortex/stop_policy.py:115-127` stayed untouched.
+- `It required primitive disappearance.` The old boolean comparison helper and
+  umbrella `moved` state were not allowed to survive underneath the new labels.
+  That replacement is now visible in `cortex/stop_signals.py:110-192`.
+- `It stayed inside one seam.` The implementation changed the objective-gap
+  relation seam and the minimum downstream tests, not report generation,
+  evidence algebra, runtime adapters, or public docs.
+- `It proved itself through the full three-phase order.` Candidate A did not
+  stop after code landed. It then passed hardening review and closure review.
+- `It stayed comparative.` Even after implementation, Candidate A was
+  re-tested against deficit algebra, object split, and evidence algebra-first
+  options rather than being treated as correct because it already existed.
+
+This is what later slices must reproduce if they are going to claim the same
+quality bar.
+
 ## 4. Step 1: Reduce The Problem To First Principles
 
 Before talking about current code, answer:
@@ -260,6 +287,96 @@ Why this step matters:
 - hardening review catches "nice taxonomy over same seam";
 - closure review prevents endless tinkering and also prevents premature stop.
 
+### Required prompting style for future kernel-math slices
+
+Future prompts for kernel-math work should force the same discipline that
+Candidate A used. At minimum, a good prompt should require all of the
+following:
+
+- `governing authority`: name the current plan, kernel-math note, and
+  implementation-decision artifacts that constrain the slice;
+- `first-principles thesis`: restate the irreducible kernel problem before
+  talking about current code;
+- `exact target seam`: name the file or files that are allowed to move and the
+  surrounding seams that must not move;
+- `smallest honest target`: require the smallest relation, object, or policy
+  change the current structures can actually support;
+- `primitive disappearance`: state which current primitive must disappear if the
+  slice is real;
+- `what must not change`: explicitly protect hard truth gates, bounded action
+  set, truthful stuck, runtime/product surfaces, and release work;
+- `three-phase order`: require implementation, hardening review, and closure as
+  separate steps;
+- `proof duty`: require targeted tests, worked examples, and downstream seam
+  checks rather than only helper-level proof;
+- `residual-vs-later separation`: require the review to distinguish slice-local
+  defects from later-phase concerns.
+
+If a future prompt does not force those constraints, it is too weak for
+Cortex-grade kernel work.
+
+### Phase 1 checks: implementation
+
+Implementation is allowed only when all of these are true:
+
+- the candidate won a comparative elimination rather than being chosen for
+  convenience;
+- the slice names the exact primitive to remove and the exact replacement;
+- the chosen change works over current kernel structures honestly;
+- the blast radius is explicitly bounded to the named seam;
+- the slice does not require deficit algebra, evidence algebra, object
+  splitting, or runtime/product changes unless those were the chosen candidate;
+- the success condition includes primitive disappearance, not just better
+  wording.
+
+For Candidate A, those conditions were satisfied by:
+
+- the decision artifact's candidate comparison and elimination;
+- the relation seam replacement in `cortex/stop_signals.py:110-192`;
+- the unchanged hard verdict and bounded action surfaces in
+  `cortex/stop_policy.py:16-88` and `cortex/stop_policy.py:115-127`.
+
+### Phase 2 checks: hardening review
+
+Hardening review must ask all of these:
+
+- did the new seam really replace the old one, or merely wrap it?
+- is the new relation or object honest relative to the current representation?
+- does the controller actually consume the new primitive?
+- were hard truth gates, truthful stuck, bounded control, and no planner drift
+  preserved?
+- did the slice stay narrow?
+- after seeing the code, is this still the best first move against the nearby
+  candidates?
+- is the proof surface strong enough to justify closure?
+
+For Candidate A, those questions were answered against:
+
+- live seam in `cortex/stop_signals.py:110-192`;
+- runtime consumption in `cortex/stop_runtime.py:322-355`;
+- worked-example proof in `tests/test_stop_signals.py:157-305`,
+  `tests/test_core.py:1115-1290`, and
+  `tests/test_openai_app_server_bridge.py:1010-1109`.
+
+### Phase 3 checks: closure
+
+Closure is allowed only when all of these are true:
+
+- the slice did the exact job it claimed to do;
+- the remaining issues are later-phase concerns, not residual defects inside the
+  slice;
+- stopping now is integrity, not fatigue;
+- the current proof surface is enough to support that stop decision;
+- keeping the slice open would necessarily widen it beyond its own candidate.
+
+For Candidate A, closure was justified because:
+
+- the old primitive was gone;
+- the new relation was the live control seam;
+- the hard boundary and bounded control law were preserved;
+- the remaining concerns were object-model, evidence-algebra, and broader
+  heuristic-compression concerns, not Candidate A defects.
+
 ## 12. Step 9: Use Worked Examples, Not Just Static Reading
 
 Candidate A was not judged only by code shape.
@@ -347,7 +464,104 @@ Any later kernel-math slice should reproduce the same depth as Candidate A:
 
 If a future slice skips those, it is lower-quality work than Candidate A.
 
-## 16. What Counts As Failure To Follow The Method
+## 16. Current Remaining Math-Hardening Inventory
+
+Candidate A closed one real controller seam. It did not complete Phase C.
+
+Based on the live kernel and the current Phase C notes, the remaining
+math-hardening work clusters into three major areas.
+
+### Area 1: evidence and deficit representation
+
+This area covers the kernel's current unresolved-obligation encoding and the
+split across challenge, requirement, truth, and invariant evidence surfaces.
+
+Current pressure points:
+
+- evidence algebra inconsistency in `docs/KERNEL_MATH_NOTE.md`;
+- string-encoded gap-entry transport in `cortex/stop_signals.py:200-284`;
+- downstream repair-target reparsing in `cortex/stop_runtime.py:553-720`.
+
+Why it still matters:
+
+- the controller is more honest about change now, but it still reasons over a
+  representation that is broader and less canonical than it could be;
+- this is the clearest remaining candidate family for deficit/evidence
+  simplification.
+
+What "addressed to Cortex standards" means here:
+
+- either the representation is made more canonical and auditable;
+- or the current string/object split is explicitly defended as irreducible with
+  evidence.
+
+### Area 2: state and object-model structure
+
+This area covers mixed terminal/control encoding and the breadth of the current
+outcome transport.
+
+Current pressure points:
+
+- terminal/control meaning split across `session_status`, `proceed`,
+  `recommend_revert`, `feedback_mode`, `terminate_session`, and `stop_stage`
+  in `cortex/stop_policy.py:81-88` and `cortex/stop_runtime.py:386-399`;
+- omnibus outcome transport in `cortex/stop_runtime.py:47-77`.
+
+Why it still matters:
+
+- some current state distinctions may be real, but the object surface is still
+  broader and more distributed than a minimal kernel ideally wants;
+- this is one of the two main structural overengineering pressures identified in
+  the cycle plan.
+
+What "addressed to Cortex standards" means here:
+
+- either the state/object split is compressed in a way that removes primitives;
+- or the current breadth is explicitly shown to be necessary and not merely
+  historical accumulation.
+
+### Area 3: heuristic and policy rationalization
+
+This area covers the transparent but hand-set thresholds, weights, and local
+special-case branches that still shape control behavior.
+
+Current pressure points:
+
+- graveyard weighting in `cortex/graveyard.py:121-133`;
+- retry reason limits and delta-sensitive no-delta branch in
+  `cortex/retry.py:15-23` and `cortex/retry.py:96-112`;
+- executive recency weighting in `cortex/executive.py:67-74`;
+- remaining escalation naming/policy inference such as `misaligned` in
+  `cortex/stop_signals.py:156-168`;
+- local special-case branches noted in `docs/KERNEL_MATH_NOTE.md`.
+
+Why it still matters:
+
+- these seams are mathematically weaker than the hard truth boundary;
+- they are also where symptom-specific accretion can quietly continue.
+
+What "addressed to Cortex standards" means here:
+
+- either the heuristics are sharpened, bounded, and honestly named;
+- or some of them are replaced by broader abstractions that actually remove
+  local special cases.
+
+### Cross-cutting reading of the remaining work
+
+The remaining work is best understood as:
+
+- `3 major hardening areas`; and
+- `2 cross-cutting overengineering pressures` inside them:
+  - symptom-specific flags, branches, and local handlers that may reflect a
+    smaller missing abstraction;
+  - state, evidence, and outcome surfaces that may be broader or more
+    distributed than necessary.
+
+Candidate A resolved one real controller-honesty seam. To reach the stricter
+solid-foundation threshold in the active plan, the repo still needs these three
+areas to be fixed, tightly bounded, or explicitly rejected with evidence.
+
+## 17. What Counts As Failure To Follow The Method
 
 The method has failed if any of these happen:
 
@@ -359,9 +573,13 @@ The method has failed if any of these happen:
 - hardening review does not re-test the chosen candidate against alternatives;
 - closure is granted while the slice still has unresolved defects inside its own
   scope;
-- later concerns are ignored rather than explicitly separated.
+- later concerns are ignored rather than explicitly separated;
+- the remaining hardening inventory is hand-waved away because one good slice
+  already landed;
+- a slice is called "Cortex standard" before the remaining major hardening areas
+  are fixed, bounded, or explicitly rejected with evidence.
 
-## 17. How To Use This Document
+## 18. How To Use This Document
 
 Use this document whenever a new kernel-math slice is being considered.
 
@@ -376,7 +594,7 @@ The required order is:
    move;
 5. only then allow implementation.
 
-## 18. Bottom Line
+## 19. Bottom Line
 
 The main thing Candidate A proved is not just that one seam could be improved.
 
