@@ -46,7 +46,7 @@ class GraveyardMatch:
     files: list[str]
     keyword_overlap: list[str]
     file_overlap: list[str]
-    semantic_score: float
+    token_jaccard_score: float
     created_at: str
 
     def to_dict(self) -> dict[str, object]:
@@ -58,7 +58,7 @@ class GraveyardMatch:
             "files": self.files,
             "keyword_overlap": self.keyword_overlap,
             "file_overlap": self.file_overlap,
-            "semantic_score": round(self.semantic_score, 3),
+            "token_jaccard_score": round(self.token_jaccard_score, 3),
             "created_at": self.created_at,
         }
 
@@ -120,15 +120,15 @@ class Graveyard:
 
             keyword_score = sum(query_idf[token] for token in keyword_overlap) / query_weight
             file_score = len(file_overlap) / max(1, len(query_files)) if query_files else 0.0
-            semantic_score = self._token_jaccard(query_token_set, set(entry_tokens))
+            token_jaccard_score = self._token_jaccard(query_token_set, set(entry_tokens))
             if (
                 len(keyword_overlap) < self.config.min_keyword_overlap
                 and not file_overlap
-                and semantic_score < self.config.similarity_threshold
+                and token_jaccard_score < self.config.similarity_threshold
             ):
                 continue
 
-            score = (keyword_score * 0.45) + (file_score * 0.25) + (semantic_score * 0.30)
+            score = (keyword_score * 0.45) + (file_score * 0.25) + (token_jaccard_score * 0.30)
             if score < self.config.similarity_threshold:
                 continue
             scored.append(
@@ -140,7 +140,7 @@ class Graveyard:
                     files=list(entry["files"]),
                     keyword_overlap=keyword_overlap,
                     file_overlap=file_overlap,
-                    semantic_score=semantic_score,
+                    token_jaccard_score=token_jaccard_score,
                     created_at=str(entry["created_at"]),
                 )
             )
@@ -209,7 +209,7 @@ def explainability_warnings(matches: list[dict[str, Any]]) -> list[str]:
     top = matches[0]
     summary = str(top.get("summary") or "").strip()
     score = top.get("score")
-    semantic_score = top.get("semantic_score")
+    token_jaccard_score = top.get("token_jaccard_score")
     keyword_overlap = [str(v).strip() for v in top.get("keyword_overlap", []) if str(v).strip()]
     file_overlap = [str(v).strip() for v in top.get("file_overlap", []) if str(v).strip()]
     parts = ["Top graveyard match"]
@@ -217,8 +217,8 @@ def explainability_warnings(matches: list[dict[str, Any]]) -> list[str]:
         parts.append(f"summary='{summary[:120]}'")
     if isinstance(score, (int, float)):
         parts.append(f"score={float(score):.3f}")
-    if isinstance(semantic_score, (int, float)):
-        parts.append(f"semantic={float(semantic_score):.3f}")
+    if isinstance(token_jaccard_score, (int, float)):
+        parts.append(f"token_jaccard={float(token_jaccard_score):.3f}")
     if keyword_overlap:
         parts.append("keyword_overlap=" + ",".join(keyword_overlap[:5]))
     if file_overlap:

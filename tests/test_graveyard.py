@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from cortex.genome import GraveyardConfig
-from cortex.graveyard import Graveyard
+from cortex.graveyard import Graveyard, explainability_warnings
 from cortex.store import SQLiteStore
 
 
@@ -69,7 +69,7 @@ def test_file_overlap_can_drive_match_when_keywords_do_not(store) -> None:
     assert matches[0].file_overlap == ["src/db/query.py"]
 
 
-def test_semantic_normalization_catches_conceptual_repeat(store) -> None:
+def test_token_jaccard_normalization_catches_conceptual_repeat(store) -> None:
     g = Graveyard(store, GraveyardConfig(similarity_threshold=0.2))
     g.record_failure(
         "sess-1",
@@ -81,7 +81,7 @@ def test_semantic_normalization_catches_conceptual_repeat(store) -> None:
     matches = g.find_similar("cache latency failure", ["src/other.py"])
     assert matches
     assert matches[0].summary == "Redis timeout connection"
-    assert matches[0].semantic_score > 0.0
+    assert matches[0].token_jaccard_score > 0.0
 
 
 def test_fts_unavailable_falls_back_to_full_scan(store, monkeypatch) -> None:
@@ -135,14 +135,26 @@ def test_max_matches_order_is_deterministic_on_ties(store) -> None:
     assert len(first) == 2
 
 
-def test_semantic_score_can_bypass_min_keyword_overlap_gate(store) -> None:
+def test_token_jaccard_score_can_bypass_min_keyword_overlap_gate(store) -> None:
     g = Graveyard(store, GraveyardConfig(similarity_threshold=0.2, min_keyword_overlap=3))
     g.record_failure("sess-1", "Queue timeout", "worker stalled", files=["src/queue.py"])
 
     matches = g.find_similar("queue timeout", [])
     assert matches
     assert len(matches[0].keyword_overlap) < 3
-    assert matches[0].semantic_score > 0.2
+    assert matches[0].token_jaccard_score > 0.2
+
+
+def test_explainability_warning_names_token_jaccard_score(store) -> None:
+    g = Graveyard(store, GraveyardConfig(similarity_threshold=0.2))
+    g.record_failure("sess-1", "Queue timeout", "worker stalled", files=["src/queue.py"])
+
+    matches = g.find_similar("queue timeout", [])
+    assert matches
+
+    warnings = explainability_warnings([matches[0].to_dict()])
+    assert warnings
+    assert "token_jaccard=" in warnings[0]
 
 
 def test_tfidf_benchmark_improves_top1_vs_legacy_overlap(store) -> None:
@@ -173,8 +185,8 @@ def test_tfidf_benchmark_improves_top1_vs_legacy_overlap(store) -> None:
             entry_keywords = {str(v) for v in entry.get("keywords", [])}
             entry_tokens = set(g._tokenize(f"{entry['summary']} {entry['reason']}"))
             keyword_score = len(query_keywords & entry_keywords) / max(1, len(query_keywords))
-            semantic_score = g._token_jaccard(query_tokens, entry_tokens)
-            scored.append((keyword_score * 0.45 + semantic_score * 0.30, int(entry["id"]), str(entry["summary"])))
+            token_jaccard_score = g._token_jaccard(query_tokens, entry_tokens)
+            scored.append((keyword_score * 0.45 + token_jaccard_score * 0.30, int(entry["id"]), str(entry["summary"])))
         scored.sort(key=lambda item: (item[0], item[1]), reverse=True)
         return [summary for _, _, summary in scored]
 

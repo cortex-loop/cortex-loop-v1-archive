@@ -68,6 +68,109 @@ Current reading:
 
 ## 5. Completed Slice Ledger
 
+### Slice C-H-4 — graveyard token-jaccard honesty
+
+- `status`: closed on manual branch
+- `phase family`: heuristic / policy rationalization
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- the graveyard match object still exposed the field `semantic_score` in
+  `cortex/graveyard.py:40-63`;
+- the live graveyard scorer populated that field from `_token_jaccard(...)` in
+  `cortex/graveyard.py:121-145`;
+- explainability warnings still printed `semantic=...` in
+  `cortex/graveyard.py:206-226`;
+- the current heuristic is normalized token Jaccard after lexical
+  normalization, not semantic similarity in the stronger sense.
+
+`first-principles framing`
+
+- the graveyard layer should name similarity signals according to what they
+  actually measure;
+- this heuristic only knows normalized token overlap over the query and entry
+  token sets;
+- it does not honestly justify the stronger label `semantic_score`;
+- this slice does not alter graveyard weights, thresholds, corpus selection, or
+  ranking math; it only replaces the least honest similarity primitive.
+
+`decision artifact`
+
+- chosen seam: graveyard token-overlap naming and warning consumption in:
+  - `cortex/graveyard.py`
+  - `tests/test_graveyard.py`
+- target files:
+  - `cortex/graveyard.py`
+  - `tests/test_graveyard.py`
+  - slice-local audit/ledger docs
+- primitive expected to disappear:
+  - the live field name `semantic_score`
+  - the warning label `semantic=...`
+  - the surrounding variable/contract vocabulary that overclaims token Jaccard
+    as semantic similarity
+- invariants that must not move:
+  - graveyard ranking weights and threshold math
+  - FTS candidate narrowing behavior
+  - graveyard explainability structure beyond the renamed metric label
+  - stop-boundary verdict/control law
+- strongest alternative that lost:
+  - graveyard weighting first; still a real later seam, but broader than the
+    current literal overclaiming primitive
+  - retry-budget rationalization first; still open, but not inside graveyard
+  - state/object-model work first; cleaner-looking, but not the best next small
+    honesty gain
+- what is deliberately not touched:
+  - score formula coefficients
+  - minimum keyword overlap thresholds
+  - graveyard storage schema
+  - stop-stage/runtime surfaces
+
+`verification plan`
+
+- prove the live graveyard match field now says `token_jaccard_score`
+- prove explainability warnings now say `token_jaccard=...`
+- prove ranking math and graveyard match behavior remain unchanged
+- abort if the rename requires weight redesign, schema migration, or broader
+  graveyard-policy changes
+
+`observed after implementation`
+
+- the graveyard match object now exposes `token_jaccard_score` in
+  `cortex/graveyard.py:40-63`;
+- the live graveyard scorer now computes and carries
+  `token_jaccard_score` from `_token_jaccard(...)` in
+  `cortex/graveyard.py:121-145`;
+- explainability warnings now emit `token_jaccard=...` in
+  `cortex/graveyard.py:206-226`;
+- targeted proof surfaces passed:
+  - `python3 -m pytest -q tests/test_graveyard.py`
+    - result: `17 passed in 0.23s`
+  - `python3 -m pytest -q tests/test_core.py -k 'graveyard_explainability_warning'`
+    - result: `2 passed, 82 deselected in 0.22s`
+
+`observed`
+
+- the live field `semantic_score` is gone from `cortex/` and `tests/`;
+- the graveyard scorer still uses the same token Jaccard formula and the same
+  ranking weights;
+- the downstream kernel warning still emits the same graveyard match structure,
+  but now names the similarity primitive honestly.
+
+`inferred`
+
+- this slice removed a real overclaiming graveyard primitive rather than just
+  polishing prose;
+- it stayed small because it did not touch graveyard weighting, threshold
+  tuning, store schema, retry policy, or stop-boundary control.
+
+`later-phase concerns`
+
+- graveyard weighting is still open;
+- retry-budget rationalization is still open;
+- broader state/object-model compression is still open.
+
 ### Slice C-H-3 — retry objective-file-delta honesty
 
 - `status`: closed on manual branch
