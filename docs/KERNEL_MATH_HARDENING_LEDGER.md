@@ -69,13 +69,102 @@ Current reading:
   `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md`. Use that document before opening
   the next implementation slice so candidate selection starts from the whole
   branch state rather than the most recent local seam.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_10.md` now selects
+  Slice C-S-10 from the formalism-grounded clean branch state.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION.md` selected Slice C-S-6
   and is now consumed decision provenance rather than a live next-slice
   artifact.
-- `inferred`: the next implementation prompt must start from a fresh
-  campaign-level decision pass, not from the already-consumed C-S-6 note.
+- `inferred`: the next implementation prompt should implement C-S-10 or reject
+  it explicitly, not reopen the already-closed C-S-6 decision path.
 
 ## 5. Completed Slice Ledger
+
+### Slice C-F-2 — next slice decision selects C-S-10
+
+- `status`: closed on manual branch
+- `phase family`: formalism / decision grounding
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- the repo now had an explicit ideal kernel formalism target, but it still
+  needed one fresh next-slice decision grounded in that target;
+- the strongest surviving candidate families remained state/object-model
+  compression and evidence / deficit representation
+  (`docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md:271-301`);
+- on the live stop-runtime surface, `repair_targets` were already derived from
+  existing evidence and deficit inputs in `cortex/stop_runtime.py:561-837` and
+  then stored only as internal transport in `cortex/stop_runtime.py:351-385`;
+- the strongest evidence/deficit competitor remained internal truth-claims
+  string `gap_entries` transport in `cortex/requirements.py:96-231` and
+  reparsing in `cortex/stop_signals.py:274-291`.
+
+`first-principles framing`
+
+- the formalism note now says later slices should delete fields outside
+  irreducible `B_t`, `D_t`, and `M_t`
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:248-340`);
+- the best next slice should therefore be the smallest real primitive
+  disappearance that compresses the live stop object without changing the hard
+  boundary or widening into evidence-algebra redesign;
+- a docs-only decision pass was justified here because the open issue was exact
+  slice selection, not a newly discovered runtime defect.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_10.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-2_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared candidates:
+  - internal `StopPathOutcome.repair_targets` transport removal
+  - internal typed `TruthClaimsEvaluation.report["gap_entries"]`
+- selected winner:
+  - `Slice C-S-10 — internal StopPathOutcome.repair_targets transport removal`
+- exact primitive expected to disappear if the selected slice is real:
+  - internal `StopPathOutcome.repair_targets`
+- invariants that could not move:
+  - hard verdict law
+  - bounded action set
+  - outward `repair_targets` compatibility
+  - repair-target taxonomy
+  - no broader evidence algebra redesign
+- strongest nearby alternative that lost:
+  - the truth-claims typed-gap-entry seam, because it likely needs a broader
+    `TruthClaimsEvaluation` object-shape move before it can remove the string
+    transport honestly.
+
+`observed after closure`
+
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_10.md` now records the
+  formalism-grounded candidate comparison and selects `C-S-10`;
+- the repo now has a concrete next implementation slice instead of an open
+  "fresh decision still needed" state;
+- the losing evidence/deficit candidate remains explicitly alive for later
+  reconsideration.
+
+`observed`
+
+- no runtime code moved in this slice;
+- the branch now has one exact selected next implementation seam;
+- this decision slice does not justify any realization-model score change.
+
+`inferred`
+
+- this is a real hardening slice because it converts the new target formalism
+  into one exact primitive-disappearance implementation target rather than
+  leaving later work to local convenience.
+
+`later-phase concerns`
+
+- `docs/KERNEL_MATH_NOTE.md` still contains broader stale pre-H2 wording outside
+  bounded reused passages;
+- state/object-model compression remains open beyond the chosen `repair_targets`
+  seam;
+- evidence / deficit representation remains open beyond the losing truth-claims
+  candidate;
+- heuristic / policy rationalization remains open.
 
 ### Slice C-F-1 — ideal kernel formalism target
 
