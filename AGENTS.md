@@ -45,6 +45,7 @@ To keep the repository looking professionally maintained:
 ## Authority and planning
 
 - Active launch/status authority: `docs/LAUNCH_PLAN.md`, `docs/ALPHA_RELEASE_PLAN.md`, `docs/INSTALL.md`, `docs/ADAPTERS.md`, `docs/ADAPTER_VALIDATION.md`, `docs/CORTEX_REALIZATION_MODEL.md`
+- Current-cycle working-plan authority: `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md`
 - Maintainer workflow authority: `REPO_WORKFLOW.md`
 - Historical context only: `docs/archive/plans/`, `_governance_archive/`
 
