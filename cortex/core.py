@@ -336,8 +336,10 @@ class CortexKernel:
             }
             if retry_verdict.hard_stop:
                 warnings.append(f"Hard stop: non-retryable failure ({retry_verdict.reason}).")
-            elif retry_verdict.decision_code == "no_delta":
-                warnings.append("Retry suppressed: no delta detected for repeated failure signature.")
+            elif retry_verdict.decision_code == "no_objective_file_delta":
+                warnings.append(
+                    "Retry suppressed: no objective file delta detected for repeated failure signature."
+                )
             elif retry_verdict.decision_code == "retry_contention":
                 warnings.append("Retry contention detected; retry slot was not acquired. Re-evaluate and retry after state settles.")
             elif retry_verdict.decision_code == "reason_budget_exhausted":

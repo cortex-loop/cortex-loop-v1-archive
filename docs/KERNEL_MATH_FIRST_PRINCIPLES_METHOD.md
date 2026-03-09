@@ -528,8 +528,8 @@ special-case branches that still shape control behavior.
 Current pressure points:
 
 - graveyard weighting in `cortex/graveyard.py:121-133`;
-- retry reason limits and delta-sensitive no-delta branch in
-  `cortex/retry.py:15-23` and `cortex/retry.py:96-112`;
+- retry reason limits and delta-sensitive objective-file-delta suppression
+  branch in `cortex/retry.py:15-23` and `cortex/retry.py:96-112`;
 - executive recency weighting in `cortex/executive.py:67-74`;
 - escalation naming/control seams should stay observation-faithful rather than
   inferring more semantics than the current signatures justify;

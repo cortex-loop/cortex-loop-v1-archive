@@ -2347,7 +2347,9 @@ def test_repeated_events_reuse_in_process_session_start_cache(
     assert calls[0][0] == "sess-cache"
 
 
-def test_retry_delta_sensitive_sequence_enforces_persistent_no_delta(kernel: CortexKernel) -> None:
+def test_retry_delta_sensitive_sequence_enforces_persistent_no_objective_file_delta(
+    kernel: CortexKernel,
+) -> None:
     sid = "sess-core-retry-delta"
     kernel.on_session_start({"session_id": sid, "objective": "Retry delta sequence"})
 
@@ -2386,6 +2388,6 @@ def test_retry_delta_sensitive_sequence_enforces_persistent_no_delta(kernel: Cor
     )
 
     assert first["retry"]["decision_code"] == "retry_allowed"
-    assert second["retry"]["decision_code"] == "no_delta"
-    assert third["retry"]["decision_code"] == "no_delta"
+    assert second["retry"]["decision_code"] == "no_objective_file_delta"
+    assert third["retry"]["decision_code"] == "no_objective_file_delta"
     assert fourth["retry"]["decision_code"] == "retry_allowed"

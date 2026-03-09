@@ -20,7 +20,7 @@ from cortex.retry import (
     TERMINAL_HARD_GATE,
     classify_failure,
     failure_signature,
-    objective_delta_hash,
+    objective_file_delta_hash,
     reason_retry_limit,
 )
 
@@ -126,27 +126,27 @@ class TestClassifyFailure:
         )
         assert left == right
 
-    def test_objective_delta_hash_accepts_only_objective_file_lists(self) -> None:
-        assert objective_delta_hash({"changed_files": ["src/app.py"]}) != ""
-        assert objective_delta_hash({"delta_hint": "updated parser branch"}) == ""
-        assert objective_delta_hash({"delta_hint": "   "}) == ""
+    def test_objective_file_delta_hash_accepts_only_objective_file_lists(self) -> None:
+        assert objective_file_delta_hash({"changed_files": ["src/app.py"]}) != ""
+        assert objective_file_delta_hash({"delta_hint": "updated parser branch"}) == ""
+        assert objective_file_delta_hash({"delta_hint": "   "}) == ""
 
-    def test_objective_delta_hash_is_stable_and_ignores_hint_text(self) -> None:
-        left = objective_delta_hash(
+    def test_objective_file_delta_hash_is_stable_and_ignores_hint_text(self) -> None:
+        left = objective_file_delta_hash(
             {
                 "changed_files": ["src/app.py", "src/app.py"],
                 "updated_files": ["src/core.py"],
                 "delta_hint": "updated parser branch",
             }
         )
-        right = objective_delta_hash(
+        right = objective_file_delta_hash(
             {
                 "updated_files": ["src/core.py"],
                 "changed_files": ["src/app.py"],
             }
         )
         assert left == right
-        assert objective_delta_hash({"delta_hint": "only text"}) == ""
+        assert objective_file_delta_hash({"delta_hint": "only text"}) == ""
 
 
 class TestKernelRetryIntegration:
@@ -278,7 +278,7 @@ class TestKernelRetryIntegration:
         assert second["retry"]["decision_code"] == "reason_budget_exhausted"
         assert any("reason-specific retry budget exhausted" in w.lower() for w in second["warnings"])
 
-    def test_delta_sensitive_reason_requires_objective_delta_when_signature_repeats(
+    def test_delta_sensitive_reason_requires_objective_file_delta_when_signature_repeats(
         self, kernel: CortexKernel
     ) -> None:
         sid = "sess-retry-delta-sensitive"
@@ -303,9 +303,9 @@ class TestKernelRetryIntegration:
             }
         )
         assert second["retry"]["should_retry"] is False
-        assert second["retry"]["decision_code"] == "no_delta"
+        assert second["retry"]["decision_code"] == "no_objective_file_delta"
         assert second["retry"]["budget_exhausted"] is False
-        assert any("no delta detected" in w.lower() for w in second["warnings"])
+        assert any("no objective file delta detected" in w.lower() for w in second["warnings"])
 
         third = kernel.on_post_tool_use(
             {
@@ -316,7 +316,7 @@ class TestKernelRetryIntegration:
             }
         )
         assert third["retry"]["should_retry"] is False
-        assert third["retry"]["decision_code"] == "no_delta"
+        assert third["retry"]["decision_code"] == "no_objective_file_delta"
 
         interleaved = kernel.on_post_tool_use(
             {
@@ -338,7 +338,7 @@ class TestKernelRetryIntegration:
             }
         )
         assert fourth["retry"]["should_retry"] is False
-        assert fourth["retry"]["decision_code"] == "no_delta"
+        assert fourth["retry"]["decision_code"] == "no_objective_file_delta"
 
         fifth = kernel.on_post_tool_use(
             {

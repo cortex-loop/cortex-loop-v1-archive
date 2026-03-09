@@ -19,8 +19,10 @@ _REASON_RETRY_LIMITS: Mapping[str, int] = {
     "format_error": 2,
     "range_error": 1,
 }
-_DELTA_OBJECTIVE_KEYS: tuple[str, ...] = ("changed_files", "updated_files")
-_DELTA_SENSITIVE_REASONS: frozenset[str] = frozenset({"shape_mismatch", "range_error", "format_error"})
+_OBJECTIVE_FILE_DELTA_KEYS: tuple[str, ...] = ("changed_files", "updated_files")
+_OBJECTIVE_FILE_DELTA_SENSITIVE_REASONS: frozenset[str] = frozenset(
+    {"shape_mismatch", "range_error", "format_error"}
+)
 
 
 @dataclass(slots=True)
@@ -62,11 +64,11 @@ def compute_retry_verdict(
         reason_limit=reason_limit,
     )
     signature = failure_signature(payload, reason=reason)
-    delta_hash = objective_delta_hash(payload)
-    delta_sensitive = reason in _DELTA_SENSITIVE_REASONS
-    previous_delta_hash = (
+    file_delta_hash = objective_file_delta_hash(payload)
+    objective_file_delta_sensitive = reason in _OBJECTIVE_FILE_DELTA_SENSITIVE_REASONS
+    previous_file_delta_hash = (
         store.get_retry_delta_hash(session_id, reason, signature)
-        if delta_sensitive
+        if objective_file_delta_sensitive
         else None
     )
     remaining_session = int(budget_state["remaining"])
@@ -93,12 +95,17 @@ def compute_retry_verdict(
             failure_signature=signature,
         )
 
-    if delta_sensitive and previous_delta_hash is not None and not previous_delta_hash and not delta_hash:
+    if (
+        objective_file_delta_sensitive
+        and previous_file_delta_hash is not None
+        and not previous_file_delta_hash
+        and not file_delta_hash
+    ):
         store.upsert_retry_delta_hash(
             session_id,
             reason=reason,
             failure_signature=signature,
-            delta_hash=delta_hash,
+            delta_hash=file_delta_hash,
         )
         return RetryVerdict(
             should_retry=False,
@@ -107,7 +114,7 @@ def compute_retry_verdict(
             reason=reason,
             budget_remaining=remaining,
             budget_exhausted=remaining == 0,
-            decision_code="no_delta",
+            decision_code="no_objective_file_delta",
             failure_signature=signature,
         )
 
@@ -118,12 +125,12 @@ def compute_retry_verdict(
         max_retries=max_retries,
         reason_limit=reason_limit,
     )
-    if delta_sensitive:
+    if objective_file_delta_sensitive:
         store.upsert_retry_delta_hash(
             session_id,
             reason=reason,
             failure_signature=signature,
-            delta_hash=delta_hash,
+            delta_hash=file_delta_hash,
         )
     return RetryVerdict(
         should_retry=bool(outcome["consumed"]),
@@ -238,8 +245,8 @@ def _consume_retry_with_budget(
     }
 
 
-def objective_delta_hash(payload: Mapping[str, Any]) -> str:
-    files = _collect_objective_delta_files(payload)
+def objective_file_delta_hash(payload: Mapping[str, Any]) -> str:
+    files = _collect_objective_file_delta_files(payload)
     if not files:
         return ""
     return hashlib.sha256(
@@ -302,9 +309,9 @@ def _normalize_files(value: Any) -> list[str]:
     return sorted({token for token in tokens if token})
 
 
-def _collect_objective_delta_files(payload: Mapping[str, Any]) -> list[str]:
+def _collect_objective_file_delta_files(payload: Mapping[str, Any]) -> list[str]:
     files: list[str] = []
-    for key in _DELTA_OBJECTIVE_KEYS:
+    for key in _OBJECTIVE_FILE_DELTA_KEYS:
         value = payload.get(key)
         if not isinstance(value, list):
             continue

@@ -68,6 +68,116 @@ Current reading:
 
 ## 5. Completed Slice Ledger
 
+### Slice C-H-3 — retry objective-file-delta honesty
+
+- `status`: closed on manual branch
+- `phase family`: heuristic / policy rationalization
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- the retry seam still emitted the decision code `no_delta` in
+  `cortex/retry.py:110`;
+- the live kernel warning still said "no delta detected" in
+  `cortex/core.py:339-340`;
+- that branch was only triggered when a delta-sensitive failure repeated with no
+  `changed_files` or `updated_files` payload entries in both the previous and
+  current retry path (`cortex/retry.py:65-110`);
+- the code did not observe generic "no delta"; it observed absence of objective
+  file delta in the current retry payload seam.
+
+`first-principles framing`
+
+- the retry layer should name suppression reasons according to what it actually
+  observes;
+- this branch only knows that repeated delta-sensitive failures arrived without
+  objective file delta payload evidence;
+- it does not honestly know that there was no meaningful change of any kind;
+- this slice does not alter retry budgets, failure classes, or retry-allowance
+  thresholds; it only replaces the least honest retry suppression primitive.
+
+`decision artifact`
+
+- chosen seam: retry objective-file-delta suppression naming and consumption in:
+  - `cortex/retry.py`
+  - `cortex/core.py`
+- target files:
+  - `cortex/retry.py`
+  - `cortex/core.py`
+  - targeted retry/core tests
+  - slice-local audit/ledger docs
+  - narrow active-authority truth-sync docs if they still describe `no_delta`
+    as a live remaining concern
+- primitive expected to disappear:
+  - the live retry decision code `no_delta`
+  - the generic "no delta detected" warning text
+  - generic delta vocabulary inside the retry comparison seam where the code is
+    actually reasoning about objective file delta
+- invariants that must not move:
+  - retry budgets and reason-specific ceilings
+  - hard-stop retry behavior
+  - failure classification taxonomy
+  - retry storage schema and persistence semantics
+  - stop-boundary verdict/control law
+- strongest alternative that lost:
+  - graveyard weighting first; still heuristic, but less directly tied to a
+    literal overclaiming primitive
+  - broader retry-budget redesign first; real later work, but wider than the
+    current naming-honesty seam
+  - state/object-model work first; cleaner-looking, but not the best next small
+    honesty gain
+- what is deliberately not touched:
+  - retry budget values
+  - which reasons are delta-sensitive
+  - graveyard scoring
+  - stop-stage naming or object-model structure
+
+`verification plan`
+
+- prove the retry seam now emits an objective-file-delta-specific decision code
+- prove the live kernel warning now names objective file delta rather than
+  generic delta
+- prove retry budgets and delta-sensitive branch behavior remain unchanged
+- prove hard-stop retry behavior is unchanged
+- abort if replacing the primitive requires retry-schema renaming or broader
+  policy redesign
+
+`observed after implementation`
+
+- the retry seam now emits the decision code `no_objective_file_delta` in
+  `cortex/retry.py:105-113`;
+- the live kernel warning now says "no objective file delta detected" in
+  `cortex/core.py:339-341`;
+- the helper and constant vocabulary in the retry seam now explicitly name
+  objective file delta in `cortex/retry.py:22-23`, `cortex/retry.py:65-68`, and
+  `cortex/retry.py:241-310`;
+- targeted proof surfaces passed:
+  - `python3 -m pytest -q tests/test_retry.py tests/test_core.py -k 'retry or objective_file_delta'`
+    - result: `44 passed, 83 deselected in 1.52s`
+
+`observed`
+
+- the live retry decision code `no_delta` is gone from `cortex/` and `tests/`;
+- the retry branch still suppresses only repeated delta-sensitive failures with
+  no objective file delta, and still returns to `retry_allowed` once objective
+  file delta appears;
+- retry budgets, hard-stop behavior, and the stop-boundary verdict law did not
+  move.
+
+`inferred`
+
+- this slice removed a real overclaiming retry primitive rather than just
+  polishing wording;
+- it stayed small because it did not touch retry budgets, store schema,
+  graveyard scoring, stop-stage naming, or object-model structure.
+
+`later-phase concerns`
+
+- retry-budget rationalization is still open;
+- graveyard weighting is still open;
+- broader state/object-model compression is still open.
+
 ### Slice C-H-2 — terminal identical-gap honesty
 
 - `status`: closed on manual branch
@@ -123,8 +233,8 @@ Current reading:
 - strongest alternative that lost:
   - graveyard weighting first; still heuristic, but less directly tied to the
     stop-boundary control language and less obviously dishonest
-  - retry-budget/no-delta rationalization first; still live, but broader and
-    more branchy than the current naming seam
+  - retry-budget/objective-file-delta rationalization first; still live, but
+    broader and more branchy than the current naming seam
   - state/object-model split first; cleaner-looking, but not the best next small
     honesty gain
 - what is deliberately not touched:
@@ -181,7 +291,7 @@ Current reading:
 `later-phase concerns`
 
 - graveyard weighting is still open;
-- retry-budget/no-delta rationalization is still open;
+- retry-budget rationalization is still open;
 - broader state/object-model compression is still open.
 
 ### Slice C-H-1 — executive half-life honesty
@@ -296,7 +406,7 @@ Current reading:
 `later-phase concerns`
 
 - graveyard weighting is still open;
-- retry-budget/no-delta rationalization is still open;
+- retry-budget rationalization is still open;
 - broader state/object-model compression is still open.
 
 ### Slice C-B-1 — canonical objective-gap entry codec
