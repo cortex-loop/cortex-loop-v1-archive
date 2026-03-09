@@ -250,7 +250,7 @@ The controller emits:
   (`cortex/stop_policy.py:115-127`);
 - internal control outputs including `recommend_revert`, `feedback_mode`,
   `terminate_session`, and `stop_stage`, plus response-level compatibility
-  fields such as derived `proceed`
+  fields such as derived `enforcement_pass` and `proceed`
   (`cortex/stop_policy.py:70-87`, `cortex/stop_runtime.py:474-533`).
 
 ### Transitions

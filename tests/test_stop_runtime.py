@@ -92,7 +92,6 @@ def _sample_stop_outcome() -> StopPathOutcome:
         },
         structured_stop_violation=False,
         strict_message_fallback_violation=False,
-        enforcement_pass=False,
         session_status="stuck",
         recommend_revert=False,
         feedback_mode="stuck",
@@ -134,8 +133,10 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
         executive_record={"id": 7},
     )
 
+    assert not hasattr(outcome, "enforcement_pass")
     assert not hasattr(outcome, "loop_detected")
     assert metadata["hook"] == "Stop"
+    assert metadata["enforcement_pass"] is False
     assert metadata["requirement_audit_gap"] is True
     assert metadata["truth_claims_gap"] is True
     assert metadata["requirements_gate_gap"] is True
@@ -160,7 +161,9 @@ def test_response_payload_preserves_stop_result_surface() -> None:
         stop_contract=_sample_stop_contract(),
     )
 
+    assert not hasattr(outcome, "enforcement_pass")
     assert not hasattr(outcome, "loop_detected")
+    assert response["enforcement_pass"] is False
     assert response["challenge_report"]["ok"] is True
     assert response["requirement_audit_gap"] is True
     assert response["truth_claims_gap"] is True
@@ -198,6 +201,19 @@ def test_response_payload_derives_proceed_without_internal_field() -> None:
     assert response["recommend_revert"] is False
     assert response["terminate_session"] is False
     assert response["proceed"] is True
+
+
+def test_response_payload_derives_enforcement_pass_without_internal_field() -> None:
+    outcome = _sample_stop_outcome()
+    outcome.session_status = "completed"
+    response = StopPathRunner.response_payload(
+        outcome=outcome,
+        stop_contract=_sample_stop_contract(),
+    )
+
+    assert not hasattr(outcome, "enforcement_pass")
+    assert response["session_status"] == "completed"
+    assert response["enforcement_pass"] is True
 
 
 def test_response_payload_derives_loop_detected_without_internal_field() -> None:

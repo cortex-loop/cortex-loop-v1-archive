@@ -68,6 +68,103 @@ Current reading:
 
 ## 5. Completed Slice Ledger
 
+### Slice C-S-3 — internal `enforcement_pass` primitive removal
+
+- `status`: closed on manual branch
+- `phase family`: state / object-model structure
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- `StopPathOutcome` still stored `enforcement_pass` in
+  `cortex/stop_runtime.py:48-77`;
+- the live value was just `verdict.session_status == "completed"` inside
+  `cortex/stop_runtime.py:355`;
+- close-session metadata and outward stop response both still transported that
+  stored field in `cortex/stop_runtime.py:416-519`;
+- no separate evidence source existed for `enforcement_pass`; it was a boolean
+  duplicate of terminal session status.
+
+`first-principles framing`
+
+- the kernel should not store a duplicate internal primitive when one stricter
+  surviving field already determines it exactly;
+- outward `enforcement_pass` remains a legitimate compatibility/reporting field,
+  but that does not require internal outcome storage;
+- this slice removes one redundant internal state primitive without changing the
+  hard verdict law, bounded action set, or outward stop contract.
+
+`decision artifact`
+
+- chosen seam: internal stop enforcement-pass transport in:
+  - `cortex/stop_runtime.py`
+  - `tests/test_stop_runtime.py`
+- target files:
+  - `cortex/stop_runtime.py`
+  - `tests/test_stop_runtime.py`
+  - narrow kernel-math docs and slice-local audit/ledger docs
+- primitive expected to disappear:
+  - internal `StopPathOutcome.enforcement_pass`
+  - direct metadata/response transport of that stored field
+- invariants that must not move:
+  - hard verdict law
+  - bounded action set and stop-stage law
+  - outward metadata/response field `enforcement_pass`
+  - runtime/hook compatibility
+- strongest alternative that lost:
+  - broader state/object split first; it would widen the seam before removing
+    this concrete redundant primitive
+  - heuristic/policy slices first; still real later work, but not as direct a
+    state/object simplification
+- what is deliberately not touched:
+  - `StopVerdict`
+  - objective-gap logic
+  - retry / graveyard / executive heuristics
+  - adapters and release surfaces
+
+`verification plan`
+
+- prove `StopPathOutcome` no longer exposes `enforcement_pass`
+- prove close-session metadata still reports `enforcement_pass` from
+  `session_status`
+- prove outward stop response still reports `enforcement_pass` from
+  `session_status`
+- abort if the slice needs broader verdict redesign or object splitting
+
+`observed after implementation`
+
+- `StopPathOutcome` no longer stores `enforcement_pass` in
+  `cortex/stop_runtime.py:48-76`;
+- close-session metadata now derives `enforcement_pass` from `session_status` in
+  `cortex/stop_runtime.py:416-467`;
+- outward stop response now derives `enforcement_pass` from `session_status` in
+  `cortex/stop_runtime.py:478-519`;
+- targeted proof surfaces passed:
+  - `python3 -m pytest -q tests/test_stop_runtime.py`
+    - result: `6 passed in 0.02s`
+  - `python3 -m pytest -q tests/test_core.py -k 'stop_observability'`
+    - result: `1 passed, 83 deselected in 0.16s`
+
+`observed`
+
+- the old internal `enforcement_pass` primitive is gone from `StopPathOutcome`;
+- outward metadata/response still expose `enforcement_pass` for compatibility;
+- the hard verdict law and bounded stop control stayed unchanged.
+
+`inferred`
+
+- this slice removed a real internal state primitive rather than just renaming
+  it;
+- it stayed small because it did not widen into verdict redesign or broader
+  object-model work.
+
+`later-phase concerns`
+
+- broader state/object-model compression is still open;
+- heuristic/policy rationalization is still open;
+- evidence/deficit representation is still open.
+
 ### Slice C-S-2 — internal `loop_detected` primitive removal
 
 - `status`: closed on manual branch

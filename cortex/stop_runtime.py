@@ -61,7 +61,6 @@ class StopPathOutcome:
     stuck_declaration: dict[str, Any] | None
     structured_stop_violation: bool
     strict_message_fallback_violation: bool
-    enforcement_pass: bool
     session_status: str
     recommend_revert: bool
     feedback_mode: str
@@ -352,7 +351,6 @@ class StopPathRunner:
                     )
             elif loop_detected:
                 warnings.append(LOOP_WARNING)
-        enforcement_pass = verdict.session_status == "completed"
         repair_targets = _build_repair_targets(
             stop_stage=verdict.stop_stage,
             structured_stop_violation=structured_stop_violation,
@@ -381,7 +379,6 @@ class StopPathRunner:
             stuck_declaration=stop_contract.stuck_declaration,
             structured_stop_violation=structured_stop_violation,
             strict_message_fallback_violation=strict_message_fallback_violation,
-            enforcement_pass=enforcement_pass,
             session_status=verdict.session_status,
             recommend_revert=verdict.recommend_revert,
             feedback_mode=verdict.feedback_mode,
@@ -415,7 +412,7 @@ class StopPathRunner:
         invariant_ok = None if invariant_report is None else invariant_report.ok
         return {
             "hook": "Stop",
-            "enforcement_pass": outcome.enforcement_pass,
+            "enforcement_pass": _derived_enforcement_pass(outcome.session_status),
             "challenge_ok": challenge_ok,
             "challenge_diagnostics": outcome.challenge_diagnostics,
             "challenge_coverage_missing": outcome.missing_challenge_coverage,
@@ -490,7 +487,7 @@ class StopPathRunner:
             "requirement_audit_gap": requirement_audit.gap,
             "truth_claims_gap": truth_claims.gap,
             "requirements_gate_gap": requirement_audit.gap or truth_claims.gap,
-            "enforcement_pass": outcome.enforcement_pass,
+            "enforcement_pass": _derived_enforcement_pass(outcome.session_status),
             "contract_diagnostic": outcome.contract_diagnostic,
             "stuck_declared": outcome.stuck_declaration is not None,
             "stuck_declaration": outcome.stuck_declaration,
@@ -533,6 +530,10 @@ def _derived_stop_response_proceed(
     terminate_session: bool,
 ) -> bool:
     return session_status != "stuck" and not (recommend_revert or terminate_session)
+
+
+def _derived_enforcement_pass(session_status: str) -> bool:
+    return session_status == "completed"
 
 
 def _derived_loop_detected(loop_similarity: float | None) -> bool:
