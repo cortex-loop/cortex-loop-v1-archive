@@ -68,7 +68,6 @@ class StopPathOutcome:
     terminate_session: bool
     stop_stage: str | None
     stop_attempt_signature: dict[str, Any]
-    loop_detected: bool
     loop_similarity: float | None
     objective_gap_state: str | None
     objective_gap_unchanged_attempts: int
@@ -389,7 +388,6 @@ class StopPathRunner:
             terminate_session=verdict.terminate_session,
             stop_stage=verdict.stop_stage,
             stop_attempt_signature=stop_attempt_signature,
-            loop_detected=loop_detected,
             loop_similarity=loop_similarity,
             objective_gap_state=objective_gap_state,
             objective_gap_unchanged_attempts=objective_gap_unchanged_attempts,
@@ -456,7 +454,7 @@ class StopPathRunner:
             "terminate_session": outcome.terminate_session,
             "stop_stage": outcome.stop_stage,
             "stop_attempt_signature": outcome.stop_attempt_signature,
-            "loop_detected": outcome.loop_detected,
+            "loop_detected": _derived_loop_detected(outcome.loop_similarity),
             "loop_similarity": outcome.loop_similarity,
             "objective_gap_state": outcome.objective_gap_state,
             "objective_gap_unchanged_attempts": outcome.objective_gap_unchanged_attempts,
@@ -505,7 +503,7 @@ class StopPathRunner:
             "terminate_session": outcome.terminate_session,
             "stop_stage": outcome.stop_stage,
             "stop_attempt_signature": outcome.stop_attempt_signature,
-            "loop_detected": outcome.loop_detected,
+            "loop_detected": _derived_loop_detected(outcome.loop_similarity),
             "loop_similarity": outcome.loop_similarity,
             "objective_gap_state": outcome.objective_gap_state,
             "objective_gap_unchanged_attempts": outcome.objective_gap_unchanged_attempts,
@@ -535,6 +533,10 @@ def _derived_stop_response_proceed(
     terminate_session: bool,
 ) -> bool:
     return session_status != "stuck" and not (recommend_revert or terminate_session)
+
+
+def _derived_loop_detected(loop_similarity: float | None) -> bool:
+    return bool(loop_similarity is not None and loop_similarity >= 0.85)
 
 
 def _build_repair_targets(

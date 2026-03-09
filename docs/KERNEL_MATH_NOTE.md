@@ -229,10 +229,12 @@ Persisted quantities include:
 
 Inferred quantities include:
 
-- `loop_similarity` and `loop_detected`
-  (`cortex/stop_signals.py:157-166`, `cortex/stop_runtime.py:264-268`);
-- `objective_gap_state` as `moved`, `stagnant`, or `misaligned`
-  (`cortex/stop_signals.py:117-154`);
+- `loop_similarity` and outward derived `loop_detected`
+  (`cortex/stop_signals.py:157-166`, `cortex/stop_runtime.py:264-268`,
+  `cortex/stop_runtime.py:531-539`);
+- `objective_gap_state` as `observed`, `reduced`, `expanded`, `substituted`,
+  `stagnant`, or `terminal_identical_gap`
+  (`cortex/stop_signals.py:132-188`);
 - `reconsider_required` and `terminate_session`
   (`cortex/stop_runtime.py:329-330`);
 - `stop_stage`

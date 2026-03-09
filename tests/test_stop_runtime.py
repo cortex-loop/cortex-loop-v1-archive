@@ -103,7 +103,6 @@ def _sample_stop_outcome() -> StopPathOutcome:
             "witnessed_commands": ["pytest -q"],
             "file_signal": ["src/app.py"],
         },
-        loop_detected=True,
         loop_similarity=0.91,
         objective_gap_state=None,
         objective_gap_unchanged_attempts=0,
@@ -127,13 +126,15 @@ def _sample_stop_outcome() -> StopPathOutcome:
 
 
 def test_close_session_metadata_preserves_stop_runtime_context() -> None:
+    outcome = _sample_stop_outcome()
     metadata = StopPathRunner.close_session_metadata(
-        outcome=_sample_stop_outcome(),
+        outcome=outcome,
         stop_contract=_sample_stop_contract(),
         executive_signature="sig-1",
         executive_record={"id": 7},
     )
 
+    assert not hasattr(outcome, "loop_detected")
     assert metadata["hook"] == "Stop"
     assert metadata["requirement_audit_gap"] is True
     assert metadata["truth_claims_gap"] is True
@@ -142,6 +143,8 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert metadata["feedback_mode"] == "stuck"
     assert metadata["terminate_session"] is False
     assert metadata["stop_stage"] is None
+    assert metadata["loop_detected"] is True
+    assert metadata["loop_similarity"] == 0.91
     assert metadata["objective_gap_state"] is None
     assert metadata["objective_gap_unchanged_attempts"] == 0
     assert metadata["stop_fields_source"] == "payload.stop_fields"
@@ -151,11 +154,13 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
 
 
 def test_response_payload_preserves_stop_result_surface() -> None:
+    outcome = _sample_stop_outcome()
     response = StopPathRunner.response_payload(
-        outcome=_sample_stop_outcome(),
+        outcome=outcome,
         stop_contract=_sample_stop_contract(),
     )
 
+    assert not hasattr(outcome, "loop_detected")
     assert response["challenge_report"]["ok"] is True
     assert response["requirement_audit_gap"] is True
     assert response["truth_claims_gap"] is True
@@ -193,6 +198,19 @@ def test_response_payload_derives_proceed_without_internal_field() -> None:
     assert response["recommend_revert"] is False
     assert response["terminate_session"] is False
     assert response["proceed"] is True
+
+
+def test_response_payload_derives_loop_detected_without_internal_field() -> None:
+    outcome = _sample_stop_outcome()
+    outcome.loop_similarity = None
+    response = StopPathRunner.response_payload(
+        outcome=outcome,
+        stop_contract=_sample_stop_contract(),
+    )
+
+    assert not hasattr(outcome, "loop_detected")
+    assert response["loop_similarity"] is None
+    assert response["loop_detected"] is False
 
 
 def test_build_repair_targets_covers_current_kernel_gap_taxonomy() -> None:

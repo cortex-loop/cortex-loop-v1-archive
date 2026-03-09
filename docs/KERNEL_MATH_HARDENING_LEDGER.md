@@ -68,6 +68,104 @@ Current reading:
 
 ## 5. Completed Slice Ledger
 
+### Slice C-S-2 — internal `loop_detected` primitive removal
+
+- `status`: closed on manual branch
+- `phase family`: state / object-model structure
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- `StopPathOutcome` still stored `loop_detected` in
+  `cortex/stop_runtime.py:48-77`;
+- the runtime computed `loop_detected` directly from `loop_similarity >= 0.85`
+  in `cortex/stop_runtime.py:264-268`;
+- close-session metadata and outward stop response both still transported that
+  stored field in `cortex/stop_runtime.py:418-469` and
+  `cortex/stop_runtime.py:480-521`;
+- no separate evidence source existed for `loop_detected`; it was only a boolean
+  duplicate of `loop_similarity` plus the fixed threshold.
+
+`first-principles framing`
+
+- the kernel should not store a second internal control primitive when one is
+  mechanically derivable from a stricter surviving field;
+- outward `loop_detected` remains a legitimate compatibility/reporting field, but
+  that does not require internal outcome storage;
+- this slice removes one redundant internal state primitive without changing loop
+  threshold math, warning behavior, or outward response shape.
+
+`decision artifact`
+
+- chosen seam: stop-runtime loop transport in:
+  - `cortex/stop_runtime.py`
+  - `tests/test_stop_runtime.py`
+- target files:
+  - `cortex/stop_runtime.py`
+  - `tests/test_stop_runtime.py`
+  - narrow kernel-math docs and slice-local audit/ledger docs
+- primitive expected to disappear:
+  - internal `StopPathOutcome.loop_detected`
+  - direct metadata/response transport of that stored field
+- invariants that must not move:
+  - loop threshold `0.85`
+  - warning behavior for repeated local loop detection
+  - outward metadata/response field `loop_detected`
+  - bounded stop control law
+- strongest alternative that lost:
+  - broader state/object split first; it would widen the seam before proving this
+    internal redundancy can disappear
+  - heuristic/policy slices first; still real later work, but not as direct a
+    state/object simplification
+- what is deliberately not touched:
+  - loop similarity math
+  - objective-gap relation logic
+  - warning text
+  - adapters and release surfaces
+
+`verification plan`
+
+- prove `StopPathOutcome` no longer exposes `loop_detected`
+- prove close-session metadata still reports `loop_detected` from
+  `loop_similarity`
+- prove outward stop response still reports `loop_detected` from
+  `loop_similarity`
+- abort if the slice needs threshold redesign or broader object splitting
+
+`observed after implementation`
+
+- `StopPathOutcome` no longer stores `loop_detected` in
+  `cortex/stop_runtime.py:48-76`;
+- close-session metadata now derives `loop_detected` from `loop_similarity` in
+  `cortex/stop_runtime.py:418-469`;
+- outward stop response now derives `loop_detected` from `loop_similarity` in
+  `cortex/stop_runtime.py:480-521`;
+- targeted proof surfaces passed:
+  - `python3 -m pytest -q tests/test_stop_runtime.py`
+    - result: `5 passed in 0.03s`
+  - `python3 -m pytest -q tests/test_core.py -k 'loop_detected'`
+    - result: `5 passed, 85 deselected in 0.54s`
+
+`observed`
+
+- the old internal `loop_detected` primitive is gone from `StopPathOutcome`;
+- outward metadata/response still expose `loop_detected` for compatibility;
+- loop threshold math and warning behavior stayed unchanged.
+
+`inferred`
+
+- this slice removed a real internal state primitive rather than just renaming
+  it;
+- it stayed small because it did not widen into threshold redesign or broader
+  object-model work.
+
+`later-phase concerns`
+
+- broader state/object-model compression is still open;
+- heuristic/policy rationalization is still open;
+- evidence/deficit representation is still open.
+
 ### Slice C-S-1 — internal stop `proceed` primitive removal
 
 - `status`: closed on manual branch
