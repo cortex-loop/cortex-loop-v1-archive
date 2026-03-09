@@ -95,7 +95,6 @@ def _sample_stop_outcome() -> StopPathOutcome:
         enforcement_pass=False,
         session_status="stuck",
         recommend_revert=False,
-        proceed=False,
         feedback_mode="stuck",
         terminate_session=False,
         stop_stage=None,
@@ -179,6 +178,21 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     ]
     assert response["recommend_revert"] is False
     assert response["proceed"] is False
+
+
+def test_response_payload_derives_proceed_without_internal_field() -> None:
+    outcome = _sample_stop_outcome()
+    outcome.session_status = "failed_stop_contract"
+    outcome.feedback_mode = "normal"
+    response = StopPathRunner.response_payload(
+        outcome=outcome,
+        stop_contract=_sample_stop_contract(),
+    )
+
+    assert not hasattr(outcome, "proceed")
+    assert response["recommend_revert"] is False
+    assert response["terminate_session"] is False
+    assert response["proceed"] is True
 
 
 def test_build_repair_targets_covers_current_kernel_gap_taxonomy() -> None:

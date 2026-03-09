@@ -3,6 +3,14 @@ from __future__ import annotations
 from cortex.stop_policy import compute_stop_outcome
 
 
+def _derived_proceed(verdict: object) -> bool:
+    return bool(
+        getattr(verdict, "session_status") != "stuck"
+        and not getattr(verdict, "recommend_revert")
+        and not getattr(verdict, "terminate_session")
+    )
+
+
 def test_compute_stop_outcome_blocks_on_strict_structured_violation() -> None:
     verdict = compute_stop_outcome(
         mode="strict",
@@ -19,7 +27,7 @@ def test_compute_stop_outcome_blocks_on_strict_structured_violation() -> None:
     )
     assert verdict.session_status == "failed_stop_contract"
     assert verdict.recommend_revert is True
-    assert verdict.proceed is False
+    assert _derived_proceed(verdict) is False
     assert verdict.feedback_mode == "normal"
     assert verdict.terminate_session is False
     assert verdict.stop_stage == "repair"
@@ -41,10 +49,11 @@ def test_compute_stop_outcome_respects_advisory_mode_for_structured_violation() 
     )
     assert verdict.session_status == "failed_stop_contract"
     assert verdict.recommend_revert is False
-    assert verdict.proceed is True
+    assert _derived_proceed(verdict) is True
     assert verdict.feedback_mode == "normal"
     assert verdict.terminate_session is False
     assert verdict.stop_stage == "repair"
+    assert not hasattr(verdict, "proceed")
 
 
 def test_compute_stop_outcome_is_pure_and_rejects_payload_arguments() -> None:
@@ -84,7 +93,7 @@ def test_compute_stop_outcome_marks_failed_challenges_without_parsing_payload_sh
     )
     assert verdict.session_status == "failed_challenges"
     assert verdict.recommend_revert is True
-    assert verdict.proceed is False
+    assert _derived_proceed(verdict) is False
     assert verdict.feedback_mode == "normal"
     assert verdict.terminate_session is False
     assert verdict.stop_stage == "repair"
@@ -107,7 +116,7 @@ def test_compute_stop_outcome_marks_reconsider_feedback_mode_from_reconsider_req
     )
     assert verdict.session_status == "failed_challenges"
     assert verdict.recommend_revert is True
-    assert verdict.proceed is False
+    assert _derived_proceed(verdict) is False
     assert verdict.feedback_mode == "reconsider_approach"
     assert verdict.terminate_session is False
     assert verdict.stop_stage == "reorient"
@@ -131,7 +140,7 @@ def test_compute_stop_outcome_terminate_session_blocks_even_without_revert_signa
     )
     assert verdict.session_status == "failed_stop_contract"
     assert verdict.recommend_revert is False
-    assert verdict.proceed is False
+    assert _derived_proceed(verdict) is False
     assert verdict.feedback_mode == "reconsider_approach"
     assert verdict.terminate_session is True
     assert verdict.stop_stage == "halt"
@@ -154,7 +163,7 @@ def test_compute_stop_outcome_promotes_stuck_to_session_verdict() -> None:
     )
     assert verdict.session_status == "stuck"
     assert verdict.recommend_revert is False
-    assert verdict.proceed is False
+    assert _derived_proceed(verdict) is False
     assert verdict.feedback_mode == "stuck"
     assert verdict.terminate_session is False
     assert verdict.stop_stage is None

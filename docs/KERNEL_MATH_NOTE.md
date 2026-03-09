@@ -246,9 +246,10 @@ The controller emits:
   (`cortex/stop_policy.py:48-68`);
 - control posture: `repair`, `reorient`, `halt`, or `None`
   (`cortex/stop_policy.py:115-127`);
-- response-level fields including `recommend_revert`, `proceed`,
-  `feedback_mode`, signatures, and repair targets
-  (`cortex/stop_runtime.py:472-518`).
+- internal control outputs including `recommend_revert`, `feedback_mode`,
+  `terminate_session`, and `stop_stage`, plus response-level compatibility
+  fields such as derived `proceed`
+  (`cortex/stop_policy.py:70-87`, `cortex/stop_runtime.py:474-533`).
 
 ### Transitions
 
@@ -274,8 +275,9 @@ The current kernel has two terminal layers:
 - control terminal posture in `stop_stage`.
 
 That split is why a stop can be "failed_stop_contract" and still have
-`stop_stage="repair"` or `proceed=True` in advisory mode
-(`cortex/stop_policy.py:81-88`, `tests/test_stop_policy.py:28-47`).
+`stop_stage="repair"` or outward `proceed=True` in advisory mode
+(`cortex/stop_policy.py:80-86`, `cortex/stop_runtime.py:517-521`,
+`tests/test_stop_policy.py:36-53`).
 
 ## 5. What Mathematical Object The Kernel Currently Is
 
@@ -328,7 +330,7 @@ parts honestly enough to compare later candidates.
 | Report/evaluation objects | `ChallengeReport`, `RequirementAuditEvaluation`, `TruthClaimsEvaluation`, `InvariantReport` (`cortex/challenges.py:25-50`, `cortex/requirements.py:12-25`, `cortex/invariants.py:35-52`) | 4 major evidence objects | This is where evidence sufficiency is represented today. |
 | Gate booleans | `challenge_ok`, `invariant_ok`, `missing_challenge_coverage`, `requirements_gate_gap`, `requirement_audit_missing`, `structured_stop_violation`, `reconsider_required`, `terminate_session`, `stuck_declared` (`cortex/stop_runtime.py:250-255`, `cortex/stop_runtime.py:329-330`, `cortex/stop_policy.py:18-31`) | about 9 control booleans | These are the primitive inputs to the small deterministic verdict law. |
 | Canonical signatures | `stop_attempt_signature`, `objective_gap_signature`, plus unchanged-attempt count (`cortex/stop_runtime.py:256-268`, `cortex/stop_runtime.py:310-322`) | 2 signatures plus 1 counter | This is the memory-bearing part of the stop controller. |
-| Control outputs | `session_status`, `recommend_revert`, `proceed`, `feedback_mode`, `terminate_session`, `stop_stage` (`cortex/stop_policy.py:81-88`) | 6 output fields | This is the controller's action surface. |
+| Control outputs | internal: `session_status`, `recommend_revert`, `feedback_mode`, `terminate_session`, `stop_stage`; outward compatibility includes derived `proceed` (`cortex/stop_policy.py:80-86`, `cortex/stop_runtime.py:517-521`) | 5 internal fields plus 1 derived response field | This is the controller's action surface plus one compatibility field. |
 | Heuristic surfaces | loop threshold `0.85`, unchanged-attempt thresholds `2/3`, graveyard weights `0.45/0.25/0.30`, retry reason limits, executive recency decay (`cortex/stop_runtime.py:264-268`, `cortex/stop_signals.py:138-154`, `cortex/graveyard.py:121-133`, `cortex/retry.py:15-21`, `cortex/executive.py:67-74`) | 5 major heuristic families | These are the hand-set seams most likely to deserve later formal pressure. |
 | Special-case branches | strict message-fallback rejection, `unknown_stop_failure`, required-id source reconciliation, invariant host-policy block, delta-sensitive retry suppression when repeated failures show no objective file delta (`cortex/stop_runtime.py:128-139`, `cortex/stop_runtime.py:299-309`, `cortex/stop_contract.py:178-194`, `cortex/invariants.py:74-98`, `cortex/retry.py:96-112`) | about 5 notable local branches | These are the main accretion-risk seams. |
 
@@ -417,9 +419,11 @@ Weakness type:
 
 What is actually happening:
 
-- terminal or control meaning is split across `session_status`, `proceed`,
-  `recommend_revert`, `feedback_mode`, `terminate_session`, and `stop_stage`
-  (`cortex/stop_policy.py:81-88`, `cortex/stop_runtime.py:386-399`).
+- terminal or control meaning is split across `session_status`,
+  `recommend_revert`, `feedback_mode`, `terminate_session`, and `stop_stage`,
+  and the outward response still derives `proceed` from that bundle
+  (`cortex/stop_policy.py:80-86`, `cortex/stop_runtime.py:386-398`,
+  `cortex/stop_runtime.py:517-521`).
 
 Why it is weak:
 
@@ -1020,9 +1024,10 @@ These are the sharpest current questions for an applied math reviewer:
 4. Does the current partial diagnostic commonality across contract/challenge/
    requirement/truth/invariant surfaces justify a minimal evidence algebra, or
    are those surfaces too genuinely different?
-5. Is the current split across `session_status`, `proceed`,
-   `recommend_revert`, `feedback_mode`, `terminate_session`, and `stop_stage`
-   mathematically acceptable, or is that one of the best compression seams?
+5. Is the current split across `session_status`, `recommend_revert`,
+   `feedback_mode`, `terminate_session`, and `stop_stage`, with outward derived
+   `proceed`, mathematically acceptable, or is that one of the best
+   compression seams?
 6. Which current distinctions look irreducible, and which look like patch
    accumulation:
    - contract vs challenge vs requirement vs truth vs invariant deficit surfaces;

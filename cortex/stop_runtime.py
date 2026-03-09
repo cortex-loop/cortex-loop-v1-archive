@@ -64,7 +64,6 @@ class StopPathOutcome:
     enforcement_pass: bool
     session_status: str
     recommend_revert: bool
-    proceed: bool
     feedback_mode: str
     terminate_session: bool
     stop_stage: str | None
@@ -386,7 +385,6 @@ class StopPathRunner:
             enforcement_pass=enforcement_pass,
             session_status=verdict.session_status,
             recommend_revert=verdict.recommend_revert,
-            proceed=verdict.proceed,
             feedback_mode=verdict.feedback_mode,
             terminate_session=verdict.terminate_session,
             stop_stage=verdict.stop_stage,
@@ -515,7 +513,11 @@ class StopPathRunner:
             "objective_gap_reason": outcome.objective_gap_reason,
             "repair_targets": outcome.repair_targets,
             "recommend_revert": outcome.recommend_revert,
-            "proceed": outcome.proceed,
+            "proceed": _derived_stop_response_proceed(
+                session_status=outcome.session_status,
+                recommend_revert=outcome.recommend_revert,
+                terminate_session=outcome.terminate_session,
+            ),
         }
 
 
@@ -524,6 +526,15 @@ def _safe_int(value: Any, *, default: int) -> int:
         return int(value)
     except (TypeError, ValueError):
         return default
+
+
+def _derived_stop_response_proceed(
+    *,
+    session_status: str,
+    recommend_revert: bool,
+    terminate_session: bool,
+) -> bool:
+    return session_status != "stuck" and not (recommend_revert or terminate_session)
 
 
 def _build_repair_targets(

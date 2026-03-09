@@ -68,6 +68,108 @@ Current reading:
 
 ## 5. Completed Slice Ledger
 
+### Slice C-S-1 — internal stop `proceed` primitive removal
+
+- `status`: closed on manual branch
+- `phase family`: state / object-model structure
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- `StopVerdict` still stored `proceed` in `cortex/stop_policy.py:6-13`;
+- `compute_stop_outcome(...)` still populated that field directly in
+  `cortex/stop_policy.py:81-88`;
+- `StopPathOutcome` still stored `proceed` in `cortex/stop_runtime.py:48-79`;
+- the only live internal transport uses were `verdict -> outcome` in
+  `cortex/stop_runtime.py:371-401` and outward response emission in
+  `cortex/stop_runtime.py:474-519`;
+- outward runtime/hook contracts still expected `result["proceed"]`.
+
+`first-principles framing`
+
+- the internal stop controller should not store a redundant primitive when it can
+  be derived from stricter existing stop fields;
+- outward `proceed` remains a legitimate compatibility field for response/hook
+  consumers, but that does not require internal verdict/outcome storage;
+- this slice removes one distributed internal state primitive without changing
+  the hard verdict law, bounded action set, or outward stop response contract.
+
+`decision artifact`
+
+- chosen seam: internal stop control transport in:
+  - `cortex/stop_policy.py`
+  - `cortex/stop_runtime.py`
+- target files:
+  - `cortex/stop_policy.py`
+  - `cortex/stop_runtime.py`
+  - `tests/test_stop_policy.py`
+  - `tests/test_stop_runtime.py`
+  - narrow kernel-math docs and slice-local audit/ledger docs
+- primitive expected to disappear:
+  - internal `StopVerdict.proceed`
+  - internal `StopPathOutcome.proceed`
+  - direct `verdict.proceed -> outcome.proceed` transport
+- invariants that must not move:
+  - hard verdict logic in `cortex/stop_policy.py`
+  - bounded action set / `stop_stage`
+  - outward response payload field `proceed`
+  - hook/runtime compatibility that consumes outward `result["proceed"]`
+- strongest alternative that lost:
+  - broader object split first; it would widen object work before proving a real
+    primitive can disappear
+  - heuristic/policy slices first; still real later work, but not as direct a
+    state/object-model simplification
+- what is deliberately not touched:
+  - stop-stage threshold logic
+  - objective-gap relation logic
+  - repair-target taxonomy
+  - adapters and release surfaces
+
+`verification plan`
+
+- prove the internal dataclasses no longer expose `proceed`
+- prove outward `response["proceed"]` still matches the old contract
+- prove stop-policy outcomes are still externally equivalent through the
+  surviving fields
+- abort if the slice needs broader object splitting or changes hook/runtime
+  response contracts
+
+`observed after implementation`
+
+- `StopVerdict` no longer stores `proceed` in `cortex/stop_policy.py:6-12`;
+- `StopPathOutcome` no longer stores `proceed` in
+  `cortex/stop_runtime.py:48-78`;
+- the outward response now derives `proceed` from `session_status`,
+  `recommend_revert`, and `terminate_session` in
+  `cortex/stop_runtime.py:474-533`;
+- targeted proof surfaces passed:
+  - `python3 -m pytest -q tests/test_stop_policy.py tests/test_stop_runtime.py`
+    - result: `11 passed in 0.04s`
+  - `python3 -m pytest -q tests/test_hooks.py -k 'stop'`
+    - result: `9 passed, 15 deselected in 0.25s`
+
+`observed`
+
+- the old internal `proceed` primitive is gone from the stop-policy and
+  stop-runtime dataclasses;
+- outward stop/hook response payloads still expose `proceed` for compatibility;
+- no hard verdict law or bounded action-set change was required to remove the
+  internal redundancy.
+
+`inferred`
+
+- this slice removed a real internal control primitive rather than just renaming
+  it;
+- it stayed small because it did not widen into broader object splitting or
+  response contract redesign.
+
+`later-phase concerns`
+
+- broader state/object-model compression is still open;
+- heuristic/policy rationalization is still open;
+- evidence/deficit representation is still open.
+
 ### Slice C-H-4 — graveyard token-jaccard honesty
 
 - `status`: closed on manual branch

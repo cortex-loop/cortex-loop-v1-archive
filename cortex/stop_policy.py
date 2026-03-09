@@ -7,7 +7,6 @@ from dataclasses import dataclass
 class StopVerdict:
     session_status: str
     recommend_revert: bool
-    proceed: bool
     feedback_mode: str
     terminate_session: bool
     stop_stage: str | None
@@ -61,7 +60,6 @@ def compute_stop_outcome(
         return StopVerdict(
             session_status="stuck",
             recommend_revert=False,
-            proceed=False,
             feedback_mode="stuck",
             terminate_session=False,
             stop_stage=None,
@@ -81,7 +79,6 @@ def compute_stop_outcome(
     return StopVerdict(
         session_status=base_status,
         recommend_revert=recommend_revert,
-        proceed=not (recommend_revert or terminate_session),
         feedback_mode="reconsider_approach" if base_status != "completed" and reconsider_required else "normal",
         terminate_session=terminate_session,
         stop_stage=stop_stage,
