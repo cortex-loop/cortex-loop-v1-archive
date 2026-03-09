@@ -16,6 +16,7 @@ from .core_helpers import (
 from .genome import CortexGenome
 from .graveyard import Graveyard
 from .invariants import InvariantReport, InvariantRunner
+from .objective_gap_entries import parse_objective_gap_entry
 from .requirements import (
     RequirementAuditEvaluation,
     TruthClaimsEvaluation,
@@ -600,11 +601,11 @@ def _challenge_repair_targets(
     grouped: dict[str, list[str]] = {}
     invalid_shape = False
     for entry in entries:
-        category, sep, gap_kind = str(entry).partition(":")
-        if sep != ":":
+        parsed = parse_objective_gap_entry(str(entry))
+        if parsed is None:
             continue
-        category = category.strip()
-        gap_kind = gap_kind.strip()
+        category = parsed.namespace
+        gap_kind = parsed.gap_kind
         if category == "__all__" and gap_kind == "invalid_shape":
             invalid_shape = True
             continue
@@ -680,11 +681,11 @@ def _requirement_repair_targets(
     def _group() -> dict[str, list[str]]:
         grouped: dict[str, list[str]] = {}
         for entry in entries:
-            item_id, sep, gap_kind = str(entry).partition(":")
-            if sep != ":":
+            parsed = parse_objective_gap_entry(str(entry))
+            if parsed is None:
                 continue
-            item_id = item_id.strip()
-            gap_kind = gap_kind.strip()
+            item_id = parsed.namespace
+            gap_kind = parsed.gap_kind
             grouped.setdefault(gap_kind, [])
             if item_id and item_id not in grouped[gap_kind]:
                 grouped[gap_kind].append(item_id)
@@ -768,15 +769,15 @@ def _truth_claim_repair_targets(
 
     grouped: dict[str, list[str]] = {}
     for entry in entries:
-        head, sep, gap_kind = str(entry).rpartition(":")
-        if sep != ":":
+        parsed = parse_objective_gap_entry(str(entry))
+        if parsed is None:
             continue
-        field_name = head.split(":", 1)[0].strip()
+        field_name = parsed.namespace
         if not field_name:
             continue
-        grouped.setdefault(gap_kind.strip(), [])
-        if field_name not in grouped[gap_kind.strip()]:
-            grouped[gap_kind.strip()].append(field_name)
+        grouped.setdefault(parsed.gap_kind, [])
+        if field_name not in grouped[parsed.gap_kind]:
+            grouped[parsed.gap_kind].append(field_name)
 
     targets: list[dict[str, Any]] = []
     invalid_shape_fields = grouped.get("invalid_shape", [])

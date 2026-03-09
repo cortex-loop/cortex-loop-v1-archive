@@ -68,6 +68,101 @@ Current reading:
 
 ## 5. Completed Slice Ledger
 
+### Slice C-B-1 — canonical objective-gap entry codec
+
+- `status`: closed on manual branch
+- `phase family`: evidence / deficit representation
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- unresolved obligations traveled through string-encoded gap entries in
+  `cortex/stop_signals.py:239-323` and `cortex/requirements.py:38-394`;
+- repair-target construction reparsed those entries through local
+  `partition(":")` and `rpartition(":")` branches in
+  `cortex/stop_runtime.py:592-780`;
+- the current representation was live and load-bearing, but the distributed
+  hand-written encoding/parsing was a real structural weakness.
+
+`first-principles framing`
+
+- the kernel needs a canonical way to carry unresolved obligations that is small,
+  auditable, and honest about current structure;
+- this slice does not attempt typed deficits or evidence algebra unification;
+- it only aims to replace scattered string conventions with one canonical codec
+  while preserving the current wire format.
+
+`decision artifact`
+
+- chosen seam: objective-gap entry encoding/parsing over the current string wire
+  format
+- target files:
+  - `cortex/challenges.py`
+  - `cortex/requirements.py`
+  - `cortex/stop_signals.py`
+  - `cortex/stop_runtime.py`
+  - `tests/test_stop_runtime.py`
+  - targeted new codec tests if needed
+- primitive expected to disappear:
+  - local hand-written `f"{subject}:{gap_kind}"` / `f"{field}:{subject}:{gap_kind}"`
+    conventions at active producer seams
+  - local `partition(":")` / `rpartition(":")` repair-target parsing in
+    `cortex/stop_runtime.py`
+- invariants that must not move:
+  - hard verdict law in `cortex/stop_policy.py:16-88`
+  - bounded action set in `cortex/stop_policy.py:115-127`
+  - current gap-entry wire format at response/metadata boundaries
+  - repair-target taxonomy and runtime/public surfaces
+- strongest alternative that lost:
+  - typed deficit algebra first; it still has too much blast radius because it
+    would pull broader representation and object work into the same slice
+- what is deliberately not touched:
+  - `StopPathOutcome`
+  - verdict/control law
+  - runtime adapters / bridges
+  - public docs / release surfaces
+
+`verification plan`
+
+- prove canonical round-trip for pair and triple gap-entry families
+- prove current stop-runtime repair-target coverage still passes on unchanged wire
+  entries
+- re-run targeted stop-signal, requirement, challenge, and stop-runtime tests
+- close only if the old local parsing branches are actually gone
+- abort if the codec requires wire-format changes or broader evidence/object work
+  to stay honest
+
+`observed after implementation`
+
+- the canonical codec now lives in `cortex/objective_gap_entries.py:6-64`;
+- active producer seams now use the codec in:
+  - `cortex/challenges.py:110-160`
+  - `cortex/requirements.py:38-394`
+  - `cortex/stop_signals.py:239-323`
+- active repair-target consumers now parse through the codec in
+  `cortex/stop_runtime.py:603-780`;
+- the active string wire format was preserved, so runtime/public surfaces did not
+  change;
+- targeted proof surface passed:
+  - `python3 -m pytest -q tests/test_objective_gap_entries.py tests/test_challenges.py tests/test_requirements.py tests/test_stop_signals.py tests/test_stop_runtime.py`
+  - result: `50 passed in 0.19s`
+
+`inferred`
+
+- this slice removed a real primitive rather than wrapping it: active producer
+  seams no longer hand-build objective-gap entry strings, and active
+  repair-target seams no longer hand-parse them;
+- the remaining weaknesses belong to later evidence/object-model hardening, not
+  to closure of this codec slice.
+
+`later-phase concerns`
+
+- typed deficit algebra is still open;
+- evidence algebra unification is still open;
+- state/object-model compression is still open;
+- heuristic/policy rationalization is still open.
+
 ### Slice C-A-1 — richer objective-gap relation
 
 - `status`: closed and landed

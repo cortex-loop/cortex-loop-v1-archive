@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
+from .objective_gap_entries import encode_gap_entry
 from .utils import _as_string_list
 
 _OBJECTIVE_GAP_KEYS = ("contract", "challenges", "requirements", "truth_claims", "invariants")
@@ -263,7 +264,7 @@ def _challenge_gap_entries(
             failure_class = "uncheckable" if category in uncheckable else "unverified"
         else:
             failure_class = "uncovered"
-        entries.add(f"{category}:{failure_class}")
+        entries.add(encode_gap_entry(category, failure_class))
     return sorted(entries)
 
 
@@ -283,9 +284,9 @@ def _requirement_gap_entries(
     }
     if not entries and getattr(requirement_audit, "missing", False):
         if required_requirement_ids:
-            entries.update(f"{item_id}:missing" for item_id in sorted(set(required_requirement_ids)))
+            entries.update(encode_gap_entry(item_id, "missing") for item_id in sorted(set(required_requirement_ids)))
         else:
-            entries.add("__audit__:missing")
+            entries.add(encode_gap_entry("__audit__", "missing"))
     return sorted(entries)
 
 
@@ -314,11 +315,11 @@ def _invariant_gap_entries(*, invariant_report: Any) -> list[str]:
         status = str(getattr(result, "status", "") or "").strip().lower()
         test_path = str(getattr(result, "test_path", "") or "").strip() or "__invariant__"
         if status == "missing":
-            entries.append(f"{test_path}:missing_path")
+            entries.append(encode_gap_entry(test_path, "missing_path"))
         elif status == "error":
-            entries.append(f"{test_path}:execution_failed")
+            entries.append(encode_gap_entry(test_path, "execution_failed"))
         elif status == "fail":
-            entries.append(f"{test_path}:failed")
+            entries.append(encode_gap_entry(test_path, "failed"))
     return sorted(set(entries))
 
 

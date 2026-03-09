@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from .genome import ChallengesConfig
+from .objective_gap_entries import encode_gap_entry
 from .requirements import evaluate_evidence_reference
 from .store import SQLiteStore
 from .templates import BUILTIN_CHALLENGE_TEMPLATES
@@ -108,7 +109,7 @@ class ChallengeEnforcer:
                     )
             if not covered:
                 missing.append(category)
-                gap_entries.append(f"{category}:{gap_kind}")
+                gap_entries.append(encode_gap_entry(category, gap_kind))
                 diagnostics.append(
                     self._coverage_diagnostic(
                         category=category,
@@ -143,7 +144,7 @@ class ChallengeEnforcer:
                 "gap_description": "No challenge_coverage was provided for the stop attempt.",
                 "gap_characterization": "comprehension_gap",
                 "distance_signal": "far",
-                "gap_entries": ["__all__:missing"],
+                "gap_entries": [encode_gap_entry("__all__", "missing")],
             }
         ]
 
@@ -155,7 +156,7 @@ class ChallengeEnforcer:
                 "gap_description": "Challenge coverage used an invalid payload shape.",
                 "gap_characterization": "comprehension_gap",
                 "distance_signal": "far",
-                "gap_entries": ["__all__:invalid_shape"],
+                "gap_entries": [encode_gap_entry("__all__", "invalid_shape")],
             }
         ]
 
@@ -228,7 +229,7 @@ class ChallengeEnforcer:
                 "gap_description": f"Challenge category '{category}' was not addressed in stop coverage.",
                 "gap_characterization": "comprehension_gap",
                 "distance_signal": "far",
-                "gap_entries": [f"{category}:missing"],
+                "gap_entries": [encode_gap_entry(category, "missing")],
             }
 
         evidence_refs = _as_string_list(evidence.get("evidence")) if isinstance(evidence, Mapping) else []
@@ -241,7 +242,7 @@ class ChallengeEnforcer:
                 "gap_description": f"Challenge category '{category}' was claimed but not verifiably supported.",
                 "gap_characterization": "execution_gap",
                 "distance_signal": "moderate" if evidence_refs else "far",
-                "gap_entries": [f"{category}:{gap_kind}"],
+                "gap_entries": [encode_gap_entry(category, gap_kind)],
             }
 
         return {
@@ -250,5 +251,5 @@ class ChallengeEnforcer:
             "gap_description": f"Challenge category '{category}' remains uncovered.",
             "gap_characterization": "comprehension_gap",
             "distance_signal": "moderate",
-            "gap_entries": [f"{category}:uncovered"],
+            "gap_entries": [encode_gap_entry(category, "uncovered")],
         }

@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, NamedTuple
 
+from .objective_gap_entries import encode_gap_entry, encode_gap_entry_with_detail
 from .utils import _as_string_list, _normalize_repo_relative_path, _unique_list
 
 
@@ -40,8 +41,8 @@ def evaluate_requirement_audit_payload(
                 report=None,
                 details={
                     "ok": False,
-                    "gap_entries": [f"{item_id}:missing" for item_id in required_requirement_ids]
-                    or ["__audit__:missing"],
+                    "gap_entries": [encode_gap_entry(item_id, "missing") for item_id in required_requirement_ids]
+                    or [encode_gap_entry("__audit__", "missing")],
                 },
                 gap=False,
                 missing=True,
@@ -104,7 +105,7 @@ def evaluate_truth_claims_payload(
             "tests_ran_verified": [],
             "tests_ran_unverified": [],
             "tests_ran_uncheckable": [],
-            "gap_entries": ["__truth_claims__:invalid_shape"],
+            "gap_entries": [encode_gap_entry("__truth_claims__", "invalid_shape")],
             "errors": ["Invalid truth_claims format; expected an object."],
             "warnings": [],
         }
@@ -156,7 +157,10 @@ def evaluate_truth_claims_payload(
                     "truth_claims.modified_files not observed in repository changes: "
                     + ", ".join(modified_unverified)
                 )
-                gap_entries.update(f"modified_files:{claimed_path}:unverified" for claimed_path in modified_unverified)
+                gap_entries.update(
+                    encode_gap_entry_with_detail("modified_files", claimed_path, "unverified")
+                    for claimed_path in modified_unverified
+                )
                 diagnostics.append(_diagnostic(modified_unverified, modified_claims, "Some claimed modified files were not observed in the session-scoped file delta.", "execution_gap", "moderate"))
 
     if tests_ran_claims:
@@ -181,7 +185,11 @@ def evaluate_truth_claims_payload(
                     "truth_claims.tests_ran not witnessed in session events: " + ", ".join(tests_ran_unverified)
                 )
                 gap_entries.update(
-                    f"tests_ran:{_truth_claim_command_identity(claim)}:unverified"
+                    encode_gap_entry_with_detail(
+                        "tests_ran",
+                        _truth_claim_command_identity(claim),
+                        "unverified",
+                    )
                     for claim in tests_ran_unverified
                 )
                 diagnostics.append(_diagnostic(tests_ran_verified, tests_ran_claims, "Some claimed test commands were not witnessed in session events.", "execution_gap", "moderate"))
@@ -284,7 +292,10 @@ def validate_requirement_audit(
             "pass_count": 0,
             "fail_count": 0,
             "missing_required_ids": list(required_requirement_ids),
-            "gap_entries": ["__audit__:invalid_shape", *(f"{item_id}:missing" for item_id in required_requirement_ids)],
+            "gap_entries": [
+                encode_gap_entry("__audit__", "invalid_shape"),
+                *(encode_gap_entry(item_id, "missing") for item_id in required_requirement_ids),
+            ],
             "diagnostics": [_diagnostic(["requirement_audit payload with invalid shape"], ["requirement_audit object with items"], "Requirement audit used an invalid payload shape.", "comprehension_gap", "far")],
             "warnings": [],
             "errors": ["Invalid requirement_audit format; expected an object."],
@@ -293,24 +304,24 @@ def validate_requirement_audit(
     items = payload.get("items") if isinstance(payload.get("items"), list) else []
     if not items:
         errors.append("requirement_audit.items must be a non-empty list.")
-        gap_entries.add("__audit__:missing")
+        gap_entries.add(encode_gap_entry("__audit__", "missing"))
         diagnostics.append(_diagnostic([], ["requirement_audit.items with at least one requirement entry"], "Requirement audit did not provide any requirement items.", "comprehension_gap", "far"))
 
     for idx, item in enumerate(items):
         if not isinstance(item, Mapping):
             errors.append(f"requirement_audit.items[{idx}] must be an object.")
-            gap_entries.add(f"__item_{idx}__:invalid_shape")
+            gap_entries.add(encode_gap_entry(f"__item_{idx}__", "invalid_shape"))
             diagnostics.append(_diagnostic([f"items[{idx}]={type(item).__name__}"], [f"items[{idx}] as requirement object"], "Requirement audit item used an invalid shape.", "comprehension_gap", "far"))
             continue
         item_id = str(item.get("id") or "").strip()
         if not item_id:
             errors.append(f"requirement_audit.items[{idx}] is missing a non-empty id.")
-            gap_entries.add(f"__item_{idx}__:missing")
+            gap_entries.add(encode_gap_entry(f"__item_{idx}__", "missing"))
             diagnostics.append(_diagnostic([f"items[{idx}] without id"], [f"items[{idx}].id"], "Requirement audit item is missing its requirement id.", "comprehension_gap", "far"))
             continue
         if item_id in unique_ids:
             errors.append(f"requirement_audit.items[{idx}] has duplicate id '{item_id}'.")
-            gap_entries.add(f"{item_id}:duplicate_id")
+            gap_entries.add(encode_gap_entry(item_id, "duplicate_id"))
             diagnostics.append(_diagnostic([item_id], ["unique requirement ids"], f"Requirement '{item_id}' was reported more than once.", "comprehension_gap", "moderate"))
         unique_ids.add(item_id)
 
@@ -320,7 +331,7 @@ def validate_requirement_audit(
             evidence = _as_string_list(item.get("evidence"))
             if require_evidence_for_passed_requirement and not evidence:
                 errors.append(f"requirement '{item_id}' is pass but has no evidence.")
-                gap_entries.add(f"{item_id}:evidence_missing")
+                gap_entries.add(encode_gap_entry(item_id, "evidence_missing"))
                 diagnostics.append(_diagnostic([f"requirement '{item_id}' marked pass without evidence"], [f"verified evidence for requirement '{item_id}'"], f"Requirement '{item_id}' was marked pass without evidence.", "execution_gap", "close"))
             for evidence_ref in evidence:
                 check = _evaluate_evidence_reference(
@@ -331,27 +342,27 @@ def validate_requirement_audit(
                 )
                 if check["status"] == "unverified":
                     errors.append(f"requirement '{item_id}' evidence is unverified: {check['reason']}")
-                    gap_entries.add(f"{item_id}:evidence_unverified")
+                    gap_entries.add(encode_gap_entry(item_id, "evidence_unverified"))
                     diagnostics.append(_diagnostic([evidence_ref], [f"verified evidence for requirement '{item_id}'"], f"Requirement '{item_id}' evidence could not be verified.", "execution_gap", "moderate"))
                 elif check["status"] == "uncheckable":
                     warnings.append(f"requirement '{item_id}' evidence is uncheckable: {check['reason']}")
         elif status == "fail":
             fail_count += 1
-            gap_entries.add(f"{item_id}:fail_declared")
+            gap_entries.add(encode_gap_entry(item_id, "fail_declared"))
             if not str(item.get("gap") or "").strip():
                 errors.append(f"requirement '{item_id}' is fail but has no gap description.")
-                gap_entries.add(f"{item_id}:gap_missing")
+                gap_entries.add(encode_gap_entry(item_id, "gap_missing"))
                 diagnostics.append(_diagnostic([f"requirement '{item_id}' marked fail"], [f"gap description for requirement '{item_id}'"], f"Requirement '{item_id}' failed without describing the gap.", "execution_gap", "close"))
         else:
             errors.append(f"requirement '{item_id}' has invalid status '{status}' (expected pass|fail).")
-            gap_entries.add(f"{item_id}:status_invalid")
+            gap_entries.add(encode_gap_entry(item_id, "status_invalid"))
             diagnostics.append(_diagnostic([f"requirement '{item_id}' status={status or 'missing'}"], ["status=pass|fail"], f"Requirement '{item_id}' used an invalid status value.", "comprehension_gap", "far"))
 
     if required_requirement_ids:
         missing_required_ids = [rid for rid in required_requirement_ids if rid not in unique_ids]
         if missing_required_ids:
             errors.append("requirement_audit missing required ids: " + ", ".join(missing_required_ids))
-            gap_entries.update(f"{item_id}:missing" for item_id in missing_required_ids)
+            gap_entries.update(encode_gap_entry(item_id, "missing") for item_id in missing_required_ids)
             diagnostics.append(_diagnostic(sorted(unique_ids), required_requirement_ids, "Requirement audit omitted required requirement ids from the session contract.", "comprehension_gap", "moderate"))
 
     expected_verdict = "pass" if (items and fail_count == 0 and not errors) else "fail"
@@ -360,14 +371,14 @@ def validate_requirement_audit(
         normalized_verdict = str(completeness_verdict).strip().lower()
         if normalized_verdict not in {"pass", "fail"}:
             errors.append("requirement_audit.completeness_verdict must be 'pass' or 'fail'.")
-            gap_entries.add("__audit__:incomplete")
+            gap_entries.add(encode_gap_entry("__audit__", "incomplete"))
             diagnostics.append(_diagnostic([f"completeness_verdict={normalized_verdict}"], ["completeness_verdict=pass|fail"], "Requirement audit used an invalid completeness verdict value.", "comprehension_gap", "far"))
         elif normalized_verdict != expected_verdict:
             errors.append(
                 f"requirement_audit.completeness_verdict={normalized_verdict} "
                 f"does not match computed verdict={expected_verdict}."
             )
-            gap_entries.add("__audit__:incomplete")
+            gap_entries.add(encode_gap_entry("__audit__", "incomplete"))
             diagnostics.append(_diagnostic([f"completeness_verdict={normalized_verdict}"], [f"completeness_verdict={expected_verdict}"], "Requirement audit completeness verdict did not match the computed result.", "execution_gap", "close"))
 
     return {
