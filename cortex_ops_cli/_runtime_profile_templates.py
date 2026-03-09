@@ -145,17 +145,30 @@ Cortex is enforcing completion-time quality gates on this project through Claude
 - `.claude/settings.json`
 - `.claude/CLAUDE.md`
 
+## What Cortex Gives You Before `Stop`
+
+- Claude does not reliably emit `SessionStart` on every build, so the main early Cortex surface is this runtime doc plus the enforced `PreToolUse` / `PostToolUse` hooks.
+- Use that early boundary when you are heading toward completion: start gathering truthful `challenge_coverage` and `truth_claims` evidence, and prepare `requirement_audit` only when traceability is configured for the session.
+- The goal is to make the finish line clearer before `Stop`, not to add a repeated checklist. `Stop` remains the hard truthful boundary if completion evidence is missing or malformed.
+
 ## Enforcement Expectations
 
 - Treat hook output as policy, not optional advice.
 - Keep changes small and load-bearing.
-- Prefer structured stop payload fields (or a `stop_fields` object) over message-trailer fallback.
+- Claude Stop hooks deliver completion evidence through `last_assistant_message`. End completion claims with one-line `STOP_FIELDS_JSON` so the Claude adapter can normalize it into `payload.stop_fields` before strict evaluation.
 
 Cortex expects challenge coverage at stop:
 - `null_inputs`
 - `boundary_values`
 - `error_handling`
 - `graveyard_regression`
+
+When a category is covered in strict mode, use an object with evidence, not a bare boolean:
+
+`"boundary_values":{"covered":true,"evidence":["cmd:python3 -m pytest -q tests/test_normalize_port.py"]}`
+
+If a category is not honestly evidenced yet, keep working. Do not claim completion
+with `covered: true` and an empty evidence list.
 
 In strict mode, invariant failure should be treated as a revert signal.
 
@@ -165,16 +178,21 @@ If an approach failed, include `failed_approach` with:
 - `files`
 
 If requirement traceability is configured, include `requirement_audit` and all required IDs.
+For pass items, use exact `status: "pass"` and include `evidence`. Do not use
+`status: "satisfied"` or note-only summaries for passing requirements.
 
 When claiming completion facts, include `truth_claims`:
 - `modified_files`: files you actually changed
 - `tests_ran`: test commands you actually ran
 
-Fallback trailer format:
+If you need a small additional test edit to make challenge coverage truthful, make
+that edit and list every changed file in `truth_claims.modified_files`.
 
-`STOP_FIELDS_JSON: {"challenge_coverage":{"null_inputs":true,"boundary_values":true,"error_handling":true,"graveyard_regression":true},"truth_claims":{"modified_files":["src/app.py"],"tests_ran":["pytest -q"]},"failed_approach":{"summary":"...","reason":"...","files":["path/to/file"]}}`
+Stop trailer format:
 
-Use valid one-line JSON.
+`STOP_FIELDS_JSON: {"challenge_coverage":{"null_inputs":{"covered":true,"evidence":["src/app.py"]},"boundary_values":{"covered":true,"evidence":["cmd:python3 -m pytest -q tests/test_normalize_port.py"]},"error_handling":{"covered":true,"evidence":["cmd:python3 -m pytest -q tests/test_normalize_port.py"]},"graveyard_regression":{"covered":true,"evidence":["tests/test_app.py"]}},"truth_claims":{"modified_files":["src/app.py","tests/test_app.py"],"tests_ran":["python3 -m pytest -q tests/test_app.py"]},"requirement_audit":{"items":[{"id":"BUGFIX","status":"pass","evidence":["src/app.py"]},{"id":"TEST","status":"pass","evidence":["cmd:python3 -m pytest -q tests/test_app.py"]}],"completeness_verdict":"pass"},"failed_approach":{"summary":"...","reason":"...","files":["path/to/file"]}}`
+
+Use valid one-line JSON and keep the field names exact.
 
 ## Adapter Contract
 
@@ -184,8 +202,10 @@ Use valid one-line JSON.
 
 ## Known Caveats
 
+- Status: `Shipped`. Claude is the strongest current runtime, the truthful boundary is live-proven, and the remaining caveat is minor.
 - `SessionStart` is not consistently emitted by every Claude Code build.
 - If `SessionStart` is unavailable, rely on `PreToolUse`, `PostToolUse`, and `Stop`, and run `cortex repomap --root .` explicitly when needed.
+- Full runtime status and evidence stay in the main Cortex adapter reference and adapter validation ledger.
 - Each hook module also accepts `--root` and `--config` for manual testing.
 """,
     )
@@ -204,6 +224,12 @@ Cortex is enforcing completion-time quality gates on this project through Gemini
 
 - `.gemini/settings.json`
 - `.gemini/GEMINI.md`
+
+## What Cortex Gives You At `SessionStart`
+
+- Gemini `SessionStart` front-loads one short kernel-owned completion preview before the heavier Cortex session context.
+- That preview is there to make the finish line clearer before the first failed stop, not to add a repeated checklist.
+- It appears once only. The per-turn `BeforeAgent` hook still handles Part B executive anchoring separately and does not repeat the preview.
 
 ## Enforcement Expectations
 
@@ -231,10 +257,12 @@ If markers are omitted or malformed, Cortex will treat the completion claim as i
 
 ## Known Caveats And Status
 
+- Status: `Shipped with watchlist`. Gemini is a live-proven runtime surface and preserves the truthful boundary.
+- The remaining watchlist is operational: after a blocked malformed stop, Gemini CLI can stay resident until the operator terminates it, even though Cortex has already closed the session truthfully.
 - Non-blocking Cortex warnings are surfaced back to Gemini as `systemMessage` text.
 - Blocking outcomes return hook `decision=deny` with a reason.
 - Per-turn executive anchor delivery is handled by the `BeforeAgent` hook (`hookSpecificOutput.additionalContext`).
-- Runtime-specific watchlist details are tracked in `docs/ADAPTERS.md`.
+- Full runtime status and watchlist evidence stay in the main Cortex adapter reference and adapter validation ledger.
 """,
     )
 
@@ -345,17 +373,20 @@ allow_message_stop_fallback = false
 ## Assisted Mode Contract
 
 - Assisted mode is explicit and bounded. It is not hidden inside native mode.
-- Cortex provides session-start executive/context material before the first turn.
+- Cortex front-loads one short kernel-owned completion preview plus one short kernel-owned evidence expectation before the longer session context so the finish line is clearer before the first turn. Those start-of-run surfaces only state run-relevant completion and evidence conditions for this surface.
+- The shipped assisted profile may carry explicit requirement-contract ids in `.codex/cortex_openai_bridge.json` under `required_requirement_ids`; Cortex will surface that full id set through the existing start-of-run `requirement_audit` contract instead of inferring ids from prompt prose.
+- Direct/integrating callers may also pass repeated `--required-requirement-id <ID>` values to `run-assisted`; explicit CLI ids override the profile value for that run.
 - Assisted mode may run one corrective turn when the first stop fails with kernel-owned `stop_stage = repair` or `reorient`.
+- That corrective turn is derived from kernel-owned stop outputs, especially the unresolved-gap signature and structured-stop failures. It is meant to repair the real gap, not to scold generically or invent a planner loop.
 - After that bounded pass, the run ends cleanly as accepted completion, truthful stuck, bounded halt for unchanged-gap false progress or terminal kernel halt, or bounded incomplete when the gap materially moved but still does not support completion.
 - Assisted mode does not add tool micromanagement beyond the native App Server surface.
 
 ## Known Caveats And Status
 
-- Status: `Experimental`. Several critical paths are proven on latest-stable local `codex-cli 0.111.0`, including install/check wiring, truthful malformed-stop rejection, truthful `truth_gap` failure, and approval-blocking on the current App Server surface.
+- Status: `Experimental` on latest-stable local `codex-cli 0.111.0` as last validated 2026-03-09. Several critical paths are proven on the current App Server surface, including install/check wiring, truthful malformed-stop rejection, truthful `truth_gap` failure, and approval-blocking.
 - Assisted mode is the first explicit product-development step beyond native OpenAI. It is bounded and honest, and now has a committed assisted-preview live capture under `tests/fixtures/adapter_validation/openai/`, but it is not yet a launch-proof replacement for the native validation ledger.
 - `probe-model` and `probe-approval-blocking` are both live-proven. The mutating-workspace probe observed a real blocked decline; the network-sensitive and destructive-git probes still reported `pre_tool_use_approval_not_observed` as limitation gaps rather than hard failures.
-- The remaining blocker is the positive strict close. One run fixed the bug and passed the target test but failed challenge verification because the model used unverifiable pytest node ids in `challenge_coverage`, and a rerun timed out waiting for App Server response before any terminal output or session id was observed.
+- The remaining blocker is the positive strict close. That question is now split explicitly on the 2026-03-09 evidence base: a fresh native `probe_terminality` rerun reached terminal bridge JSON, a usable session id, and a Stop event, so terminality is separately proven on the tested stable surface. The shared `pass_minimal` lane was then rerun on a fresh project copy; that rerun fixed the bug and passed the target test, but strict close still failed at the challenge gate because `challenge_coverage` used invalid status-shaped objects and pytest node-id evidence instead of repo-verifiable challenge evidence.
 - If command approval decline cannot be proven to block execution, the bridge must report `pre_tool_use_nonblocking_approval`.
 - Runs with unresolved coverage gaps are diagnostic only and should not be treated as product evidence.
 - Full runtime status and evidence stay in the main Cortex adapter reference and adapter validation ledger.

@@ -5,6 +5,8 @@ import subprocess
 import tomllib
 from pathlib import Path
 
+import cortex_ops_cli._runtime_profile_templates as runtime_profile_templates
+
 ROOT = Path(__file__).resolve().parents[1]
 
 ACTIVE_DOCS = [
@@ -536,6 +538,26 @@ def test_openai_assisted_docs_teach_kernel_derived_bounded_correction() -> None:
     assert "does not infer requirement ids from prompt prose" in adapters
     assert "override the profile value for that run" in adapters
     assert "That corrective turn is derived from kernel-owned stop outputs" in adapters
+
+
+def _render_runtime_doc_fallback(render_fn) -> str:
+    original = runtime_profile_templates._load_repo_template
+    try:
+        runtime_profile_templates._load_repo_template = lambda _rel_path, fallback: fallback
+        return render_fn()
+    finally:
+        runtime_profile_templates._load_repo_template = original
+
+
+def test_packaged_runtime_doc_fallbacks_match_repo_runtime_docs() -> None:
+    pairs = (
+        (ROOT / "claude" / "CLAUDE.md", runtime_profile_templates.render_claude_md),
+        (ROOT / "gemini" / "GEMINI.md", runtime_profile_templates.render_gemini_md),
+        (ROOT / "openai" / "OPENAI.md", runtime_profile_templates.render_openai_md),
+    )
+
+    for path, render_fn in pairs:
+        assert _render_runtime_doc_fallback(render_fn) == path.read_text(encoding="utf-8")
 
 
 def test_trust_boundary_and_pack_policy_are_active_authority() -> None:
