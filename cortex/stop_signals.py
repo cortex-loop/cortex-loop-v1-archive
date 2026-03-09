@@ -107,11 +107,26 @@ def normalize_objective_gap_signature(signature: Mapping[str, Any] | None) -> di
     return normalized
 
 
-def objective_gap_materially_changed(
+def objective_gap_relation(
     previous: Mapping[str, Any] | None,
     current: Mapping[str, Any] | None,
-) -> bool:
-    return normalize_objective_gap_signature(previous) != normalize_objective_gap_signature(current)
+) -> str | None:
+    normalized_previous = normalize_objective_gap_signature(previous)
+    normalized_current = normalize_objective_gap_signature(current)
+    if not any(normalized_current.values()) or not any(normalized_previous.values()):
+        return None
+    if normalized_previous == normalized_current:
+        return "identical"
+
+    previous_sets = {key: set(values) for key, values in normalized_previous.items()}
+    current_sets = {key: set(values) for key, values in normalized_current.items()}
+    current_within_previous = all(current_sets[key] <= previous_sets[key] for key in _OBJECTIVE_GAP_KEYS)
+    previous_within_current = all(previous_sets[key] <= current_sets[key] for key in _OBJECTIVE_GAP_KEYS)
+    if current_within_previous and any(current_sets[key] < previous_sets[key] for key in _OBJECTIVE_GAP_KEYS):
+        return "reduced"
+    if previous_within_current and any(previous_sets[key] < current_sets[key] for key in _OBJECTIVE_GAP_KEYS):
+        return "expanded"
+    return "substituted"
 
 
 def classify_objective_gap_state(
@@ -130,27 +145,50 @@ def classify_objective_gap_state(
     if not any(normalized_current.values()):
         return None, 0, ""
 
-    if previous_attempts <= 0 or objective_gap_materially_changed(previous_signature, normalized_current):
-        attempts = 1
-    else:
-        attempts = previous_attempts + 1
-
-    if attempts >= 3:
+    normalized_previous = normalize_objective_gap_signature(previous_signature)
+    if previous_attempts <= 0 or not any(normalized_previous.values()):
         return (
-            "misaligned",
-            attempts,
-            "Unresolved objective gap is unchanged across 3+ failed stops; reassess the goal, mechanism, and whether the current path is actually solving the task.",
+            "observed",
+            1,
+            "Unresolved objective gap identified; this failed stop is the first recorded observation of this gap.",
         )
-    if attempts == 2:
+
+    relation = objective_gap_relation(normalized_previous, normalized_current)
+    if relation == "identical":
+        attempts = previous_attempts + 1
+        if attempts >= 3:
+            return (
+                "misaligned",
+                attempts,
+                "Unresolved objective gap is identical across 3+ failed stops; reassess the goal, mechanism, and whether the current path is actually solving the task.",
+            )
         return (
             "stagnant",
             attempts,
-            "Unresolved objective gap is unchanged across 2 failed stops; local activity is not reducing the real gap.",
+            "Unresolved objective gap is identical across failed stops; local activity is not reducing the real gap.",
+        )
+    if relation == "reduced":
+        return (
+            "reduced",
+            1,
+            "Unresolved objective gap strictly shrank; continue only if the remaining gap is now the real blocker.",
+        )
+    if relation == "expanded":
+        return (
+            "expanded",
+            1,
+            "Unresolved objective gap expanded; new unresolved obligations were introduced.",
+        )
+    if relation == "substituted":
+        return (
+            "substituted",
+            1,
+            "Unresolved objective gap changed by substitution rather than pure reduction; reassess whether the new gap is actually closer to completion.",
         )
     return (
-        "moved",
-        attempts,
-        "Unresolved objective gap identified; this failed stop is the first observation of this gap or a materially changed version of it.",
+        "observed",
+        1,
+        "Unresolved objective gap identified; this failed stop is the first recorded observation of this gap.",
     )
 
 
