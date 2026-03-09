@@ -63,7 +63,6 @@ class StopPathOutcome:
     strict_message_fallback_violation: bool
     session_status: str
     recommend_revert: bool
-    feedback_mode: str
     stop_stage: str | None
     stop_attempt_signature: dict[str, Any]
     loop_similarity: float | None
@@ -380,7 +379,6 @@ class StopPathRunner:
             strict_message_fallback_violation=strict_message_fallback_violation,
             session_status=verdict.session_status,
             recommend_revert=verdict.recommend_revert,
-            feedback_mode=verdict.feedback_mode,
             stop_stage=verdict.stop_stage,
             stop_attempt_signature=stop_attempt_signature,
             loop_similarity=loop_similarity,
@@ -445,7 +443,10 @@ class StopPathRunner:
             "stop_fields_fallback_used": stop_contract.stop_fields_fallback_used,
             "stop_key_normalization_count": stop_contract.stop_key_normalization_count,
             "strict_message_fallback_violation": outcome.strict_message_fallback_violation,
-            "feedback_mode": outcome.feedback_mode,
+            "feedback_mode": _derived_feedback_mode(
+                session_status=outcome.session_status,
+                stop_stage=outcome.stop_stage,
+            ),
             "terminate_session": _derived_terminate_session(outcome.stop_stage),
             "stop_stage": outcome.stop_stage,
             "stop_attempt_signature": outcome.stop_attempt_signature,
@@ -494,7 +495,10 @@ class StopPathRunner:
             "stop_fields_source": stop_contract.stop_fields_source,
             "stop_fields_fallback_used": stop_contract.stop_fields_fallback_used,
             "stop_key_normalization_count": stop_contract.stop_key_normalization_count,
-            "feedback_mode": outcome.feedback_mode,
+            "feedback_mode": _derived_feedback_mode(
+                session_status=outcome.session_status,
+                stop_stage=outcome.stop_stage,
+            ),
             "terminate_session": _derived_terminate_session(outcome.stop_stage),
             "stop_stage": outcome.stop_stage,
             "stop_attempt_signature": outcome.stop_attempt_signature,
@@ -532,6 +536,14 @@ def _derived_stop_response_proceed(
 
 def _derived_enforcement_pass(session_status: str) -> bool:
     return session_status == "completed"
+
+
+def _derived_feedback_mode(*, session_status: str, stop_stage: str | None) -> str:
+    if session_status == "stuck":
+        return "stuck"
+    if stop_stage in {"reorient", "halt"}:
+        return "reconsider_approach"
+    return "normal"
 
 
 def _derived_terminate_session(stop_stage: str | None) -> bool:

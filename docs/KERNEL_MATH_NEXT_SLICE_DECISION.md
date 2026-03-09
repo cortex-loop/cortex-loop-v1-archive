@@ -4,10 +4,10 @@ Date: 2026-03-10
 
 Status note:
 
-- This note is the current campaign-level next-slice decision artifact.
-- It exists because the branch is back at a clean slice boundary after the
-  recent Phase C work, and the next move must be re-won in writing rather than
-  taken by implementation momentum.
+- This note records the campaign-level decision that selected Slice C-S-6.
+- Slice C-S-6 has now been implemented on the active manual branch.
+- It remains decision provenance for later audit, not the current live
+  next-slice artifact.
 - It is not a code change, not a release note, and not permission to start a
   broader redesign.
 

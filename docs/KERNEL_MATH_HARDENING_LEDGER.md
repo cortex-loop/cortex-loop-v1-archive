@@ -69,12 +69,95 @@ Current reading:
   `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md`. Use that document before opening
   the next implementation slice so candidate selection starts from the whole
   branch state rather than the most recent local seam.
-- `observed`: the current next-slice decision now lives in
-  `docs/KERNEL_MATH_NEXT_SLICE_DECISION.md`. Use that document before the next
-  implementation prompt so the next slice starts from a fresh campaign-level
-  comparison rather than local momentum.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION.md` selected Slice C-S-6
+  and is now consumed decision provenance rather than a live next-slice
+  artifact.
+- `inferred`: the next implementation prompt must start from a fresh
+  campaign-level decision pass, not from the already-consumed C-S-6 note.
 
 ## 5. Completed Slice Ledger
+
+### Slice C-S-6 — internal `StopPathOutcome.feedback_mode` removal
+
+- `status`: closed on manual branch
+- `phase family`: state / object-model structure
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- `StopPathOutcome` still stored `feedback_mode` internally in
+  `cortex/stop_runtime.py:48-66`;
+- outcome construction still transported `verdict.feedback_mode` directly into
+  the runtime outcome in `cortex/stop_runtime.py:367-384`;
+- outward metadata/response still forwarded `outcome.feedback_mode` directly in
+  `cortex/stop_runtime.py:437-458` and `cortex/stop_runtime.py:478-506`;
+- live runtime enforcement already depended on `session_status`, `stop_stage`,
+  `objective_gap_state`, and `objective_gap_signature`, not on stored
+  `outcome.feedback_mode`.
+
+`first-principles framing`
+
+- `feedback_mode` remained a real outward compatibility field for hooks and
+  bridges, but it no longer needed to be stored inside the runtime outcome
+  object;
+- the smallest honest move was to remove internal
+  `StopPathOutcome.feedback_mode` and derive the outward field from stronger
+  surviving runtime primitives;
+- this was a bounded state/object-model slice, not a stop-policy rewrite, not
+  a `StopVerdict` change, and not a broader adapter/runtime cleanup.
+
+`decision artifact`
+
+- chosen seam: internal stop-runtime transport in:
+  - `cortex/stop_runtime.py`
+  - targeted proof in `tests/test_stop_runtime.py`
+  - compatibility proof in `tests/test_core.py`
+- primitive expected to disappear:
+  - `StopPathOutcome.feedback_mode`
+  - direct internal transport `verdict.feedback_mode -> outcome.feedback_mode`
+- invariants that could not move:
+  - hard verdict law in `cortex/stop_policy.py`
+  - bounded action set / `stop_stage`
+  - outward `feedback_mode` field in response/metadata
+  - stuck detection behavior in hooks/bridges
+- strongest nearby alternative that lost:
+  - broader evidence/representation and heuristic candidates, because this was
+    the strongest remaining bounded object-model primitive-disappearance win
+
+`observed after implementation`
+
+- `StopPathOutcome.feedback_mode` is gone from
+  `cortex/stop_runtime.py:48-65`;
+- close-session metadata now derives outward `feedback_mode` from
+  `session_status` and `stop_stage` in `cortex/stop_runtime.py:445-448`;
+- outward stop responses derive the same compatibility field in
+  `cortex/stop_runtime.py:497-500`;
+- the bounded derivation helper now lives in `cortex/stop_runtime.py:535-541`;
+- targeted proof surfaces passed:
+  - `python3 -m pytest -q tests/test_stop_runtime.py`
+    - result: `8 passed in 0.04s`
+  - `python3 -m pytest -q tests/test_core.py -k 'stop_observability or contract_only_retries_escalate_without_loop_signal or detects_looped_stop_attempts_when_structural_signal_repeats or terminal_identical_gap'`
+    - result: `5 passed, 79 deselected in 0.32s`
+
+`observed`
+
+- the old internal `feedback_mode` transport primitive is gone from the runtime
+  outcome object;
+- outward `feedback_mode` compatibility remains intact for current live cases;
+- no hard verdict/control behavior moved.
+
+`inferred`
+
+- this is a real primitive reduction, not a wrapper, because the stored field
+  disappeared from the internal runtime object and only the outward
+  compatibility projection remains derived.
+
+`later-phase concerns`
+
+- broader state/object-model compression is still open;
+- evidence / deficit representation is still open;
+- heuristic / policy rationalization is still open.
 
 ### Slice C-B-2 — internal typed objective-gap signature
 

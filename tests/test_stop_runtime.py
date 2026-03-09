@@ -95,7 +95,6 @@ def _sample_stop_outcome() -> StopPathOutcome:
         strict_message_fallback_violation=False,
         session_status="stuck",
         recommend_revert=False,
-        feedback_mode="stuck",
         stop_stage=None,
         stop_attempt_signature={
             "challenge_shape": ["null_inputs:covered=True"],
@@ -136,6 +135,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     )
 
     assert not hasattr(outcome, "enforcement_pass")
+    assert not hasattr(outcome, "feedback_mode")
     assert not hasattr(outcome, "loop_detected")
     assert not hasattr(outcome, "terminate_session")
     assert metadata["hook"] == "Stop"
@@ -172,6 +172,7 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     )
 
     assert not hasattr(outcome, "enforcement_pass")
+    assert not hasattr(outcome, "feedback_mode")
     assert not hasattr(outcome, "loop_detected")
     assert not hasattr(outcome, "terminate_session")
     assert response["enforcement_pass"] is False
@@ -209,14 +210,16 @@ def test_response_payload_preserves_stop_result_surface() -> None:
 def test_response_payload_derives_proceed_without_internal_field() -> None:
     outcome = _sample_stop_outcome()
     outcome.session_status = "failed_stop_contract"
-    outcome.feedback_mode = "normal"
+    outcome.stop_stage = "repair"
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
     )
 
     assert not hasattr(outcome, "proceed")
+    assert not hasattr(outcome, "feedback_mode")
     assert not hasattr(outcome, "terminate_session")
+    assert response["feedback_mode"] == "normal"
     assert response["recommend_revert"] is False
     assert response["terminate_session"] is False
     assert response["proceed"] is True
@@ -231,9 +234,11 @@ def test_response_payload_derives_enforcement_pass_without_internal_field() -> N
     )
 
     assert not hasattr(outcome, "enforcement_pass")
+    assert not hasattr(outcome, "feedback_mode")
     assert not hasattr(outcome, "terminate_session")
     assert response["session_status"] == "completed"
     assert response["enforcement_pass"] is True
+    assert response["feedback_mode"] == "normal"
 
 
 def test_response_payload_derives_loop_detected_without_internal_field() -> None:
@@ -244,23 +249,44 @@ def test_response_payload_derives_loop_detected_without_internal_field() -> None
         stop_contract=_sample_stop_contract(),
     )
 
+    assert not hasattr(outcome, "feedback_mode")
     assert not hasattr(outcome, "loop_detected")
     assert not hasattr(outcome, "terminate_session")
     assert response["loop_similarity"] is None
     assert response["loop_detected"] is False
+    assert response["feedback_mode"] == "stuck"
 
 
 def test_response_payload_derives_terminate_session_without_internal_field() -> None:
     outcome = _sample_stop_outcome()
+    outcome.session_status = "failed_challenges"
     outcome.stop_stage = "halt"
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
     )
 
+    assert not hasattr(outcome, "feedback_mode")
     assert not hasattr(outcome, "terminate_session")
     assert response["stop_stage"] == "halt"
     assert response["terminate_session"] is True
+    assert response["feedback_mode"] == "reconsider_approach"
+
+
+def test_close_session_metadata_derives_reorient_feedback_mode_without_internal_field() -> None:
+    outcome = _sample_stop_outcome()
+    outcome.session_status = "failed_requirements"
+    outcome.stop_stage = "reorient"
+
+    metadata = StopPathRunner.close_session_metadata(
+        outcome=outcome,
+        stop_contract=_sample_stop_contract(),
+        executive_signature="sig-1",
+        executive_record=None,
+    )
+
+    assert not hasattr(outcome, "feedback_mode")
+    assert metadata["feedback_mode"] == "reconsider_approach"
 
 
 def test_build_repair_targets_covers_current_kernel_gap_taxonomy() -> None:
