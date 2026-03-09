@@ -997,10 +997,10 @@ def test_run_assisted_mode_stops_after_bounded_failed_correction(
     assert [event for event, _payload in fake_kernel.calls].count("stop") == 2
 
 
-def test_run_assisted_mode_reports_bounded_incomplete_when_second_failure_moved_the_gap(
+def test_run_assisted_mode_reports_bounded_incomplete_when_second_failure_substituted_the_gap(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
 ) -> None:
-    class _KernelWithMovedSecondFailure:
+    class _KernelWithSubstitutedSecondFailure:
         def __init__(self) -> None:
             self.calls: list[tuple[str, dict[str, object]]] = []
             self.stop_calls = 0
@@ -1019,7 +1019,7 @@ def test_run_assisted_mode_reports_bounded_incomplete_when_second_failure_moved_
                         "terminate_session": False,
                         "stop_stage": "reorient",
                         "objective_gap_state": "stagnant",
-                        "objective_gap_reason": "The unresolved completion gap did not materially move.",
+                        "objective_gap_reason": "The unresolved completion gap is identical across failed stops.",
                         "warnings": ["Reassess the mechanism."],
                     }
                 return {
@@ -1028,8 +1028,8 @@ def test_run_assisted_mode_reports_bounded_incomplete_when_second_failure_moved_
                     "feedback_mode": "normal",
                     "terminate_session": False,
                     "stop_stage": "repair",
-                    "objective_gap_state": "moved",
-                    "objective_gap_reason": "The gap moved, but the completion claim is still unsupported.",
+                    "objective_gap_state": "substituted",
+                    "objective_gap_reason": "The gap changed by substitution, but the completion claim is still unsupported.",
                     "warnings": ["A real delta exists, but the run is still not complete."],
                 }
             return {"proceed": True}
@@ -1038,7 +1038,7 @@ def test_run_assisted_mode_reports_bounded_incomplete_when_second_failure_moved_
         def close(self) -> None:
             return None
 
-    fake_kernel = _KernelWithMovedSecondFailure()
+    fake_kernel = _KernelWithSubstitutedSecondFailure()
     prompts: list[str] = []
     turn_results = iter(
         [
@@ -1103,7 +1103,7 @@ def test_run_assisted_mode_reports_bounded_incomplete_when_second_failure_moved_
     assert out["correction_triggered"] is True
     assert out["enforcement_pass"] is False
     assert out["assisted_terminal_state"] == bridge.ASSISTED_TERMINAL_STATE_BOUNDED_INCOMPLETE
-    assert out["objective_gap_state"] == "moved"
+    assert out["objective_gap_state"] == "substituted"
     assert out["stop_stage"] == "repair"
     assert len(prompts) == 2
     assert [event for event, _payload in fake_kernel.calls].count("stop") == 2

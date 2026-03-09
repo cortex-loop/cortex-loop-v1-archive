@@ -1073,7 +1073,7 @@ def test_on_stop_contract_only_retries_escalate_without_loop_signal(kernel: Cort
     assert second["objective_gap_unchanged_attempts"] == 2
     assert second["terminate_session"] is False
     assert second["stop_stage"] == "reorient"
-    assert any("unchanged across 2 failed stops" in warning for warning in second["warnings"])
+    assert any("identical across failed stops" in warning for warning in second["warnings"])
 
 
 def test_on_stop_detects_looped_stop_attempts_when_structural_signal_repeats(kernel: CortexKernel) -> None:
@@ -1108,7 +1108,7 @@ def test_on_stop_detects_looped_stop_attempts_when_structural_signal_repeats(ker
     assert second["objective_gap_unchanged_attempts"] == 2
     assert second["terminate_session"] is False
     assert second["stop_stage"] == "reorient"
-    assert any("unchanged across 2 failed stops" in warning for warning in second["warnings"])
+    assert any("identical across failed stops" in warning for warning in second["warnings"])
     assert any("still resembles the previous failed Stop" in warning for warning in second["warnings"])
 
 
@@ -1133,7 +1133,7 @@ def test_on_stop_escalates_to_terminal_misalignment_after_third_unchanged_object
     second = kernel.on_stop(stop_payload)
     third = kernel.on_stop(stop_payload)
 
-    assert first["objective_gap_state"] == "moved"
+    assert first["objective_gap_state"] == "observed"
     assert first["objective_gap_unchanged_attempts"] == 1
     assert first["terminate_session"] is False
     assert first["stop_stage"] == "repair"
@@ -1145,7 +1145,7 @@ def test_on_stop_escalates_to_terminal_misalignment_after_third_unchanged_object
     assert third["objective_gap_unchanged_attempts"] == 3
     assert third["terminate_session"] is True
     assert third["stop_stage"] == "halt"
-    assert any("unchanged across 3+ failed stops" in warning for warning in third["warnings"])
+    assert any("identical across 3+ failed stops" in warning for warning in third["warnings"])
 
 
 def test_on_stop_treats_changed_local_activity_with_same_objective_gap_as_stagnant_then_misaligned(
@@ -1231,7 +1231,7 @@ def test_on_stop_treats_changed_local_activity_with_same_objective_gap_as_stagna
         }
     )
 
-    assert first["objective_gap_state"] == "moved"
+    assert first["objective_gap_state"] == "observed"
     assert second["objective_gap_state"] == "stagnant"
     assert third["objective_gap_state"] == "misaligned"
     assert first["stop_stage"] == "repair"
@@ -1283,7 +1283,7 @@ def test_on_stop_does_not_escalate_when_objective_gap_changes_even_if_local_patt
 
     assert first["loop_detected"] is False
     assert second["loop_detected"] is True
-    assert second["objective_gap_state"] == "moved"
+    assert second["objective_gap_state"] == "reduced"
     assert second["objective_gap_unchanged_attempts"] == 1
     assert second["terminate_session"] is False
     assert second["stop_stage"] == "repair"

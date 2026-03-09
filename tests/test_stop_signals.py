@@ -7,7 +7,7 @@ from cortex.stop_signals import (
     build_objective_gap_signature,
     build_stop_attempt_signature,
     classify_objective_gap_state,
-    objective_gap_materially_changed,
+    objective_gap_relation,
     stop_attempt_similarity,
 )
 
@@ -154,11 +154,40 @@ def test_build_objective_gap_signature_uses_canonical_shape_and_ignores_prose() 
     }
 
 
-def test_objective_gap_materially_changes_when_failure_class_changes() -> None:
+def test_objective_gap_relation_reports_identical_for_same_signature() -> None:
+    signature = {"requirements": ["TEST:missing"], "truth_claims": ["tests_ran:pytest:unverified"]}
+
+    assert objective_gap_relation(signature, signature) == "identical"
+
+
+def test_objective_gap_relation_reports_reduced_for_strict_subset() -> None:
+    previous = {
+        "requirements": ["BUGFIX:missing", "TEST:evidence_unverified"],
+        "truth_claims": ["modified_files:src/app.py:unverified"],
+    }
+    current = {
+        "requirements": ["BUGFIX:missing"],
+        "truth_claims": ["modified_files:src/app.py:unverified"],
+    }
+
+    assert objective_gap_relation(previous, current) == "reduced"
+
+
+def test_objective_gap_relation_reports_expanded_for_strict_superset() -> None:
+    previous = {"requirements": ["BUGFIX:missing"]}
+    current = {
+        "requirements": ["BUGFIX:missing", "TEST:evidence_unverified"],
+        "truth_claims": ["modified_files:src/app.py:unverified"],
+    }
+
+    assert objective_gap_relation(previous, current) == "expanded"
+
+
+def test_objective_gap_relation_reports_substituted_when_failure_class_changes() -> None:
     previous = {"requirements": ["TEST:missing"]}
     current = {"requirements": ["TEST:unverified"]}
 
-    assert objective_gap_materially_changed(previous, current) is True
+    assert objective_gap_relation(previous, current) == "substituted"
 
 
 def test_classify_objective_gap_state_uses_unchanged_gap_escalation_thresholds() -> None:
@@ -187,23 +216,83 @@ def test_classify_objective_gap_state_uses_unchanged_gap_escalation_thresholds()
     )
 
     assert first == (
-        "moved",
+        "observed",
         1,
-        "Unresolved objective gap identified; this failed stop is the first observation of this gap or a materially changed version of it.",
+        "Unresolved objective gap identified; this failed stop is the first recorded observation of this gap.",
     )
     assert second == (
         "stagnant",
         2,
-        "Unresolved objective gap is unchanged across 2 failed stops; local activity is not reducing the real gap.",
+        "Unresolved objective gap is identical across failed stops; local activity is not reducing the real gap.",
     )
     assert third == (
         "misaligned",
         3,
-        "Unresolved objective gap is unchanged across 3+ failed stops; reassess the goal, mechanism, and whether the current path is actually solving the task.",
+        "Unresolved objective gap is identical across 3+ failed stops; reassess the goal, mechanism, and whether the current path is actually solving the task.",
     )
 
 
-def test_build_objective_gap_signature_tracks_invariant_failure_replacement_as_material_change() -> None:
+def test_classify_objective_gap_state_reports_reduced_gap_as_reduced() -> None:
+    reduced = classify_objective_gap_state(
+        previous_signature={"requirements": ["BUGFIX:missing", "TEST:evidence_unverified"]},
+        previous_attempts=1,
+        current_signature={"requirements": ["BUGFIX:missing"]},
+        session_status="failed_requirements",
+        stuck_declared=False,
+    )
+
+    assert reduced == (
+        "reduced",
+        1,
+        "Unresolved objective gap strictly shrank; continue only if the remaining gap is now the real blocker.",
+    )
+
+
+def test_classify_objective_gap_state_reports_expanded_gap_as_expanded() -> None:
+    expanded = classify_objective_gap_state(
+        previous_signature={"requirements": ["BUGFIX:missing"]},
+        previous_attempts=1,
+        current_signature={"requirements": ["BUGFIX:missing", "TEST:evidence_unverified"]},
+        session_status="failed_requirements",
+        stuck_declared=False,
+    )
+
+    assert expanded == (
+        "expanded",
+        1,
+        "Unresolved objective gap expanded; new unresolved obligations were introduced.",
+    )
+
+
+def test_classify_objective_gap_state_reports_substituted_gap_as_substituted() -> None:
+    substituted = classify_objective_gap_state(
+        previous_signature={"requirements": ["TEST:missing"]},
+        previous_attempts=1,
+        current_signature={"requirements": ["TEST:unverified"]},
+        session_status="failed_requirements",
+        stuck_declared=False,
+    )
+
+    assert substituted == (
+        "substituted",
+        1,
+        "Unresolved objective gap changed by substitution rather than pure reduction; reassess whether the new gap is actually closer to completion.",
+    )
+
+
+def test_classify_objective_gap_state_suppresses_relation_when_stuck_declared() -> None:
+    stuck = classify_objective_gap_state(
+        previous_signature={"requirements": ["TEST:missing"]},
+        previous_attempts=2,
+        current_signature={"requirements": ["TEST:missing"]},
+        session_status="failed_requirements",
+        stuck_declared=True,
+    )
+
+    assert stuck == (None, 0, "")
+
+
+def test_objective_gap_relation_treats_invariant_failure_replacement_as_substitution() -> None:
     first = build_objective_gap_signature(
         stop_source="payload.stop_fields",
         stop_fields_fallback_used=False,
@@ -257,7 +346,7 @@ def test_build_objective_gap_signature_tracks_invariant_failure_replacement_as_m
         ),
     )
 
-    assert objective_gap_materially_changed(first, second) is True
+    assert objective_gap_relation(first, second) == "substituted"
 
 
 def test_build_objective_gap_signature_always_includes_all_top_level_keys() -> None:
