@@ -10,6 +10,7 @@ Ledger metadata:
   - Gemini native: `gemini-cli 0.32.0` / `gemini-2.5-flash`, last validated 2026-03-06 (`docs/ADAPTER_VALIDATION.md#L224`, `tests/fixtures/adapter_validation/gemini/install_bootstrap.json#L73-L82`).
   - OpenAI native and assisted: `codex-cli 0.111.0` / `gpt-5.2-codex`, last validated 2026-03-09 (`docs/ADAPTER_VALIDATION.md#L223`, `tests/fixtures/adapter_validation/openai/install_bootstrap.json#L75-L82`).
 - If those host/runtime versions move without a fresh review, treat the comparative claims below as stale pending review rather than timeless rankings (`docs/ADAPTER_VALIDATION.md#L220-L224`, `tests/fixtures/adapter_validation/openai/install_bootstrap.json#L75-L82`).
+- All uses of `current`, `strongest`, or `weakest` below mean "on this evidence window," not timeless platform rankings.
 
 Cortex is one humane executive-layer product. The kernel defines the canonical contract. This ledger records how far each public runtime realizes that one contract on the evidence base named above, while keeping kernel meaning, bridge shaping, and host limitation distinct. Assisted mode is not a different philosophy. It is a fuller realization of the same kernel-owned contract on a weaker host surface. See the kernel/bridge ownership rule in `docs/ADAPTERS.md#L8-L12`, the assisted-mode product contract in `docs/ALPHA_RELEASE_PLAN.md#L531-L579`, the kernel `SessionStart` surfaces in `cortex/core.py#L116-L219`, and kernel stop repair targets in `cortex/stop_runtime.py#L528-L588`.
 
@@ -17,9 +18,9 @@ This document has three jobs:
 
 1. public explanation of how Cortex actually works on each runtime
 2. internal decision instrument for faithful-realization work
-3. living scientific scorecard with explicit rubric, scores, confidence, and evidence basis
+3. living evidence-anchored rubric ledger with explicit scores, confidence, and evidence basis
 
-The scorecard tracks realization of one canonical product. It does not score "how much machinery exists." More intervention, more prompts, or more runtime control do not raise realization on their own. See the assisted-runtime anti-examples in `docs/ALPHA_RELEASE_PLAN.md#L543-L549` and `docs/ALPHA_RELEASE_PLAN.md#L610-L618`.
+The ledger tracks realization of one canonical product. It does not score "how much machinery exists." More intervention, more prompts, or more runtime control do not raise realization on their own. See the assisted-runtime anti-examples in `docs/ALPHA_RELEASE_PLAN.md#L543-L549` and `docs/ALPHA_RELEASE_PLAN.md#L610-L618`.
 
 ## How To Read This Ledger
 
@@ -30,18 +31,22 @@ The scorecard tracks realization of one canonical product. It does not score "ho
   - `2` partial
   - `3` strong
   - `4` near-canonical
+- Scores are ordinal realization judgments for one row at a time. They are not interval values; a `4` is not "twice" a `2`, and the distance from `0 -> 1` is not assumed equal to the distance from `3 -> 4`.
+- Do not total, average, percent-normalize, weight, or otherwise combine row scores into a single numeric runtime score. This matrix is a structured rubric, not a latent scalar.
+- Cross-row comparability is limited: the rows measure different canonical functions, so a `3` in one row is not mathematically identical to a `3` in another row.
 - Confidence is separate from realization. More proof on the same lived surface raises confidence, not realization. Runtime improvement on a narrow unshipped path does not raise the public score.
-- Comparative statements such as "strongest" or "weakest" should be read as time-bounded observations on the evidence window in the metadata block above, not as timeless product rankings.
+- Confidence is an ordinal evidence-quality and freshness judgment, not a probability, confidence interval, or expected pass rate. Do not numerically combine it with realization.
+- Comparative statements such as "strongest" or "weakest" should be read as time-bounded narrative syntheses grounded in the matrix and cited evidence, not as computed outputs or timeless product rankings.
 - Runtime status still lives in `docs/ADAPTERS.md#L16-L22` and `docs/ADAPTER_VALIDATION.md#L220-L224`. This ledger explains faithful realization of the product behind those statuses.
 
 ## At A Glance
 
-The comparisons below are anchored to the evidence window in the metadata block above.
+The comparisons below are narrative syntheses grounded in the evidence window in the metadata block above, the realization matrix, and the cited evidence seams. They are not derived from a hidden weighted formula or composite numeric score.
 
-- On that evidence base, OpenAI assisted is the strongest runtime for humane support. The score is held up by its combination of start-of-run completion preview, evidence expectation, explicit requirement-contract support when known, and one bounded corrective pass on a single public path (`cortex/core.py#L469-L565`, `cortex_ops_cli/openai_app_server_bridge.py#L400-L431`, `cortex_ops_cli/openai_app_server_bridge.py#L527-L588`, `cortex_ops_cli/openai_app_server_bridge.py#L692-L779`).
-- On that same evidence base, Gemini native is the strongest native runtime for humane support. It is the only native runtime with dynamic `SessionStart` completion preview, recurring Part B anchoring, and a short kernel-derived repair focus after failed stop (`cortex_ops_cli/gemini_hooks.py#L130-L162`, `cortex_ops_cli/gemini_hooks.py#L269-L316`, `gemini/GEMINI.md#L12-L16`).
-- On that same evidence base, Claude native shows the strongest truthful stop boundary. Its lived environment is thinner than Gemini's, but the stop path is still the most direct and least bridge-shaped of the shipped runtimes (`cortex/hooks/_shared.py#L96-L103`, `docs/ADAPTERS.md#L60-L64`, `docs/ADAPTER_VALIDATION.md#L222-L222`).
-- On that same evidence base, OpenAI native is still the weakest runtime. The score is held down by its largely post-hoc character, the absence of early executive support surfaces, and a positive strict-close blocker that is now semantic rather than terminality-related (`cortex_ops_cli/openai_app_server_bridge.py#L591-L625`, `tests/fixtures/adapter_validation/openai/pass_minimal.json#L82-L100`, `docs/ADAPTER_VALIDATION.md#L223-L223`).
+- In that narrative synthesis, OpenAI assisted is currently the strongest runtime for humane support. That judgment is grounded in its combination of start-of-run completion preview, evidence expectation, explicit requirement-contract support when known, and one bounded corrective pass on a single public path (`cortex/core.py#L469-L565`, `cortex_ops_cli/openai_app_server_bridge.py#L400-L431`, `cortex_ops_cli/openai_app_server_bridge.py#L527-L588`, `cortex_ops_cli/openai_app_server_bridge.py#L692-L779`).
+- In that same narrative synthesis, Gemini native is currently the strongest native runtime for humane support. That judgment is grounded in its dynamic `SessionStart` completion preview, recurring Part B anchoring, and short kernel-derived repair focus after failed stop (`cortex_ops_cli/gemini_hooks.py#L130-L162`, `cortex_ops_cli/gemini_hooks.py#L269-L316`, `gemini/GEMINI.md#L12-L16`).
+- In that same narrative synthesis, Claude native currently shows the strongest truthful stop boundary. Its lived environment is thinner than Gemini's, but the stop path is still the most direct and least bridge-shaped of the shipped runtimes (`cortex/hooks/_shared.py#L96-L103`, `docs/ADAPTERS.md#L60-L64`, `docs/ADAPTER_VALIDATION.md#L222-L222`).
+- In that same narrative synthesis, OpenAI native is currently the weakest runtime. That judgment is grounded in its largely post-hoc character, the absence of early executive support surfaces, and a positive strict-close blocker that is now semantic rather than terminality-related (`cortex_ops_cli/openai_app_server_bridge.py#L591-L625`, `tests/fixtures/adapter_validation/openai/pass_minimal.json#L82-L100`, `docs/ADAPTER_VALIDATION.md#L223-L223`).
 - In Cortex terms, native versus assisted does not mark two products. Native is the honest baseline the host exposes on this evidence base; assisted is a fuller realization of the same kernel-owned contract on a weaker native surface (`docs/ADAPTERS.md#L99-L112`, `docs/ALPHA_RELEASE_PLAN.md#L531-L579`, `openai/OPENAI.md#L66-L75`).
 
 ## Canonical 100% Cortex Definition
@@ -85,23 +90,38 @@ Primary score:
 - `2` partial
 - `3` strong
 - `4` near-canonical
+- These values are ordinal realization judgments. They support ordered comparisons within a row, not interval arithmetic.
+
+Aggregation rule:
+
+- Do not total, average, percent-normalize, weight, or otherwise combine the matrix into a composite numeric runtime score.
+
+Cross-row comparability:
+
+- Each row measures a different canonical function.
+- A `3` in one row is not mathematically identical to a `3` in another row.
+- The matrix is a structured rubric, not a latent scalar.
 
 Confidence:
 
 - `High`: code path plus live validation or shipped runtime surface strongly support the score
 - `Medium`: code path is clear, but live evidence is narrower, supplemental, or host-limited
 - `Low`: current score relies mainly on code/docs with mixed or thin runtime evidence
+- Confidence is an ordinal evidence-quality and freshness judgment.
+- Confidence is not a probability, confidence interval, or expected pass rate.
+- Do not numerically combine confidence with realization.
 
 Evidence basis:
 
 - `Code path`: current implementation in kernel/bridge/runtime-doc code
 - `Runtime doc`: installed runtime doc is part of the lived surface
 - `Validation`: committed adapter-validation artifacts or status rows
-- `Manual measurement`: direct prompt/output inspection when already captured in repo notes or prior maintainer measurement
+- `Manual measurement`: reproducible inspection of captured prompt/output evidence already preserved in repo artifacts or cited maintainer notes; not informal recollection
 
 Staleness:
 
 - A host/runtime version change makes the relevant runtime rows reviewable for staleness even if the score is not immediately changed, because the official validation rows are version- and date-specific in `docs/ADAPTER_VALIDATION.md#L220-L224`.
+- Version change triggers staleness review, not automatic score movement.
 
 ## Runtime Realization Matrix
 
@@ -356,6 +376,8 @@ Do not confuse these three things:
 - realization score: how faithfully the runtime realizes one canonical Cortex function
 - confidence: how strong and current the evidence is for that score
 - status: whether the runtime is shipped / watchlist / experimental in the public adapter ledger
+- realization and confidence are both ordinal labels, but they measure different things
+- confidence is not probabilistic uncertainty and should not be converted into numbers or blended into the realization score
 
 Examples from the current repo:
 
@@ -468,7 +490,7 @@ Temporary public note:
 
 ## Update Checklists
 
-Use these checklists before handoff whenever this ledger is touched. They operationalize the evidence and consistency rules above and help keep the scorecard scientific instead of vibe-driven.
+Use these checklists before handoff whenever this ledger is touched. They operationalize the evidence and consistency rules above and help keep the ledger methodologically disciplined instead of vibe-driven.
 
 ### Structural Completeness Checklist
 
