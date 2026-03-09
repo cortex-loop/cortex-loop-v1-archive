@@ -72,6 +72,117 @@ Current reading:
 
 ## 5. Completed Slice Ledger
 
+### Slice C-S-5 — internal `terminate_session` primitive removal
+
+- `status`: closed on manual branch
+- `phase family`: state / object-model structure
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- `StopVerdict` still stored `terminate_session` in `cortex/stop_policy.py:6-13`;
+- `StopPathOutcome` still stored `terminate_session` in
+  `cortex/stop_runtime.py:48-76`;
+- the live controller already derived `stop_stage` from the stronger
+  `terminate_session` input in `cortex/stop_policy.py:74-84`, and outward
+  consumers only needed the compatibility field in response/metadata payloads in
+  `cortex/stop_runtime.py:413-516`;
+- no independent evidence source existed for internal `terminate_session`
+  beyond `stop_stage == "halt"`.
+
+`first-principles framing`
+
+- the kernel should not store a second internal terminal-control primitive when
+  the bounded action primitive already determines it exactly;
+- `stop_stage` is the more canonical internal control object because it carries
+  the bounded action law directly;
+- outward `terminate_session` remains a legitimate compatibility/reporting
+  field, but that does not require internal verdict/outcome storage.
+
+`decision artifact`
+
+- chosen seam: internal stop terminal-control transport in:
+  - `cortex/stop_policy.py`
+  - `cortex/stop_runtime.py`
+  - `tests/test_stop_policy.py`
+  - `tests/test_stop_runtime.py`
+- target files:
+  - `cortex/stop_policy.py`
+  - `cortex/stop_runtime.py`
+  - `tests/test_stop_policy.py`
+  - `tests/test_stop_runtime.py`
+  - narrow kernel-math docs and slice-local audit/ledger docs
+- primitive expected to disappear:
+  - internal `StopVerdict.terminate_session`
+  - internal `StopPathOutcome.terminate_session`
+  - direct transport of those stored fields into metadata/response payloads
+- invariants that must not move:
+  - hard verdict law
+  - bounded action set / `stop_stage`
+  - outward `terminate_session` compatibility field
+  - `proceed` semantics
+  - runtime/hook compatibility
+- strongest alternative that lost:
+  - broader object split first; it widens the seam before proving this concrete
+    redundant primitive can disappear
+  - feedback-mode removal first; still plausible later, but less canonical than
+    making `stop_stage` the sole internal terminal-control primitive
+- what is deliberately not touched:
+  - objective-gap relation logic
+  - `stop_stage` thresholds
+  - repair-target taxonomy
+  - adapters and release surfaces
+
+`verification plan`
+
+- prove internal verdict/outcome objects no longer expose `terminate_session`
+- prove metadata/response still expose outward `terminate_session`
+- prove `proceed` still derives correctly from the surviving internal fields
+- abort if the slice needs broader stop verdict redesign or response-contract
+  changes
+
+`observed after implementation`
+
+- `StopVerdict` no longer stores `terminate_session` in
+  `cortex/stop_policy.py:6-12`;
+- `StopPathOutcome` no longer stores `terminate_session` in
+  `cortex/stop_runtime.py:48-75`;
+- outward metadata and response now derive `terminate_session` from
+  `stop_stage` in `cortex/stop_runtime.py:451-452`,
+  `cortex/stop_runtime.py:500-501`, and
+  `cortex/stop_runtime.py:539-540`;
+- outward `proceed` now derives from `session_status`, `recommend_revert`, and
+  `stop_stage` in `cortex/stop_runtime.py:511-515` and
+  `cortex/stop_runtime.py:526-533`;
+- targeted proof surfaces passed:
+  - `python3 -m pytest -q tests/test_stop_policy.py tests/test_stop_runtime.py`
+    - result: `14 passed in 0.04s`
+  - `python3 -m pytest -q tests/test_core.py -k 'terminate_session or stop_observability'`
+    - result: `6 passed, 78 deselected in 0.18s`
+  - `python3 -m pytest -q tests/test_hooks.py -k 'terminate_session or stop'`
+    - result: `9 passed, 15 deselected in 0.16s`
+
+`observed`
+
+- the old internal `terminate_session` primitive is gone from verdict/outcome
+  transport;
+- outward `terminate_session` remains available for compatibility;
+- the bounded stop control law and hard verdict law stayed unchanged.
+
+`inferred`
+
+- this slice removed a real internal state primitive rather than just renaming
+  it;
+- it stayed small because it did not widen into broader object splitting or
+  response-contract redesign.
+
+`later-phase concerns`
+
+- broader state/object-model compression is still open;
+- heuristic/policy rationalization is still open;
+- evidence/deficit representation is still open.
+
 ### Slice C-S-4 — internal `FailureVerdict.retryable` primitive removal
 
 - `status`: closed on manual branch

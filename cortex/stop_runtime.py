@@ -64,7 +64,6 @@ class StopPathOutcome:
     session_status: str
     recommend_revert: bool
     feedback_mode: str
-    terminate_session: bool
     stop_stage: str | None
     stop_attempt_signature: dict[str, Any]
     loop_similarity: float | None
@@ -382,7 +381,6 @@ class StopPathRunner:
             session_status=verdict.session_status,
             recommend_revert=verdict.recommend_revert,
             feedback_mode=verdict.feedback_mode,
-            terminate_session=verdict.terminate_session,
             stop_stage=verdict.stop_stage,
             stop_attempt_signature=stop_attempt_signature,
             loop_similarity=loop_similarity,
@@ -448,7 +446,7 @@ class StopPathRunner:
             "stop_key_normalization_count": stop_contract.stop_key_normalization_count,
             "strict_message_fallback_violation": outcome.strict_message_fallback_violation,
             "feedback_mode": outcome.feedback_mode,
-            "terminate_session": outcome.terminate_session,
+            "terminate_session": _derived_terminate_session(outcome.stop_stage),
             "stop_stage": outcome.stop_stage,
             "stop_attempt_signature": outcome.stop_attempt_signature,
             "loop_detected": _derived_loop_detected(outcome.loop_similarity),
@@ -497,7 +495,7 @@ class StopPathRunner:
             "stop_fields_fallback_used": stop_contract.stop_fields_fallback_used,
             "stop_key_normalization_count": stop_contract.stop_key_normalization_count,
             "feedback_mode": outcome.feedback_mode,
-            "terminate_session": outcome.terminate_session,
+            "terminate_session": _derived_terminate_session(outcome.stop_stage),
             "stop_stage": outcome.stop_stage,
             "stop_attempt_signature": outcome.stop_attempt_signature,
             "loop_detected": _derived_loop_detected(outcome.loop_similarity),
@@ -511,7 +509,7 @@ class StopPathRunner:
             "proceed": _derived_stop_response_proceed(
                 session_status=outcome.session_status,
                 recommend_revert=outcome.recommend_revert,
-                terminate_session=outcome.terminate_session,
+                stop_stage=outcome.stop_stage,
             ),
         }
 
@@ -527,13 +525,17 @@ def _derived_stop_response_proceed(
     *,
     session_status: str,
     recommend_revert: bool,
-    terminate_session: bool,
+    stop_stage: str | None,
 ) -> bool:
-    return session_status != "stuck" and not (recommend_revert or terminate_session)
+    return session_status != "stuck" and not (recommend_revert or _derived_terminate_session(stop_stage))
 
 
 def _derived_enforcement_pass(session_status: str) -> bool:
     return session_status == "completed"
+
+
+def _derived_terminate_session(stop_stage: str | None) -> bool:
+    return stop_stage == "halt"
 
 
 def _derived_loop_detected(loop_similarity: float | None) -> bool:

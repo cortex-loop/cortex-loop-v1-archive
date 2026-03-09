@@ -8,7 +8,6 @@ class StopVerdict:
     session_status: str
     recommend_revert: bool
     feedback_mode: str
-    terminate_session: bool
     stop_stage: str | None
 
 
@@ -61,7 +60,6 @@ def compute_stop_outcome(
             session_status="stuck",
             recommend_revert=False,
             feedback_mode="stuck",
-            terminate_session=False,
             stop_stage=None,
         )
 
@@ -80,7 +78,6 @@ def compute_stop_outcome(
         session_status=base_status,
         recommend_revert=recommend_revert,
         feedback_mode="reconsider_approach" if base_status != "completed" and reconsider_required else "normal",
-        terminate_session=terminate_session,
         stop_stage=stop_stage,
     )
 

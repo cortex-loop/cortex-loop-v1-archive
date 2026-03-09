@@ -235,8 +235,8 @@ Inferred quantities include:
 - `objective_gap_state` as `observed`, `reduced`, `expanded`, `substituted`,
   `stagnant`, or `terminal_identical_gap`
   (`cortex/stop_signals.py:132-188`);
-- `reconsider_required` and `terminate_session`
-  (`cortex/stop_runtime.py:329-330`);
+- `reconsider_required` and derived outward `terminate_session`
+  (`cortex/stop_runtime.py:327-328`, `cortex/stop_runtime.py:539-540`);
 - `stop_stage`
   (`cortex/stop_policy.py:115-127`).
 
@@ -248,10 +248,10 @@ The controller emits:
   (`cortex/stop_policy.py:48-68`);
 - control posture: `repair`, `reorient`, `halt`, or `None`
   (`cortex/stop_policy.py:115-127`);
-- internal control outputs including `recommend_revert`, `feedback_mode`,
-  `terminate_session`, and `stop_stage`, plus response-level compatibility
-  fields such as derived `enforcement_pass` and `proceed`
-  (`cortex/stop_policy.py:70-87`, `cortex/stop_runtime.py:474-533`).
+- internal control outputs including `recommend_revert`, `feedback_mode`, and
+  `stop_stage`, plus response-level compatibility fields such as derived
+  `terminate_session`, `enforcement_pass`, and `proceed`
+  (`cortex/stop_policy.py:68-85`, `cortex/stop_runtime.py:475-540`).
 
 ### Transitions
 
@@ -330,9 +330,9 @@ parts honestly enough to compare later candidates.
 | --- | --- | --- | --- |
 | Stop contract fields | `challenge_coverage`, `requirement_audit`, `truth_claims`, `required_requirement_ids`, `failed_approach`, `stuck_declaration`, plus source/fallback flags (`cortex/stop_contract.py:10-17`, `cortex/stop_contract.py:20-34`) | about 6 payload surfaces plus provenance flags | This is the raw claim surface the kernel judges. |
 | Report/evaluation objects | `ChallengeReport`, `RequirementAuditEvaluation`, `TruthClaimsEvaluation`, `InvariantReport` (`cortex/challenges.py:25-50`, `cortex/requirements.py:12-25`, `cortex/invariants.py:35-52`) | 4 major evidence objects | This is where evidence sufficiency is represented today. |
-| Gate booleans | `challenge_ok`, `invariant_ok`, `missing_challenge_coverage`, `requirements_gate_gap`, `requirement_audit_missing`, `structured_stop_violation`, `reconsider_required`, `terminate_session`, `stuck_declared` (`cortex/stop_runtime.py:250-255`, `cortex/stop_runtime.py:329-330`, `cortex/stop_policy.py:18-31`) | about 9 control booleans | These are the primitive inputs to the small deterministic verdict law. |
+| Gate booleans | `challenge_ok`, `invariant_ok`, `missing_challenge_coverage`, `requirements_gate_gap`, `requirement_audit_missing`, `structured_stop_violation`, `reconsider_required`, `terminate_session`, `stuck_declared` (`cortex/stop_runtime.py:250-255`, `cortex/stop_runtime.py:327-328`, `cortex/stop_policy.py:17-30`) | about 9 control booleans | These are the primitive inputs to the small deterministic verdict law. |
 | Canonical signatures | `stop_attempt_signature`, `objective_gap_signature`, plus unchanged-attempt count (`cortex/stop_runtime.py:256-268`, `cortex/stop_runtime.py:310-322`) | 2 signatures plus 1 counter | This is the memory-bearing part of the stop controller. |
-| Control outputs | internal: `session_status`, `recommend_revert`, `feedback_mode`, `terminate_session`, `stop_stage`; outward compatibility includes derived `proceed` (`cortex/stop_policy.py:80-86`, `cortex/stop_runtime.py:517-521`) | 5 internal fields plus 1 derived response field | This is the controller's action surface plus one compatibility field. |
+| Control outputs | internal: `session_status`, `recommend_revert`, `feedback_mode`, `stop_stage`; outward compatibility includes derived `terminate_session`, `enforcement_pass`, and `proceed` (`cortex/stop_policy.py:79-85`, `cortex/stop_runtime.py:490-540`) | 4 internal fields plus 3 derived response fields | This is the controller's action surface plus compatibility projections that remain for runtime/hook consumers. |
 | Heuristic surfaces | loop threshold `0.85`, unchanged-attempt thresholds `2/3`, graveyard weights `0.45/0.25/0.30`, retry reason limits, executive recency decay (`cortex/stop_runtime.py:264-268`, `cortex/stop_signals.py:138-154`, `cortex/graveyard.py:121-133`, `cortex/retry.py:15-21`, `cortex/executive.py:67-74`) | 5 major heuristic families | These are the hand-set seams most likely to deserve later formal pressure. |
 | Special-case branches | strict message-fallback rejection, `unknown_stop_failure`, required-id source reconciliation, invariant host-policy block, delta-sensitive retry suppression when repeated failures show no objective file delta (`cortex/stop_runtime.py:128-139`, `cortex/stop_runtime.py:299-309`, `cortex/stop_contract.py:178-194`, `cortex/invariants.py:74-98`, `cortex/retry.py:96-112`) | about 5 notable local branches | These are the main accretion-risk seams. |
 
@@ -422,10 +422,10 @@ Weakness type:
 What is actually happening:
 
 - terminal or control meaning is split across `session_status`,
-  `recommend_revert`, `feedback_mode`, `terminate_session`, and `stop_stage`,
-  and the outward response still derives `proceed` from that bundle
-  (`cortex/stop_policy.py:80-86`, `cortex/stop_runtime.py:386-398`,
-  `cortex/stop_runtime.py:517-521`).
+  `recommend_revert`, `feedback_mode`, and `stop_stage`, with outward derived
+  compatibility fields such as `terminate_session` and `proceed`
+  (`cortex/stop_policy.py:79-85`, `cortex/stop_runtime.py:382-393`,
+  `cortex/stop_runtime.py:475-540`).
 
 Why it is weak:
 
@@ -1027,9 +1027,9 @@ These are the sharpest current questions for an applied math reviewer:
    requirement/truth/invariant surfaces justify a minimal evidence algebra, or
    are those surfaces too genuinely different?
 5. Is the current split across `session_status`, `recommend_revert`,
-   `feedback_mode`, `terminate_session`, and `stop_stage`, with outward derived
-   `proceed`, mathematically acceptable, or is that one of the best
-   compression seams?
+   `feedback_mode`, and `stop_stage`, with outward derived compatibility fields
+   such as `terminate_session` and `proceed`, mathematically acceptable, or is
+   that one of the best compression seams?
 6. Which current distinctions look irreducible, and which look like patch
    accumulation:
    - contract vs challenge vs requirement vs truth vs invariant deficit surfaces;

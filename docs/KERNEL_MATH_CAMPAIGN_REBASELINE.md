@@ -105,9 +105,10 @@ It is:
 ### 5.4 Internal stop-object transport
 
 - `observed`: `StopPathOutcome` is now leaner than the pre-Phase C version.
-  Redundant internal `proceed`, `enforcement_pass`, and `loop_detected` are no
-  longer stored fields in `cortex/stop_runtime.py:48-75`; they are now derived
-  outward compatibility fields in `cortex/stop_runtime.py:413-516`.
+  Redundant internal `proceed`, `enforcement_pass`, `loop_detected`, and
+  `terminate_session` are no longer stored fields in
+  `cortex/stop_runtime.py:48-75`; they are now derived outward compatibility
+  fields in `cortex/stop_runtime.py:413-540`.
 - `observed`: retry state is also leaner than before. `FailureVerdict` now only
   carries `reason` and `hard_stop` in `cortex/retry.py:28-31`.
 
