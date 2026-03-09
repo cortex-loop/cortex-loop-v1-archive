@@ -636,10 +636,10 @@ Current weakness addressed:
 
 Primitive distinctions it could remove or compress:
 
-- some stringly gap-entry manipulation across
-  `_challenge_gap_entries`, `_requirement_gap_entries`,
-  `_truth_claims_gap_entries`, and `_invariant_gap_entries`
-  (`cortex/stop_signals.py:200-284`);
+- some remaining stringly gap-entry manipulation across
+  `_requirement_gap_entries`, `_truth_claims_gap_entries`,
+  diagnostic fallback handling, and `_invariant_gap_entries`
+  (`cortex/stop_signals.py:224-320`);
 - some downstream parsing of gap-entry strings in repair-target generation
   (`cortex/stop_runtime.py:553-588`, `cortex/stop_runtime.py:591-640`).
 

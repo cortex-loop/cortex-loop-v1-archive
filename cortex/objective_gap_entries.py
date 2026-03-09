@@ -79,6 +79,21 @@ def serialize_objective_gap_signature(signature: Mapping[str, Any] | None) -> di
     }
 
 
+def normalize_gap_entries(entries: Iterable[Any] | None) -> list[ObjectiveGapEntry]:
+    if entries is None:
+        return []
+    normalized = {
+        parsed
+        for parsed in (_normalize_gap_entry(raw) for raw in entries)
+        if parsed is not None
+    }
+    return sorted(normalized, key=lambda entry: entry.encode())
+
+
+def serialize_gap_entries(entries: Iterable[Any] | None) -> list[str]:
+    return [entry.encode() for entry in normalize_gap_entries(entries)]
+
+
 def _split_head(head: str) -> tuple[str, str | None]:
     namespace, sep, detail = head.partition(":")
     namespace = namespace.strip()

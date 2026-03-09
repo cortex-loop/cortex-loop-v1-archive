@@ -74,7 +74,7 @@ def test_build_objective_gap_signature_uses_canonical_shape_and_ignores_prose() 
         ],
         config_warnings=[],
         ok=False,
-        gap_entries=["boundary_values:uncovered"],
+        gap_entries=[ObjectiveGapEntry(namespace="boundary_values", gap_kind="uncovered")],
     )
     requirement_eval = RequirementAuditEvaluation(
         report={"ok": False},

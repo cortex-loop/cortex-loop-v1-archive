@@ -363,10 +363,10 @@ def test_build_repair_targets_covers_current_kernel_gap_taxonomy() -> None:
         config_warnings=[],
         ok=False,
         gap_entries=[
-            "null_inputs:uncovered",
-            "boundary_values:unverified",
-            "error_handling:uncheckable",
-            "__all__:invalid_shape",
+            ObjectiveGapEntry(namespace="null_inputs", gap_kind="uncovered"),
+            ObjectiveGapEntry(namespace="boundary_values", gap_kind="unverified"),
+            ObjectiveGapEntry(namespace="error_handling", gap_kind="uncheckable"),
+            ObjectiveGapEntry(namespace="__all__", gap_kind="invalid_shape"),
         ],
     )
     invariant_report = InvariantReport(

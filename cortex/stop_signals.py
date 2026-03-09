@@ -5,6 +5,7 @@ from typing import Any
 
 from .objective_gap_entries import (
     ObjectiveGapEntry,
+    normalize_gap_entries,
     ObjectiveGapSignature,
     normalize_objective_gap_signature,
     parse_objective_gap_entry,
@@ -233,14 +234,7 @@ def _challenge_gap_entries(
             return entries
         return [ObjectiveGapEntry(namespace="__all__", gap_kind="missing")] if missing_challenge_coverage else []
 
-    entries = {
-        item
-        for item in (
-            parse_objective_gap_entry(str(raw))
-            for raw in _as_string_list(getattr(challenge_report, "gap_entries", []))
-        )
-        if item is not None
-    }
+    entries = set(normalize_gap_entries(getattr(challenge_report, "gap_entries", [])))
     if entries:
         return sorted(entries, key=lambda entry: entry.encode())
 

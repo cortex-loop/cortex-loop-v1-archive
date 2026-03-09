@@ -5,6 +5,7 @@ from pathlib import Path
 
 from cortex.challenges import ChallengeEnforcer
 from cortex.genome import ChallengesConfig
+from cortex.objective_gap_entries import ObjectiveGapEntry
 
 
 def _coverage_all_true() -> dict[str, bool]:
@@ -31,7 +32,10 @@ def test_missing_category_returns_missing_list(store) -> None:
     report = enforcer.evaluate("sess-1", coverage)
     assert report.ok is False
     assert report.missing_categories == ["graveyard_regression"]
-    assert report.gap_entries == ["graveyard_regression:uncovered"]
+    assert report.gap_entries == [
+        ObjectiveGapEntry(namespace="graveyard_regression", gap_kind="uncovered")
+    ]
+    assert report.to_dict()["gap_entries"] == ["graveyard_regression:uncovered"]
     assert report.diagnostics[0]["gap_characterization"] == "comprehension_gap"
     assert report.diagnostics[0]["distance_signal"] == "moderate"
 
@@ -105,7 +109,8 @@ def test_verifiable_coverage_rejects_boolean_true_without_evidence(store, tmp_pa
     )
     assert report.ok is False
     assert report.missing_categories == ["null_inputs"]
-    assert report.gap_entries == ["null_inputs:unverified"]
+    assert report.gap_entries == [ObjectiveGapEntry(namespace="null_inputs", gap_kind="unverified")]
+    assert report.to_dict()["gap_entries"] == ["null_inputs:unverified"]
     assert report.unverified_categories == ["null_inputs"]
     assert report.uncheckable_categories == []
     assert report.diagnostics[0]["gap_characterization"] == "execution_gap"
@@ -143,6 +148,7 @@ def test_verifiable_coverage_marks_uncheckable_when_root_missing(store) -> None:
     )
     assert report.ok is False
     assert report.missing_categories == ["null_inputs"]
-    assert report.gap_entries == ["null_inputs:uncheckable"]
+    assert report.gap_entries == [ObjectiveGapEntry(namespace="null_inputs", gap_kind="uncheckable")]
+    assert report.to_dict()["gap_entries"] == ["null_inputs:uncheckable"]
     assert report.unverified_categories == []
     assert report.uncheckable_categories == ["null_inputs"]

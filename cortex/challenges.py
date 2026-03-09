@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from .genome import ChallengesConfig
-from .objective_gap_entries import encode_gap_entry
+from .objective_gap_entries import ObjectiveGapEntry, encode_gap_entry, serialize_gap_entries
 from .requirements import evaluate_evidence_reference
 from .store import SQLiteStore
 from .templates import BUILTIN_CHALLENGE_TEMPLATES
@@ -34,7 +34,7 @@ class ChallengeReport:
     diagnostics: list[dict[str, Any]]
     config_warnings: list[str]
     ok: bool
-    gap_entries: list[str] = field(default_factory=list)
+    gap_entries: list[ObjectiveGapEntry] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -47,7 +47,7 @@ class ChallengeReport:
             "diagnostics": self.diagnostics,
             "config_warnings": self.config_warnings,
             "ok": self.ok,
-            "gap_entries": self.gap_entries,
+            "gap_entries": serialize_gap_entries(self.gap_entries),
         }
 
 
@@ -70,7 +70,7 @@ class ChallengeEnforcer:
         missing: list[str] = []
         unverified: list[str] = []
         uncheckable: list[str] = []
-        gap_entries: list[str] = []
+        gap_entries: list[ObjectiveGapEntry] = []
         diagnostics: list[dict[str, Any]] = []
         config_warnings: list[str] = []
         resolved_root = root.resolve() if root is not None else None
@@ -109,7 +109,7 @@ class ChallengeEnforcer:
                     )
             if not covered:
                 missing.append(category)
-                gap_entries.append(encode_gap_entry(category, gap_kind))
+                gap_entries.append(ObjectiveGapEntry(namespace=category, gap_kind=gap_kind))
                 diagnostics.append(
                     self._coverage_diagnostic(
                         category=category,
@@ -133,7 +133,7 @@ class ChallengeEnforcer:
             diagnostics=diagnostics,
             config_warnings=config_warnings,
             ok=ok,
-            gap_entries=sorted(set(gap_entries)),
+            gap_entries=sorted(set(gap_entries), key=lambda entry: entry.encode()),
         )
 
     def missing_coverage_diagnostics(self) -> list[dict[str, Any]]:

@@ -77,6 +77,89 @@ Current reading:
 
 ## 5. Completed Slice Ledger
 
+### Slice C-B-3 — internal typed `ChallengeReport.gap_entries`
+
+- `status`: closed on manual branch
+- `phase family`: evidence / deficit representation
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- `ChallengeReport.gap_entries` was still stored internally as `list[str]` in
+  `cortex/challenges.py:27-37`;
+- `_challenge_gap_entries(...)` reparsed that internal string list back into
+  `ObjectiveGapEntry` objects in `cortex/stop_signals.py:224-246`;
+- `ChallengeReport.to_dict()` already exposed the string wire format outward,
+  so the internal string list was not required for compatibility;
+- `inferred`: this made internal challenge gap-entry transport a real evidence
+  representation weakness rather than a load-bearing outward contract.
+
+`first-principles framing`
+
+- the kernel should carry canonical challenge gap entries internally as
+  `ObjectiveGapEntry`, not as strings that are immediately reparsed;
+- the smallest honest move was to type `ChallengeReport.gap_entries`
+  internally and serialize only at the outward report boundary;
+- this slice did not authorize requirement/truth report redesign, broader
+  evidence algebra changes, adapter work, or release work.
+
+`decision artifact`
+
+- chosen seam:
+  - `cortex/challenges.py`
+  - `cortex/stop_signals.py`
+  - `cortex/objective_gap_entries.py`
+  - proof in `tests/test_challenges.py`, `tests/test_stop_signals.py`, and
+    `tests/test_stop_runtime.py`
+- exact primitive to disappear:
+  - internal `ChallengeReport.gap_entries: list[str]`
+  - reparsing of live `challenge_report.gap_entries` in
+    `_challenge_gap_entries(...)`
+- invariants that could not move:
+  - outward `ChallengeReport.to_dict()["gap_entries"]` stays string-encoded
+  - current challenge gap taxonomy
+  - objective-gap relation semantics
+  - repair-target taxonomy
+- strongest nearby alternative that lost:
+  - broader typed `gap_entries` changes across challenge + requirement + truth
+    surfaces at once, because that would widen the slice before proving this
+    concrete live seam could be removed.
+
+`observed after implementation`
+
+- `ChallengeReport.gap_entries` is now `list[ObjectiveGapEntry]` in
+  `cortex/challenges.py:27-37`;
+- `ChallengeReport.to_dict()` now serializes through
+  `serialize_gap_entries(...)` in `cortex/challenges.py:39-50`;
+- `_challenge_gap_entries(...)` now consumes typed entries through
+  `normalize_gap_entries(...)` instead of reparsing strings in
+  `cortex/stop_signals.py:224-246`;
+- targeted proof surfaces passed:
+  - `python3 -m pytest -q tests/test_challenges.py tests/test_stop_signals.py tests/test_stop_runtime.py`
+    - result: `36 passed in 0.11s`
+  - `python3 -m pytest -q tests/test_core.py -k 'objective_gap or stop_observability or stop_runtime'`
+    - result: `5 passed, 79 deselected in 0.48s`
+
+`observed`
+
+- the live challenge-report gap-entry seam is now typed internally;
+- outward report serialization remains unchanged;
+- no hard verdict/control behavior moved.
+
+`inferred`
+
+- this is a real representation improvement rather than “same complexity in
+  prettier clothes” because the live internal string transport and reparsing
+  path are actually gone.
+
+`later-phase concerns`
+
+- typed requirement / truth gap-entry transport is still open;
+- broader evidence / deficit algebra is still open;
+- state / object-model compression is still open;
+- heuristic / policy rationalization is still open.
+
 ### Slice C-S-9 — internal `structured_stop_violation` primitive removal
 
 - `status`: closed on manual branch
