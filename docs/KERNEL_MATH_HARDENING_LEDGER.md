@@ -69,6 +69,8 @@ Current reading:
   `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md`. Use that document before opening
   the next implementation slice so candidate selection starts from the whole
   branch state rather than the most recent local seam.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_12.md` now selects
+  Slice C-S-12 and is the live next-slice artifact.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_11.md` selected
   Slice C-S-11 and is now consumed decision provenance.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_5.md` selected
@@ -78,13 +80,90 @@ Current reading:
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION.md` selected Slice C-S-6
   and is now consumed decision provenance rather than a live next-slice
   artifact.
-- `observed`: after `C-S-11`, the branch is back at a clean slice boundary
-  again and no fresh next-slice artifact is active yet.
-- `inferred`: the next implementation prompt should reopen candidate
-  comparison from the campaign rebaseline and ideal formalism rather than
-  reusing consumed C-S-11, C-B-5, C-S-10, or C-S-6 notes by momentum.
+- `observed`: after `C-S-11`, the branch returned to a clean slice boundary,
+  and `C-F-4` has now selected one fresh next-slice artifact again.
+- `inferred`: the next implementation prompt should start from
+  `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_12.md`, not by reusing consumed
+  C-S-11, C-B-5, C-S-10, or C-S-6 notes by momentum.
 
 ## 5. Completed Slice Ledger
+
+### Slice C-F-4 — next slice decision selects C-S-12
+
+- `status`: closed on manual branch
+- `phase family`: formalism / decision grounding
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-S-11`, the branch returned to a clean slice boundary but still
+  needed one fresh candidate comparison before more implementation;
+- the strongest surviving structural pressure remained the broad
+  `StopPathOutcome` surface in `cortex/stop_runtime.py:49-70`;
+- `StopPathOutcome.git_snapshot` still existed as a stored internal provenance
+  field in `cortex/stop_runtime.py:60`,
+  `cortex/stop_runtime.py:116-119`, and `cortex/stop_runtime.py:357-358`,
+  with outward emission only in `cortex/stop_runtime.py:417-418`;
+- outward requirement-audit `gap_entries` had become compatibility-only after
+  internal typed requirement entries landed in `cortex/requirements.py:19-25`,
+  `cortex/requirements.py:76-95`, and `cortex/stop_signals.py:251-270`.
+
+`first-principles framing`
+
+- the ideal formalism still defines irreducible stop-time state as
+  `X_t = (B_t, D_t, M_t)`
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:247-267`);
+- later slices should delete broad mixed outcome transport outside that core
+  where possible (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:336-350`);
+- after `C-S-11`, the strongest small next move still came more honestly from
+  state/object-model compression than from outward report-shape drift.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_12.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-4_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared candidates:
+  - internal `StopPathOutcome.git_snapshot` transport removal
+  - outward `requirement_audit_report["gap_entries"]` compatibility removal
+- selected winner:
+  - `Slice C-S-12 — internal StopPathOutcome.git_snapshot transport removal`
+- exact primitive expected to disappear if the selected slice is real:
+  - internal `StopPathOutcome.git_snapshot`
+- invariants that could not move:
+  - outward metadata `git_snapshot`
+  - session-scoped modified-file verification semantics
+  - no extra git probes at stop time
+  - hard verdict law
+  - bounded action set
+  - no truth-claim delta redesign
+  - no outward stop-response drift
+- strongest nearby alternative that lost:
+  - outward `requirement_audit_report["gap_entries"]`, because it is now mainly
+    outward compatibility drift rather than internal kernel compression.
+
+`observed after closure`
+
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_12.md` now records the post-`C-S-11`
+  candidate comparison and selects `C-S-12`;
+- the repo now has one explicit next implementation seam again rather than a
+  fresh "decision still needed" state;
+- `C-S-12` is a live next-slice note, not consumed provenance yet.
+
+`observed`
+
+- no runtime code moved in this slice;
+- the selected next seam still comes from state/object-model compression rather
+  than outward compatibility drift;
+- this decision slice does not justify any realization-model score change.
+
+`inferred`
+
+- this is a real hardening slice because it turns the post-`C-S-11` branch
+  state back into one exact implementation target instead of leaving the next
+  move to local convenience.
 
 ### Slice C-S-11 — internal `StopPathOutcome.required_requirement_ids_source` transport removal
 
