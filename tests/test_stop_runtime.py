@@ -9,7 +9,13 @@ from cortex.invariants import InvariantCaseResult, InvariantReport
 from cortex.objective_gap_entries import ObjectiveGapEntry
 from cortex.requirements import RequirementAuditEvaluation, TruthClaimsEvaluation
 from cortex.stop_contract import StopContract
-from cortex.stop_runtime import StopPathOutcome, StopPathRunner, _build_repair_targets, _serialize_invariant_report
+from cortex.stop_runtime import (
+    StopPathOutcome,
+    StopPathRunner,
+    StopPathTransition,
+    _build_repair_targets,
+    _serialize_invariant_report,
+)
 
 
 def _sample_stop_contract() -> StopContract:
@@ -91,11 +97,6 @@ def _sample_stop_outcome() -> StopPathOutcome:
                 ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified")
             ],
         ),
-        stop_attempt_signature={
-            "challenge_shape": ["null_inputs:covered=True"],
-            "witnessed_commands": ["pytest -q"],
-            "file_signal": ["src/app.py"],
-        },
         objective_gap_signature={
             "contract": [],
             "challenges": [],
@@ -105,6 +106,16 @@ def _sample_stop_outcome() -> StopPathOutcome:
             ],
             "invariants": [],
         },
+    )
+
+
+def _sample_stop_transition() -> StopPathTransition:
+    return StopPathTransition(
+        stop_attempt_signature={
+            "challenge_shape": ["null_inputs:covered=True"],
+            "witnessed_commands": ["pytest -q"],
+            "file_signal": ["src/app.py"],
+        }
     )
 
 
@@ -128,6 +139,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     stop_contract = _sample_stop_contract()
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
+        transition=_sample_stop_transition(),
         stop_contract=stop_contract,
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="strict",
@@ -256,7 +268,7 @@ def test_run_strips_post_run_invariant_had_errors_transport() -> None:
     runner.invariants = cast(Any, type("InvariantRunnerStub", (), {"run": lambda *_args, **_kwargs: invariant_report})())
     runner.challenges = cast(Any, type("ChallengeStub", (), {})())
     runner.graveyard = cast(Any, type("GraveyardStub", (), {"record_failure": lambda *_args, **_kwargs: None})())
-    outcome = runner.run(
+    outcome, _ = runner.run(
         session_id="sess-1",
         payload={},
         stop_contract=StopContract(
@@ -332,7 +344,7 @@ def test_run_strips_post_run_invariant_diagnostics_transport() -> None:
     runner.invariants = cast(Any, type("InvariantRunnerStub", (), {"run": lambda *_args, **_kwargs: invariant_report})())
     runner.challenges = cast(Any, type("ChallengeStub", (), {})())
     runner.graveyard = cast(Any, type("GraveyardStub", (), {"record_failure": lambda *_args, **_kwargs: None})())
-    outcome = runner.run(
+    outcome, _ = runner.run(
         session_id="sess-invariant-diagnostics",
         payload={},
         stop_contract=StopContract(
@@ -418,7 +430,7 @@ def test_run_strips_post_run_invariant_ok_transport() -> None:
     runner.invariants = cast(Any, type("InvariantRunnerStub", (), {"run": lambda *_args, **_kwargs: invariant_report})())
     runner.challenges = cast(Any, type("ChallengeStub", (), {})())
     runner.graveyard = cast(Any, type("GraveyardStub", (), {"record_failure": lambda *_args, **_kwargs: None})())
-    outcome = runner.run(
+    outcome, _ = runner.run(
         session_id="sess-2",
         payload={},
         stop_contract=StopContract(
@@ -492,7 +504,7 @@ def test_run_strips_post_run_invariant_recommend_revert_transport() -> None:
     runner.invariants = cast(Any, type("InvariantRunnerStub", (), {"run": lambda *_args, **_kwargs: invariant_report})())
     runner.challenges = cast(Any, type("ChallengeStub", (), {})())
     runner.graveyard = cast(Any, type("GraveyardStub", (), {"record_failure": lambda *_args, **_kwargs: None})())
-    outcome = runner.run(
+    outcome, _ = runner.run(
         session_id="sess-3",
         payload={},
         stop_contract=StopContract(
@@ -573,7 +585,7 @@ def test_run_strips_post_run_invariant_configured_paths_transport() -> None:
     runner.invariants = cast(Any, type("InvariantRunnerStub", (), {"run": lambda *_args, **_kwargs: invariant_report})())
     runner.challenges = cast(Any, type("ChallengeStub", (), {})())
     runner.graveyard = cast(Any, type("GraveyardStub", (), {"record_failure": lambda *_args, **_kwargs: None})())
-    outcome = runner.run(
+    outcome, _ = runner.run(
         session_id="sess-invariant-configured-paths",
         payload={},
         stop_contract=StopContract(
@@ -626,6 +638,7 @@ def test_response_payload_preserves_invariant_ok_without_internal_transport() ->
 
     response = StopPathRunner.response_payload(
         outcome=outcome,
+        transition=_sample_stop_transition(),
         stop_contract=stop_contract,
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
@@ -659,6 +672,7 @@ def test_response_payload_preserves_invariant_diagnostics_without_internal_trans
 
     response = StopPathRunner.response_payload(
         outcome=outcome,
+        transition=_sample_stop_transition(),
         stop_contract=stop_contract,
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
@@ -700,6 +714,7 @@ def test_response_payload_preserves_invariant_configured_paths_without_internal_
 
     response = StopPathRunner.response_payload(
         outcome=outcome,
+        transition=_sample_stop_transition(),
         stop_contract=stop_contract,
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
@@ -734,6 +749,7 @@ def test_response_payload_preserves_invariant_recommend_revert_without_internal_
 
     response = StopPathRunner.response_payload(
         outcome=outcome,
+        transition=_sample_stop_transition(),
         stop_contract=stop_contract,
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
@@ -749,6 +765,7 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     stop_contract = _sample_stop_contract()
     response = StopPathRunner.response_payload(
         outcome=outcome,
+        transition=_sample_stop_transition(),
         stop_contract=stop_contract,
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="strict",
@@ -810,6 +827,7 @@ def test_response_warnings_derives_stop_warnings_without_internal_field() -> Non
 
     warnings = StopPathRunner.response_warnings(
         outcome=outcome,
+        transition=_sample_stop_transition(),
         stop_contract=stop_contract,
         previous_stop_attempt_signature=None,
         mode="advisory",
@@ -840,6 +858,7 @@ def test_response_payload_derives_proceed_without_internal_field() -> None:
     }
     response = StopPathRunner.response_payload(
         outcome=outcome,
+        transition=_sample_stop_transition(),
         stop_contract=stop_contract,
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="advisory",
@@ -868,6 +887,7 @@ def test_response_payload_derives_recommend_revert_without_internal_field() -> N
 
     strict_response = StopPathRunner.response_payload(
         outcome=outcome,
+        transition=_sample_stop_transition(),
         stop_contract=stop_contract,
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="strict",
@@ -879,6 +899,7 @@ def test_response_payload_derives_recommend_revert_without_internal_field() -> N
     )
     advisory_response = StopPathRunner.response_payload(
         outcome=outcome,
+        transition=_sample_stop_transition(),
         stop_contract=stop_contract,
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="advisory",
@@ -901,6 +922,7 @@ def test_response_payload_derives_repair_targets_without_internal_field() -> Non
     stop_contract = replace(_sample_stop_contract(), stuck_declaration=None)
     response = StopPathRunner.response_payload(
         outcome=outcome,
+        transition=_sample_stop_transition(),
         stop_contract=stop_contract,
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="strict",
@@ -938,6 +960,7 @@ def test_close_session_metadata_derives_repair_targets_without_internal_field() 
     stop_contract = replace(_sample_stop_contract(), stuck_declaration=None)
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
+        transition=_sample_stop_transition(),
         stop_contract=stop_contract,
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="strict",
@@ -1002,6 +1025,7 @@ def test_response_payload_derives_enforcement_pass_without_internal_field() -> N
     }
     response = StopPathRunner.response_payload(
         outcome=outcome,
+        transition=_sample_stop_transition(),
         stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
@@ -1023,6 +1047,7 @@ def test_response_payload_derives_loop_detected_without_internal_field() -> None
     outcome = _sample_stop_outcome()
     response = StopPathRunner.response_payload(
         outcome=outcome,
+        transition=_sample_stop_transition(),
         stop_contract=_sample_stop_contract(),
         previous_stop_attempt_signature=None,
         mode="strict",
@@ -1045,6 +1070,7 @@ def test_response_payload_derives_objective_gap_reason_without_internal_field() 
     outcome = _sample_stop_outcome()
     response = StopPathRunner.response_payload(
         outcome=outcome,
+        transition=_sample_stop_transition(),
         stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         previous_objective_gap_signature=outcome.objective_gap_signature,
@@ -1073,6 +1099,7 @@ def test_response_payload_derives_structured_stop_violation_without_internal_fie
     }
     response = StopPathRunner.response_payload(
         outcome=outcome,
+        transition=_sample_stop_transition(),
         stop_contract=_sample_stop_contract(),
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
@@ -1134,6 +1161,7 @@ def test_response_payload_derives_terminate_session_without_internal_field() -> 
     }
     response = StopPathRunner.response_payload(
         outcome=outcome,
+        transition=_sample_stop_transition(),
         stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         previous_objective_gap_signature=outcome.objective_gap_signature,
@@ -1155,6 +1183,7 @@ def test_close_session_metadata_derives_reorient_feedback_mode_without_internal_
 
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
+        transition=_sample_stop_transition(),
         stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         previous_objective_gap_signature=outcome.objective_gap_signature,
@@ -1189,6 +1218,7 @@ def test_close_session_metadata_derives_structured_stop_violation_without_intern
 
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
+        transition=_sample_stop_transition(),
         stop_contract=_sample_stop_contract(),
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
@@ -1228,6 +1258,7 @@ def test_close_session_metadata_derives_strict_message_fallback_without_internal
 
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
+        transition=_sample_stop_transition(),
         stop_contract=stop_contract,
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
@@ -1276,6 +1307,7 @@ def test_response_payload_derives_missing_challenge_coverage_without_internal_fi
     }
     response = StopPathRunner.response_payload(
         outcome=outcome,
+        transition=_sample_stop_transition(),
         stop_contract=replace(_sample_stop_contract(), challenge_coverage=None),
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
@@ -1303,7 +1335,7 @@ def test_run_omits_parallel_challenge_diagnostics_when_report_exists(kernel) -> 
         {"session_id": "sess-stop-run-report-diagnostics", "objective": "Check challenge diagnostics"}
     )
 
-    outcome = kernel.stop_path.run(
+    outcome, _ = kernel.stop_path.run(
         session_id="sess-stop-run-report-diagnostics",
         payload={},
         stop_contract=_sample_stop_contract(),
@@ -1319,7 +1351,7 @@ def test_run_derives_missing_challenge_gap_entries_without_diagnostic_carrier(ke
         {"session_id": "sess-stop-run-missing-gap-entries", "objective": "Check missing challenge gap entries"}
     )
 
-    outcome = kernel.stop_path.run(
+    outcome, _ = kernel.stop_path.run(
         session_id="sess-stop-run-missing-gap-entries",
         payload={},
         stop_contract=replace(_sample_stop_contract(), challenge_coverage=None),
@@ -1337,7 +1369,7 @@ def test_run_omits_post_run_requirement_details(kernel) -> None:
         {"session_id": "sess-stop-run-requirement-details", "objective": "Check requirement details transport"}
     )
 
-    outcome = kernel.stop_path.run(
+    outcome, _ = kernel.stop_path.run(
         session_id="sess-stop-run-requirement-details",
         payload={},
         stop_contract=replace(
@@ -1371,7 +1403,7 @@ def test_run_omits_post_run_requirement_diagnostics(kernel) -> None:
         {"session_id": "sess-stop-run-requirement-diagnostics", "objective": "Check requirement diagnostics transport"}
     )
 
-    outcome = kernel.stop_path.run(
+    outcome, _ = kernel.stop_path.run(
         session_id="sess-stop-run-requirement-diagnostics",
         payload={},
         stop_contract=replace(
@@ -1426,7 +1458,7 @@ def test_run_omits_post_run_requirement_missing(kernel) -> None:
         {"session_id": "sess-stop-run-requirement-missing", "objective": "Check requirement missing transport"}
     )
 
-    outcome = kernel.stop_path.run(
+    outcome, _ = kernel.stop_path.run(
         session_id="sess-stop-run-requirement-missing",
         payload={},
         stop_contract=replace(
@@ -1444,6 +1476,25 @@ def test_run_omits_post_run_requirement_missing(kernel) -> None:
     ]
 
 
+def test_run_omits_post_run_stop_attempt_signature_transport(kernel) -> None:
+    kernel.on_session_start(
+        {"session_id": "sess-stop-run-signature", "objective": "Check stop attempt signature transport"}
+    )
+
+    outcome, transition = kernel.stop_path.run(
+        session_id="sess-stop-run-signature",
+        payload={},
+        stop_contract=_sample_stop_contract(),
+    )
+
+    assert not hasattr(outcome, "stop_attempt_signature")
+    assert transition.stop_attempt_signature == {
+        "challenge_shape": ["null_inputs:covered=True"],
+        "witnessed_commands": [],
+        "file_signal": ["src/app.py"],
+    }
+
+
 def test_run_omits_post_run_truth_claims_diagnostics(kernel, monkeypatch) -> None:
     kernel.on_session_start(
         {"session_id": "sess-stop-run-truth-diagnostics", "objective": "Check truth diagnostics transport"}
@@ -1454,7 +1505,7 @@ def test_run_omits_post_run_truth_claims_diagnostics(kernel, monkeypatch) -> Non
         lambda **_: ([], None),
     )
 
-    outcome = kernel.stop_path.run(
+    outcome, _ = kernel.stop_path.run(
         session_id="sess-stop-run-truth-diagnostics",
         payload={},
         stop_contract=replace(
@@ -1540,6 +1591,7 @@ def test_response_payload_derives_challenge_diagnostics_from_report_without_inte
 
     response = StopPathRunner.response_payload(
         outcome=outcome,
+        transition=_sample_stop_transition(),
         stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
@@ -1547,6 +1599,7 @@ def test_response_payload_derives_challenge_diagnostics_from_report_without_inte
     )
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
+        transition=_sample_stop_transition(),
         stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
@@ -1588,6 +1641,7 @@ def test_response_payload_preserves_invalid_shape_missing_flag_when_coverage_req
 
     required_response = StopPathRunner.response_payload(
         outcome=outcome,
+        transition=_sample_stop_transition(),
         stop_contract=stop_contract,
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
@@ -1595,6 +1649,7 @@ def test_response_payload_preserves_invalid_shape_missing_flag_when_coverage_req
     )
     optional_response = StopPathRunner.response_payload(
         outcome=outcome,
+        transition=_sample_stop_transition(),
         stop_contract=stop_contract,
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=False,

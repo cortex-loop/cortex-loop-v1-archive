@@ -174,7 +174,7 @@ working semantics above.
 | invariant gate status and revert advice | invariant results + config | `H` | `eta_c(E)` | yes | implicit in verdict inputs |
 | stuck declaration presence | stop contract | `H` | `eta_c(E)` | yes | grounded |
 | objective gap signature | `objective_gap_signature` | `D` | `alpha_c(E)` | yes | grounded |
-| current stop-attempt signature | `stop_attempt_signature` | `S` | `sigma_c(E)` | yes | grounded |
+| current stop-attempt signature | `stop_attempt_signature` | `S` | `sigma_c(E)` | yes | transition carrier only |
 | previous stop signature, previous deficit, unchanged counter | session metadata | `M` | persisted memory | yes | grounded |
 | objective gap state | outward metadata / response claim | `R` | `rho(H, D, S, M)` | no | boundary projection |
 | objective gap unchanged attempts | outward metadata / response claim | `M` / `R` residue | `rho(H, D, S, M)` | no | boundary projection |

@@ -9809,6 +9809,41 @@ selection rather than implementation.
   semantics is now gone;
 - the branch returned to a clean slice boundary after the slice landed.
 
+### Slice C-S-40 — move stop-attempt signature into transition state
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- implementation slice after `C-S-39`
+
+`what changed`
+
+- removed top-level post-run `stop_attempt_signature` transport from the
+  returned stop object;
+- introduced a narrow `StopPathTransition` carrier so the current
+  stop-attempt signature survives only for transition/persistence and outward
+  projection work;
+- updated metadata, response, warning, and adapter-facing derivations to read
+  the signature from that transition carrier instead of the broad returned stop
+  object;
+- synced the formal spec and paper draft so `stop_attempt_signature` is now
+  treated as `S_t` carried by transition only rather than returned kernel
+  state.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py -k "objective_gap or stop_runtime_context or requirement_audit or truth_claims or session_status or stop_attempt_signature"`
+- `python3 -m pytest -q tests/test_openai_app_server_bridge.py tests/test_gemini_hooks_bridge.py tests/test_adapters.py tests/test_adapter_validation_contract.py tests/test_adapter_validation_fixture_hygiene.py tests/test_adapter_validation_fixture_provenance.py tests/test_gemini_fixture_hygiene.py tests/test_gemini_fixture_provenance.py`
+- `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+- `python3 scripts/repo_workflow.py finalize --message "kernel: move stop attempt signature into transition state"`
+
+`verdict`
+
+- the strongest surviving top-level `S_t` transport mismatch under the locked
+  semantics is now gone;
+- the branch returned to a clean slice boundary after the slice landed.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.

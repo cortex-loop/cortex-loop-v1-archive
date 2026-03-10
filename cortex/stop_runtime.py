@@ -64,8 +64,12 @@ class StopPathOutcome:
     invariant_report: InvariantReport | None
     requirement_audit: RequirementAuditEvaluation
     truth_claims: TruthClaimsEvaluation
-    stop_attempt_signature: dict[str, Any]
     objective_gap_signature: dict[str, list[ObjectiveGapEntry]]
+
+
+@dataclass(slots=True)
+class StopPathTransition:
+    stop_attempt_signature: dict[str, Any]
 
 
 class StopPathRunner:
@@ -108,7 +112,7 @@ class StopPathRunner:
         session_id: str,
         payload: Mapping[str, Any],
         stop_contract: StopContract,
-    ) -> StopPathOutcome:
+    ) -> tuple[StopPathOutcome, StopPathTransition]:
         session_meta = self._session_metadata(self.store, session_id)
         baseline_git_snapshot = (
             dict(session_meta.get("git_snapshot"))
@@ -316,19 +320,20 @@ class StopPathRunner:
                 recommend_revert=False,
             )
         )
-        return StopPathOutcome(
-            challenge_report=challenge_report,
-            invariant_report=post_run_invariant_report,
-            requirement_audit=post_run_requirement_audit,
-            truth_claims=post_run_truth_claims,
-            stop_attempt_signature=stop_attempt_signature,
-            objective_gap_signature=objective_gap_signature,
+        return (
+            StopPathOutcome(
+                challenge_report=challenge_report, invariant_report=post_run_invariant_report,
+                requirement_audit=post_run_requirement_audit, truth_claims=post_run_truth_claims,
+                objective_gap_signature=objective_gap_signature,
+            ),
+            StopPathTransition(stop_attempt_signature=stop_attempt_signature),
         )
 
     @staticmethod
     def response_warnings(
         *,
         outcome: StopPathOutcome, stop_contract: StopContract,
+        transition: StopPathTransition,
         previous_stop_attempt_signature: Mapping[str, Any] | None, mode: str,
         fail_on_missing_challenge_coverage: bool = False, fail_on_requirement_audit_gap: bool = False,
         require_requirement_audit: bool = False, allow_message_stop_fallback: bool,
@@ -349,6 +354,7 @@ class StopPathRunner:
         )
         return _derived_stop_warnings(
             outcome=outcome,
+            transition=transition,
             objective_gap_state=objective_gap_state,
             session_status=session_status,
             stop_contract=stop_contract,
@@ -364,6 +370,7 @@ class StopPathRunner:
     def close_session_metadata(
         *,
         outcome: StopPathOutcome, stop_contract: StopContract,
+        transition: StopPathTransition,
         previous_stop_attempt_signature: Mapping[str, Any] | None, mode: str = "advisory",
         fail_on_missing_challenge_coverage: bool = False, fail_on_requirement_audit_gap: bool = False, require_requirement_audit: bool = False,
         challenge_coverage_required: bool,
@@ -373,10 +380,8 @@ class StopPathRunner:
         active_challenge_categories: list[str] | None = None, previous_objective_gap_signature: Mapping[str, Any] | None = None,
         previous_objective_gap_unchanged_attempts: int = 0,
     ) -> dict[str, Any]:
-        challenge_report = outcome.challenge_report
-        invariant_report = outcome.invariant_report
-        requirement_audit = outcome.requirement_audit
-        truth_claims = outcome.truth_claims
+        challenge_report, invariant_report = outcome.challenge_report, outcome.invariant_report
+        requirement_audit, truth_claims = outcome.requirement_audit, outcome.truth_claims
         session_status = _derived_session_status(
             outcome=outcome, stop_contract=stop_contract, mode=mode,
             fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
@@ -400,7 +405,7 @@ class StopPathRunner:
         requirements_gate_gap = requirement_audit_gap or truth_claims_gap
         loop_similarity = _derived_loop_similarity(
             previous_stop_attempt_signature=previous_stop_attempt_signature,
-            stop_attempt_signature=outcome.stop_attempt_signature,
+            stop_attempt_signature=transition.stop_attempt_signature,
         )
         challenge_ok = None if challenge_report is None else challenge_report.ok
         invariant_ok = _derived_invariant_report_ok(invariant_report)
@@ -455,7 +460,7 @@ class StopPathRunner:
             ),
             "feedback_mode": _derived_feedback_mode(session_status=session_status, stop_stage=stop_stage),
             "terminate_session": _derived_terminate_session(stop_stage), "stop_stage": stop_stage,
-            "stop_attempt_signature": outcome.stop_attempt_signature, "loop_detected": _derived_loop_detected(loop_similarity),
+            "stop_attempt_signature": transition.stop_attempt_signature, "loop_detected": _derived_loop_detected(loop_similarity),
             "loop_similarity": loop_similarity,
             "objective_gap_state": objective_gap_state, "objective_gap_unchanged_attempts": objective_gap_unchanged_attempts,
             "objective_gap_signature": serialize_objective_gap_signature(outcome.objective_gap_signature),
@@ -469,6 +474,7 @@ class StopPathRunner:
     def response_payload(
         *,
         outcome: StopPathOutcome,
+        transition: StopPathTransition,
         stop_contract: StopContract, previous_stop_attempt_signature: Mapping[str, Any] | None,
         challenge_coverage_required: bool, required_requirement_ids: list[str],
         mode: str = "advisory",
@@ -479,8 +485,7 @@ class StopPathRunner:
         previous_objective_gap_signature: Mapping[str, Any] | None = None, previous_objective_gap_unchanged_attempts: int = 0,
     ) -> dict[str, Any]:
         challenge_report = outcome.challenge_report
-        requirement_audit = outcome.requirement_audit
-        truth_claims = outcome.truth_claims
+        requirement_audit, truth_claims = outcome.requirement_audit, outcome.truth_claims
         session_status = _derived_session_status(
             outcome=outcome, stop_contract=stop_contract, mode=mode,
             fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
@@ -500,7 +505,7 @@ class StopPathRunner:
         stuck_declaration = stop_contract.stuck_declaration
         loop_similarity = _derived_loop_similarity(
             previous_stop_attempt_signature=previous_stop_attempt_signature,
-            stop_attempt_signature=outcome.stop_attempt_signature,
+            stop_attempt_signature=transition.stop_attempt_signature,
         )
         stop_stage = _derived_stop_stage(session_status=session_status, objective_gap_state=objective_gap_state)
         recommend_revert = _derived_recommend_revert(
@@ -553,7 +558,7 @@ class StopPathRunner:
             "stop_key_normalization_count": stop_contract.stop_key_normalization_count,
             "feedback_mode": _derived_feedback_mode(session_status=session_status, stop_stage=stop_stage),
             "terminate_session": _derived_terminate_session(stop_stage), "stop_stage": stop_stage,
-            "stop_attempt_signature": outcome.stop_attempt_signature, "loop_detected": _derived_loop_detected(loop_similarity),
+            "stop_attempt_signature": transition.stop_attempt_signature, "loop_detected": _derived_loop_detected(loop_similarity),
             "loop_similarity": loop_similarity,
             "objective_gap_state": objective_gap_state, "objective_gap_unchanged_attempts": objective_gap_unchanged_attempts,
             "objective_gap_signature": serialize_objective_gap_signature(outcome.objective_gap_signature),
@@ -695,6 +700,7 @@ def _derived_terminate_session(stop_stage: str | None) -> bool:
 def _derived_stop_warnings(
     *,
     outcome: StopPathOutcome,
+    transition: StopPathTransition,
     objective_gap_state: str | None,
     session_status: str,
     stop_contract: StopContract,
@@ -737,24 +743,21 @@ def _derived_stop_warnings(
             message += ", or as a STOP_FIELDS_JSON trailer"
         warnings.append(message + ".")
 
-    required_ids_warning = _derived_required_requirement_ids_warning(
+    if required_ids_warning := _derived_required_requirement_ids_warning(
         required_requirement_ids=required_requirement_ids,
         required_requirement_ids_source=required_requirement_ids_source,
         stop_contract=stop_contract,
-    )
-    if required_ids_warning:
+    ):
         warnings.append(required_ids_warning)
 
-    warnings.extend(outcome.requirement_audit.warnings)
-    warnings.extend(_derived_truth_claims_warnings(outcome.truth_claims))
+    warnings.extend(
+        (*outcome.requirement_audit.warnings, *_derived_truth_claims_warnings(outcome.truth_claims))
+    )
 
     if _derived_invariant_report_ok(outcome.invariant_report) is False:
         warnings.append("Invariant suite reported failures.")
 
-    loop_similarity = _derived_loop_similarity(
-        previous_stop_attempt_signature=previous_stop_attempt_signature,
-        stop_attempt_signature=outcome.stop_attempt_signature,
-    )
+    loop_similarity = _derived_loop_similarity(previous_stop_attempt_signature=previous_stop_attempt_signature, stop_attempt_signature=transition.stop_attempt_signature)
     loop_detected = _derived_loop_detected(loop_similarity)
     if session_status != "completed":
         if objective_gap_state in {"stagnant", "terminal_identical_gap"}:

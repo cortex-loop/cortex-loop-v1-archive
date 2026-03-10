@@ -137,8 +137,7 @@ It still carries:
 
 - evidence bundles such as `challenge_report`, `invariant_report`,
   `requirement_audit`, and `truth_claims`
-- semantic/control residues such as `stop_attempt_signature` and
-  `objective_gap_signature`
+- semantic/control residues such as `objective_gap_signature`
 
 So the draft is not claiming embodiment yet. It is defining the semantic target
 the code should increasingly match.
