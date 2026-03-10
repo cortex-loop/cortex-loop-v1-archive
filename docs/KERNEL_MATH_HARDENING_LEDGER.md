@@ -95,11 +95,84 @@ Current reading:
 - `observed`: `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md` now also carries the
   clean-boundary re-evaluation rule, so the current-cycle plan and repo agent
   contract say the same thing about post-initial-slice Phase C work.
-- `inferred`: the next Phase C move should reopen candidate comparison rather
-  than reusing consumed C-S-16, C-S-15, C-S-14, C-S-13, C-S-12, C-S-11, C-B-5,
-  C-S-10, or C-S-6 notes by momentum.
+- `observed`: `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_11.md` now
+  reopens candidate comparison from the remaining three major areas and selects
+  state/object-model structure as the winning family-level next move.
+- `inferred`: the next Phase C move should be an exact state/object-model
+  decision artifact rather than reusing consumed C-S-16, C-S-15, C-S-14,
+  C-S-13, C-S-12, C-S-11, C-B-5, C-S-10, or C-S-6 notes by momentum.
 
 ## 5. Completed Slice Ledger
+
+### Slice C-F-11 — remaining-area comparison selects the next family
+
+- `status`: closed on manual branch
+- `phase family`: campaign-level candidate comparison
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-F-10`, the branch was still at a clean slice boundary and both the
+  repo contract and the A2 plan required fresh candidate comparison before more
+  implementation;
+- the campaign rebaseline still named three live remaining families:
+  evidence/deficit representation, state/object-model structure, and
+  heuristic/policy rationalization;
+- no exact next implementation seam had been selected yet.
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:30-40`,
+  `SOUL.md:29-47`);
+- the ideal formalism still says the clean target is explicit `X_t = (B_t, D_t,
+  M_t)` and that later slices should remove live structure not part of that
+  state (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:247-267`,
+  `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-379`);
+- the campaign rebaseline still says the next move should come from fresh
+  campaign-level candidate selection rather than implementation momentum
+  (`docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md:323-345`).
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_11.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-11_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitive expected to disappear:
+  - family-level ambiguity about which remaining area now wins honestly from the
+    clean slice boundary
+- invariants that could not move:
+  - Cortex remains one humane executive-layer product
+  - hard completion-boundary enforcement remains canonical
+  - no runtime/product behavior changes
+  - no realization-model score changes
+- strongest nearby alternative that lost:
+  - proceeding straight to an exact seam decision without first selecting the
+    winning family-level area.
+
+`implementation`
+
+- `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_11.md` compares the three
+  remaining families against the mission/formalism questions now required by the
+  synced A2 plan and `AGENTS.md`;
+- the comparison selects `state / object-model structure` as the next winning
+  family because it most directly advances the kernel toward explicit `B_t`,
+  `D_t`, and `M_t`, and most directly addresses the remaining whole-kernel
+  elegance gap;
+- the note explicitly does not select an implementation seam yet, and instead
+  requires one more exact decision artifact inside the winning family.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: compare remaining phase c families"`
+
+`verdict`
+
+- the next Phase C move is now grounded as an exact state/object-model decision
+  artifact, not another momentum micro-slice and not immediate implementation.
 
 ### Slice C-F-10 — A2 plan now carries the clean-boundary rule
 
