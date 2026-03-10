@@ -150,6 +150,11 @@ Current reading:
   evidence / deficit representation as the winning family-level next move.
 - `observed`: after `C-F-21`, the branch remains at a clean slice boundary and
   no live exact implementation artifact remains yet.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_7.md` now selects
+  Slice `C-B-7` and is now the live exact implementation artifact from the
+  clean `C-F-21` boundary.
+- `observed`: after `C-F-22`, the branch remains at a clean slice boundary and
+  now has one live exact implementation artifact again.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -157,8 +162,9 @@ Current reading:
 - `inferred`: the next Phase C move should reopen candidate comparison rather
   than reuse consumed `C-S-20` by momentum, and should do so under the
   explicit kernel-truth vs host-envelope-truth distinction now carried by
-  active authority docs; from the current `C-F-21` boundary, the next honest
-  move is one exact evidence/deficit decision artifact.
+  active authority docs; from the current `C-F-22` boundary, the next honest
+  move is implementation of `C-B-7` unless a new grounded comparison reopens
+  the candidate set.
 
 ## 5. Slice Ledger
 
@@ -414,6 +420,92 @@ Current reading:
   wins honestly as the next Phase C family, and the next move should be one
   exact evidence/deficit decision artifact rather than immediate
   implementation.
+
+### Slice C-F-22 — exact evidence/deficit decision after `C-F-21`
+
+- `status`: closed on manual branch
+- `phase family`: exact decision artifact
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-F-21`, the branch remained at a clean slice boundary with no live
+  exact implementation seam selected yet;
+- the winning family was `evidence / deficit representation`;
+- `build_objective_gap_signature(...)` still accepted
+  `missing_challenge_coverage` as a separate internal deficit input in
+  `cortex/stop_signals.py:58-69`;
+- `_challenge_gap_entries(...)` already preferred structured challenge
+  diagnostic `gap_entries` and only fell back to the boolean when diagnostics
+  yielded no entries in `cortex/stop_signals.py:227-231`;
+- the current missing/invalid challenge helper paths already emitted
+  structured diagnostic `gap_entries` in `cortex/challenges.py:139-160`.
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel
+  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:505-537`, `SOUL.md:29-47`);
+- the intended formal target remains explicit `X_t = (B_t, D_t, M_t)`, and
+  later slices should remove parallel deficit-representation paths where
+  possible (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-388`);
+- therefore the next honest exact move had to choose one bounded evidence seam
+  that removes duplicated challenge deficit input without weakening humane
+  challenge explanation or hard challenge-gate truth.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_7.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-22_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared candidates:
+  - internal `missing_challenge_coverage` transport removal from
+    objective-gap assembly
+  - challenge-diagnostic gap reparse removal in `_challenge_gap_entries(...)`
+- selected winner:
+  - `Slice C-B-7 — internal missing_challenge_coverage transport removal from objective-gap assembly`
+- exact primitives expected to disappear:
+  - internal `missing_challenge_coverage` transport into
+    `build_objective_gap_signature(...)`
+  - boolean fallback branch inside `_challenge_gap_entries(...)`
+- invariants that could not move:
+  - local `missing_challenge_coverage` boolean for the hard verdict law
+  - outward `challenge_coverage_missing`
+  - outward `challenge_diagnostics`
+  - missing vs `invalid_shape` challenge taxonomy
+  - challenge repair-target taxonomy
+  - hard verdict law
+  - bounded action set
+  - no runtime/product drift
+- strongest nearby alternative that lost:
+  - removing diagnostic string reparsing in `_challenge_gap_entries(...)`
+    before a bounded typed no-report replacement exists.
+
+`implementation`
+
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_7.md` now compares:
+  - internal `missing_challenge_coverage` transport removal from
+    objective-gap assembly;
+  - challenge-diagnostic gap reparse removal inside `_challenge_gap_entries(...)`.
+- the note selects `C-B-7` because structured challenge diagnostic
+  `gap_entries` already carry the current missing/invalid no-report challenge
+  deficits, so the boolean has become a parallel objective-gap input rather
+  than an irreducible piece of `D_t`;
+- the note rejects the diagnostic-reparse-removal candidate because the repo
+  does not yet have a bounded typed replacement for those same no-report cases.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: select next challenge deficit slice"`
+
+`verdict`
+
+- the branch now has one explicit live next implementation artifact again:
+  `C-B-7`, internal `missing_challenge_coverage` transport removal from
+  objective-gap assembly.
 
 ### Slice C-F-18 — remaining-area comparison after `C-F-17`
 
