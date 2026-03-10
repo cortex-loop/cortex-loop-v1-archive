@@ -296,10 +296,18 @@ class StopPathRunner:
             terminate_session=terminate_session,
             stuck_declared=stop_contract.stuck_declaration is not None,
         )
+        post_run_requirement_audit = RequirementAuditEvaluation(
+            report=requirement_audit.report,
+            details=None,
+            gap=requirement_audit.gap,
+            missing=requirement_audit.missing,
+            diagnostics=requirement_audit.diagnostics,
+            warnings=requirement_audit.warnings,
+        )
         return StopPathOutcome(
             challenge_report=challenge_report,
             invariant_report=invariant_report,
-            requirement_audit=requirement_audit,
+            requirement_audit=post_run_requirement_audit,
             truth_claims=truth_claims,
             session_status=verdict.session_status,
             stop_attempt_signature=stop_attempt_signature,
@@ -392,11 +400,7 @@ class StopPathRunner:
                 [] if challenge_report is None else challenge_report.uncheckable_categories
             ),
             "invariant_ok": invariant_ok,
-            "requirement_audit_ok": (
-                None
-                if not isinstance(requirement_audit.details, Mapping)
-                else requirement_audit.details.get("ok")
-            ),
+            "requirement_audit_ok": _derived_requirement_audit_ok(requirement_audit),
             "requirement_audit_diagnostics": requirement_audit.diagnostics,
             "requirement_audit_missing": requirement_audit.missing,
             "requirement_audit_gap": requirement_audit_gap,
@@ -755,6 +759,14 @@ def _derived_challenge_coverage_missing(
             for entry in challenge_entries
         )
     )
+
+
+def _derived_requirement_audit_ok(requirement_audit: RequirementAuditEvaluation) -> bool | None:
+    if requirement_audit.report is not None:
+        return bool(requirement_audit.report.get("ok"))
+    if requirement_audit.missing:
+        return False
+    return None
 
 
 def _derived_recommend_revert(

@@ -304,6 +304,14 @@ Current reading:
   clean `C-F-39` boundary.
 - `observed`: after `C-F-40`, the branch remains at a clean slice boundary and
   now has one live exact implementation artifact again.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_25.md` is now consumed
+  decision provenance after Slice `C-S-25`.
+- `observed`: `docs/KERNEL_MATH_SLICE_C_S_25_AUDIT.md` now records the landed
+  implementation of Slice `C-S-25`, removing post-run
+  `RequirementAuditEvaluation.details` transport while preserving outward
+  requirement reporting and diagnostics compatibility.
+- `observed`: after `C-S-25`, the branch is back at a clean slice boundary and
+  no live exact implementation artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -6690,6 +6698,76 @@ selection rather than implementation.
   implementation artifact: `C-S-25`;
 - the branch remains at a clean slice boundary and now has one live exact
   implementation artifact again.
+
+### Slice C-S-25 — remove post-run `RequirementAuditEvaluation.details` transport
+
+- `status`: closed on manual branch
+- `phase family`: state / object-model structure
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: implementation complete
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree after `C-F-40`;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside this pass.
+
+`first-principles framing`
+
+- the target kernel state remains explicit `X_t = (B_t, D_t, M_t)`;
+- requirement gap truth already entered `objective_gap_signature` before the
+  returned stop object existed;
+- therefore the smallest honest move was to stop transporting requirement
+  `details` after `run(...)` and derive `requirement_audit_ok` from surviving
+  report/missing truth instead.
+
+`decision artifact`
+
+- chosen seam:
+  - `cortex/stop_runtime.py`
+  - `tests/test_stop_runtime.py`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_25.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_25_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitives removed:
+  - post-run transport of `RequirementAuditEvaluation.details` through
+    `StopPathOutcome`
+  - post-run reliance on `details.get("ok")`
+- invariants preserved:
+  - outward `requirement_audit_report`
+  - outward `requirement_audit_diagnostics`
+  - requirement gap taxonomy
+  - requirement warnings
+  - hard verdict law
+  - bounded action set
+  - no runtime/product drift
+
+`implementation`
+
+- `StopPathRunner.run(...)` now sanitizes the returned requirement audit to
+  `details=None` after gap assembly while leaving the pre-return canonical gap
+  path intact;
+- `close_session_metadata(...)` now derives `requirement_audit_ok` from
+  surviving report/missing truth via `_derived_requirement_audit_ok(...)`;
+- focused proof shows returned outcomes no longer carry requirement details and
+  that outward metadata `requirement_audit_ok` remains unchanged on both real
+  gaps and missing required audits.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py tests/test_core.py -k "requirement_audit or stop_runtime_context or challenge_diagnostics or objective_gap"`
+- `python3 -m pytest -q tests/test_stop_signals.py tests/test_requirements.py`
+- `python3 scripts/repo_workflow.py finalize --message "kernel: remove requirement details transport"`
+
+`verdict`
+
+- Slice `C-S-25` removed post-run `RequirementAuditEvaluation.details`
+  transport from the returned stop object;
+- the branch is back at a clean slice boundary and no live exact
+  implementation artifact remains yet.
 
 ## 8. Standard Slice Entry Template
 

@@ -69,7 +69,7 @@ def _sample_stop_outcome() -> StopPathOutcome:
         invariant_report=invariant_report,
         requirement_audit=RequirementAuditEvaluation(
             report={"ok": False, "item_count": 1},
-            details={"ok": False},
+            details=None,
             gap=True,
             missing=False,
             diagnostics=[{"gap_description": "requirement"}],
@@ -701,6 +701,40 @@ def test_run_derives_missing_challenge_gap_entries_without_diagnostic_carrier(ke
     assert not hasattr(outcome, "challenge_diagnostics")
     assert outcome.objective_gap_signature["challenges"] == [
         ObjectiveGapEntry(namespace="__all__", gap_kind="missing")
+    ]
+
+
+def test_run_omits_post_run_requirement_details(kernel) -> None:
+    kernel.on_session_start(
+        {"session_id": "sess-stop-run-requirement-details", "objective": "Check requirement details transport"}
+    )
+
+    outcome = kernel.stop_path.run(
+        session_id="sess-stop-run-requirement-details",
+        payload={},
+        stop_contract=replace(
+            _sample_stop_contract(),
+            requirement_audit={
+                "items": [{"id": "REQ-1", "status": "fail", "gap": "missing evidence"}],
+                "completeness_verdict": "fail",
+            },
+            stuck_declaration=None,
+        ),
+    )
+
+    assert outcome.requirement_audit.report == {
+        "ok": False,
+        "errors": [],
+        "gap_entries": ["REQ-1:fail_declared"],
+        "missing_required_ids": [],
+        "item_count": 1,
+        "pass_count": 0,
+        "fail_count": 1,
+        "diagnostics": [],
+    }
+    assert outcome.requirement_audit.details is None
+    assert outcome.objective_gap_signature["requirements"] == [
+        ObjectiveGapEntry(namespace="REQ-1", gap_kind="fail_declared")
     ]
 
 
