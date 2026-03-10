@@ -204,12 +204,17 @@ Current reading:
   diagnostics compatibility.
 - `observed`: after `C-S-22`, the branch is back at a clean slice boundary and
   no live next-slice artifact remains yet.
+- `observed`: `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_29.md` now
+  reopens candidate comparison from the clean `C-S-22` boundary and selects
+  evidence / deficit representation as the winning family-level next move.
+- `observed`: after `C-F-29`, the branch remains at a clean slice boundary and
+  no live exact implementation artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
   evidence contradicts that.
 - `inferred`: the next Phase C move should reopen candidate comparison from the
-  clean `C-S-22` boundary rather than continue by momentum, and should do so
+  clean `C-F-29` boundary rather than continue by momentum, and should do so
   under the explicit kernel-truth vs host-envelope-truth distinction now
   carried by active authority docs.
 
@@ -964,6 +969,63 @@ Current reading:
   diagnostics, and challenge repair guidance;
 - the branch is back at a clean slice boundary with no live next-slice
   artifact selected yet.
+
+### Slice C-F-29 — remaining-area comparison after `C-S-22`
+
+- `status`: closed on manual branch
+- `phase family`: remaining-area comparison
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-S-22`, the branch was back at a clean slice boundary with no live
+  next-slice artifact selected yet;
+- the stop object was leaner after removing report-present challenge
+  diagnostic duplication, but still broad in `cortex/stop_runtime.py:49-61`;
+- many outward stop/control and metadata fields were already derived at the
+  boundary in `cortex/stop_runtime.py:382-449` and
+  `cortex/stop_runtime.py:487-543`;
+- the clearest remaining evidence-family pressure was now on deficit-side
+  reparsing and multi-surface assembly in `cortex/stop_signals.py:221-287`,
+  `cortex/requirements.py:217-250`, and `cortex/stop_runtime.py:253-263`;
+- the nearest state/object candidates now leaned toward humane fallback
+  evidence or outward messaging rather than clearly redundant state.
+
+`first-principles framing`
+
+- the active plan requires fresh candidate comparison at clean boundaries,
+  judged by whole-kernel elegance, movement toward explicit `B_t / D_t / M_t`,
+  and product mission fit (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:499-519`);
+- Phase C must distinguish kernel truth from host-envelope truth
+  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:521-537`,
+  `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:353-381`);
+- later slices should remove broad mixed outcome transport and overlapping
+  projections that are not actually part of `B_t`, `D_t`, or `M_t`
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-388`);
+- therefore the smallest honest move was to compare the remaining families
+  again rather than continue the last state/object line by momentum after its
+  clearest overlap had already been removed.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_29.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-29_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared families:
+  - `evidence / deficit representation`
+  - `state / object-model structure`
+  - `heuristic / policy rationalization`
+- selected winner:
+  - `evidence / deficit representation`
+
+`verdict`
+
+- from the clean `C-S-22` boundary, `evidence / deficit representation` now
+  wins honestly as the next family-level move;
+- the branch remains at a clean slice boundary with no live exact
+  implementation artifact selected yet.
 
 ### Slice C-F-23 — remaining-area comparison after `C-B-7`
 
