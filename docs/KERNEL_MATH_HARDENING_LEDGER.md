@@ -9336,6 +9336,69 @@ selection rather than implementation.
 - the next honest move is one exact state/object decision artifact, not
   implementation by momentum.
 
+### Slice C-F-67 — exact state/object decision after `C-F-66`
+
+- `status`: closed on manual branch
+- `phase family`: exact candidate decision
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: exact implementation-candidate selection complete
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree after `C-F-66`;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside this pass.
+
+`first-principles framing`
+
+- after `C-F-66`, the branch still needed one exact state/object decision from
+  the clean boundary before more implementation could start;
+- the broad stop object still mattered more than the next random residue, so
+  the next cut had to remove one transport that no longer carried unique kernel
+  truth;
+- that made post-run invariant `configured_paths` a better next candidate than
+  the broader raw invariant `results` transport or closure.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_37.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-67_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared candidates:
+  - post-run `InvariantReport.configured_paths` transport
+  - post-run `InvariantReport.results` transport
+  - closure
+- selected winner:
+  - `Slice C-S-37 — remove post-run InvariantReport.configured_paths transport`
+- exact primitive expected to disappear:
+  - post-run transport of `InvariantReport.configured_paths` through the
+    returned stop object
+
+`implementation`
+
+- no runtime code changed in this slice;
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_37.md` now records the exact next
+  implementation artifact from the clean `C-F-66` boundary;
+- the note rejects the broader raw-results seam because it still carries too
+  much humane and adapter-facing evidence.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: select next invariant path slice"`
+
+`verdict`
+
+- `C-S-37` is now the live next implementation artifact from the clean
+  `C-F-66` boundary;
+- closure still does not win because one stronger bounded next slice remains;
+- the branch remains at a clean slice boundary with one live exact
+  implementation artifact selected.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.
