@@ -176,6 +176,11 @@ Current reading:
   evidence / deficit representation as the winning family-level next move.
 - `observed`: after `C-F-25`, the branch remains at a clean slice boundary and
   no live exact implementation artifact remains yet.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_8.md` now selects
+  Slice `C-B-8` and is now the live exact implementation artifact from the
+  clean `C-F-25` boundary.
+- `observed`: after `C-F-26`, the branch remains at a clean slice boundary and
+  now has one live exact implementation artifact again.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -183,8 +188,9 @@ Current reading:
 - `inferred`: the next Phase C move should reopen candidate comparison from the
   clean `C-S-21` boundary rather than continue by momentum, and should do so
   under the explicit kernel-truth vs host-envelope-truth distinction now
-  carried by active authority docs; from the current `C-F-25` boundary, the
-  next honest move is one exact evidence / deficit decision artifact.
+  carried by active authority docs; from the current `C-F-26` boundary, the
+  next honest move is implementation of `C-B-8` unless a new grounded
+  comparison reopens the candidate set.
 
 ## 5. Slice Ledger
 
@@ -636,6 +642,53 @@ Current reading:
   wins honestly as the next Phase C family-level move;
 - the next honest move is one exact evidence/deficit decision artifact rather
   than direct implementation.
+
+### Slice C-F-26 — exact evidence/deficit decision after `C-F-25`
+
+- `status`: closed on manual branch
+- `phase family`: exact decision artifact
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-F-25`, the branch remained at a clean slice boundary with no live
+  exact implementation seam selected yet;
+- `ChallengeReport.gap_entries` were already typed internally and serialized
+  only at the report boundary in `cortex/challenges.py:37-50`;
+- challenge diagnostics still carried internal string `gap_entries` in
+  `cortex/challenges.py:147-254`;
+- `_challenge_gap_entries(...)` still reparsed those strings in
+  `cortex/stop_signals.py:224-225` and `cortex/stop_signals.py:284-291`.
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel
+  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:499-537`, `SOUL.md:29-47`);
+- the intended formal target remains explicit `X_t = (B_t, D_t, M_t)`, and
+  later slices should remove reparsing/duplicated deficit derivation where
+  canonical typed state already exists
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-388`);
+- therefore the next honest move was to distinguish a live internal challenge
+  reparse seam from a weaker outward compatibility cleanup.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_8.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-26_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared candidates:
+  - internal typed `challenge_diagnostics[*]["gap_entries"]`
+  - outward truth / requirement `gap_entries` compatibility removal
+- selected winner:
+  - `Slice C-B-8 — internal typed challenge_diagnostics gap-entry transport`
+
+`verdict`
+
+- the branch now has one explicit live next implementation artifact again:
+  `C-B-8`, internal typed challenge-diagnostic gap-entry transport.
 
 ### Slice C-F-23 — remaining-area comparison after `C-B-7`
 
