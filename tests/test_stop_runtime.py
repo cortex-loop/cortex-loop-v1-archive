@@ -65,7 +65,6 @@ def _sample_stop_outcome() -> StopPathOutcome:
         recommend_revert=False,
     )
     return StopPathOutcome(
-        warnings=["Requirement audit reported gaps: REQ-1 missing evidence"],
         challenge_report=challenge_report,
         challenge_diagnostics=[{"gap_description": "challenge"}],
         invariant_report=invariant_report,
@@ -151,6 +150,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert not hasattr(outcome, "stop_stage")
     assert not hasattr(outcome, "missing_challenge_coverage")
     assert not hasattr(outcome, "loop_similarity")
+    assert not hasattr(outcome, "warnings")
     assert outcome.challenge_diagnostics[0]["gap_entries"] == [
         ObjectiveGapEntry(namespace="null_inputs", gap_kind="uncovered")
     ]
@@ -223,6 +223,7 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     assert not hasattr(outcome, "missing_challenge_coverage")
     assert not hasattr(outcome, "loop_similarity")
     assert not hasattr(outcome, "recommend_revert")
+    assert not hasattr(outcome, "warnings")
     assert response["enforcement_pass"] is False
     assert response["challenge_report"]["ok"] is True
     assert response["requirement_audit_gap"] is True
@@ -250,6 +251,28 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     assert response["repair_targets"] == []
     assert response["recommend_revert"] is False
     assert response["proceed"] is False
+
+
+def test_response_warnings_derives_stop_warnings_without_internal_field() -> None:
+    outcome = _sample_stop_outcome()
+    stop_contract = _sample_stop_contract()
+
+    warnings = StopPathRunner.response_warnings(
+        outcome=outcome,
+        stop_contract=stop_contract,
+        previous_stop_attempt_signature=None,
+        mode="advisory",
+        allow_message_stop_fallback=False,
+        challenge_coverage_required=True,
+        required_requirement_ids=["REQ-1"],
+        required_requirement_ids_source="session",
+    )
+
+    assert not hasattr(outcome, "warnings")
+    assert warnings == [
+        "Requirement audit reported gaps: REQ-1 missing evidence",
+        "Truth claims reported gaps: src/app.py was not observed.",
+    ]
 
 
 def test_response_payload_derives_proceed_without_internal_field() -> None:

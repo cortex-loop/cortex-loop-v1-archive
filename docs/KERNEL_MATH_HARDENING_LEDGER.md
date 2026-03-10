@@ -232,6 +232,14 @@ Current reading:
   clean `C-F-31` boundary.
 - `observed`: after `C-F-32`, the branch remains at a clean slice boundary and
   now has one live exact implementation artifact again.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_23.md` is now consumed
+  decision provenance after Slice `C-S-23`.
+- `observed`: `docs/KERNEL_MATH_SLICE_C_S_23_AUDIT.md` now records the landed
+  implementation of Slice `C-S-23`, removing internal
+  `StopPathOutcome.warnings` transport while preserving outward warning
+  behavior and ordering.
+- `observed`: after `C-S-23`, the branch is back at a clean slice boundary and
+  no live next-slice artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -1411,6 +1419,67 @@ Current reading:
 - broader `StopPathOutcome` compression remains open;
 - outward truth / requirement `gap_entries` compatibility remains open;
 - heuristic / policy rationalization remains open.
+
+### Slice C-S-23 — derive stop warnings at the boundary
+
+- `status`: closed on manual branch
+- `phase family`: state / object-model structure
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-F-32`, the branch was at a clean slice boundary with one live exact
+  implementation seam selected already;
+- `StopPathOutcome` still carried `warnings` in
+  `cortex/stop_runtime.py:49-61`;
+- `run(...)` still accumulated warning text from stop-contract, challenge,
+  requirement, truth, invariant, and loop/objective-gap facts in
+  `cortex/stop_runtime.py:105-175` and `cortex/stop_runtime.py:330-340`;
+- `core.on_stop(...)` still returned warnings only by reading
+  `stop_outcome.warnings` in `cortex/core.py:439-447`;
+- the no-report `challenge_diagnostics` fallback still carried humane evidence
+  and payload-shape detail in `cortex/stop_runtime.py:127-175` and
+  `cortex/challenges.py:139-159`.
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel
+  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:499-537`, `SOUL.md:29-47`);
+- the intended formal target remains explicit `X_t = (B_t, D_t, M_t)`, and
+  later slices should remove stored outward consequences that are already
+  downstream of carried stop evidence
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-388`);
+- therefore the next honest move was to derive warnings at the boundary from
+  current stop inputs while preserving outward warning compatibility and leaving
+  the no-report challenge fallback untouched.
+
+`implementation`
+
+- `cortex/stop_runtime.py` no longer stores `warnings` on `StopPathOutcome`;
+- `run(...)` no longer accumulates or transports a dead local warnings list;
+- `StopPathRunner.response_warnings(...)` now derives warnings at the boundary
+  from `stop_contract`, carried stop evidence, required-id source, and
+  loop/objective-gap state;
+- `cortex/core.py` now returns warnings from the derived boundary helper
+  instead of a stored outcome field;
+- `tests/test_stop_runtime.py` now proves the internal field is absent and the
+  derived warning surface remains intact.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py tests/test_core.py -k "warnings or stop_runtime_context or challenge_coverage_missing or structured_stop or objective_gap or requirement_audit or truth_claims"`
+- `python3 -m pytest -q tests/test_openai_app_server_bridge.py tests/test_gemini_hooks_bridge.py`
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "kernel: derive stop warnings at the boundary"`
+
+`verdict`
+
+- Slice `C-S-23` removes internal `StopPathOutcome.warnings` transport while
+  preserving outward warning behavior and ordering;
+- the branch is back at a clean slice boundary with no live next-slice
+  artifact selected yet.
 
 ### Slice C-F-23 — remaining-area comparison after `C-B-7`
 

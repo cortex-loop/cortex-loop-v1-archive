@@ -48,7 +48,6 @@ LOOP_WARNING = (
 
 @dataclass(slots=True)
 class StopPathOutcome:
-    warnings: list[str]
     challenge_report: ChallengeReport | None
     challenge_diagnostics: list[dict[str, Any]]
     invariant_report: InvariantReport | None
@@ -103,7 +102,6 @@ class StopPathRunner:
         stop_contract: StopContract,
     ) -> StopPathOutcome:
         session_meta = self._session_metadata(self.store, session_id)
-        warnings = list(stop_contract.warnings)
         baseline_git_snapshot = (
             dict(session_meta.get("git_snapshot"))
             if isinstance(session_meta.get("git_snapshot"), Mapping)
@@ -114,9 +112,6 @@ class StopPathRunner:
         )
         contract_diagnostic = stop_contract.contract_diagnostic
         if strict_message_fallback_violation:
-            warnings.append(
-                "Strict mode rejects Stop message-fallback payloads; send stop fields natively or via payload.stop_fields."
-            )
             if contract_diagnostic is None:
                 contract_diagnostic = structured_stop_contract_diagnostic(
                     "strict_message_fallback_rejected"
@@ -149,39 +144,21 @@ class StopPathRunner:
                 root=self.root,
                 witness=witness,
             )
-            if not challenge_report.ok:
-                warnings.append(
-                    "Missing challenge coverage for categories: "
-                    + ", ".join(challenge_report.missing_categories)
-                )
-            warnings.extend(challenge_report.config_warnings)
         elif coverage_payload is not None:
             missing_challenge_coverage = self.genome.challenges.require_coverage
-            warnings.append(
-                "Invalid challenge_coverage format; expected an object mapping category names to values."
-            )
             challenge_gap_entries = self.challenges.invalid_coverage_gap_entries()
             challenge_diagnostics = self.challenges.invalid_coverage_diagnostics(coverage_payload)
         elif self.genome.challenges.require_coverage:
             missing_challenge_coverage = True
-            message = (
-                "No challenge_coverage provided in Stop payload; skipping challenge gate recording. "
-                "Include challenge_coverage directly or via payload.stop_fields"
-            )
-            if self.genome.hooks.allow_message_stop_fallback:
-                message += ", or as a STOP_FIELDS_JSON trailer"
-            warnings.append(message + ".")
             challenge_gap_entries = self.challenges.missing_coverage_gap_entries()
             challenge_diagnostics = self.challenges.missing_coverage_diagnostics()
 
-        required_requirement_ids, _required_requirement_ids_source, required_ids_warning = (
+        required_requirement_ids, _required_requirement_ids_source, _ = (
             reconcile_required_requirement_ids(
                 self._session_required_requirement_ids(self.store, session_id),
                 list(stop_contract.required_requirement_ids),
             )
         )
-        if required_ids_warning:
-            warnings.append(required_ids_warning)
 
         truth_claims_payload = (
             stop_contract.truth_claims if isinstance(stop_contract.truth_claims, Mapping) else None
@@ -206,7 +183,6 @@ class StopPathRunner:
             root=self.root,
             witness=witness,
         )
-        warnings.extend(requirement_audit.warnings)
         truth_claims = evaluate_truth_claims_payload(
             stop_contract.truth_claims,
             root=self.root,
@@ -214,7 +190,6 @@ class StopPathRunner:
             observed_modified_files=observed_modified_files,
             modified_files_error=modified_files_error,
         )
-        warnings.extend(truth_claims.warnings)
 
         invariant_report = None
         if self.genome.invariants.run_on_stop and _as_bool(payload.get("run_invariants"), True):
@@ -222,8 +197,6 @@ class StopPathRunner:
                 session_id=session_id,
                 extra_pytest_args=_as_string_list(payload.get("pytest_args")),
             )
-            if not invariant_report.ok:
-                warnings.append("Invariant suite reported failures.")
 
         if stop_contract.failed_approach:
             self.graveyard.record_failure(
@@ -246,12 +219,6 @@ class StopPathRunner:
             failed_approach=stop_contract.failed_approach,
             observed_modified_files=observed_modified_files,
         )
-        previous_signature = session_meta.get("stop_attempt_signature")
-        loop_similarity = stop_attempt_similarity(
-            previous_signature if isinstance(previous_signature, Mapping) else None,
-            stop_attempt_signature,
-        )
-        loop_detected = bool(loop_similarity is not None and loop_similarity >= 0.85)
         objective_gap_signature = build_objective_gap_signature(
             stop_source=stop_contract.stop_source,
             stop_fields_fallback_used=stop_contract.stop_fields_fallback_used,
@@ -327,17 +294,7 @@ class StopPathRunner:
             terminate_session=terminate_session,
             stuck_declared=stop_contract.stuck_declaration is not None,
         )
-        if verdict.session_status != "completed":
-            if objective_gap_state in {"stagnant", "terminal_identical_gap"}:
-                warnings.append(objective_gap_reason_for_state(objective_gap_state))
-                if loop_detected:
-                    warnings.append(
-                        "Local stop attempt still resembles the previous failed Stop while the unresolved objective gap remains unchanged."
-                    )
-            elif loop_detected:
-                warnings.append(LOOP_WARNING)
         return StopPathOutcome(
-            warnings=warnings,
             challenge_report=challenge_report,
             challenge_diagnostics=challenge_diagnostics,
             invariant_report=invariant_report,
@@ -348,6 +305,29 @@ class StopPathRunner:
             objective_gap_state=objective_gap_state,
             objective_gap_unchanged_attempts=objective_gap_unchanged_attempts,
             objective_gap_signature=objective_gap_signature,
+        )
+
+    @staticmethod
+    def response_warnings(
+        *,
+        outcome: StopPathOutcome,
+        stop_contract: StopContract,
+        previous_stop_attempt_signature: Mapping[str, Any] | None,
+        mode: str,
+        allow_message_stop_fallback: bool,
+        challenge_coverage_required: bool,
+        required_requirement_ids: list[str],
+        required_requirement_ids_source: str,
+    ) -> list[str]:
+        return _derived_stop_warnings(
+            outcome=outcome,
+            stop_contract=stop_contract,
+            previous_stop_attempt_signature=previous_stop_attempt_signature,
+            mode=mode,
+            allow_message_stop_fallback=allow_message_stop_fallback,
+            challenge_coverage_required=challenge_coverage_required,
+            required_requirement_ids=required_requirement_ids,
+            required_requirement_ids_source=required_requirement_ids_source,
         )
 
     @staticmethod
@@ -625,6 +605,107 @@ def _derived_feedback_mode(*, session_status: str, stop_stage: str | None) -> st
 
 def _derived_terminate_session(stop_stage: str | None) -> bool:
     return stop_stage == "halt"
+
+
+def _derived_stop_warnings(
+    *,
+    outcome: StopPathOutcome,
+    stop_contract: StopContract,
+    previous_stop_attempt_signature: Mapping[str, Any] | None,
+    mode: str,
+    allow_message_stop_fallback: bool,
+    challenge_coverage_required: bool,
+    required_requirement_ids: list[str],
+    required_requirement_ids_source: str,
+) -> list[str]:
+    warnings = list(stop_contract.warnings)
+    challenge_report = outcome.challenge_report
+
+    if mode == "strict" and stop_contract.stop_source == "message_fallback":
+        warnings.append(
+            "Strict mode rejects Stop message-fallback payloads; send stop fields natively or via payload.stop_fields."
+        )
+
+    if challenge_report is not None:
+        if not challenge_report.ok:
+            warnings.append(
+                "Missing challenge coverage for categories: "
+                + ", ".join(challenge_report.missing_categories)
+            )
+        warnings.extend(challenge_report.config_warnings)
+    elif _has_challenge_gap(outcome.objective_gap_signature, gap_kind="invalid_shape"):
+        warnings.append(
+            "Invalid challenge_coverage format; expected an object mapping category names to values."
+        )
+    elif (
+        challenge_coverage_required
+        and stop_contract.challenge_coverage is None
+        and _has_challenge_gap(outcome.objective_gap_signature, gap_kind="missing")
+    ):
+        message = (
+            "No challenge_coverage provided in Stop payload; skipping challenge gate recording. "
+            "Include challenge_coverage directly or via payload.stop_fields"
+        )
+        if allow_message_stop_fallback:
+            message += ", or as a STOP_FIELDS_JSON trailer"
+        warnings.append(message + ".")
+
+    required_ids_warning = _derived_required_requirement_ids_warning(
+        required_requirement_ids=required_requirement_ids,
+        required_requirement_ids_source=required_requirement_ids_source,
+        stop_contract=stop_contract,
+    )
+    if required_ids_warning:
+        warnings.append(required_ids_warning)
+
+    warnings.extend(outcome.requirement_audit.warnings)
+    warnings.extend(outcome.truth_claims.warnings)
+
+    if outcome.invariant_report is not None and not outcome.invariant_report.ok:
+        warnings.append("Invariant suite reported failures.")
+
+    loop_similarity = _derived_loop_similarity(
+        previous_stop_attempt_signature=previous_stop_attempt_signature,
+        stop_attempt_signature=outcome.stop_attempt_signature,
+    )
+    loop_detected = _derived_loop_detected(loop_similarity)
+    if outcome.session_status != "completed":
+        if outcome.objective_gap_state in {"stagnant", "terminal_identical_gap"}:
+            warnings.append(objective_gap_reason_for_state(outcome.objective_gap_state))
+            if loop_detected:
+                warnings.append(
+                    "Local stop attempt still resembles the previous failed Stop while the unresolved objective gap remains unchanged."
+                )
+        elif loop_detected:
+            warnings.append(LOOP_WARNING)
+    return warnings
+
+
+def _derived_required_requirement_ids_warning(
+    *,
+    required_requirement_ids: list[str],
+    required_requirement_ids_source: str,
+    stop_contract: StopContract,
+) -> str | None:
+    stop_required_ids = list(stop_contract.required_requirement_ids)
+    if required_requirement_ids_source == "session":
+        if stop_required_ids and set(stop_required_ids) != set(required_requirement_ids):
+            return "Ignoring required_requirement_ids from Stop payload; using SessionStart contract."
+        return None
+    if required_requirement_ids_source == "stop_payload" and stop_required_ids:
+        return "No SessionStart requirement contract found; using Stop-provided required_requirement_ids."
+    return None
+
+
+def _has_challenge_gap(
+    objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]],
+    *,
+    gap_kind: str,
+) -> bool:
+    return any(
+        entry.namespace == "__all__" and entry.gap_kind == gap_kind
+        for entry in objective_gap_signature.get("challenges", [])
+    )
 
 
 def _effective_challenge_diagnostics(

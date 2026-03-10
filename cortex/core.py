@@ -439,7 +439,16 @@ class CortexKernel:
         return self._response(
             hook="Stop",
             session_id=session_id,
-            warnings=stop_outcome.warnings,
+            warnings=self.stop_path.response_warnings(
+                outcome=stop_outcome,
+                stop_contract=stop_contract,
+                previous_stop_attempt_signature=previous_stop_attempt_signature,
+                mode=self.ctx.genome.hooks.mode,
+                allow_message_stop_fallback=self.ctx.genome.hooks.allow_message_stop_fallback,
+                challenge_coverage_required=self.ctx.genome.challenges.require_coverage,
+                required_requirement_ids=required_requirement_ids,
+                required_requirement_ids_source=required_requirement_ids_source,
+            ),
             **self.stop_path.response_payload(
                 outcome=stop_outcome,
                 stop_contract=stop_contract,
