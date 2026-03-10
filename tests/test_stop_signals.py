@@ -115,7 +115,6 @@ def test_build_objective_gap_signature_uses_canonical_shape_and_ignores_prose() 
         challenge_diagnostics=list(challenge_report.diagnostics),
         missing_challenge_coverage=False,
         requirement_audit=requirement_eval,
-        required_requirement_ids=["TEST"],
         truth_claims=_truth_claims_evaluation(
             report={
                 "ok": False,
@@ -153,7 +152,6 @@ def test_build_objective_gap_signature_uses_canonical_shape_and_ignores_prose() 
             diagnostics=[],
             warnings=[],
         ),
-        required_requirement_ids=["TEST"],
         truth_claims=_truth_claims_evaluation(
             report={
                 "ok": False,
@@ -337,7 +335,6 @@ def test_objective_gap_relation_treats_invariant_failure_replacement_as_substitu
             diagnostics=[],
             warnings=[],
         ),
-        required_requirement_ids=[],
         truth_claims=_truth_claims_evaluation(),
         invariant_report=InvariantReport(
             configured_paths=["tests/invariants/test_a.py"],
@@ -362,7 +359,6 @@ def test_objective_gap_relation_treats_invariant_failure_replacement_as_substitu
             diagnostics=[],
             warnings=[],
         ),
-        required_requirement_ids=[],
         truth_claims=_truth_claims_evaluation(),
         invariant_report=InvariantReport(
             configured_paths=["tests/invariants/test_b.py"],
@@ -392,7 +388,6 @@ def test_build_objective_gap_signature_always_includes_all_top_level_keys() -> N
             diagnostics=[],
             warnings=[],
         ),
-        required_requirement_ids=[],
         truth_claims=_truth_claims_evaluation(),
         invariant_report=None,
     )
@@ -419,10 +414,54 @@ def test_requirement_gap_entries_use_typed_internal_details_without_reparsing_st
             diagnostics=[],
             warnings=[],
         ),
-        required_requirement_ids=["TEST"],
     )
 
     assert entries == [ObjectiveGapEntry(namespace="TEST", gap_kind="evidence_unverified")]
+
+
+def test_requirement_gap_entries_use_typed_missing_entries_without_required_id_fallback() -> None:
+    entries = _requirement_gap_entries(
+        requirement_audit=RequirementAuditEvaluation(
+            report={"ok": False, "gap_entries": ["WRONG:missing"]},
+            details={
+                "ok": False,
+                "gap_entries": [ObjectiveGapEntry(namespace="REQ-1", gap_kind="missing")],
+            },
+            gap=False,
+            missing=True,
+            diagnostics=[],
+            warnings=[],
+        ),
+    )
+
+    assert entries == [ObjectiveGapEntry(namespace="REQ-1", gap_kind="missing")]
+
+
+def test_build_objective_gap_signature_uses_typed_missing_requirement_entries_without_required_id_fallback() -> None:
+    signature = build_objective_gap_signature(
+        stop_source="payload.stop_fields",
+        stop_fields_fallback_used=False,
+        structured_stop_violation=False,
+        strict_message_fallback_violation=False,
+        challenge_report=None,
+        challenge_diagnostics=[],
+        missing_challenge_coverage=False,
+        requirement_audit=RequirementAuditEvaluation(
+            report=None,
+            details={
+                "ok": False,
+                "gap_entries": [ObjectiveGapEntry(namespace="REQ-1", gap_kind="missing")],
+            },
+            gap=False,
+            missing=True,
+            diagnostics=[],
+            warnings=[],
+        ),
+        truth_claims=_truth_claims_evaluation(),
+        invariant_report=None,
+    )
+
+    assert signature["requirements"] == [ObjectiveGapEntry(namespace="REQ-1", gap_kind="missing")]
 
 
 def test_build_objective_gap_signature_uses_typed_truth_claim_entries_without_reparsing_strings() -> None:
@@ -442,7 +481,6 @@ def test_build_objective_gap_signature_uses_typed_truth_claim_entries_without_re
             diagnostics=[],
             warnings=[],
         ),
-        required_requirement_ids=[],
         truth_claims=_truth_claims_evaluation(
             report={"ok": False, "gap_entries": ["WRONG:missing"], "errors": ["truth gap"]},
             gap=True,
@@ -480,7 +518,6 @@ def test_build_objective_gap_signature_reads_invalid_challenge_shape_from_struct
             diagnostics=[],
             warnings=[],
         ),
-        required_requirement_ids=[],
         truth_claims=_truth_claims_evaluation(),
         invariant_report=None,
     )

@@ -104,19 +104,98 @@ Current reading:
   reopens candidate comparison from the clean `C-S-17` boundary and selects
   evidence / deficit representation as the winning family-level next move.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_6.md` now selects
-  Slice C-B-6 as the live next implementation artifact.
+  Slice C-B-6 and is now consumed decision provenance.
 - `observed`: after `C-S-17`, the branch is back at a clean slice boundary
   again and no live next-slice artifact remains yet.
 - `observed`: after `C-F-13`, the branch remains at a clean slice boundary and
   no live exact implementation artifact remains yet.
-- `observed`: after `C-F-14`, the branch remains at a clean slice boundary and
-  now has one live exact implementation artifact again.
-- `inferred`: the next Phase C move should be one exact evidence/deficit
-  implementation slice, `C-B-6`, rather than reusing consumed C-F-13, C-F-11,
-  C-S-17, C-S-16, C-S-15, C-S-14, C-S-13, C-S-12, C-S-11, C-B-5, C-S-10, or
-  C-S-6 notes by momentum.
+- `observed`: after `C-F-14`, the branch returned to a clean slice boundary
+  with one live exact implementation artifact again.
+- `observed`: after `C-B-6`, the branch is back at a clean slice boundary again
+  and no live next-slice artifact remains yet.
+- `inferred`: the next Phase C move should reopen candidate comparison rather
+  than reusing consumed C-B-6, C-F-14, C-F-13, C-F-11, C-S-17, C-S-16, C-S-15,
+  C-S-14, C-S-13, C-S-12, C-S-11, C-B-5, C-S-10, or C-S-6 notes by momentum.
 
 ## 5. Completed Slice Ledger
+
+### Slice C-B-6 — remove duplicate requirement deficit transport
+
+- `status`: closed on manual branch
+- `phase family`: implementation
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_6.md` selected internal parallel
+  `required_requirement_ids` transport removal as the live next seam;
+- requirement evaluation already emitted typed missing entries for missing-audit
+  and missing-required-id cases;
+- the objective-gap builder still accepted an external required-id list only so
+  `_requirement_gap_entries(...)` could synthesize fallback missing entries.
+
+`first-principles framing`
+
+- the intended target remains explicit `X_t = (B_t, D_t, M_t)` rather than
+  duplicated internal deficit derivation
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:247-267`);
+- later slices should delete duplicated derivation paths where typed deficit
+  state already exists (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-379`);
+- therefore this slice only wins if requirement deficits come from one
+  canonical typed source and outward requirement-id/report compatibility
+  remains unchanged.
+
+`decision artifact`
+
+- chosen seam:
+  - `cortex/stop_signals.py`
+  - `cortex/stop_runtime.py`
+  - `tests/test_stop_signals.py`
+  - `tests/test_requirements.py`
+  - `tests/test_stop_runtime.py`
+  - `tests/test_core.py`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_6.md`
+  - `docs/KERNEL_MATH_SLICE_C_B_6_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitive expected to disappear:
+  - internal parallel `required_requirement_ids` transport inside requirement
+    deficit assembly
+- invariants that could not move:
+  - outward `required_requirement_ids`
+  - outward `required_requirement_ids_source`
+  - outward `requirement_audit_report["gap_entries"]`
+  - requirement-gap taxonomy
+  - hard verdict law
+  - bounded action set
+  - no runtime/product drift
+- strongest nearby alternative that lost:
+  - outward `requirement_audit_report["gap_entries"]` compatibility removal,
+    because it was already compatibility-only and did not remove internal
+    requirement-deficit duplication.
+
+`implementation`
+
+- `build_objective_gap_signature(...)` no longer accepts
+  `required_requirement_ids`;
+- `_requirement_gap_entries(...)` now reads only typed canonical requirement
+  gap entries from `RequirementAuditEvaluation.details`;
+- stop runtime no longer passes an external required-id list into requirement
+  deficit assembly;
+- focused proofs now assert typed missing requirement entries survive through
+  the objective-gap builder without any required-id fallback, while outward
+  report compatibility remains unchanged.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_signals.py tests/test_requirements.py`
+- `python3 -m pytest -q tests/test_stop_runtime.py tests/test_core.py -k "requirement_audit or objective_gap or stop_runtime_context"`
+- `python3 scripts/repo_workflow.py finalize --message "kernel: remove duplicate requirement deficit transport"`
+
+`verdict`
+
+- the duplicated internal required-id transport is gone and the branch is back
+  at a clean slice boundary.
 
 ### Slice C-F-14 — exact evidence/deficit decision selects `C-B-6`
 

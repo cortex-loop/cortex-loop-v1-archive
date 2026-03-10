@@ -65,7 +65,6 @@ def build_objective_gap_signature(
     challenge_diagnostics: list[dict[str, Any]],
     missing_challenge_coverage: bool,
     requirement_audit: Any,
-    required_requirement_ids: list[str],
     truth_claims: Any,
     invariant_report: Any,
 ) -> ObjectiveGapSignature:
@@ -84,7 +83,6 @@ def build_objective_gap_signature(
             ),
             "requirements": _requirement_gap_entries(
                 requirement_audit=requirement_audit,
-                required_requirement_ids=required_requirement_ids,
             ),
             "truth_claims": _truth_claims_gap_entries(
                 truth_claims=truth_claims,
@@ -251,21 +249,12 @@ def _challenge_gap_entries(
 def _requirement_gap_entries(
     *,
     requirement_audit: Any,
-    required_requirement_ids: list[str],
 ) -> list[ObjectiveGapEntry]:
     if not getattr(requirement_audit, "gap", False) and not getattr(requirement_audit, "missing", False):
         return []
 
     details = getattr(requirement_audit, "details", None)
     entries = set(normalize_gap_entries((details or {}).get("gap_entries")))
-    if not entries and getattr(requirement_audit, "missing", False):
-        if required_requirement_ids:
-            entries.update(
-                ObjectiveGapEntry(namespace=item_id, gap_kind="missing")
-                for item_id in sorted(set(required_requirement_ids))
-            )
-        else:
-            entries.add(ObjectiveGapEntry(namespace="__audit__", gap_kind="missing"))
     return sorted(entries, key=lambda entry: entry.encode())
 
 
