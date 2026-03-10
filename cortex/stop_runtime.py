@@ -57,7 +57,6 @@ class StopPathOutcome:
     truth_claims: TruthClaimsEvaluation
     required_requirement_ids: list[str]
     contract_diagnostic: dict[str, Any] | None
-    git_snapshot: dict[str, Any] | None
     stuck_declaration: dict[str, Any] | None
     strict_message_fallback_violation: bool
     session_status: str
@@ -355,7 +354,6 @@ class StopPathRunner:
             truth_claims=truth_claims,
             required_requirement_ids=required_requirement_ids,
             contract_diagnostic=contract_diagnostic,
-            git_snapshot=baseline_git_snapshot,
             stuck_declaration=stop_contract.stuck_declaration,
             strict_message_fallback_violation=strict_message_fallback_violation,
             session_status=verdict.session_status,
@@ -374,6 +372,7 @@ class StopPathRunner:
         outcome: StopPathOutcome,
         stop_contract: StopContract,
         required_requirement_ids_source: str,
+        git_snapshot: dict[str, Any] | None,
         executive_signature: str | None,
         executive_record: dict[str, Any] | None,
     ) -> dict[str, Any]:
@@ -415,7 +414,7 @@ class StopPathRunner:
             "required_requirement_ids": outcome.required_requirement_ids,
             "required_requirement_ids_source": required_requirement_ids_source,
             "contract_diagnostic": outcome.contract_diagnostic,
-            "git_snapshot": outcome.git_snapshot,
+            "git_snapshot": git_snapshot,
             "stuck_declared": outcome.stuck_declaration is not None,
             "stuck_declaration": outcome.stuck_declaration,
             "structured_stop_violation": _derived_structured_stop_violation(

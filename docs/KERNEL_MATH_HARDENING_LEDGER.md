@@ -69,8 +69,8 @@ Current reading:
   `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md`. Use that document before opening
   the next implementation slice so candidate selection starts from the whole
   branch state rather than the most recent local seam.
-- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_12.md` now selects
-  Slice C-S-12 and is the live next-slice artifact.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_12.md` selected
+  Slice C-S-12 and is now consumed decision provenance.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_11.md` selected
   Slice C-S-11 and is now consumed decision provenance.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_5.md` selected
@@ -80,13 +80,100 @@ Current reading:
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION.md` selected Slice C-S-6
   and is now consumed decision provenance rather than a live next-slice
   artifact.
-- `observed`: after `C-S-11`, the branch returned to a clean slice boundary,
-  and `C-F-4` has now selected one fresh next-slice artifact again.
-- `inferred`: the next implementation prompt should start from
-  `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_12.md`, not by reusing consumed
-  C-S-11, C-B-5, C-S-10, or C-S-6 notes by momentum.
+- `observed`: after `C-S-12`, the branch is back at a clean slice boundary
+  again and no fresh next-slice artifact is active yet.
+- `inferred`: the next implementation prompt should reopen candidate
+  comparison from the campaign rebaseline and ideal formalism rather than
+  reusing consumed C-S-12, C-S-11, C-B-5, C-S-10, or C-S-6 notes by momentum.
 
 ## 5. Completed Slice Ledger
+
+### Slice C-S-12 — internal `StopPathOutcome.git_snapshot` transport removal
+
+- `status`: closed on manual branch
+- `phase family`: state / object-model compression
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_12.md:66-115` recorded that
+  `git_snapshot` remained stored on `StopPathOutcome` even though it only fed
+  close-session metadata after `run(...)`;
+- the selected seam required preserving outward metadata compatibility while
+  deleting the internal field, and required rejection if that preservation
+  needed extra git probes or broad transport drift
+  (`docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_12.md:150-186`).
+
+`first-principles framing`
+
+- the ideal formalism still says later slices should delete broad mixed outcome
+  transport outside explicit `B_t`, `D_t`, and `M_t`
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:247-267`,
+  `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:336-350`);
+- the campaign rebaseline still says the main remaining elegance gap is
+  state/object-model structure rather than another evidence-side micro-seam
+  (`docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md:273-292`);
+- the hard verdict law and bounded action set remain fixed in
+  `cortex/stop_policy.py:13-118`.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_12.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_12_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitive removed:
+  - internal `StopPathOutcome.git_snapshot`
+- invariants that did not move:
+  - outward metadata `git_snapshot`
+  - session-scoped modified-file verification semantics
+  - no extra git probes at stop time
+  - hard verdict law
+  - bounded action set
+  - no truth-claim delta redesign
+  - no outward stop-response drift
+- strongest nearby alternative that lost:
+  - outward `requirement_audit_report["gap_entries"]` compatibility removal,
+    because it remained mainly outward compatibility drift instead of
+    stop-object compression.
+
+`observed after implementation`
+
+- `StopPathOutcome` no longer stores `git_snapshot` in
+  `cortex/stop_runtime.py:49-69`;
+- stop-path execution still loads the baseline snapshot for modified-file
+  verification in `cortex/stop_runtime.py:115-118`, but no longer stores the
+  snapshot on the internal outcome object in `cortex/stop_runtime.py:347-367`;
+- close-session metadata now takes the baseline snapshot as a boundary-only
+  argument in `cortex/stop_runtime.py:371-417`;
+- `core.on_stop(...)` now derives that snapshot at the close-session boundary
+  from persisted session metadata in `cortex/core.py:384-417`, without another
+  git probe;
+- focused proof now locks that the internal field is absent while outward
+  metadata still preserves the baseline snapshot in
+  `tests/test_stop_runtime.py:120-169`,
+  `tests/test_stop_runtime.py:254-285`,
+  `tests/test_core.py:2068-2103`, and `tests/test_core.py:2105-2159`.
+
+`hardening review`
+
+- the slice satisfied the decision-note abort condition honestly: preserving the
+  outward metadata field required only one boundary derivation from persisted
+  session metadata in `cortex/core.py:404-414`, not a new git probe or broad
+  transport layer;
+- runtime/product behavior stayed bounded because only close-session metadata
+  wiring changed; stop-response payloads still do not expose `git_snapshot`;
+- no realization-model score change is justified by this slice because visible
+  runtime strength and product behavior did not materially change.
+
+`later-phase concerns`
+
+- outward requirement/truth report compatibility still uses encoded gap-entry
+  surfaces in `cortex/requirements.py:246-255`;
+- `StopPathOutcome` is smaller, but the object is still broader than irreducible
+  `X_t` in `cortex/stop_runtime.py:49-69`;
+- heuristic / policy rationalization remains open.
 
 ### Slice C-F-4 — next slice decision selects C-S-12
 

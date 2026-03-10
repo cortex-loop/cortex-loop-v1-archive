@@ -87,7 +87,6 @@ def _sample_stop_outcome() -> StopPathOutcome:
         ),
         required_requirement_ids=["REQ-1"],
         contract_diagnostic=None,
-        git_snapshot={"available": True, "changed_files": ["src/baseline.py"], "error": None},
         stuck_declaration={
             "check": "truth_claims",
             "approaches_tried": ["pytest -q"],
@@ -123,6 +122,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
         required_requirement_ids_source="session",
+        git_snapshot={"available": True, "changed_files": ["src/baseline.py"], "error": None},
         executive_signature="sig-1",
         executive_record={"id": 7},
     )
@@ -133,6 +133,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert not hasattr(outcome, "terminate_session")
     assert not hasattr(outcome, "objective_gap_reason")
     assert not hasattr(outcome, "repair_targets")
+    assert not hasattr(outcome, "git_snapshot")
     assert not hasattr(outcome, "required_requirement_ids_source")
     assert not hasattr(outcome, "structured_stop_violation")
     assert metadata["hook"] == "Stop"
@@ -141,6 +142,11 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert metadata["truth_claims_gap"] is True
     assert metadata["requirements_gate_gap"] is True
     assert metadata["required_requirement_ids_source"] == "session"
+    assert metadata["git_snapshot"] == {
+        "available": True,
+        "changed_files": ["src/baseline.py"],
+        "error": None,
+    }
     assert metadata["stuck_declared"] is True
     assert metadata["structured_stop_violation"] is False
     assert metadata["feedback_mode"] == "stuck"
@@ -260,11 +266,13 @@ def test_close_session_metadata_derives_repair_targets_without_internal_field() 
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
         required_requirement_ids_source="session",
+        git_snapshot={"available": True, "changed_files": ["src/baseline.py"], "error": None},
         executive_signature="sig-1",
         executive_record={"id": 7},
     )
 
     assert not hasattr(outcome, "repair_targets")
+    assert not hasattr(outcome, "git_snapshot")
     assert not hasattr(outcome, "required_requirement_ids_source")
     assert metadata["repair_targets"] == [
         {
@@ -370,6 +378,7 @@ def test_close_session_metadata_derives_reorient_feedback_mode_without_internal_
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
         required_requirement_ids_source="stop_payload",
+        git_snapshot=None,
         executive_signature="sig-1",
         executive_record=None,
     )
@@ -389,6 +398,7 @@ def test_close_session_metadata_derives_structured_stop_violation_without_intern
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
         required_requirement_ids_source="none",
+        git_snapshot=None,
         executive_signature="sig-1",
         executive_record=None,
     )
@@ -396,6 +406,7 @@ def test_close_session_metadata_derives_structured_stop_violation_without_intern
     assert not hasattr(outcome, "structured_stop_violation")
     assert metadata["structured_stop_violation"] is True
     assert metadata["required_requirement_ids_source"] == "none"
+    assert metadata["git_snapshot"] is None
 
 
 def test_build_repair_targets_covers_current_kernel_gap_taxonomy() -> None:

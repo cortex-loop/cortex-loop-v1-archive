@@ -6,11 +6,12 @@ Status note:
 
 - This note records the next implementation-slice decision after
   `docs/KERNEL_MATH_SLICE_C_S_11_AUDIT.md`.
-- It is the live next-slice artifact now.
+- It is now consumed decision provenance after
+  `docs/KERNEL_MATH_SLICE_C_S_12_AUDIT.md`.
 - It is not a release note or a license to widen the kernel.
-- If the selected slice cannot remove the named primitive cleanly without
-  broader transport drift, it should be rejected rather than widened by
-  momentum.
+- Historical code references below describe the decision-time seam before
+  implementation; use `docs/KERNEL_MATH_SLICE_C_S_12_AUDIT.md` for live
+  post-implementation references.
 
 ## 1. Why This Note Exists
 

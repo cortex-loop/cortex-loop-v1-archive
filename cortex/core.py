@@ -376,6 +376,7 @@ class CortexKernel:
             payload=payload,
             stop_contract=stop_contract,
         )
+        stop_session_metadata = session_metadata(self.ctx.store, session_id)
         requirement_audit = stop_outcome.requirement_audit
         truth_claims = stop_outcome.truth_claims
         challenge_report = stop_outcome.challenge_report
@@ -405,9 +406,14 @@ class CortexKernel:
                 outcome=stop_outcome,
                 stop_contract=stop_contract,
                 required_requirement_ids_source=reconcile_required_requirement_ids(
-                    session_required_requirement_ids(self.ctx.store, session_id),
+                    _as_string_list(stop_session_metadata.get("required_requirement_ids")),
                     list(stop_contract.required_requirement_ids),
                 )[1],
+                git_snapshot=(
+                    dict(stop_session_metadata.get("git_snapshot"))
+                    if isinstance(stop_session_metadata.get("git_snapshot"), Mapping)
+                    else None
+                ),
                 executive_signature=executive_signature,
                 executive_record=executive_record,
             ),
