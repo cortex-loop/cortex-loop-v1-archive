@@ -100,13 +100,86 @@ Current reading:
   state/object-model structure as the winning family-level next move.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_17.md` selected
   Slice C-S-17 and is now consumed decision provenance.
+- `observed`: `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_13.md` now
+  reopens candidate comparison from the clean `C-S-17` boundary and selects
+  evidence / deficit representation as the winning family-level next move.
 - `observed`: after `C-S-17`, the branch is back at a clean slice boundary
   again and no live next-slice artifact remains yet.
-- `inferred`: the next Phase C move should reopen candidate comparison rather
-  than reusing consumed C-S-17, C-S-16, C-S-15, C-S-14, C-S-13, C-S-12, C-S-11,
-  C-B-5, C-S-10, or C-S-6 notes by momentum.
+- `observed`: after `C-F-13`, the branch remains at a clean slice boundary and
+  no live exact implementation artifact remains yet.
+- `inferred`: the next Phase C move should be one exact evidence/deficit
+  decision artifact rather than reusing consumed C-F-11, C-S-17, C-S-16,
+  C-S-15, C-S-14, C-S-13, C-S-12, C-S-11, C-B-5, C-S-10, or C-S-6 notes by
+  momentum.
 
 ## 5. Completed Slice Ledger
+
+### Slice C-F-13 — remaining-area comparison reopens from `C-S-17`
+
+- `status`: closed on manual branch
+- `phase family`: remaining-area comparison
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-S-17`, the branch was back at a clean slice boundary with no live
+  next implementation seam selected yet;
+- the stop object had become leaner, but the deficit object still existed
+  mainly as reconstruction across heterogeneous evidence/report surfaces;
+- the synced A2 plan and `AGENTS.md` still required fresh family-level
+  candidate comparison before any new implementation slice.
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:505-519`,
+  `SOUL.md:29-47`);
+- the intended formal target remains explicit `X_t = (B_t, D_t, M_t)` and
+  later slices should delete live structure that is not really part of that
+  state (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-379`);
+- therefore the next honest move had to ask whether the strongest remaining
+  whole-kernel pressure now lived more in the deficit object than in the stop
+  object.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_13.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-13_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitive expected to disappear:
+  - ambiguity about which remaining major family should drive the next Phase C
+    move from the clean `C-S-17` boundary
+- invariants that could not move:
+  - Cortex remains one humane executive-layer product
+  - hard completion-boundary enforcement remains canonical
+  - no runtime/product drift
+  - no realization-model score changes
+- strongest nearby alternative that lost:
+  - defaulting to another state/object family move because it had won the prior
+    comparison before `C-S-17`.
+
+`implementation`
+
+- `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_13.md` now compares the three
+  remaining families again from the live `C-S-17` boundary;
+- the note selects `evidence / deficit representation` as the new winning
+  family because the deficit object remains the least explicit part of the
+  intended mathematical state, while the strongest state/object stored control
+  redundancy has already been removed;
+- the note leaves exact seam selection for one more bounded decision artifact
+  inside the winning family.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: reopen phase c family comparison"`
+
+`verdict`
+
+- the branch is back at a clean slice boundary with a new winning family-level
+  direction: `evidence / deficit representation`.
 
 ### Slice C-S-17 — derive stop stage from gap state
 
