@@ -77,8 +77,8 @@ Current reading:
   Slice C-S-14 and is now consumed decision provenance.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_15.md` selected
   Slice C-S-15 and is now consumed decision provenance.
-- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_16.md` selects
-  Slice C-S-16 as the current live next-slice artifact.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_16.md` selected
+  Slice C-S-16 and is now consumed decision provenance.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_11.md` selected
   Slice C-S-11 and is now consumed decision provenance.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_5.md` selected
@@ -88,14 +88,100 @@ Current reading:
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION.md` selected Slice C-S-6
   and is now consumed decision provenance rather than a live next-slice
   artifact.
-- `observed`: after `C-S-15`, the branch is back at a clean slice boundary
-  again, and this pass restored a live next-slice artifact in
-  `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_16.md`.
-- `inferred`: the next implementation prompt should use the fresh
-  `C-S-16` decision note rather than reusing consumed C-S-15, C-S-14,
-  C-S-13, C-S-12, C-S-11, C-B-5, C-S-10, or C-S-6 notes by momentum.
+- `observed`: after `C-S-16`, the branch is back at a clean slice boundary
+  again and no live next-slice artifact remains yet.
+- `inferred`: the next Phase C move should reopen candidate comparison rather
+  than reusing consumed C-S-16, C-S-15, C-S-14, C-S-13, C-S-12, C-S-11, C-B-5,
+  C-S-10, or C-S-6 notes by momentum.
 
 ## 5. Completed Slice Ledger
+
+### Slice C-S-16 — internal `StopPathOutcome.required_requirement_ids` transport removal
+
+- `status`: closed on manual branch
+- `phase family`: state / object-model compression
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_16.md:68-125` recorded that
+  `required_requirement_ids` remained stored on `StopPathOutcome` even though
+  its post-`run(...)` role was only outward projection;
+- the decision note required preserving outward response/metadata
+  `required_requirement_ids` plus outward metadata
+  `required_requirement_ids_source` while deleting the internal field, and
+  required rejection if the slice introduced a second independent boundary
+  reconciliation path or parallel id transport;
+- the runtime still needed reconciled ids during `run(...)` for requirement
+  evaluation and objective-gap construction in `cortex/stop_runtime.py:179-208`
+  and `cortex/stop_runtime.py:257-267`;
+- `core.py` already recomputed the same required-id reconciliation at the
+  close-session boundary in `cortex/core.py:379-415` to emit
+  `required_requirement_ids_source`.
+
+`first-principles framing`
+
+- the ideal formalism still defines irreducible stop-time state as
+  `X_t = (B_t, D_t, M_t)`
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:247-267`);
+- later slices should delete broad mixed outcome transport outside that core
+  where possible (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:336-350`);
+- because the required ids still mattered during `run(...)` but not after it,
+  the honest move was to reuse the boundary reconciliation for outward
+  projection rather than store another post-`run(...)` field on the stop
+  outcome.
+
+`decision artifact`
+
+- chosen seam:
+  - `cortex/stop_runtime.py`
+  - `cortex/core.py`
+  - `tests/test_stop_runtime.py`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_16.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_16_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitive that disappeared:
+  - internal `StopPathOutcome.required_requirement_ids`
+- invariants preserved:
+  - outward response/metadata `required_requirement_ids`
+  - outward metadata `required_requirement_ids_source`
+  - requirement-audit enforcement semantics
+  - requirement gap taxonomy
+  - hard verdict law
+  - bounded action set
+  - no requirement-contract redesign
+  - no outward stop-response drift
+- strongest nearby alternative that lost:
+  - outward `requirement_audit_report["gap_entries"]`, because it remained
+    compatibility drift rather than internal stop-object compression.
+
+`implementation`
+
+- `StopPathOutcome` no longer stores `required_requirement_ids` in
+  `cortex/stop_runtime.py:49-65`;
+- `run(...)` still reconciles required ids for requirement evaluation and
+  objective-gap construction in `cortex/stop_runtime.py:179-208` and
+  `cortex/stop_runtime.py:257-267`, but no longer stores the list on the
+  outcome in `cortex/stop_runtime.py:343-359`;
+- `core.py` now reuses one boundary reconciliation to derive both outward
+  `required_requirement_ids` and `required_requirement_ids_source` in
+  `cortex/core.py:379-415`;
+- stop metadata and response payload now consume that boundary-derived list in
+  `cortex/stop_runtime.py:362-442` and `cortex/stop_runtime.py:445-503`;
+- focused proof locks that the internal field is absent while outward ids are
+  preserved in `tests/test_stop_runtime.py:113-145`,
+  `tests/test_stop_runtime.py:177-202`, `tests/test_core.py:1495-1538`, and
+  `tests/test_core.py:1577-1622`.
+
+`hardening review`
+
+- the decision-note abort conditions did not trigger: no second boundary
+  reconciliation path was added and no parallel internal id transport remained;
+- the outward id surfaces now come from the already-existing `core.py`
+  reconciliation instead of stored outcome state;
+- no realization-model score change is justified because runtime/product
+  behavior did not materially change.
 
 ### Slice C-F-8 — next slice decision selects C-S-16
 

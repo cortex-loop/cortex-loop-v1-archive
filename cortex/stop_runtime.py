@@ -55,7 +55,6 @@ class StopPathOutcome:
     invariant_report: InvariantReport | None
     requirement_audit: RequirementAuditEvaluation
     truth_claims: TruthClaimsEvaluation
-    required_requirement_ids: list[str]
     session_status: str
     recommend_revert: bool
     stop_stage: str | None
@@ -349,7 +348,6 @@ class StopPathRunner:
             invariant_report=invariant_report,
             requirement_audit=requirement_audit,
             truth_claims=truth_claims,
-            required_requirement_ids=required_requirement_ids,
             session_status=verdict.session_status,
             recommend_revert=verdict.recommend_revert,
             stop_stage=verdict.stop_stage,
@@ -365,6 +363,7 @@ class StopPathRunner:
         *,
         outcome: StopPathOutcome,
         stop_contract: StopContract,
+        required_requirement_ids: list[str],
         required_requirement_ids_source: str,
         git_snapshot: dict[str, Any] | None,
         executive_signature: str | None,
@@ -407,7 +406,7 @@ class StopPathRunner:
             "truth_claims_diagnostics": truth_claims.diagnostics,
             "truth_claims_gap": truth_claims_gap,
             "requirements_gate_gap": requirements_gate_gap,
-            "required_requirement_ids": outcome.required_requirement_ids,
+            "required_requirement_ids": required_requirement_ids,
             "required_requirement_ids_source": required_requirement_ids_source,
             "contract_diagnostic": contract_diagnostic,
             "git_snapshot": git_snapshot,
@@ -447,6 +446,7 @@ class StopPathRunner:
         *,
         outcome: StopPathOutcome,
         stop_contract: StopContract,
+        required_requirement_ids: list[str],
     ) -> dict[str, Any]:
         challenge_report = outcome.challenge_report
         requirement_audit = outcome.requirement_audit
@@ -464,7 +464,7 @@ class StopPathRunner:
             "requirement_audit_diagnostics": requirement_audit.diagnostics,
             "truth_claims_report": truth_claims.report,
             "truth_claims_diagnostics": truth_claims.diagnostics,
-            "required_requirement_ids": outcome.required_requirement_ids,
+            "required_requirement_ids": required_requirement_ids,
             "requirement_audit_missing": requirement_audit.missing,
             "requirement_audit_gap": requirement_audit.gap,
             "truth_claims_gap": truth_claims.gap,

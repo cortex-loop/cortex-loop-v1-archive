@@ -87,7 +87,6 @@ def _sample_stop_outcome() -> StopPathOutcome:
                 ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified")
             ],
         ),
-        required_requirement_ids=["REQ-1"],
         session_status="stuck",
         recommend_revert=False,
         stop_stage=None,
@@ -117,6 +116,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
         stop_contract=stop_contract,
+        required_requirement_ids=["REQ-1"],
         required_requirement_ids_source="session",
         git_snapshot={"available": True, "changed_files": ["src/baseline.py"], "error": None},
         executive_signature="sig-1",
@@ -130,6 +130,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert not hasattr(outcome, "objective_gap_reason")
     assert not hasattr(outcome, "repair_targets")
     assert not hasattr(outcome, "git_snapshot")
+    assert not hasattr(outcome, "required_requirement_ids")
     assert not hasattr(outcome, "required_requirement_ids_source")
     assert not hasattr(outcome, "stuck_declaration")
     assert not hasattr(outcome, "contract_diagnostic")
@@ -140,6 +141,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert metadata["requirement_audit_gap"] is True
     assert metadata["truth_claims_gap"] is True
     assert metadata["requirements_gate_gap"] is True
+    assert metadata["required_requirement_ids"] == ["REQ-1"]
     assert metadata["required_requirement_ids_source"] == "session"
     assert metadata["git_snapshot"] == {
         "available": True,
@@ -178,6 +180,7 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=stop_contract,
+        required_requirement_ids=["REQ-1"],
     )
 
     assert not hasattr(outcome, "enforcement_pass")
@@ -186,6 +189,7 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     assert not hasattr(outcome, "terminate_session")
     assert not hasattr(outcome, "objective_gap_reason")
     assert not hasattr(outcome, "repair_targets")
+    assert not hasattr(outcome, "required_requirement_ids")
     assert not hasattr(outcome, "stuck_declaration")
     assert not hasattr(outcome, "contract_diagnostic")
     assert not hasattr(outcome, "structured_stop_violation")
@@ -194,6 +198,7 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     assert response["requirement_audit_gap"] is True
     assert response["truth_claims_gap"] is True
     assert response["requirements_gate_gap"] is True
+    assert response["required_requirement_ids"] == ["REQ-1"]
     assert response["contract_diagnostic"] is None
     assert response["stuck_declared"] is True
     assert response["stuck_declaration"] == stop_contract.stuck_declaration
@@ -224,6 +229,7 @@ def test_response_payload_derives_proceed_without_internal_field() -> None:
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        required_requirement_ids=["REQ-1"],
     )
 
     assert not hasattr(outcome, "proceed")
@@ -243,6 +249,7 @@ def test_response_payload_derives_repair_targets_without_internal_field() -> Non
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=stop_contract,
+        required_requirement_ids=["REQ-1"],
     )
 
     assert not hasattr(outcome, "repair_targets")
@@ -274,6 +281,7 @@ def test_close_session_metadata_derives_repair_targets_without_internal_field() 
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
         stop_contract=stop_contract,
+        required_requirement_ids=["REQ-1"],
         required_requirement_ids_source="session",
         git_snapshot={"available": True, "changed_files": ["src/baseline.py"], "error": None},
         executive_signature="sig-1",
@@ -309,6 +317,7 @@ def test_response_payload_derives_enforcement_pass_without_internal_field() -> N
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        required_requirement_ids=["REQ-1"],
     )
 
     assert not hasattr(outcome, "enforcement_pass")
@@ -325,6 +334,7 @@ def test_response_payload_derives_loop_detected_without_internal_field() -> None
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        required_requirement_ids=["REQ-1"],
     )
 
     assert not hasattr(outcome, "feedback_mode")
@@ -342,6 +352,7 @@ def test_response_payload_derives_objective_gap_reason_without_internal_field() 
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        required_requirement_ids=["REQ-1"],
     )
 
     assert not hasattr(outcome, "objective_gap_reason")
@@ -362,6 +373,7 @@ def test_response_payload_derives_structured_stop_violation_without_internal_fie
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        required_requirement_ids=["REQ-1"],
     )
 
     assert not hasattr(outcome, "structured_stop_violation")
@@ -383,6 +395,7 @@ def test_response_payload_derives_terminate_session_without_internal_field() -> 
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        required_requirement_ids=["REQ-1"],
     )
 
     assert not hasattr(outcome, "feedback_mode")
@@ -400,6 +413,7 @@ def test_close_session_metadata_derives_reorient_feedback_mode_without_internal_
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        required_requirement_ids=["REQ-1"],
         required_requirement_ids_source="stop_payload",
         git_snapshot=None,
         executive_signature="sig-1",
@@ -424,6 +438,7 @@ def test_close_session_metadata_derives_structured_stop_violation_without_intern
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        required_requirement_ids=[],
         required_requirement_ids_source="none",
         git_snapshot=None,
         executive_signature="sig-1",
@@ -462,6 +477,7 @@ def test_close_session_metadata_derives_strict_message_fallback_without_internal
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
         stop_contract=stop_contract,
+        required_requirement_ids=[],
         required_requirement_ids_source="none",
         git_snapshot=None,
         executive_signature="sig-1",
