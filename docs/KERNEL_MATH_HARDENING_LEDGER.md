@@ -240,6 +240,11 @@ Current reading:
   behavior and ordering.
 - `observed`: after `C-S-23`, the branch is back at a clean slice boundary and
   no live next-slice artifact remains yet.
+- `observed`: `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_33.md` now
+  reopens candidate comparison from the clean `C-S-23` boundary and selects
+  evidence / deficit representation as the winning family-level next move.
+- `observed`: after `C-F-33`, the branch remains at a clean slice boundary and
+  no live exact implementation artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -5795,6 +5800,87 @@ able to answer all of these from current code and current authority docs:
 
 If the next prompt cannot answer those concretely, it should stop at candidate
 selection rather than implementation.
+
+### Slice C-F-33 — remaining-area comparison after `C-S-23`
+
+- `status`: closed on manual branch
+- `phase family`: remaining-area comparison
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-S-23`, the branch was back at a clean slice boundary with no live
+  next implementation artifact selected yet;
+- `StopPathOutcome` remained a mixed bundle in `cortex/stop_runtime.py:49-60`;
+- many outward stop/control and metadata fields were already boundary
+  derivations in `cortex/stop_runtime.py:372-432` and
+  `cortex/stop_runtime.py:447-525`;
+- the strongest surviving evidence-family seams were outward string
+  compatibility in `cortex/requirements.py:217-250`, partial deficit
+  canonicalization across `cortex/challenges.py:139-169`,
+  `cortex/stop_signals.py:218-264`, and `cortex/requirements.py:217-250`, and
+  broader heterogeneous objective-gap assembly in `cortex/stop_runtime.py:120-255`;
+- the strongest surviving state/object seams were the still-broad
+  `StopPathOutcome` and the no-report humane `challenge_diagnostics` fallback
+  in `cortex/stop_runtime.py:125-175` and
+  `cortex/stop_runtime.py:711-717`;
+- the main heuristics remained hand-set in `cortex/retry.py:15-21`,
+  `cortex/graveyard.py:121-133`, and `cortex/stop_runtime.py:774-775`.
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel
+  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:499-537`, `SOUL.md:29-47`);
+- the intended formal target remained explicit `X_t = (B_t, D_t, M_t)`, and
+  later slices should remove broad mixed transport, reparsing, duplicated
+  derivation, and encoded compatibility not truly part of that state
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-388`);
+- therefore the next honest family-level question was whether the strongest
+  remaining whole-kernel pressure had shifted back from stop-object deletion
+  to the still-partially-canonical deficit object after `C-S-23`.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_33.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-33_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared families:
+  - `evidence / deficit representation`
+  - `state / object-model structure`
+  - `heuristic / policy rationalization`
+- selected winner:
+  - `evidence / deficit representation`
+- strongest family-level reason:
+  - after `C-S-23`, the next strongest bounded whole-kernel pressure is again
+    the partially canonical unmet-obligation object rather than the next
+    stop-object deletion seam.
+
+`implementation`
+
+- `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_33.md` now reopens family
+  comparison from the clean `C-S-23` boundary under the explicit
+  kernel-truth vs host-envelope-truth rule;
+- the note selects `evidence / deficit representation` because the strongest
+  surviving pressure is now on making `D_t` read more canonically across
+  challenge/requirement/truth surfaces, while the nearest state/object
+  candidates are weaker bounded wins from this boundary;
+- the note leaves implementation for the next exact evidence/deficit decision
+  note.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: reopen post-c-s-23 family comparison"`
+
+`verdict`
+
+- from the clean `C-S-23` boundary, evidence / deficit representation now wins
+  honestly as the next family-level move;
+- the branch remains at a clean slice boundary with no live exact
+  implementation artifact selected yet.
 
 ## 8. Standard Slice Entry Template
 
