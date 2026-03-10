@@ -75,8 +75,8 @@ Current reading:
   Slice C-S-13 and is now consumed decision provenance.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_14.md` selected
   Slice C-S-14 and is now consumed decision provenance.
-- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_15.md` selects
-  Slice C-S-15 as the current live next-slice artifact.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_15.md` selected
+  Slice C-S-15 and is now consumed decision provenance.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_11.md` selected
   Slice C-S-11 and is now consumed decision provenance.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_5.md` selected
@@ -86,14 +86,78 @@ Current reading:
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION.md` selected Slice C-S-6
   and is now consumed decision provenance rather than a live next-slice
   artifact.
-- `observed`: after `C-S-14`, the branch is back at a clean slice boundary
-  again, and this pass restored a live next-slice artifact in
-  `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_15.md`.
+- `observed`: after `C-S-15`, the branch is back at a clean slice boundary
+  again.
 - `inferred`: the next implementation prompt should use the fresh
-  `C-S-15` decision note rather than reusing consumed C-S-14,
+  candidate-comparison artifact rather than reusing consumed C-S-15,
+  C-S-14,
   C-S-13, C-S-12, C-S-11, C-B-5, C-S-10, or C-S-6 notes by momentum.
 
 ## 5. Completed Slice Ledger
+
+### Slice C-S-15 — internal `StopPathOutcome.stuck_declaration` transport removal
+
+- `status`: closed on manual branch
+- `phase family`: state / object-model compression
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_15.md:68-126` recorded that
+  `stuck_declaration` remained stored on `StopPathOutcome` even though the same
+  normalized object already lived on `StopContract` and controller decisions
+  already consumed only the boolean fact directly from `stop_contract`;
+- the selected seam required preserving outward
+  `stuck_declared` / `stuck_declaration` while deleting the internal field, and
+  required rejection if preservation needed raw payload reparsing or duplicate
+  stuck normalization
+  (`docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_15.md:183-190`).
+
+`first-principles framing`
+
+- the ideal formalism still defines irreducible stop-time state as
+  `X_t = (B_t, D_t, M_t)`
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:247-267`);
+- later slices should delete broad mixed outcome transport outside that core
+  where possible (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:336-350`);
+- `stuck_declaration` is already normalized contract state, not a second
+  stop-time primitive, so the honest move was boundary derivation instead of
+  storage.
+
+`implementation`
+
+- `StopPathOutcome` no longer stores `stuck_declaration` in
+  `cortex/stop_runtime.py:49-66`;
+- controller decisions still consume only
+  `stop_contract.stuck_declaration is not None` in
+  `cortex/stop_runtime.py:285-316` and `cortex/stop_runtime.py:319-334`;
+- outward metadata/response now derive `stuck_declared` and
+  `stuck_declaration` directly from `stop_contract` in
+  `cortex/stop_runtime.py:378-416` and `cortex/stop_runtime.py:454-475`;
+- focused proof now locks that the internal field is absent while outward
+  response/metadata still preserve the stuck declaration object in
+  `tests/test_stop_runtime.py:101-216` and
+  `tests/test_core.py:1866-1914`.
+
+`hardening review`
+
+- the abort conditions did not trigger: no raw payload reparsing and no second
+  stuck normalization path were introduced;
+- the broader stop/core/bridge suite passed after the field removal, which is
+  strong evidence that no hidden consumer still depends on internal
+  `StopPathOutcome.stuck_declaration`;
+- this is a real state/object-model compression slice because one stored
+  stop-object field disappeared and the surviving outward behavior now reuses
+  already-normalized contract state.
+
+`closure review`
+
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_15.md` is now consumed decision
+  provenance;
+- the branch is back at a clean slice boundary after implementation;
+- no realization-model score change is justified because user-visible runtime
+  strength and product behavior did not materially change.
 
 ### Slice C-F-7 — next slice decision selects C-S-15
 

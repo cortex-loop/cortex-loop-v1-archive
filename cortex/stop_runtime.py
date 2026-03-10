@@ -56,7 +56,6 @@ class StopPathOutcome:
     requirement_audit: RequirementAuditEvaluation
     truth_claims: TruthClaimsEvaluation
     required_requirement_ids: list[str]
-    stuck_declaration: dict[str, Any] | None
     session_status: str
     recommend_revert: bool
     stop_stage: str | None
@@ -351,7 +350,6 @@ class StopPathRunner:
             requirement_audit=requirement_audit,
             truth_claims=truth_claims,
             required_requirement_ids=required_requirement_ids,
-            stuck_declaration=stop_contract.stuck_declaration,
             session_status=verdict.session_status,
             recommend_revert=verdict.recommend_revert,
             stop_stage=verdict.stop_stage,
@@ -377,6 +375,7 @@ class StopPathRunner:
         requirement_audit = outcome.requirement_audit
         truth_claims = outcome.truth_claims
         contract_diagnostic = _derived_contract_diagnostic(outcome.objective_gap_signature)
+        stuck_declaration = stop_contract.stuck_declaration
         requirement_audit_gap = requirement_audit.gap
         truth_claims_gap = truth_claims.gap
         requirements_gate_gap = requirement_audit_gap or truth_claims_gap
@@ -412,8 +411,8 @@ class StopPathRunner:
             "required_requirement_ids_source": required_requirement_ids_source,
             "contract_diagnostic": contract_diagnostic,
             "git_snapshot": git_snapshot,
-            "stuck_declared": outcome.stuck_declaration is not None,
-            "stuck_declaration": outcome.stuck_declaration,
+            "stuck_declared": stuck_declaration is not None,
+            "stuck_declaration": stuck_declaration,
             "structured_stop_violation": _derived_structured_stop_violation(
                 outcome.objective_gap_signature
             ),
@@ -453,6 +452,7 @@ class StopPathRunner:
         requirement_audit = outcome.requirement_audit
         truth_claims = outcome.truth_claims
         contract_diagnostic = _derived_contract_diagnostic(outcome.objective_gap_signature)
+        stuck_declaration = stop_contract.stuck_declaration
         repair_targets = _derived_repair_targets(outcome)
         return {
             "session_status": outcome.session_status,
@@ -471,8 +471,8 @@ class StopPathRunner:
             "requirements_gate_gap": requirement_audit.gap or truth_claims.gap,
             "enforcement_pass": _derived_enforcement_pass(outcome.session_status),
             "contract_diagnostic": contract_diagnostic,
-            "stuck_declared": outcome.stuck_declaration is not None,
-            "stuck_declaration": outcome.stuck_declaration,
+            "stuck_declared": stuck_declaration is not None,
+            "stuck_declaration": stuck_declaration,
             "structured_stop_violation": _derived_structured_stop_violation(
                 outcome.objective_gap_signature
             ),
