@@ -124,14 +124,102 @@ Current reading:
   now has one live exact implementation artifact again.
 - `observed`: after `C-S-19`, the branch is back at a clean slice boundary
   again and no live next-slice artifact remains yet.
+- `observed`: `docs/KERNEL_MATH_SLICE_C-F-17_AUDIT.md` now records an
+  authority-sync slice that makes the kernel-truth vs host-envelope-truth
+  distinction explicit in the active Phase C plan and ideal formalism.
+- `observed`: after `C-F-17`, the branch remains at a clean slice boundary and
+  no live next-slice artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
   evidence contradicts that.
 - `inferred`: the next Phase C move should reopen candidate comparison rather
-  than reuse consumed C-S-19 by momentum.
+  than reuse consumed C-S-19 by momentum, and should do so under the explicit
+  kernel-truth vs host-envelope-truth distinction now carried by active
+  authority docs.
 
 ## 5. Slice Ledger
+
+### Slice C-F-17 — authority sync after `C-S-19`
+
+- `status`: closed on manual branch
+- `phase family`: authority sync
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-S-19`, the branch returned to a clean slice boundary with no live
+  next implementation artifact selected yet;
+- the A2 plan already required clean-boundary re-evaluation before another
+  implementation slice;
+- the ideal formalism already pressured later slices to remove broad mixed
+  transport and duplicated derivation;
+- neither active authority doc yet stated explicitly that host-envelope
+  evidence and kernel-math evidence are different truth classes, even though
+  `C-S-19` exposed that distinction;
+- the repo workflow already kept the latency suite visible as advisory evidence
+  rather than a blocking finalize gate.
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel
+  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:505-519`, `SOUL.md:29-47`);
+- the intended formal target remains explicit `X_t = (B_t, D_t, M_t)`, so
+  kernel elegance should be judged by that object and its bounded control law
+  rather than by environment-sensitive runtime envelope noise
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:247-267`);
+- recent latency investigation showed that subprocess startup, store write
+  churn, and bridge/process overhead can dominate timing evidence without
+  changing the kernel object itself
+  (`cortex_ops_cli/gemini_hooks.py:36-45`, `cortex/store.py:155-173`,
+  `cortex/core.py:459-470`, `tests/test_runtime_latency_regression.py:81-96`).
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-17_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitive expected to disappear:
+  - implicit ambiguity in active Phase C authority about whether host-envelope
+    latency evidence should count as kernel-math truth by itself
+- invariants that could not move:
+  - no runtime/product behavior change
+  - no realization-model score change
+  - keep host-envelope evidence visible
+  - keep clean-boundary re-evaluation mandatory
+  - keep Cortex's humane-executive / hard-enforcement product mission central
+- strongest nearby alternative that lost:
+  - reopening candidate comparison immediately without authority sync, because
+    that would leave the recent kernel-vs-host lesson easy to forget or
+    misclassify in the next Phase C decision pass.
+
+`implementation`
+
+- `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md` now states an explicit
+  kernel-truth vs host-envelope-truth rule alongside the clean-boundary Phase C
+  questions;
+- `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md` now states that operational
+  envelope costs sit outside `B_t`, `D_t`, and `M_t` unless they change the
+  kernel object or bounded transition law, and marks treating host noise as
+  kernel truth as a losing move;
+- this ledger now records the authority sync and keeps the branch at a clean
+  slice boundary with no live next-slice artifact selected yet.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: sync kernel and host truth boundaries"`
+
+`verdict`
+
+- the active Phase C authority now keeps the kernel-truth vs host-envelope-
+  truth distinction explicit, so future candidate selection can judge kernel
+  elegance by the intended mathematical object rather than by operational
+  envelope noise.
 
 ### Slice C-S-19 — derive challenge coverage missing from gap state
 

@@ -350,6 +350,13 @@ the live kernel:
 - reparsing or duplicated derivation paths that exist only because the explicit
   deficit state is not yet the kernel's primary object.
 
+Operational-envelope evidence sits outside this object unless it changes it.
+Subprocess startup, SQLite connection churn, git probing, bridge shelling, and
+similar host/runtime costs are not part of `B_t`, `D_t`, or `M_t` by
+themselves. Keep them visible as runtime evidence, but do not treat them as
+kernel-math regressions unless they directly change verdict state, deficit
+state, memory, or the bounded transition law.
+
 This aligns with the two strongest remaining candidate families already named in
 the current method and campaign docs:
 
@@ -376,6 +383,8 @@ A future slice loses if:
 - it adds a score, utility, or benchmark layer;
 - it widens Cortex into a planner or supervisor;
 - it claims more elegance than the code has earned;
+- it treats host-envelope noise as kernel-math truth without showing a change
+  in `B_t`, `D_t`, `M_t`, or the bounded transition law;
 - it leaves all the current live primitives in place and only adds terminology.
 
 That is the bounded target state for the next round of Phase C work.

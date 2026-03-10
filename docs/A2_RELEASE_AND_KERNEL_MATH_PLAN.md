@@ -518,6 +518,24 @@ At each clean Phase C slice boundary:
 - if a broader but still bounded structural candidate now wins honestly, choose
   that over another micro-slice
 
+### Kernel Truth vs Host-Envelope Truth
+
+Phase C must distinguish the kernel's mathematical object from the repo's
+operational envelope.
+
+- kernel truth is whether explicit boundary verdict `B_t`, deficit state `D_t`,
+  minimal memory `M_t`, and the bounded transition/control law are correct and
+  more explicit in current code
+- host-envelope truth is subprocess startup, SQLite connection churn, git
+  probing, bridge process cost, and similar environment-sensitive runtime
+  overhead
+- keep host-envelope evidence visible and classify it honestly, but do not
+  treat host-envelope spikes alone as proof that kernel math regressed unless
+  they directly change `B_t`, `D_t`, `M_t`, or the bounded control law
+- if a blocker is host-envelope-only, fix or route it as workflow or
+  runtime-envelope work instead of distorting Phase C kernel candidate
+  selection
+
 ### What Success Means
 
 Phase C is successful when a mathematically serious reader can answer, from the
