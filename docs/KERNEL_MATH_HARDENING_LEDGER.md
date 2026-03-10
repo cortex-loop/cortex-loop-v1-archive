@@ -276,6 +276,11 @@ Current reading:
   challenge diagnostics compatibility and repair-target wording.
 - `observed`: after `C-S-24`, the branch is back at a clean slice boundary and
   no live next-slice artifact remains yet.
+- `observed`: `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_37.md` now
+  reopens candidate comparison from the clean `C-S-24` boundary and selects
+  evidence / deficit representation as the winning family-level next move.
+- `observed`: after `C-F-37`, the branch remains at a clean slice boundary and
+  no live exact implementation artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -6350,6 +6355,68 @@ selection rather than implementation.
   boundary from existing canonical state and stop inputs;
 - the branch is back at a clean slice boundary with no live next-slice
   artifact selected yet.
+
+### Slice C-F-37 — clean-boundary family comparison after `C-S-24`
+
+- `status`: closed on manual branch
+- `phase family`: family-level comparison
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: decision artifact
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree after `C-S-24`;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside the slice.
+
+`first-principles framing`
+
+- the target kernel state remains explicit `X_t = (B_t, D_t, M_t)`;
+- clean boundaries must reopen candidate comparison rather than continue by
+  momentum;
+- the winner should be whichever remaining family most improves the kernel as a
+  whole without confusing kernel truth with host-envelope truth.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_37.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-37_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared families:
+  - `evidence / deficit representation`
+  - `state / object-model structure`
+  - `heuristic / policy rationalization`
+- selected winner:
+  - `evidence / deficit representation`
+- strongest exact reason:
+  - after `C-S-24`, the nearest remaining stop-object candidate is no longer
+    as cleanly redundant as the strongest surviving deficit seams, so the best
+    bounded next move is to sharpen `D_t` again rather than keep deleting
+    object transport by momentum.
+
+`implementation`
+
+- no runtime code changed in this slice;
+- `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_37.md` now records the
+  post-`C-S-24` family comparison and selects `evidence / deficit
+  representation` as the winning family.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: reopen post-c-s-24 family comparison"`
+
+`verdict`
+
+- Slice `C-F-37` reopens candidate comparison from the clean `C-S-24`
+  boundary and selects `evidence / deficit representation` as the winning
+  family-level next move;
+- the branch remains at a clean slice boundary and no live exact
+  implementation artifact is selected yet.
 
 ## 8. Standard Slice Entry Template
 
