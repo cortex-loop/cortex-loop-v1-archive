@@ -6,8 +6,8 @@ Status note:
 
 - This note records the next exact implementation-slice decision after
   `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_11.md`.
-- It is the live next-slice artifact until a later implementation audit closes
-  or rejects it.
+- It is now consumed decision provenance after
+  `docs/KERNEL_MATH_SLICE_C_S_17_AUDIT.md`.
 - It is not a release note or a license to widen the kernel.
 - Historical code references below describe the decision-time seam before
   implementation; use the later slice audit for live post-implementation

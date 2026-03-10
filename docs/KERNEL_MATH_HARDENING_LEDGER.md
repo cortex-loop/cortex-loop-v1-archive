@@ -98,14 +98,88 @@ Current reading:
 - `observed`: `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_11.md` now
   reopens candidate comparison from the remaining three major areas and selects
   state/object-model structure as the winning family-level next move.
-- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_17.md` now selects the
-  exact next state/object-model seam: internal `StopPathOutcome.stop_stage`
-  transport removal.
-- `inferred`: the next Phase C move should implement `C-S-17`, not reopen
-  consumed C-S-16, C-S-15, C-S-14, C-S-13, C-S-12, C-S-11, C-B-5, C-S-10, or
-  C-S-6 notes by momentum.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_17.md` selected
+  Slice C-S-17 and is now consumed decision provenance.
+- `observed`: after `C-S-17`, the branch is back at a clean slice boundary
+  again and no live next-slice artifact remains yet.
+- `inferred`: the next Phase C move should reopen candidate comparison rather
+  than reusing consumed C-S-17, C-S-16, C-S-15, C-S-14, C-S-13, C-S-12, C-S-11,
+  C-B-5, C-S-10, or C-S-6 notes by momentum.
 
 ## 5. Completed Slice Ledger
+
+### Slice C-S-17 — derive stop stage from gap state
+
+- `status`: closed on manual branch
+- `phase family`: implementation
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_17.md` selected internal
+  `StopPathOutcome.stop_stage` transport removal as the live next seam;
+- the internal stop object still carried `stop_stage` even though later
+  consumers only used it for outward control projection and repair-target
+  gating;
+- the slice required preserving outward `stop_stage`, `terminate_session`,
+  `feedback_mode`, `proceed`, and repair-target behavior.
+
+`first-principles framing`
+
+- the intended target remains explicit `X_t = (B_t, D_t, M_t)` rather than
+  overlapping stored control projections
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:247-267`);
+- later slices should delete broad mixed outcome transport outside that state
+  where possible (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-379`);
+- therefore this slice only wins if `stop_stage` is removed as stored transport
+  and replaced by bounded derivation from surviving state.
+
+`decision artifact`
+
+- chosen seam:
+  - `cortex/stop_runtime.py`
+  - `tests/test_stop_runtime.py`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_17.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_17_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitive expected to disappear:
+  - internal `StopPathOutcome.stop_stage`
+- invariants that could not move:
+  - outward `stop_stage`
+  - outward `terminate_session`
+  - outward `feedback_mode`
+  - outward `proceed`
+  - repair-target taxonomy
+  - hard verdict law
+  - bounded action set
+  - objective-gap taxonomy
+  - no runtime/product drift
+- strongest nearby alternative that lost:
+  - internal `StopPathOutcome.recommend_revert`, because it still depended on
+    policy-sensitive inputs rather than bounded stop-time state.
+
+`implementation`
+
+- `StopPathOutcome` no longer stores `stop_stage`;
+- `_derived_stop_stage(...)` now computes stage from `session_status` plus
+  `objective_gap_state`;
+- outward metadata/response fields and repair-target gating now consume the
+  derived stage instead of stored internal transport;
+- focused stop-runtime proofs now assert the internal field is absent while
+  outward stage semantics remain unchanged.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py`
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "kernel: derive stop stage from gap state"`
+
+`verdict`
+
+- internal `StopPathOutcome.stop_stage` is gone and the branch is back at a
+  clean slice boundary.
 
 ### Slice C-F-12 — exact state/object-model decision selects `C-S-17`
 

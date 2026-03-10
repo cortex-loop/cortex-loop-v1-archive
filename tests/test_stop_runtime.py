@@ -89,7 +89,6 @@ def _sample_stop_outcome() -> StopPathOutcome:
         ),
         session_status="stuck",
         recommend_revert=False,
-        stop_stage=None,
         stop_attempt_signature={
             "challenge_shape": ["null_inputs:covered=True"],
             "witnessed_commands": ["pytest -q"],
@@ -136,6 +135,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert not hasattr(outcome, "contract_diagnostic")
     assert not hasattr(outcome, "strict_message_fallback_violation")
     assert not hasattr(outcome, "structured_stop_violation")
+    assert not hasattr(outcome, "stop_stage")
     assert metadata["hook"] == "Stop"
     assert metadata["enforcement_pass"] is False
     assert metadata["requirement_audit_gap"] is True
@@ -193,6 +193,7 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     assert not hasattr(outcome, "stuck_declaration")
     assert not hasattr(outcome, "contract_diagnostic")
     assert not hasattr(outcome, "structured_stop_violation")
+    assert not hasattr(outcome, "stop_stage")
     assert response["enforcement_pass"] is False
     assert response["challenge_report"]["ok"] is True
     assert response["requirement_audit_gap"] is True
@@ -225,7 +226,7 @@ def test_response_payload_preserves_stop_result_surface() -> None:
 def test_response_payload_derives_proceed_without_internal_field() -> None:
     outcome = _sample_stop_outcome()
     outcome.session_status = "failed_stop_contract"
-    outcome.stop_stage = "repair"
+    outcome.objective_gap_state = "observed"
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
@@ -235,8 +236,10 @@ def test_response_payload_derives_proceed_without_internal_field() -> None:
     assert not hasattr(outcome, "proceed")
     assert not hasattr(outcome, "feedback_mode")
     assert not hasattr(outcome, "terminate_session")
+    assert not hasattr(outcome, "stop_stage")
     assert response["feedback_mode"] == "normal"
     assert response["recommend_revert"] is False
+    assert response["stop_stage"] == "repair"
     assert response["terminate_session"] is False
     assert response["proceed"] is True
 
@@ -245,7 +248,7 @@ def test_response_payload_derives_repair_targets_without_internal_field() -> Non
     outcome = _sample_stop_outcome()
     stop_contract = replace(_sample_stop_contract(), stuck_declaration=None)
     outcome.session_status = "failed_requirements"
-    outcome.stop_stage = "repair"
+    outcome.objective_gap_state = "observed"
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=stop_contract,
@@ -253,8 +256,10 @@ def test_response_payload_derives_repair_targets_without_internal_field() -> Non
     )
 
     assert not hasattr(outcome, "repair_targets")
+    assert not hasattr(outcome, "stop_stage")
     assert response["stuck_declared"] is False
     assert response["stuck_declaration"] is None
+    assert response["stop_stage"] == "repair"
     assert response["repair_targets"] == [
         {
             "kind": "requirement_audit",
@@ -277,7 +282,7 @@ def test_close_session_metadata_derives_repair_targets_without_internal_field() 
     outcome = _sample_stop_outcome()
     stop_contract = replace(_sample_stop_contract(), stuck_declaration=None)
     outcome.session_status = "failed_requirements"
-    outcome.stop_stage = "repair"
+    outcome.objective_gap_state = "observed"
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
         stop_contract=stop_contract,
@@ -291,8 +296,10 @@ def test_close_session_metadata_derives_repair_targets_without_internal_field() 
     assert not hasattr(outcome, "repair_targets")
     assert not hasattr(outcome, "git_snapshot")
     assert not hasattr(outcome, "required_requirement_ids_source")
+    assert not hasattr(outcome, "stop_stage")
     assert metadata["stuck_declared"] is False
     assert metadata["stuck_declaration"] is None
+    assert metadata["stop_stage"] == "repair"
     assert metadata["repair_targets"] == [
         {
             "kind": "requirement_audit",
@@ -391,7 +398,7 @@ def test_response_payload_derives_structured_stop_violation_without_internal_fie
 def test_response_payload_derives_terminate_session_without_internal_field() -> None:
     outcome = _sample_stop_outcome()
     outcome.session_status = "failed_challenges"
-    outcome.stop_stage = "halt"
+    outcome.objective_gap_state = "terminal_identical_gap"
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
@@ -400,6 +407,7 @@ def test_response_payload_derives_terminate_session_without_internal_field() -> 
 
     assert not hasattr(outcome, "feedback_mode")
     assert not hasattr(outcome, "terminate_session")
+    assert not hasattr(outcome, "stop_stage")
     assert response["stop_stage"] == "halt"
     assert response["terminate_session"] is True
     assert response["feedback_mode"] == "reconsider_approach"
@@ -408,7 +416,7 @@ def test_response_payload_derives_terminate_session_without_internal_field() -> 
 def test_close_session_metadata_derives_reorient_feedback_mode_without_internal_field() -> None:
     outcome = _sample_stop_outcome()
     outcome.session_status = "failed_requirements"
-    outcome.stop_stage = "reorient"
+    outcome.objective_gap_state = "stagnant"
 
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
@@ -421,6 +429,8 @@ def test_close_session_metadata_derives_reorient_feedback_mode_without_internal_
     )
 
     assert not hasattr(outcome, "feedback_mode")
+    assert not hasattr(outcome, "stop_stage")
+    assert metadata["stop_stage"] == "reorient"
     assert metadata["feedback_mode"] == "reconsider_approach"
     assert metadata["required_requirement_ids_source"] == "stop_payload"
 
@@ -463,7 +473,7 @@ def test_close_session_metadata_derives_strict_message_fallback_without_internal
     outcome = _sample_stop_outcome()
     stop_contract = replace(_sample_stop_contract(), stuck_declaration=None)
     outcome.session_status = "failed_stop_contract"
-    outcome.stop_stage = "repair"
+    outcome.objective_gap_state = "observed"
     outcome.objective_gap_signature = {
         "contract": [
             ObjectiveGapEntry(namespace="strict_message_fallback_rejected", gap_kind="contract")
@@ -487,8 +497,10 @@ def test_close_session_metadata_derives_strict_message_fallback_without_internal
     assert not hasattr(outcome, "stuck_declaration")
     assert not hasattr(outcome, "contract_diagnostic")
     assert not hasattr(outcome, "strict_message_fallback_violation")
+    assert not hasattr(outcome, "stop_stage")
     assert metadata["stuck_declared"] is False
     assert metadata["stuck_declaration"] is None
+    assert metadata["stop_stage"] == "repair"
     assert metadata["contract_diagnostic"] == {
         "evidence_found": ["stop_source=message_fallback"],
         "evidence_expected": ["stop_source=native or payload.stop_fields"],

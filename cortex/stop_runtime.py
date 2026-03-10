@@ -57,7 +57,6 @@ class StopPathOutcome:
     truth_claims: TruthClaimsEvaluation
     session_status: str
     recommend_revert: bool
-    stop_stage: str | None
     stop_attempt_signature: dict[str, Any]
     loop_similarity: float | None
     objective_gap_state: str | None
@@ -350,7 +349,6 @@ class StopPathRunner:
             truth_claims=truth_claims,
             session_status=verdict.session_status,
             recommend_revert=verdict.recommend_revert,
-            stop_stage=verdict.stop_stage,
             stop_attempt_signature=stop_attempt_signature,
             loop_similarity=loop_similarity,
             objective_gap_state=objective_gap_state,
@@ -375,6 +373,10 @@ class StopPathRunner:
         truth_claims = outcome.truth_claims
         contract_diagnostic = _derived_contract_diagnostic(outcome.objective_gap_signature)
         stuck_declaration = stop_contract.stuck_declaration
+        stop_stage = _derived_stop_stage(
+            session_status=outcome.session_status,
+            objective_gap_state=outcome.objective_gap_state,
+        )
         requirement_audit_gap = requirement_audit.gap
         truth_claims_gap = truth_claims.gap
         requirements_gate_gap = requirement_audit_gap or truth_claims_gap
@@ -424,10 +426,10 @@ class StopPathRunner:
             ),
             "feedback_mode": _derived_feedback_mode(
                 session_status=outcome.session_status,
-                stop_stage=outcome.stop_stage,
+                stop_stage=stop_stage,
             ),
-            "terminate_session": _derived_terminate_session(outcome.stop_stage),
-            "stop_stage": outcome.stop_stage,
+            "terminate_session": _derived_terminate_session(stop_stage),
+            "stop_stage": stop_stage,
             "stop_attempt_signature": outcome.stop_attempt_signature,
             "loop_detected": _derived_loop_detected(outcome.loop_similarity),
             "loop_similarity": outcome.loop_similarity,
@@ -453,6 +455,10 @@ class StopPathRunner:
         truth_claims = outcome.truth_claims
         contract_diagnostic = _derived_contract_diagnostic(outcome.objective_gap_signature)
         stuck_declaration = stop_contract.stuck_declaration
+        stop_stage = _derived_stop_stage(
+            session_status=outcome.session_status,
+            objective_gap_state=outcome.objective_gap_state,
+        )
         repair_targets = _derived_repair_targets(outcome)
         return {
             "session_status": outcome.session_status,
@@ -482,10 +488,10 @@ class StopPathRunner:
             "stop_key_normalization_count": stop_contract.stop_key_normalization_count,
             "feedback_mode": _derived_feedback_mode(
                 session_status=outcome.session_status,
-                stop_stage=outcome.stop_stage,
+                stop_stage=stop_stage,
             ),
-            "terminate_session": _derived_terminate_session(outcome.stop_stage),
-            "stop_stage": outcome.stop_stage,
+            "terminate_session": _derived_terminate_session(stop_stage),
+            "stop_stage": stop_stage,
             "stop_attempt_signature": outcome.stop_attempt_signature,
             "loop_detected": _derived_loop_detected(outcome.loop_similarity),
             "loop_similarity": outcome.loop_similarity,
@@ -498,7 +504,7 @@ class StopPathRunner:
             "proceed": _derived_stop_response_proceed(
                 session_status=outcome.session_status,
                 recommend_revert=outcome.recommend_revert,
-                stop_stage=outcome.stop_stage,
+                stop_stage=stop_stage,
             ),
         }
 
@@ -562,6 +568,16 @@ def _derived_strict_message_fallback_violation(
     return _derived_contract_gap_kind(objective_gap_signature) == "strict_message_fallback_rejected"
 
 
+def _derived_stop_stage(*, session_status: str, objective_gap_state: str | None) -> str | None:
+    if session_status in {"completed", "stuck"}:
+        return None
+    if objective_gap_state == "terminal_identical_gap":
+        return "halt"
+    if objective_gap_state == "stagnant":
+        return "reorient"
+    return "repair"
+
+
 def _derived_feedback_mode(*, session_status: str, stop_stage: str | None) -> str:
     if session_status == "stuck":
         return "stuck"
@@ -580,7 +596,10 @@ def _derived_loop_detected(loop_similarity: float | None) -> bool:
 
 def _derived_repair_targets(outcome: StopPathOutcome) -> list[dict[str, Any]]:
     return _build_repair_targets(
-        stop_stage=outcome.stop_stage,
+        stop_stage=_derived_stop_stage(
+            session_status=outcome.session_status,
+            objective_gap_state=outcome.objective_gap_state,
+        ),
         structured_stop_violation=_derived_structured_stop_violation(outcome.objective_gap_signature),
         contract_diagnostic=_derived_contract_diagnostic(outcome.objective_gap_signature),
         objective_gap_signature=outcome.objective_gap_signature,
