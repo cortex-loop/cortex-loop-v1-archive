@@ -190,6 +190,11 @@ Current reading:
   state / object-model structure as the winning family-level next move.
 - `observed`: after `C-F-27`, the branch remains at a clean slice boundary and
   no live exact implementation artifact remains yet.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_22.md` now selects
+  Slice `C-S-22` and is now the live exact implementation artifact from the
+  clean `C-F-27` boundary.
+- `observed`: after `C-F-28`, the branch remains at a clean slice boundary and
+  now has one live exact implementation artifact again.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -836,6 +841,59 @@ Current reading:
   honestly as the next Phase C family-level move;
 - the next honest move is one exact state/object decision artifact rather than
   direct implementation.
+
+### Slice C-F-28 — exact state/object decision after `C-F-27`
+
+- `status`: closed on manual branch
+- `phase family`: exact decision artifact
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-F-27`, the branch was at a clean slice boundary with no live exact
+  implementation seam selected yet;
+- `StopPathOutcome` still carried both `challenge_report` and
+  `challenge_diagnostics` in `cortex/stop_runtime.py:49-61`;
+- when `challenge_report` existed, `run(...)` still copied
+  `challenge_report.diagnostics` into `challenge_diagnostics` in
+  `cortex/stop_runtime.py:143-157`;
+- `challenge_report` already owned internal diagnostics in
+  `cortex/challenges.py:27-50`;
+- warnings still remained a mixed outward messaging surface in
+  `cortex/stop_runtime.py:105-173`, `cortex/stop_runtime.py:328-336`, and
+  `cortex/core.py:439-452`.
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel
+  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:499-537`, `SOUL.md:29-47`);
+- the intended formal target remains explicit `X_t = (B_t, D_t, M_t)`, and
+  later slices should remove broad mixed outcome transport and overlapping
+  projections that are not actually part of `B_t`, `D_t`, or `M_t`
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-351`);
+- therefore the next honest move was to distinguish a true overlapping stop-
+  object projection from a broader outward messaging transport.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_22.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-28_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared candidates:
+  - parallel `challenge_report.diagnostics` transport on
+    `StopPathOutcome.challenge_diagnostics`
+  - `StopPathOutcome.warnings`
+- selected winner:
+  - `Slice C-S-22 — remove parallel challenge_report diagnostics transport`
+
+`verdict`
+
+- the branch now has one explicit live next implementation artifact again:
+  `C-S-22`, removal of the parallel `challenge_report.diagnostics` transport
+  inside `StopPathOutcome.challenge_diagnostics`.
 
 ### Slice C-F-23 — remaining-area comparison after `C-B-7`
 
