@@ -63,11 +63,11 @@ To keep the repository looking professionally maintained:
 - Keep Cortex's product mission central: one humane executive-layer product with a hard completion-boundary enforcement kernel. Kernel-math work that improves local neatness but weakens truthful completion, boundedness, or humane support is drift.
 - Treat shipped adapters as part of product truth. A Phase C slice or closure story is incomplete if adapter-preservation is not still true or is only assumed.
 - Before selecting a Phase C slice, ask whether a mathematically serious external reviewer would judge the kernel more explicit, minimal, and robust after the change. If the answer is no, reopen strategy instead of continuing by momentum.
-- Prefer slices that move the kernel toward explicit boundary verdict `B_t`, deficit state `D_t`, and minimal memory `M_t`, and that remove live primitives rather than adding terminology or local compatibility machinery.
+- Prefer slices that move the kernel toward explicit hard-gate facts `H_t`, deficit state `D_t`, current stop signature `S_t` where needed for dynamics, and minimal memory `M_t`, and that remove live primitives rather than adding terminology or local compatibility machinery.
 - Prefer slices where humane explanation and adapter-facing stop explanation become boundary projections from canonical kernel state rather than extra kernel-owned transport.
 - In late Phase C, prefer slices that reduce top-level kernel-object shape or collapse a full projection path. If a candidate only strips nested residue while adding similar projection scaffolding, closure should win unless the shape reduction is still clear.
 - Treat the late-phase target as a bounded internal split between canonical kernel state, surviving evidence boundary, and outward projection helpers. That split is representation discipline, not permission to create a second kernel or broader subsystem.
-- In late Phase C, prefer slices and plans that make the formal maps explicit: evidence abstraction `alpha`, boundary verdict `nu`, gap dynamics `rho`, bounded control `pi`, and runtime projection `Psi_runtime`.
+- In late Phase C, prefer slices and plans that make the formal maps explicit: hard-fact extraction `eta`, deficit abstraction `alpha`, stop-signature extraction `sigma`, verdict `nu`, dynamics `rho`, bounded control `pi`, canonical claims `Sigma`, and output/witness projection `Omega`.
 - If the next honest gain is a broader bounded structural candidate, choose that over another micro-slice.
 
 ## Realization model guard

@@ -109,11 +109,22 @@ It is better described as:
 
 - an extended finite-state controller over explicit completion deficits
 
-The ideal object is:
+The ideal closed semantics is:
 
-`K_t = (E_t, B_t, D_t, M_t, rho_t, a_t)`
+- `E_t`: concrete stop-time evidence
+- `H_t = eta_c(E_t)`: hard-gate / boundary fact surface
+- `D_t = alpha_c(E_t)`: unresolved-deficit state
+- `S_t = sigma_c(E_t)`: current stop-attempt signature
+- `M_t`: bounded control memory
+- `K_t = (H_t, D_t, M_t)`
+- `B_t = nu(H_t)`
+- `(R_t, M_{t+1}) = rho(H_t, D_t, S_t, M_t)`
+- `A_t = pi(c, H_t, D_t, M_t, R_t)`
+- `C_t = Sigma(H_t, D_t, M_t, R_t, A_t)`
+- `Omega(C_t, E_t)`: humane and adapter-facing output projection
 
-where each term has one job only.
+This supersedes the older provisional story that tried to treat
+`K_t = (B_t, D_t, M_t)` as the canonical kernel object.
 
 ### 4.1 Observations `E_t`
 
@@ -133,10 +144,24 @@ This matches the current stop runner evidence assembly and persisted-signal
 lookup in `cortex/stop_runtime.py:109-277` and
 `cortex/stop_runtime.py:258-325`.
 
-### 4.2 Boundary Verdict `B_t`
+### 4.2 Hard-Gate Facts `H_t`
 
-`B_t` is the hard completion-boundary verdict derived from `E_t` and policy
-flags.
+`H_t` is the hard-gate / boundary fact surface extracted from `E_t` under fixed
+configuration.
+
+It contains only verdict-relevant gate truth:
+
+- contract gate fact
+- challenge gate fact
+- requirement gate fact
+- invariant gate fact
+- stuck declaration fact
+
+It does not contain rendered diagnostics or unresolved-deficit structure.
+
+### 4.3 Boundary Verdict `B_t`
+
+`B_t` is the hard completion-boundary verdict derived from `H_t`.
 
 In live code this is the `base_status` / `stuck` law in
 `cortex/stop_policy.py:45-79`.
@@ -151,7 +176,7 @@ Its purpose is narrow:
 So the ideal formalism keeps the hard verdict law separate from supportive
 control. This separation is mission-critical, not cosmetic.
 
-### 4.3 Deficit State `D_t`
+### 4.4 Deficit State `D_t`
 
 `D_t` is the explicit unresolved-obligation state at stop time.
 
@@ -175,12 +200,18 @@ Why this is the right state:
 
 The zero state is:
 
-- `D_t = 0` when every component is empty and the hard boundary verdict is
-  complete
+- `D_t = 0` when every component is empty and `nu(H_t) = completed`
 
 That is enough. The kernel does not need a latent utility score.
 
-### 4.4 Memory `M_t`
+### 4.5 Stop Signature `S_t`
+
+`S_t` is the current stop-attempt signature extracted from evidence for bounded
+memory update.
+
+It is not itself unresolved deficit state and not itself verdict state.
+
+### 4.6 Memory `M_t`
 
 The controller is not memoryless. But the ideal memory layer should be minimal.
 
@@ -246,11 +277,11 @@ The ideal kernel is not just one enum and not just the action set.
 
 The irreducible state at stop time is best described as:
 
-`X_t = (B_t, D_t, M_t)`
+`X_t = (H_t, D_t, M_t)`
 
 with:
 
-- `B_t` derived from the hard boundary law;
+- `H_t` as the hard-gate / boundary fact surface;
 - `D_t` as the current explicit deficit state;
 - `M_t` as the minimal persisted memory needed for bounded non-memoryless
   control.
@@ -270,9 +301,11 @@ controller than to a plain finite-state machine.
 The late-phase plan now makes one additional separation explicit:
 
 - `E_t` as concrete evidence;
-- `K_t = (B_t, D_t, M_t)` as canonical kernel state;
-- `Ψ_runtime(...)` as humane and adapter-facing projection from evidence,
-  kernel state, bounded action, and configuration.
+- `K_t = (H_t, D_t, M_t)` as canonical kernel state;
+- `B_t = nu(H_t)` as derived verdict;
+- `Sigma(...)` as canonical semantic claim surface;
+- `Omega(C_t, E_t)` as humane and adapter-facing projection from semantic
+  claims and evidence.
 
 That execution plan is now recorded directly in
 `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`.

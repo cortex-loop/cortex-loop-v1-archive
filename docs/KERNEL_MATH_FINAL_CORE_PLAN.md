@@ -100,23 +100,23 @@ adapters. So humane explanation and adapter-facing stop summaries must remain:
 The final late-phase target is:
 
 - `E_t`: concrete stop-time evidence;
-- `D_t = α(E_t)`: canonical deficit state, derived by abstraction from
-  evidence;
-- `B_t`: bounded boundary verdict state;
-- `M_t`: minimal persisted memory needed for non-memoryless bounded control;
-- `A_t = π(B_t, D_t, M_t)`: finite control output;
-- `Ψ_runtime(E_t, B_t, D_t, M_t, A_t, config)`: humane and adapter-facing
-  projections.
-
-The kernel's irreducible stop-time state remains:
-
-`K_t = (B_t, D_t, M_t)`
+- `H_t = eta_c(E_t)`: hard-gate / boundary fact surface;
+- `D_t = alpha_c(E_t)`: canonical unresolved-deficit state;
+- `S_t = sigma_c(E_t)`: current stop-attempt signature;
+- `M_t`: minimal persisted memory needed for bounded non-memoryless control;
+- `K_t = (H_t, D_t, M_t)`: canonical kernel state;
+- `B_t = nu(H_t)`: hard verdict;
+- `(R_t, M_{t+1}) = rho(H_t, D_t, S_t, M_t)`: bounded progress / memory update;
+- `A_t = pi(c, H_t, D_t, M_t, R_t)`: finite control output;
+- `C_t = Sigma(H_t, D_t, M_t, R_t, A_t)`: canonical semantic claims;
+- `Omega(C_t, E_t)`: humane and adapter-facing output projection.
 
 The key late-phase pressure is:
 
 - `E_t` should not be mistaken for `K_t`;
-- `Ψ_runtime(...)` should not be stored as extra kernel-owned state if it can
-  be projected honestly from `E_t` and `K_t`.
+- `C_t` should remain the claim-bearing semantic surface;
+- `Omega(...)` should not be stored as extra kernel-owned state if it can be
+  projected honestly from `C_t` and `E_t`.
 
 The paper-ready formal object and map layer for this target is now recorded in
 `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`.
@@ -127,7 +127,7 @@ The current narrative paper scaffold built from that layer is now recorded in
 
 Late Phase C should move the code toward a clearer internal split between:
 
-- one small kernel-owned state object, equivalent to `K_t = (B_t, D_t, M_t)`;
+- one small kernel-owned state object, equivalent to `K_t = (H_t, D_t, M_t)`;
 - one bounded evidence boundary object carrying the surviving concrete
   evidence needed for outward explanation and adapter payloads.
 
@@ -138,7 +138,8 @@ What matters is that the repo becomes able to point to:
 
 - canonical kernel state;
 - canonical evidence boundary;
-- projection helpers that turn those into runtime-facing outputs.
+- projection helpers that turn canonical semantic claims plus evidence into
+  runtime-facing outputs.
 
 The live broad returned object in `cortex/stop_runtime.py:55-65` should become
 smaller by making that split explicit.

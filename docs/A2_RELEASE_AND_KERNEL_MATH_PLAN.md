@@ -509,8 +509,9 @@ At each clean Phase C slice boundary:
 - ask whether the proposed move makes the kernel more elegant as a whole rather
   than merely neater locally
 - ask whether the move advances Cortex toward the intended mathematical object,
-  especially explicit boundary verdict `B_t`, deficit state `D_t`, and minimal
-  memory `M_t`, rather than simply exhausting the next available candidate
+  especially explicit hard-gate facts `H_t`, deficit state `D_t`, current
+  stop-signature `S_t` where needed for bounded dynamics, and minimal memory
+  `M_t`, rather than simply exhausting the next available candidate
 - ask whether the move keeps Cortex's product mission central: one humane
   executive-layer product with a hard completion-boundary enforcement kernel
 - ask whether humane outward explanation and adapter-facing stop explanation are
@@ -526,9 +527,9 @@ At each clean Phase C slice boundary:
 Phase C must distinguish the kernel's mathematical object from the repo's
 operational envelope.
 
-- kernel truth is whether explicit boundary verdict `B_t`, deficit state `D_t`,
-  minimal memory `M_t`, and the bounded transition/control law are correct and
-  more explicit in current code
+- kernel truth is whether explicit hard-gate facts `H_t`, deficit state `D_t`,
+  current stop-signature `S_t`, minimal memory `M_t`, and the bounded
+  transition/control law are correct and more explicit in current code
 - host-envelope truth is subprocess startup, SQLite connection churn, git
   probing, bridge process cost, and similar environment-sensitive runtime
   overhead
@@ -549,12 +550,15 @@ That target is now paired with a formal specification layer in
 objects and maps explicit:
 
 - concrete evidence `E_t`
-- canonical kernel state `K_t = (B_t, D_t, M_t)`
-- abstraction `alpha(E_t) = D_t`
-- hard verdict `nu(...)`
-- gap dynamics / memory update `rho(...)`
-- bounded control `pi(...)`
-- humane and adapter-facing runtime projection `Psi_runtime(...)`
+- hard-gate facts `H_t = eta_c(E_t)`
+- canonical deficit state `D_t = alpha_c(E_t)`
+- current stop-signature `S_t = sigma_c(E_t)`
+- canonical kernel state `K_t = (H_t, D_t, M_t)`
+- hard verdict `B_t = nu(H_t)`
+- gap dynamics / memory update `rho(H_t, D_t, S_t, M_t)`
+- bounded control `pi(c, H_t, D_t, M_t, R_t)`
+- canonical semantic claims `Sigma(...)`
+- humane and adapter-facing output projection `Omega(C_t, E_t)`
 
 That note raises the bar for what should still beat closure:
 
@@ -562,8 +566,8 @@ That note raises the bar for what should still beat closure:
 - prefer explicit separation between canonical kernel state, surviving
   evidence, and outward projections;
 - prefer humane and adapter-facing explanation that is visibly projected from
-  canonical kernel state and evidence rather than carried as extra kernel-owned
-  transport.
+  canonical semantic claims plus evidence rather than carried as extra
+  kernel-owned transport.
 
 From this point, a candidate that removes only another nested leaf while adding
 comparable projection scaffolding should lose to closure unless it still

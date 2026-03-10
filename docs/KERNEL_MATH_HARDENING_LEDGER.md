@@ -9706,6 +9706,73 @@ selection rather than implementation.
   core;
 - the branch returned to a clean slice boundary after the rewrite landed.
 
+### Slice C-F-72 — lock H/D/S/M working semantics and choose first exact seam
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- authority-sync plus exact-slice selection pass after `C-F-71`
+
+`what changed`
+
+- the active mathematical story is now explicitly centered on:
+  - `E_t`
+  - `H_t = eta_c(E_t)`
+  - `D_t = alpha_c(E_t)`
+  - `S_t = sigma_c(E_t)`
+  - `M_t`
+  - `K_t = (H_t, D_t, M_t)`
+  - `B_t = nu(H_t)`
+  - `(R_t, M_{t+1}) = rho(H_t, D_t, S_t, M_t)`
+  - `A_t = pi(c, H_t, D_t, M_t, R_t)`
+  - `C_t = Sigma(H_t, D_t, M_t, R_t, A_t)`
+  - `O_t = Omega(C_t, E_t)`
+- the older active `B/D/M` kernel story is now superseded authority rather
+  than the working model
+- the first exact implementation seam chosen from that locked semantics is
+  `C-S-38`, removing post-run `session_status` transport
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+
+`verdict`
+
+- the repo now has one active mathematical story again;
+- later slices can be judged against one closed factorization instead of
+  drifting between old and new semantic objects.
+
+### Slice C-S-38 — derive session status at the boundary
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- implementation slice after `C-F-72`
+
+`what changed`
+
+- removed post-run `session_status` transport from the returned stop object;
+- added `_derived_session_status(...)` so close-session metadata, warnings, and
+  response payload derive the same outward status from surviving state plus
+  config;
+- updated `core.on_stop(...)` to use the derived status for closeout;
+- added focused proof that the returned stop outcome no longer carries
+  `session_status` while outward `session_status` remains unchanged
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py -k "session_status or stop_runtime_context or objective_gap or requirement_audit or truth_claims"`
+- `python3 -m pytest -q tests/test_openai_app_server_bridge.py tests/test_gemini_hooks_bridge.py`
+- `python3 scripts/repo_workflow.py finalize --message "kernel: derive session status at the boundary"`
+
+`verdict`
+
+- the first exact post-sync slice removed one top-level claim transport that no
+  longer belongs to kernel-owned post-run state under the adopted semantics;
+- the branch returned to a clean slice boundary after the slice landed.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.

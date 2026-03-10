@@ -24,7 +24,7 @@ This closure gate inherits the active current-cycle rules:
   (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:539-564`);
 - later slices only win if they preserve the hard boundary law, preserve the
   bounded action set, remove a live primitive, and move code toward explicit
-  `B_t`, `D_t`, or `M_t`
+  `H_t`, `D_t`, `S_t`, or `M_t`
   (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:372-388`);
 - the current campaign remains strong but not yet elegant enough, and closure
   must not be claimed early
@@ -39,7 +39,7 @@ This closure gate inherits the active current-cycle rules:
   (`docs/ADAPTER_VALIDATION.md:8-24`,
   `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:514-516`).
 - the final-core target and its formal-spec outline now define the paper-ready
-  object/map bar for late closure judgment
+  `H/D/S/M/R/A/C/O` object/map bar for late closure judgment
   (`docs/KERNEL_MATH_FINAL_CORE_PLAN.md`,
   `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`).
 
@@ -156,8 +156,8 @@ The closure audit should be able to say, with citations:
 - the stop-time object is materially smaller and less mixed than at campaign
   rebaseline;
 - the late-phase final-core target is explicit enough that humane and
-  adapter-facing explanation increasingly reads as projection from canonical
-  kernel state and evidence rather than a second hidden state layer;
+  adapter-facing explanation increasingly reads as `Omega(C_t, E_t)` rather
+  than a second hidden state layer;
 - surviving transports are not obviously redundant in the current cycle;
 - remaining inelegance is real, but no longer dominated by one obvious current
   primitive that should simply disappear next.
