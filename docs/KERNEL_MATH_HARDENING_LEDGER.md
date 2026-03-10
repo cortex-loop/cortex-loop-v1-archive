@@ -8527,6 +8527,69 @@ selection rather than implementation.
 - the branch is back at a clean slice boundary with no live next-slice
   artifact selected yet.
 
+### Slice C-F-58 — clean-boundary family comparison after `C-S-33`
+
+- `status`: closed on manual branch
+- `phase family`: family comparison
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: candidate family selection complete
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree after `C-S-33`;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside this pass.
+
+`first-principles framing`
+
+- after `C-S-33`, closure again became the default challenger from the clean
+  boundary;
+- the next slice therefore still had to prove it clearly beat closure;
+- the main question was whether the strongest remaining gain still lay in the
+  broad returned stop object, in residual deficit representation seams, or in
+  heuristic/policy rationalization.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_58.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-58_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared families:
+  - `state / object-model structure`
+  - `evidence / deficit representation`
+  - `heuristic / policy rationalization`
+  - closure as default challenger
+- selected winner:
+  - `state / object-model structure`
+- strongest exact reason:
+  - after `C-S-33`, the still-broad returned stop object remains a stronger
+    bounded seam than either closure or the surviving evidence residue.
+
+`implementation`
+
+- no runtime code changed in this slice;
+- `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_58.md` now records the
+  clean-boundary family comparison from `C-S-33`.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: reopen post-c-s-33 family comparison"`
+
+`verdict`
+
+- Slice `C-F-58` reopens candidate comparison from the clean `C-S-33`
+  boundary and selects `state / object-model structure` as the winning family
+  again;
+- closure does not yet win because one stronger bounded next slice still
+  remains inside the returned stop object;
+- the branch remains at a clean slice boundary with no live exact
+  implementation artifact selected yet.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.
