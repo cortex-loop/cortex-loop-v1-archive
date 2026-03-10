@@ -258,6 +258,11 @@ Current reading:
   outward challenge report and diagnostics compatibility.
 - `observed`: after `C-B-10`, the branch is back at a clean slice boundary and
   no live next-slice artifact remains yet.
+- `observed`: `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_35.md` now
+  reopens candidate comparison from the clean `C-B-10` boundary and selects
+  state / object-model structure as the winning family-level next move.
+- `observed`: after `C-F-35`, the branch remains at a clean slice boundary and
+  no live exact implementation artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -6052,6 +6057,105 @@ selection rather than implementation.
   lists as a secondary challenge-deficit carrier into `D_t`;
 - the branch is back at a clean slice boundary with no live next-slice
   artifact selected yet.
+
+### Slice C-F-35 — remaining-area comparison after `C-B-10`
+
+- `status`: closed on manual branch
+- `branch`: `codex/kernel-math-method-hardening`
+- `date`: 2026-03-10
+- `mode`: implementation candidate selection
+
+`repo / workflow state`
+
+- branch: `codex/kernel-math-method-hardening`
+- tree state: clean at slice start
+- local `main` vs `origin/main`:
+  - `4d0efb0ea143031a042dee9e90aadf38c3d0132d`
+  - `ce040685e9aee75951d833332e443153e892130b`
+- workflow mode: explicit non-session manual branch; use `finalize`
+
+`authority surfaces read`
+
+- `AGENTS.md`
+- `SOUL.md`
+- `docs/ALPHA_RELEASE_PLAN.md`
+- `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md`
+- `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md`
+- `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+- `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- live code:
+  - `cortex/stop_runtime.py`
+  - `cortex/stop_signals.py`
+  - `cortex/requirements.py`
+  - `cortex/retry.py`
+  - `cortex/graveyard.py`
+
+`grounded reality`
+
+- after `C-B-10`, the branch returned to a clean slice boundary with no live
+  next implementation artifact selected yet;
+- the challenge side of `D_t` is cleaner because the report-present
+  category-list fallback is gone from `cortex/stop_signals.py:218-227`;
+- `StopPathOutcome` remains a broad mixed bundle in
+  `cortex/stop_runtime.py:49-60`;
+- many outward stop/control and metadata surfaces are already explicit
+  boundary derivations in `cortex/stop_runtime.py:365-430` and
+  `cortex/stop_runtime.py:447-526`;
+- the strongest surviving evidence seams are now the truth-claims
+  invalid-shape fallback in `cortex/stop_signals.py:242-252`, outward
+  truth/requirement string compatibility in `cortex/requirements.py:217-250`,
+  and broader multi-surface `objective_gap_signature` assembly in
+  `cortex/stop_runtime.py:120-232`.
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel
+  (`SOUL.md:29-47`, `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:499-537`);
+- the intended formal target remains explicit `X_t = (B_t, D_t, M_t)`, and
+  later slices should remove broad mixed outcome transport, overlapping
+  projections, and duplicated derivation
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-388`);
+- therefore the next honest move from this clean boundary was to reopen
+  remaining-area comparison rather than continue evidence cleanup by momentum.
+
+`decision artifact`
+
+- chosen artifact:
+  - `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_35.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-35_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared families:
+  - state / object-model structure
+  - evidence / deficit representation
+  - heuristic / policy rationalization
+- selected winner:
+  - `state / object-model structure`
+- strongest exact reason:
+  - after `C-B-10`, the broad mixed stop object is a stronger bounded
+    whole-kernel pressure than the next remaining evidence micro-fallback.
+
+`implementation`
+
+- `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_35.md` now reopens family
+  selection from the clean `C-B-10` boundary;
+- the note selects `state / object-model structure` because the stop object is
+  still broad in `cortex/stop_runtime.py:49-60`, while the nearest surviving
+  evidence seams are now narrower fallback or outward-compatibility residue;
+- the note leaves implementation for the next slice and requires one more
+  exact state/object decision artifact before code changes.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: reopen post-b10 family comparison"`
+
+`verdict`
+
+- Slice `C-F-35` reopens candidate comparison from the clean `C-B-10`
+  boundary and selects `state / object-model structure` as the winning family;
+- the branch remains at a clean slice boundary with no live exact
+  implementation artifact selected yet.
 
 ## 8. Standard Slice Entry Template
 
