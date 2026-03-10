@@ -9773,6 +9773,42 @@ selection rather than implementation.
   longer belongs to kernel-owned post-run state under the adopted semantics;
 - the branch returned to a clean slice boundary after the slice landed.
 
+### Slice C-S-39 — derive objective-gap progress at the boundary
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- implementation slice after `C-S-38`
+
+`what changed`
+
+- removed post-run `objective_gap_state` transport from the returned stop
+  object;
+- removed post-run `objective_gap_unchanged_attempts` transport from the
+  returned stop object in the same bounded seam;
+- introduced `_derived_objective_gap_transition(...)` so outward progress
+  claims are now derived from surviving previous gap signature, previous
+  unchanged count, current gap signature, and hard-gate termination facts;
+- updated metadata, response, warning, and repair-target projections to use the
+  derived progress path instead of stored post-run transport;
+- synced the formal spec and paper draft so objective-gap progress is now
+  treated as boundary projection rather than returned kernel state.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py -k "objective_gap or stop_runtime_context or requirement_audit or truth_claims or session_status"`
+- `python3 -m pytest -q tests/test_openai_app_server_bridge.py tests/test_gemini_hooks_bridge.py`
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 -m pytest -q tests/test_kernel_density_targets.py`
+- `python3 scripts/repo_workflow.py finalize --message "kernel: derive objective gap progress at the boundary"`
+
+`verdict`
+
+- the strongest remaining top-level progress transport mismatch from the locked
+  semantics is now gone;
+- the branch returned to a clean slice boundary after the slice landed.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.

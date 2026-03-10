@@ -96,8 +96,6 @@ def _sample_stop_outcome() -> StopPathOutcome:
             "witnessed_commands": ["pytest -q"],
             "file_signal": ["src/app.py"],
         },
-        objective_gap_state=None,
-        objective_gap_unchanged_attempts=0,
         objective_gap_signature={
             "contract": [],
             "challenges": [],
@@ -840,7 +838,6 @@ def test_response_payload_derives_proceed_without_internal_field() -> None:
         "truth_claims": [],
         "invariants": [],
     }
-    outcome.objective_gap_state = "observed"
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=stop_contract,
@@ -868,7 +865,6 @@ def test_response_payload_derives_proceed_without_internal_field() -> None:
 def test_response_payload_derives_recommend_revert_without_internal_field() -> None:
     outcome = _sample_stop_outcome()
     stop_contract = replace(_sample_stop_contract(), stuck_declaration=None)
-    outcome.objective_gap_state = "observed"
 
     strict_response = StopPathRunner.response_payload(
         outcome=outcome,
@@ -903,7 +899,6 @@ def test_response_payload_derives_recommend_revert_without_internal_field() -> N
 def test_response_payload_derives_repair_targets_without_internal_field() -> None:
     outcome = _sample_stop_outcome()
     stop_contract = replace(_sample_stop_contract(), stuck_declaration=None)
-    outcome.objective_gap_state = "observed"
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=stop_contract,
@@ -941,7 +936,6 @@ def test_response_payload_derives_repair_targets_without_internal_field() -> Non
 def test_close_session_metadata_derives_repair_targets_without_internal_field() -> None:
     outcome = _sample_stop_outcome()
     stop_contract = replace(_sample_stop_contract(), stuck_declaration=None)
-    outcome.objective_gap_state = "observed"
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
         stop_contract=stop_contract,
@@ -1017,6 +1011,8 @@ def test_response_payload_derives_enforcement_pass_without_internal_field() -> N
     assert not hasattr(outcome, "enforcement_pass")
     assert not hasattr(outcome, "feedback_mode")
     assert not hasattr(outcome, "session_status")
+    assert not hasattr(outcome, "objective_gap_state")
+    assert not hasattr(outcome, "objective_gap_unchanged_attempts")
     assert not hasattr(outcome, "terminate_session")
     assert response["session_status"] == "completed"
     assert response["enforcement_pass"] is True
@@ -1047,11 +1043,15 @@ def test_response_payload_derives_loop_detected_without_internal_field() -> None
 
 def test_response_payload_derives_objective_gap_reason_without_internal_field() -> None:
     outcome = _sample_stop_outcome()
-    outcome.objective_gap_state = "stagnant"
     response = StopPathRunner.response_payload(
         outcome=outcome,
-        stop_contract=_sample_stop_contract(),
+        stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        previous_objective_gap_signature=outcome.objective_gap_signature,
+        previous_objective_gap_unchanged_attempts=1,
+        mode="strict",
+        fail_on_requirement_audit_gap=True,
+        require_requirement_audit=True,
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
@@ -1132,11 +1132,12 @@ def test_response_payload_derives_terminate_session_without_internal_field() -> 
         "truth_claims": [],
         "invariants": [],
     }
-    outcome.objective_gap_state = "terminal_identical_gap"
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        previous_objective_gap_signature=outcome.objective_gap_signature,
+        previous_objective_gap_unchanged_attempts=2,
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
@@ -1151,12 +1152,13 @@ def test_response_payload_derives_terminate_session_without_internal_field() -> 
 
 def test_close_session_metadata_derives_reorient_feedback_mode_without_internal_field() -> None:
     outcome = _sample_stop_outcome()
-    outcome.objective_gap_state = "stagnant"
 
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
         stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        previous_objective_gap_signature=outcome.objective_gap_signature,
+        previous_objective_gap_unchanged_attempts=1,
         mode="strict",
         fail_on_requirement_audit_gap=True,
         require_requirement_audit=True,
@@ -1214,7 +1216,6 @@ def test_close_session_metadata_derives_structured_stop_violation_without_intern
 def test_close_session_metadata_derives_strict_message_fallback_without_internal_field() -> None:
     outcome = _sample_stop_outcome()
     stop_contract = replace(_sample_stop_contract(), stuck_declaration=None)
-    outcome.objective_gap_state = "observed"
     outcome.objective_gap_signature = {
         "contract": [
             ObjectiveGapEntry(namespace="strict_message_fallback_rejected", gap_kind="contract")
@@ -1514,7 +1515,6 @@ def test_response_payload_derives_challenge_diagnostics_from_report_without_inte
         ok=False,
         gap_entries=[ObjectiveGapEntry(namespace="null_inputs", gap_kind="missing")],
     )
-    outcome.objective_gap_state = "observed"
     outcome.requirement_audit = RequirementAuditEvaluation(
         report={"ok": True, "item_count": 0},
         details={"ok": True},

@@ -125,9 +125,11 @@ It may not add claim-bearing meaning beyond `C`.
   via `compute_stop_outcome(...)`, but the hard-fact extraction remains
   implementation-shaped rather than explicitly named as `eta_c`.
 - `rho(H_t, D_t, S_t, M_t)` is approximated by
-  `cortex/stop_signals.py:102`,
-  though the live helper still takes a derived verdict label and
-  `stuck_declared` directly rather than an explicit `H_t`.
+  `cortex/stop_signals.py:102`
+  together with the stop-runtime transition helper that derives outward
+  progress claims from surviving previous gap signature, previous unchanged
+  count, current gap signature, and hard-gate termination facts, rather than
+  storing `objective_gap_state` post-run.
 - `Omega(C_t, E_t)` is approximated by the projection helpers in
   `cortex/stop_runtime.py:349`, `cortex/stop_runtime.py:616`,
   `cortex/core.py:394`, `cortex_ops_cli/gemini_hooks.py:81`, and
@@ -174,7 +176,8 @@ working semantics above.
 | objective gap signature | `objective_gap_signature` | `D` | `alpha_c(E)` | yes | grounded |
 | current stop-attempt signature | `stop_attempt_signature` | `S` | `sigma_c(E)` | yes | grounded |
 | previous stop signature, previous deficit, unchanged counter | session metadata | `M` | persisted memory | yes | grounded |
-| objective gap state | `objective_gap_state` | `R` | `rho(H, D, S, M)` | no | implementation mismatch |
+| objective gap state | outward metadata / response claim | `R` | `rho(H, D, S, M)` | no | boundary projection |
+| objective gap unchanged attempts | outward metadata / response claim | `M` / `R` residue | `rho(H, D, S, M)` | no | boundary projection |
 | stop stage / recommend_revert / proceed / terminate_session | response/metadata projections | `A` / `C` | `pi` and `Sigma` | no | implementation mismatch |
 | session status | outward payload and close-session metadata | `C` via `B` | `nu(H)` / `Sigma` | no | boundary projection |
 | diagnostics, warnings, repair targets | stop runtime projections | `W` | `Omega(C, E)` | no | implementation mismatch |
