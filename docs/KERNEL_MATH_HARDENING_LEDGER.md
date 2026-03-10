@@ -294,6 +294,11 @@ Current reading:
   outward truth-claims reporting.
 - `observed`: after `C-B-11`, the branch is back at a clean slice boundary and
   no live exact implementation artifact remains yet.
+- `observed`: `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_39.md` now
+  reopens candidate comparison from the clean `C-B-11` boundary and selects
+  `state / object-model structure` as the winning family-level next move.
+- `observed`: after `C-F-39`, the branch remains at a clean slice boundary and
+  no live exact implementation artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -6558,6 +6563,66 @@ selection rather than implementation.
   `_truth_claims_gap_entries(...)`;
 - the branch is back at a clean slice boundary and no live exact
   implementation artifact remains yet.
+
+### Slice C-F-39 — clean-boundary family comparison after `C-B-11`
+
+- `status`: closed on manual branch
+- `phase family`: family-level comparison
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: decision artifact
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree after `C-B-11`;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside this pass.
+
+`first-principles framing`
+
+- the target kernel state remains explicit `X_t = (B_t, D_t, M_t)`;
+- clean boundaries must reopen candidate comparison rather than continue by
+  momentum;
+- after `C-B-11`, the next honest move should come from the remaining family
+  that most improves the kernel as a whole from this boundary.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_39.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-39_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared families:
+  - `state / object-model structure`
+  - `evidence / deficit representation`
+  - `heuristic / policy rationalization`
+- selected winner:
+  - `state / object-model structure`
+- strongest exact reason:
+  - after `C-B-11`, the still-broad mixed stop object again becomes the
+    clearest bounded obstacle to the intended smaller formal core.
+
+`implementation`
+
+- no runtime code changed in this slice;
+- `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_39.md` now records the
+  clean-boundary comparison after `C-B-11` and selects
+  `state / object-model structure` as the winning family.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: reopen post-b11 family comparison"`
+
+`verdict`
+
+- Slice `C-F-39` reopens candidate comparison from the clean `C-B-11`
+  boundary and selects `state / object-model structure` as the winning
+  family-level next move;
+- the branch remains at a clean slice boundary and no live exact
+  implementation artifact is selected yet.
 
 ## 8. Standard Slice Entry Template
 
