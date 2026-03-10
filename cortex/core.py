@@ -33,7 +33,8 @@ from .invariants import InvariantRunner
 from .blocklist import DEFAULT_BLOCKED_TOOLS, evaluate_blocklist
 from .retry import compute_retry_verdict
 from .stop_contract import reconcile_required_requirement_ids, resolve_stop_contract
-from .stop_runtime import StopPathRunner, _derived_structured_stop_violation
+from .stop_runtime import StopPathRunner
+from .stop_runtime import _derived_challenge_coverage_missing, _derived_structured_stop_violation
 from .store import SQLiteStore
 from .utils import _as_string_list
 
@@ -390,13 +391,18 @@ class CortexKernel:
         requirements_gate_gap = requirement_audit_gap or truth_claims_gap
         executive_record, executive_signature = (None, None)
         if self.ctx.genome.executive.enabled:
+            challenge_coverage_missing = _derived_challenge_coverage_missing(
+                objective_gap_signature=stop_outcome.objective_gap_signature,
+                challenge_report=challenge_report,
+                challenge_coverage_required=self.ctx.genome.challenges.require_coverage,
+            )
             executive_record, executive_signature = record_stop_failure_event(
                 self.ctx.store,
                 session_id=session_id,
                 structured_stop_violation=_derived_structured_stop_violation(
                     stop_outcome.objective_gap_signature
                 ),
-                challenge_coverage_missing=stop_outcome.missing_challenge_coverage,
+                challenge_coverage_missing=challenge_coverage_missing,
                 challenge_report=None if challenge_report is None else challenge_report.to_dict(),
                 requirements_gate_gap=requirements_gate_gap,
                 requirement_audit_report=requirement_audit.report,
@@ -411,6 +417,7 @@ class CortexKernel:
             metadata=self.stop_path.close_session_metadata(
                 outcome=stop_outcome,
                 stop_contract=stop_contract,
+                challenge_coverage_required=self.ctx.genome.challenges.require_coverage,
                 required_requirement_ids=required_requirement_ids,
                 required_requirement_ids_source=required_requirement_ids_source,
                 git_snapshot=(
@@ -430,6 +437,7 @@ class CortexKernel:
             **self.stop_path.response_payload(
                 outcome=stop_outcome,
                 stop_contract=stop_contract,
+                challenge_coverage_required=self.ctx.genome.challenges.require_coverage,
                 required_requirement_ids=required_requirement_ids,
             ),
         )

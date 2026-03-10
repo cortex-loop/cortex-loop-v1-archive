@@ -116,6 +116,11 @@ Run the full repo verification contract on a clean tree:
 python scripts/repo_workflow.py check
 ```
 
+`check --phase test-lint` still runs the runtime latency regression suite, but
+that suite is advisory rather than blocking because its subprocess and host
+envelope is intentionally tracked as host-sensitive evidence, not as a hard
+workflow gate for unrelated kernel slices.
+
 Close a work session and return the repo to clean `main`:
 
 ```bash

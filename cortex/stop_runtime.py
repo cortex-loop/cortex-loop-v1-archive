@@ -51,7 +51,6 @@ class StopPathOutcome:
     warnings: list[str]
     challenge_report: ChallengeReport | None
     challenge_diagnostics: list[dict[str, Any]]
-    missing_challenge_coverage: bool
     invariant_report: InvariantReport | None
     requirement_audit: RequirementAuditEvaluation
     truth_claims: TruthClaimsEvaluation
@@ -342,7 +341,6 @@ class StopPathRunner:
             warnings=warnings,
             challenge_report=challenge_report,
             challenge_diagnostics=challenge_diagnostics,
-            missing_challenge_coverage=missing_challenge_coverage,
             invariant_report=invariant_report,
             requirement_audit=requirement_audit,
             truth_claims=truth_claims,
@@ -360,6 +358,7 @@ class StopPathRunner:
         *,
         outcome: StopPathOutcome,
         stop_contract: StopContract,
+        challenge_coverage_required: bool,
         required_requirement_ids: list[str],
         required_requirement_ids_source: str,
         git_snapshot: dict[str, Any] | None,
@@ -382,12 +381,17 @@ class StopPathRunner:
         challenge_ok = None if challenge_report is None else challenge_report.ok
         invariant_ok = None if invariant_report is None else invariant_report.ok
         repair_targets = _derived_repair_targets(outcome)
+        challenge_coverage_missing = _derived_challenge_coverage_missing(
+            objective_gap_signature=outcome.objective_gap_signature,
+            challenge_report=challenge_report,
+            challenge_coverage_required=challenge_coverage_required,
+        )
         return {
             "hook": "Stop",
             "enforcement_pass": _derived_enforcement_pass(outcome.session_status),
             "challenge_ok": challenge_ok,
             "challenge_diagnostics": outcome.challenge_diagnostics,
-            "challenge_coverage_missing": outcome.missing_challenge_coverage,
+            "challenge_coverage_missing": challenge_coverage_missing,
             "challenge_unverified_categories": (
                 [] if challenge_report is None else challenge_report.unverified_categories
             ),
@@ -447,6 +451,7 @@ class StopPathRunner:
         *,
         outcome: StopPathOutcome,
         stop_contract: StopContract,
+        challenge_coverage_required: bool,
         required_requirement_ids: list[str],
     ) -> dict[str, Any]:
         challenge_report = outcome.challenge_report
@@ -459,11 +464,16 @@ class StopPathRunner:
             objective_gap_state=outcome.objective_gap_state,
         )
         repair_targets = _derived_repair_targets(outcome)
+        challenge_coverage_missing = _derived_challenge_coverage_missing(
+            objective_gap_signature=outcome.objective_gap_signature,
+            challenge_report=challenge_report,
+            challenge_coverage_required=challenge_coverage_required,
+        )
         return {
             "session_status": outcome.session_status,
             "challenge_report": None if challenge_report is None else challenge_report.to_dict(),
             "challenge_diagnostics": outcome.challenge_diagnostics,
-            "challenge_coverage_missing": outcome.missing_challenge_coverage,
+            "challenge_coverage_missing": challenge_coverage_missing,
             "invariant_report": None if outcome.invariant_report is None else outcome.invariant_report.to_dict(),
             "requirement_audit_report": requirement_audit.report,
             "requirement_audit_diagnostics": requirement_audit.diagnostics,
@@ -587,6 +597,26 @@ def _derived_feedback_mode(*, session_status: str, stop_stage: str | None) -> st
 
 def _derived_terminate_session(stop_stage: str | None) -> bool:
     return stop_stage == "halt"
+
+
+def _derived_challenge_coverage_missing(
+    *,
+    objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]],
+    challenge_report: ChallengeReport | None,
+    challenge_coverage_required: bool,
+) -> bool:
+    if challenge_report is not None:
+        return False
+    challenge_entries = objective_gap_signature.get("challenges", [])
+    if any(entry.namespace == "__all__" and entry.gap_kind == "missing" for entry in challenge_entries):
+        return True
+    return bool(
+        challenge_coverage_required
+        and any(
+            entry.namespace == "__all__" and entry.gap_kind == "invalid_shape"
+            for entry in challenge_entries
+        )
+    )
 
 
 def _derived_loop_detected(loop_similarity: float | None) -> bool:

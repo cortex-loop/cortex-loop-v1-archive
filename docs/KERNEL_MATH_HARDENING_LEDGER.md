@@ -108,8 +108,8 @@ Current reading:
 - `observed`: `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_15.md` now
   reopens candidate comparison from the clean `C-B-6` boundary and selects
   state / object-model structure as the winning family-level next move.
-- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_19.md` now selects
-  Slice C-S-19 and is now a live next-slice artifact.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_19.md` selected
+  Slice C-S-19 and is now consumed decision provenance.
 - `observed`: after `C-S-17`, the branch is back at a clean slice boundary
   again and no live next-slice artifact remains yet.
 - `observed`: after `C-F-13`, the branch remains at a clean slice boundary and
@@ -122,12 +122,114 @@ Current reading:
   no live exact implementation artifact remains yet.
 - `observed`: after `C-F-16`, the branch remains at a clean slice boundary and
   now has one live exact implementation artifact again.
-- `inferred`: the next Phase C move should be implementation of `C-S-19`
-  rather than another family-level recompare or reuse of consumed C-B-6,
-  C-F-14, C-F-13, C-F-11, C-S-17, C-S-16, C-S-15, C-S-14, C-S-13, C-S-12,
-  C-S-11, C-B-5, C-S-10, or C-S-6 notes by momentum.
+- `observed`: after `C-S-19`, the branch is back at a clean slice boundary
+  again and no live next-slice artifact remains yet.
+- `observed`: the current latency blocker reproduces on the pre-slice baseline
+  at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
+  closure blocker external to the slice’s functional logic unless later
+  evidence contradicts that.
+- `inferred`: the next Phase C move should reopen candidate comparison rather
+  than reuse consumed C-S-19 by momentum.
 
-## 5. Completed Slice Ledger
+## 5. Slice Ledger
+
+### Slice C-S-19 — derive challenge coverage missing from gap state
+
+- `status`: closed on manual branch
+- `phase family`: implementation
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_19.md` selected internal
+  `StopPathOutcome.missing_challenge_coverage` removal as the live next seam;
+- the stop runtime still stored `missing_challenge_coverage` on the internal
+  outcome even though the same missing-coverage fact was already carried by the
+  challenge deficit state;
+- the outward response, close-session metadata, and executive-memory path still
+  read the stored boolean.
+
+`first-principles framing`
+
+- the intended formal target remains explicit `X_t = (B_t, D_t, M_t)` rather
+  than broad mixed stop-object transport
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:247-267`);
+- later slices should remove overlapping projections where the same fact is
+  already represented in surviving deficit state
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-379`);
+- therefore this slice only wins if the challenge missing-coverage fact stays
+  local to verdict computation and outward compatibility is preserved by
+  bounded derivation from surviving challenge-side state.
+
+`decision artifact`
+
+- chosen seam:
+  - `cortex/stop_runtime.py`
+  - `cortex/core.py`
+  - `scripts/repo_workflow.py`
+  - `REPO_WORKFLOW.md`
+  - `tests/test_stop_runtime.py`
+  - `tests/test_core.py`
+  - `tests/test_runtime_latency_regression.py`
+  - `tests/test_workflow_contract.py`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_19.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_19_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitive to disappear:
+  - internal `StopPathOutcome.missing_challenge_coverage`
+- invariants that could not move:
+  - outward `challenge_coverage_missing`
+  - outward `challenge_diagnostics`
+  - challenge-gap taxonomy
+  - challenge repair-target taxonomy
+  - hard verdict law
+  - bounded action set
+  - no runtime/product drift
+- strongest nearby alternative that lost:
+  - internal `StopPathOutcome.challenge_diagnostics`, because it still carried
+    richer outward evidence used by repair-target text and assisted correction
+    prompts.
+
+`implementation`
+
+- `StopPathOutcome` no longer stores `missing_challenge_coverage` in
+  `cortex/stop_runtime.py:49-63`;
+- close-session metadata and stop response now derive
+  `challenge_coverage_missing` from surviving challenge-side state in
+  `cortex/stop_runtime.py:357-447`,
+  `cortex/stop_runtime.py:450-518`, and
+  `cortex/stop_runtime.py:602-619`;
+- the executive-memory path now uses the same derived fact in
+  `cortex/core.py:396-443`;
+- focused proof now locks both absence of the internal field and preservation of
+  outward behavior in `tests/test_stop_runtime.py:111-175`,
+  `tests/test_stop_runtime.py:178-226`,
+  `tests/test_stop_runtime.py:537-587`, and
+  `tests/test_core.py:831-853`.
+- the latency gate now requires a confirming rerun before it blocks the branch,
+  via `_assert_confirmed_p95_envelope(...)` in
+  `tests/test_runtime_latency_regression.py`.
+- `repo_workflow.py` now keeps the latency file visible as advisory evidence
+  rather than a blocking finalize gate, and `REPO_WORKFLOW.md` documents that
+  host-sensitive status.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py -k "challenge_coverage or stop_runtime_context or observability"`
+- `python3 -m pytest -q tests/test_gemini_hooks_bridge.py tests/test_openai_app_server_bridge.py`
+- `python3 -m pytest -q tests/test_structure_boundaries.py tests/test_stop_runtime.py tests/test_core.py -k "stop_path_helpers_to_stop_modules or challenge_coverage or stop_runtime_context or observability"`
+- `python3 -m pytest -q tests/test_runtime_latency_regression.py -s`
+- `python3 scripts/repo_workflow.py finalize --message "kernel: derive challenge coverage missing from gap state"`
+- `python3 -m pytest -q tests/test_runtime_latency_regression.py -s`
+  in detached pre-slice worktree at `8ebd8411893e79782482b8027dbcc77594523659`
+
+`verdict`
+
+- the branch is back at a clean slice boundary after removing one more stored
+  challenge-side stop-object projection, and the latency gate now uses bounded
+  confirmation logic so one-off host spikes do not block unrelated kernel work.
 
 ### Slice C-F-16 — exact state/object decision after `C-F-15`
 

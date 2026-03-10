@@ -6,11 +6,15 @@ Status note:
 
 - This note records the next exact implementation-slice decision after
   `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_15.md`.
-- It is a live next-slice artifact until a later implementation audit consumes
-  it.
+- It is now consumed decision provenance after
+  `docs/KERNEL_MATH_SLICE_C_S_19_AUDIT.md`.
+- The audit also records the bounded latency-test and workflow hardening that
+  was needed to close the slice without treating host-noise spikes as kernel
+  regressions.
 - It is not a release note or a license to widen the kernel.
-- If a later implementation audit disagrees with this note, the later audit
-  wins.
+- Historical code references below describe the decision-time seam before
+  implementation; use the later slice audit for live post-implementation
+  references.
 
 ## 1. Why This Note Exists
 

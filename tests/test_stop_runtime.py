@@ -68,7 +68,6 @@ def _sample_stop_outcome() -> StopPathOutcome:
         warnings=["Requirement audit reported gaps: REQ-1 missing evidence"],
         challenge_report=challenge_report,
         challenge_diagnostics=[{"gap_description": "challenge"}],
-        missing_challenge_coverage=False,
         invariant_report=invariant_report,
         requirement_audit=RequirementAuditEvaluation(
             report={"ok": False, "item_count": 1},
@@ -115,6 +114,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
         stop_contract=stop_contract,
+        challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
         required_requirement_ids_source="session",
         git_snapshot={"available": True, "changed_files": ["src/baseline.py"], "error": None},
@@ -136,6 +136,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert not hasattr(outcome, "strict_message_fallback_violation")
     assert not hasattr(outcome, "structured_stop_violation")
     assert not hasattr(outcome, "stop_stage")
+    assert not hasattr(outcome, "missing_challenge_coverage")
     assert metadata["hook"] == "Stop"
     assert metadata["enforcement_pass"] is False
     assert metadata["requirement_audit_gap"] is True
@@ -180,6 +181,7 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=stop_contract,
+        challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
 
@@ -194,6 +196,7 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     assert not hasattr(outcome, "contract_diagnostic")
     assert not hasattr(outcome, "structured_stop_violation")
     assert not hasattr(outcome, "stop_stage")
+    assert not hasattr(outcome, "missing_challenge_coverage")
     assert response["enforcement_pass"] is False
     assert response["challenge_report"]["ok"] is True
     assert response["requirement_audit_gap"] is True
@@ -230,6 +233,7 @@ def test_response_payload_derives_proceed_without_internal_field() -> None:
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
 
@@ -252,6 +256,7 @@ def test_response_payload_derives_repair_targets_without_internal_field() -> Non
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=stop_contract,
+        challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
 
@@ -286,6 +291,7 @@ def test_close_session_metadata_derives_repair_targets_without_internal_field() 
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
         stop_contract=stop_contract,
+        challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
         required_requirement_ids_source="session",
         git_snapshot={"available": True, "changed_files": ["src/baseline.py"], "error": None},
@@ -324,6 +330,7 @@ def test_response_payload_derives_enforcement_pass_without_internal_field() -> N
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
 
@@ -341,6 +348,7 @@ def test_response_payload_derives_loop_detected_without_internal_field() -> None
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
 
@@ -359,6 +367,7 @@ def test_response_payload_derives_objective_gap_reason_without_internal_field() 
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
 
@@ -380,6 +389,7 @@ def test_response_payload_derives_structured_stop_violation_without_internal_fie
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
 
@@ -402,6 +412,7 @@ def test_response_payload_derives_terminate_session_without_internal_field() -> 
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
 
@@ -421,6 +432,7 @@ def test_close_session_metadata_derives_reorient_feedback_mode_without_internal_
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
         required_requirement_ids_source="stop_payload",
         git_snapshot=None,
@@ -448,6 +460,7 @@ def test_close_session_metadata_derives_structured_stop_violation_without_intern
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        challenge_coverage_required=True,
         required_requirement_ids=[],
         required_requirement_ids_source="none",
         git_snapshot=None,
@@ -487,6 +500,7 @@ def test_close_session_metadata_derives_strict_message_fallback_without_internal
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
         stop_contract=stop_contract,
+        challenge_coverage_required=True,
         required_requirement_ids=[],
         required_requirement_ids_source="none",
         git_snapshot=None,
@@ -518,6 +532,59 @@ def test_close_session_metadata_derives_strict_message_fallback_without_internal
             "gap_description": "Strict mode rejected message-fallback stop evidence.",
         }
     ]
+
+
+def test_response_payload_derives_missing_challenge_coverage_without_internal_field() -> None:
+    outcome = _sample_stop_outcome()
+    outcome.challenge_report = None
+    outcome.challenge_diagnostics = [{"gap_description": "No challenge coverage was provided."}]
+    outcome.objective_gap_signature = {
+        "contract": [],
+        "challenges": [ObjectiveGapEntry(namespace="__all__", gap_kind="missing")],
+        "requirements": [],
+        "truth_claims": [],
+        "invariants": [],
+    }
+    response = StopPathRunner.response_payload(
+        outcome=outcome,
+        stop_contract=replace(_sample_stop_contract(), challenge_coverage=None),
+        challenge_coverage_required=True,
+        required_requirement_ids=["REQ-1"],
+    )
+
+    assert not hasattr(outcome, "missing_challenge_coverage")
+    assert response["challenge_coverage_missing"] is True
+    assert response["challenge_diagnostics"] == [{"gap_description": "No challenge coverage was provided."}]
+
+
+def test_response_payload_preserves_invalid_shape_missing_flag_when_coverage_required() -> None:
+    outcome = _sample_stop_outcome()
+    outcome.challenge_report = None
+    outcome.challenge_diagnostics = [{"gap_description": "Challenge coverage used an invalid payload shape."}]
+    outcome.objective_gap_signature = {
+        "contract": [],
+        "challenges": [ObjectiveGapEntry(namespace="__all__", gap_kind="invalid_shape")],
+        "requirements": [],
+        "truth_claims": [],
+        "invariants": [],
+    }
+    stop_contract = replace(_sample_stop_contract(), challenge_coverage=["not", "a", "mapping"])  # type: ignore[arg-type]
+
+    required_response = StopPathRunner.response_payload(
+        outcome=outcome,
+        stop_contract=stop_contract,
+        challenge_coverage_required=True,
+        required_requirement_ids=["REQ-1"],
+    )
+    optional_response = StopPathRunner.response_payload(
+        outcome=outcome,
+        stop_contract=stop_contract,
+        challenge_coverage_required=False,
+        required_requirement_ids=["REQ-1"],
+    )
+
+    assert required_response["challenge_coverage_missing"] is True
+    assert optional_response["challenge_coverage_missing"] is False
 
 
 def test_build_repair_targets_covers_current_kernel_gap_taxonomy() -> None:

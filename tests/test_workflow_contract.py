@@ -105,6 +105,25 @@ def test_package_phase_uses_local_no_isolation_build() -> None:
     assert module._phase_commands("package") == [[sys.executable, "-m", "build", "--no-isolation"]]
 
 
+def test_test_lint_phase_excludes_host_sensitive_latency_file_from_blocking_pytest() -> None:
+    module = _load_repo_hygiene_module()
+    commands = module._phase_commands("test-lint")
+    assert commands[0] == [
+        sys.executable,
+        "-m",
+        "pytest",
+        "-q",
+        "--ignore=tests/test_runtime_latency_regression.py",
+    ]
+
+
+def test_test_lint_phase_runs_latency_file_as_advisory_suite() -> None:
+    module = _load_repo_hygiene_module()
+    assert module._advisory_phase_commands("test-lint") == [
+        [sys.executable, "-m", "pytest", "-q", "tests/test_runtime_latency_regression.py"]
+    ]
+
+
 def test_workflow_docs_explain_review_branch_finalize_exception() -> None:
     repo_hygiene = (ROOT / "REPO_WORKFLOW.md").read_text(encoding="utf-8")
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
