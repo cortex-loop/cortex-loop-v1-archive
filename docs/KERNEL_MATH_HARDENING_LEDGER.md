@@ -384,6 +384,11 @@ Current reading:
   truth-gap assembly and outward truth-report compatibility.
 - `observed`: after `C-S-29`, the branch is back at a clean slice boundary and
   no live exact implementation artifact remains yet.
+- `observed`: `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_50.md` now
+  reopens candidate comparison from the clean `C-S-29` boundary and selects
+  `state / object-model structure` as the winning family-level next move.
+- `observed`: after `C-F-50`, the branch remains at a clean slice boundary and
+  no live exact implementation artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -7710,6 +7715,77 @@ selection rather than implementation.
 - canonical typed truth gap entries still feed `objective_gap_signature`
   before return;
 - the branch is back at a clean slice boundary with no live exact
+  implementation artifact selected yet.
+
+### Slice C-F-50 — clean-boundary family comparison after `C-S-29`
+
+`repo/workflow state`
+
+- branch: `codex/kernel-math-method-hardening`
+- mode: explicit non-session manual branch; `finalize` is the correct closeout
+  path
+- tree at start: clean
+- local `main` vs `origin/main`: still unreconciled and intentionally outside
+  this pass
+
+`authority surfaces used`
+
+- `AGENTS.md`
+- `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md`
+- `docs/KERNEL_MATH_PHASE_C_CLOSURE_CRITERIA.md`
+- `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md`
+- `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+- `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- live code in `cortex/stop_runtime.py`, `cortex/stop_signals.py`,
+  `cortex/requirements.py`, `cortex/retry.py`, and `cortex/graveyard.py`
+
+`first-principles framing`
+
+- after `C-S-29`, closure again became the default challenger from the clean
+  boundary, so the next slice still had to prove it clearly beat closure;
+- the main question was whether the strongest remaining gain still lay in the
+  broad returned stop object, in residual deficit representation seams, or in
+  heuristic/policy rationalization;
+- the winner had to be the family that most clearly still improved the kernel
+  as a whole and moved code toward explicit `B_t`, `D_t`, and `M_t`.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_50.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-50_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared families:
+  - `state / object-model structure`
+  - `evidence / deficit representation`
+  - `heuristic / policy rationalization`
+  - closure as default challenger
+- winning family:
+  - `state / object-model structure`
+- strongest alternative that lost:
+  - `evidence / deficit representation`, because its nearest surviving seams
+    are now weaker local residue than the still-broad returned stop object
+
+`implementation`
+
+- no runtime code changed
+- no realization-model surface changed
+- this slice only records the clean-boundary family comparison and sets the
+  next move to one exact decision artifact inside the winning family
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: reopen post-c-s-29 family comparison"`
+
+`verdict`
+
+- Slice `C-F-50` reopens candidate comparison from the clean `C-S-29`
+  boundary and selects `state / object-model structure` as the winning
+  remaining family;
+- closure does not yet win because one stronger bounded next slice still
+  remains inside the still-broad returned stop object;
+- the branch remains at a clean slice boundary with no live exact
   implementation artifact selected yet.
 
 ## 8. Standard Slice Entry Template
