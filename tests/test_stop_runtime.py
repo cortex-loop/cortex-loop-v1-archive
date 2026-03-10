@@ -66,7 +66,6 @@ def _sample_stop_outcome() -> StopPathOutcome:
     )
     return StopPathOutcome(
         challenge_report=challenge_report,
-        challenge_diagnostics=[{"gap_description": "challenge"}],
         invariant_report=invariant_report,
         requirement_audit=RequirementAuditEvaluation(
             report={"ok": False, "item_count": 1},
@@ -115,7 +114,8 @@ def _sample_previous_stop_attempt_signature() -> dict[str, object]:
 
 def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     outcome = _sample_stop_outcome()
-    outcome.challenge_diagnostics = [
+    assert outcome.challenge_report is not None
+    outcome.challenge_report.diagnostics = [
         {
             "gap_description": "challenge",
             "gap_entries": [ObjectiveGapEntry(namespace="null_inputs", gap_kind="uncovered")],
@@ -151,7 +151,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert not hasattr(outcome, "missing_challenge_coverage")
     assert not hasattr(outcome, "loop_similarity")
     assert not hasattr(outcome, "warnings")
-    assert outcome.challenge_diagnostics[0]["gap_entries"] == [
+    assert outcome.challenge_report.diagnostics[0]["gap_entries"] == [
         ObjectiveGapEntry(namespace="null_inputs", gap_kind="uncovered")
     ]
     assert metadata["hook"] == "Stop"
@@ -639,12 +639,6 @@ def test_close_session_metadata_derives_strict_message_fallback_without_internal
 def test_response_payload_derives_missing_challenge_coverage_without_internal_field() -> None:
     outcome = _sample_stop_outcome()
     outcome.challenge_report = None
-    outcome.challenge_diagnostics = [
-        {
-            "gap_description": "No challenge coverage was provided.",
-            "gap_entries": [ObjectiveGapEntry(namespace="__all__", gap_kind="missing")],
-        }
-    ]
     outcome.objective_gap_signature = {
         "contract": [],
         "challenges": [ObjectiveGapEntry(namespace="__all__", gap_kind="missing")],
@@ -657,17 +651,20 @@ def test_response_payload_derives_missing_challenge_coverage_without_internal_fi
         stop_contract=replace(_sample_stop_contract(), challenge_coverage=None),
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
+        active_challenge_categories=["null_inputs"],
         required_requirement_ids=["REQ-1"],
     )
 
     assert not hasattr(outcome, "missing_challenge_coverage")
-    assert outcome.challenge_diagnostics[0]["gap_entries"] == [
-        ObjectiveGapEntry(namespace="__all__", gap_kind="missing")
-    ]
+    assert not hasattr(outcome, "challenge_diagnostics")
     assert response["challenge_coverage_missing"] is True
     assert response["challenge_diagnostics"] == [
         {
-            "gap_description": "No challenge coverage was provided.",
+            "evidence_found": [],
+            "evidence_expected": ["challenge_coverage for: null_inputs"],
+            "gap_description": "No challenge_coverage was provided for the stop attempt.",
+            "gap_characterization": "comprehension_gap",
+            "distance_signal": "far",
             "gap_entries": ["__all__:missing"],
         }
     ]
@@ -686,7 +683,7 @@ def test_run_omits_parallel_challenge_diagnostics_when_report_exists(kernel) -> 
 
     assert outcome.challenge_report is not None
     assert outcome.challenge_report.diagnostics
-    assert outcome.challenge_diagnostics == []
+    assert not hasattr(outcome, "challenge_diagnostics")
 
 
 def test_run_derives_missing_challenge_gap_entries_without_diagnostic_carrier(kernel) -> None:
@@ -701,9 +698,7 @@ def test_run_derives_missing_challenge_gap_entries_without_diagnostic_carrier(ke
     )
 
     assert outcome.challenge_report is None
-    assert outcome.challenge_diagnostics[0]["gap_entries"] == [
-        ObjectiveGapEntry(namespace="__all__", gap_kind="missing")
-    ]
+    assert not hasattr(outcome, "challenge_diagnostics")
     assert outcome.objective_gap_signature["challenges"] == [
         ObjectiveGapEntry(namespace="__all__", gap_kind="missing")
     ]
@@ -728,7 +723,6 @@ def test_response_payload_derives_challenge_diagnostics_from_report_without_inte
         ok=False,
         gap_entries=[ObjectiveGapEntry(namespace="null_inputs", gap_kind="missing")],
     )
-    outcome.challenge_diagnostics = []
     outcome.session_status = "failed_challenges"
     outcome.objective_gap_state = "observed"
     outcome.requirement_audit = RequirementAuditEvaluation(
@@ -793,7 +787,6 @@ def test_response_payload_derives_challenge_diagnostics_from_report_without_inte
 def test_response_payload_preserves_invalid_shape_missing_flag_when_coverage_required() -> None:
     outcome = _sample_stop_outcome()
     outcome.challenge_report = None
-    outcome.challenge_diagnostics = [{"gap_description": "Challenge coverage used an invalid payload shape."}]
     outcome.objective_gap_signature = {
         "contract": [],
         "challenges": [ObjectiveGapEntry(namespace="__all__", gap_kind="invalid_shape")],

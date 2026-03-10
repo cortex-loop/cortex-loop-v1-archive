@@ -268,6 +268,14 @@ Current reading:
   clean `C-F-35` boundary.
 - `observed`: after `C-F-36`, the branch remains at a clean slice boundary and
   now has one live exact implementation artifact again.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_24.md` is now consumed
+  decision provenance after Slice `C-S-24`.
+- `observed`: `docs/KERNEL_MATH_SLICE_C_S_24_AUDIT.md` now records the landed
+  implementation of Slice `C-S-24`, removing no-report internal
+  `StopPathOutcome.challenge_diagnostics` transport while preserving outward
+  challenge diagnostics compatibility and repair-target wording.
+- `observed`: after `C-S-24`, the branch is back at a clean slice boundary and
+  no live next-slice artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -6260,6 +6268,88 @@ selection rather than implementation.
   implementation artifact: `C-S-24`;
 - the branch remains at a clean slice boundary and now has one live exact
   implementation artifact again.
+
+### Slice C-S-24 — remove no-report `StopPathOutcome.challenge_diagnostics` transport
+
+- `status`: closed on manual branch
+- `phase family`: state / object-model structure
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: implementation complete
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree after `C-F-36`;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside the slice.
+
+`first-principles framing`
+
+- the target kernel state remains explicit `X_t = (B_t, D_t, M_t)`;
+- after `C-B-9`, no-report challenge deficits already reached `D_t` directly
+  through typed `challenge_gap_entries`;
+- therefore the smallest honest move was to remove the stored no-report
+  humane-explanation transport from `StopPathOutcome` while preserving outward
+  diagnostics and repair-target wording at the boundary.
+
+`decision artifact`
+
+- chosen seam:
+  - `cortex/challenges.py`
+  - `cortex/stop_runtime.py`
+  - `cortex/core.py`
+  - `tests/test_stop_runtime.py`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_24.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_24_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitive expected to disappear:
+  - internal no-report `StopPathOutcome.challenge_diagnostics` transport
+- invariants preserved:
+  - outward `challenge_diagnostics`
+  - outward `challenge_report`
+  - no-report missing-coverage and invalid-shape wording
+  - challenge repair-target wording and taxonomy
+  - challenge deficit taxonomy
+  - hard verdict law
+  - bounded action set
+  - no runtime/product drift
+
+`implementation`
+
+- `ChallengeEnforcer.missing_coverage_diagnostics(...)` and
+  `invalid_coverage_diagnostics(...)` now delegate to shared builders in
+  `cortex/challenges.py`, so no-report wording stays centralized while
+  boundary derivation can reuse it;
+- `StopPathOutcome` no longer stores `challenge_diagnostics`;
+- `run(...)` no longer carries no-report diagnostics through the stop object
+  and now keeps only canonical `challenge_gap_entries` for missing/invalid
+  no-report cases;
+- outward challenge diagnostics now derive at the boundary from
+  `challenge_report`, `objective_gap_signature`,
+  `stop_contract.challenge_coverage`, and active challenge categories;
+- repair-target generation now consumes the same derived diagnostics instead of
+  reading stored no-report diagnostics from the outcome;
+- `core.on_stop(...)` now passes active challenge categories into the boundary
+  projection helpers so missing-coverage diagnostics preserve current wording.
+
+`verification`
+
+- `python3 -m py_compile cortex/challenges.py cortex/stop_runtime.py cortex/core.py tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_stop_runtime.py tests/test_core.py -k "challenge_diagnostics or challenge_coverage_missing or stop_runtime_context or observability or challenge_gap_entries"`
+- `python3 -m pytest -q tests/test_openai_app_server_bridge.py tests/test_gemini_hooks_bridge.py`
+- `python3 -m pytest -q tests/test_challenges.py tests/test_stop_signals.py`
+- `python3 -m pytest -q tests/test_stop_runtime.py tests/test_core.py`
+
+`verdict`
+
+- Slice `C-S-24` removed internal no-report
+  `StopPathOutcome.challenge_diagnostics` transport;
+- outward challenge diagnostics and repair-target wording now derive at the
+  boundary from existing canonical state and stop inputs;
+- the branch is back at a clean slice boundary with no live next-slice
+  artifact selected yet.
 
 ## 8. Standard Slice Entry Template
 

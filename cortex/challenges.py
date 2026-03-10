@@ -137,28 +137,10 @@ class ChallengeEnforcer:
         )
 
     def missing_coverage_diagnostics(self) -> list[dict[str, Any]]:
-        return [
-            {
-                "evidence_found": [],
-                "evidence_expected": [f"challenge_coverage for: {', '.join(self.config.active_categories)}"],
-                "gap_description": "No challenge_coverage was provided for the stop attempt.",
-                "gap_characterization": "comprehension_gap",
-                "distance_signal": "far",
-                "gap_entries": self.missing_coverage_gap_entries(),
-            }
-        ]
+        return build_missing_coverage_diagnostics(self.config.active_categories)
 
     def invalid_coverage_diagnostics(self, raw: Any) -> list[dict[str, Any]]:
-        return [
-            {
-                "evidence_found": [f"challenge_coverage={type(raw).__name__}"],
-                "evidence_expected": ["challenge_coverage object keyed by active challenge categories"],
-                "gap_description": "Challenge coverage used an invalid payload shape.",
-                "gap_characterization": "comprehension_gap",
-                "distance_signal": "far",
-                "gap_entries": self.invalid_coverage_gap_entries(),
-            }
-        ]
+        return build_invalid_coverage_diagnostics(raw)
 
     @staticmethod
     def missing_coverage_gap_entries() -> list[ObjectiveGapEntry]:
@@ -261,6 +243,38 @@ class ChallengeEnforcer:
             "distance_signal": "moderate",
             "gap_entries": [ObjectiveGapEntry(namespace=category, gap_kind="uncovered")],
         }
+
+
+def build_missing_coverage_diagnostics(active_categories: list[str]) -> list[dict[str, Any]]:
+    categories = [str(category).strip() for category in active_categories if str(category).strip()]
+    evidence_expected = (
+        [f"challenge_coverage for: {', '.join(categories)}"]
+        if categories
+        else ["challenge_coverage for active challenge categories"]
+    )
+    return [
+        {
+            "evidence_found": [],
+            "evidence_expected": evidence_expected,
+            "gap_description": "No challenge_coverage was provided for the stop attempt.",
+            "gap_characterization": "comprehension_gap",
+            "distance_signal": "far",
+            "gap_entries": ChallengeEnforcer.missing_coverage_gap_entries(),
+        }
+    ]
+
+
+def build_invalid_coverage_diagnostics(raw: Any) -> list[dict[str, Any]]:
+    return [
+        {
+            "evidence_found": [f"challenge_coverage={type(raw).__name__}"],
+            "evidence_expected": ["challenge_coverage object keyed by active challenge categories"],
+            "gap_description": "Challenge coverage used an invalid payload shape.",
+            "gap_characterization": "comprehension_gap",
+            "distance_signal": "far",
+            "gap_entries": ChallengeEnforcer.invalid_coverage_gap_entries(),
+        }
+    ]
 
 
 def serialize_challenge_diagnostics(diagnostics: list[dict[str, Any]]) -> list[dict[str, Any]]:

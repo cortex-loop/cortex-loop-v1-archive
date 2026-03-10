@@ -424,6 +424,7 @@ class CortexKernel:
                 stop_contract=stop_contract,
                 previous_stop_attempt_signature=previous_stop_attempt_signature,
                 challenge_coverage_required=self.ctx.genome.challenges.require_coverage,
+                active_challenge_categories=list(self.ctx.genome.challenges.active_categories),
                 required_requirement_ids=required_requirement_ids,
                 required_requirement_ids_source=required_requirement_ids_source,
                 git_snapshot=(
@@ -458,6 +459,7 @@ class CortexKernel:
                 fail_on_requirement_audit_gap=self.ctx.genome.hooks.fail_on_requirement_audit_gap,
                 require_requirement_audit=self.ctx.genome.hooks.require_requirement_audit,
                 challenge_coverage_required=self.ctx.genome.challenges.require_coverage,
+                active_challenge_categories=list(self.ctx.genome.challenges.active_categories),
                 required_requirement_ids=required_requirement_ids,
             ),
         )

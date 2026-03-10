@@ -5,7 +5,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .challenges import ChallengeEnforcer, ChallengeReport, serialize_challenge_diagnostics
+from .challenges import (
+    ChallengeEnforcer,
+    ChallengeReport,
+    build_invalid_coverage_diagnostics,
+    build_missing_coverage_diagnostics,
+    serialize_challenge_diagnostics,
+)
 from .core_helpers import (
     session_changed_files_since_baseline,
     session_git_snapshot,
@@ -49,7 +55,6 @@ LOOP_WARNING = (
 @dataclass(slots=True)
 class StopPathOutcome:
     challenge_report: ChallengeReport | None
-    challenge_diagnostics: list[dict[str, Any]]
     invariant_report: InvariantReport | None
     requirement_audit: RequirementAuditEvaluation
     truth_claims: TruthClaimsEvaluation
@@ -119,7 +124,6 @@ class StopPathRunner:
 
         coverage_payload = stop_contract.challenge_coverage
         challenge_report: ChallengeReport | None = None
-        challenge_diagnostics: list[dict[str, Any]] = []
         challenge_gap_entries: list[ObjectiveGapEntry] = []
         missing_challenge_coverage = False
         require_verifiable_challenge_coverage = (
@@ -147,11 +151,9 @@ class StopPathRunner:
         elif coverage_payload is not None:
             missing_challenge_coverage = self.genome.challenges.require_coverage
             challenge_gap_entries = self.challenges.invalid_coverage_gap_entries()
-            challenge_diagnostics = self.challenges.invalid_coverage_diagnostics(coverage_payload)
         elif self.genome.challenges.require_coverage:
             missing_challenge_coverage = True
             challenge_gap_entries = self.challenges.missing_coverage_gap_entries()
-            challenge_diagnostics = self.challenges.missing_coverage_diagnostics()
 
         required_requirement_ids, _required_requirement_ids_source, _ = (
             reconcile_required_requirement_ids(
@@ -296,7 +298,6 @@ class StopPathRunner:
         )
         return StopPathOutcome(
             challenge_report=challenge_report,
-            challenge_diagnostics=challenge_diagnostics,
             invariant_report=invariant_report,
             requirement_audit=requirement_audit,
             truth_claims=truth_claims,
@@ -342,6 +343,7 @@ class StopPathRunner:
         git_snapshot: dict[str, Any] | None,
         executive_signature: str | None,
         executive_record: dict[str, Any] | None,
+        active_challenge_categories: list[str] | None = None,
     ) -> dict[str, Any]:
         challenge_report = outcome.challenge_report
         invariant_report = outcome.invariant_report
@@ -362,10 +364,15 @@ class StopPathRunner:
         )
         challenge_ok = None if challenge_report is None else challenge_report.ok
         invariant_ok = None if invariant_report is None else invariant_report.ok
-        repair_targets = _derived_repair_targets(outcome)
-        effective_challenge_diagnostics = _effective_challenge_diagnostics(
+        effective_challenge_diagnostics = _derived_challenge_diagnostics(
             challenge_report=challenge_report,
-            challenge_diagnostics=outcome.challenge_diagnostics,
+            objective_gap_signature=outcome.objective_gap_signature,
+            challenge_coverage=stop_contract.challenge_coverage,
+            active_challenge_categories=active_challenge_categories,
+        )
+        repair_targets = _derived_repair_targets(
+            outcome,
+            challenge_diagnostics=effective_challenge_diagnostics,
         )
         challenge_coverage_missing = _derived_challenge_coverage_missing(
             objective_gap_signature=outcome.objective_gap_signature,
@@ -444,6 +451,7 @@ class StopPathRunner:
         fail_on_missing_challenge_coverage: bool = False,
         fail_on_requirement_audit_gap: bool = False,
         require_requirement_audit: bool = False,
+        active_challenge_categories: list[str] | None = None,
     ) -> dict[str, Any]:
         challenge_report = outcome.challenge_report
         requirement_audit = outcome.requirement_audit
@@ -467,10 +475,15 @@ class StopPathRunner:
             require_requirement_audit=require_requirement_audit,
             challenge_coverage_required=challenge_coverage_required,
         )
-        repair_targets = _derived_repair_targets(outcome)
-        effective_challenge_diagnostics = _effective_challenge_diagnostics(
+        effective_challenge_diagnostics = _derived_challenge_diagnostics(
             challenge_report=challenge_report,
-            challenge_diagnostics=outcome.challenge_diagnostics,
+            objective_gap_signature=outcome.objective_gap_signature,
+            challenge_coverage=stop_contract.challenge_coverage,
+            active_challenge_categories=active_challenge_categories,
+        )
+        repair_targets = _derived_repair_targets(
+            outcome,
+            challenge_diagnostics=effective_challenge_diagnostics,
         )
         challenge_coverage_missing = _derived_challenge_coverage_missing(
             objective_gap_signature=outcome.objective_gap_signature,
@@ -708,13 +721,20 @@ def _has_challenge_gap(
     )
 
 
-def _effective_challenge_diagnostics(
+def _derived_challenge_diagnostics(
     *,
     challenge_report: ChallengeReport | None,
-    challenge_diagnostics: list[dict[str, Any]],
+    objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]],
+    challenge_coverage: Any,
+    active_challenge_categories: list[str] | None,
 ) -> list[dict[str, Any]]:
-    report_diagnostics = [] if challenge_report is None else list(challenge_report.diagnostics)
-    return report_diagnostics or challenge_diagnostics
+    if challenge_report is not None:
+        return list(challenge_report.diagnostics)
+    if _has_challenge_gap(objective_gap_signature, gap_kind="invalid_shape"):
+        return build_invalid_coverage_diagnostics(challenge_coverage)
+    if _has_challenge_gap(objective_gap_signature, gap_kind="missing"):
+        return build_missing_coverage_diagnostics(active_challenge_categories or [])
+    return []
 
 
 def _derived_challenge_coverage_missing(
@@ -783,7 +803,11 @@ def _derived_loop_similarity(
     return stop_attempt_similarity(previous_stop_attempt_signature, stop_attempt_signature)
 
 
-def _derived_repair_targets(outcome: StopPathOutcome) -> list[dict[str, Any]]:
+def _derived_repair_targets(
+    outcome: StopPathOutcome,
+    *,
+    challenge_diagnostics: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
     return _build_repair_targets(
         stop_stage=_derived_stop_stage(
             session_status=outcome.session_status,
@@ -793,10 +817,7 @@ def _derived_repair_targets(outcome: StopPathOutcome) -> list[dict[str, Any]]:
         contract_diagnostic=_derived_contract_diagnostic(outcome.objective_gap_signature),
         objective_gap_signature=outcome.objective_gap_signature,
         challenge_report=outcome.challenge_report,
-        challenge_diagnostics=_effective_challenge_diagnostics(
-            challenge_report=outcome.challenge_report,
-            challenge_diagnostics=outcome.challenge_diagnostics,
-        ),
+        challenge_diagnostics=challenge_diagnostics,
         requirement_audit=outcome.requirement_audit,
         truth_claims=outcome.truth_claims,
         invariant_report=outcome.invariant_report,
