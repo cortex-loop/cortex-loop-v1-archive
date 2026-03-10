@@ -76,10 +76,15 @@ def _sample_stop_outcome() -> StopPathOutcome:
             warnings=["Requirement audit reported gaps: REQ-1 missing evidence"],
         ),
         truth_claims=TruthClaimsEvaluation(
-            report={"ok": False, "diagnostics": [{"gap_description": "truth"}]},
+            report={
+                "ok": False,
+                "diagnostics": [{"gap_description": "truth"}],
+                "errors": ["src/app.py was not observed."],
+                "warnings": [],
+            },
             gap=True,
             diagnostics=[],
-            warnings=["Truth claims reported gaps: src/app.py was not observed."],
+            warnings=[],
             gap_entries=[
                 ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified")
             ],
@@ -839,6 +844,7 @@ def test_run_omits_post_run_truth_claims_diagnostics(kernel, monkeypatch) -> Non
         "warnings": [],
     }
     assert outcome.truth_claims.diagnostics == []
+    assert outcome.truth_claims.warnings == []
     assert outcome.objective_gap_signature["truth_claims"] == [
         ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified")
     ]

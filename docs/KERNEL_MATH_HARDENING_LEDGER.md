@@ -358,6 +358,14 @@ Current reading:
   clean `C-F-46` boundary.
 - `observed`: after `C-F-47`, the branch remains at a clean slice boundary and
   now has one live exact implementation artifact again.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_28.md` is now consumed
+  decision provenance after Slice `C-S-28`.
+- `observed`: `docs/KERNEL_MATH_SLICE_C_S_28_AUDIT.md` now records the landed
+  implementation of Slice `C-S-28`, removing post-run
+  `TruthClaimsEvaluation.warnings` transport while preserving outward
+  truth-warning wording and ordering.
+- `observed`: after `C-S-28`, the branch is back at a clean slice boundary and
+  no live exact implementation artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -7399,6 +7407,76 @@ selection rather than implementation.
   reconstruction;
 - the branch remains at a clean slice boundary with one live exact
   implementation artifact selected again.
+
+### Slice C-S-28 — remove post-run truth warnings transport
+
+`repo/workflow state`
+
+- branch: `codex/kernel-math-method-hardening`
+- mode: explicit non-session manual branch; `finalize` is the correct closeout
+  path
+- tree at start: clean
+- local `main` vs `origin/main`: still unreconciled and intentionally outside
+  this pass
+
+`authority surfaces used`
+
+- `AGENTS.md`
+- `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md`
+- `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md`
+- `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_28.md`
+- live code in `cortex/requirements.py`, `cortex/stop_runtime.py`,
+  `tests/test_stop_runtime.py`, and `tests/test_core.py`
+
+`first-principles framing`
+
+- after `C-F-47`, the live exact next seam was post-run
+  `TruthClaimsEvaluation.warnings` transport;
+- the outward truth report already preserved the warning ingredients through
+  `errors` and `warnings`, so the nested composed field no longer belonged to
+  the returned stop-time object after gap assembly;
+- the smallest honest move was to strip that transport and derive the same
+  warning wording from the report.
+
+`decision artifact`
+
+- chosen seam:
+  - `cortex/stop_runtime.py`
+  - `tests/test_stop_runtime.py`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_28.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_28_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- primitive expected to disappear:
+  - post-run `TruthClaimsEvaluation.warnings` transport through `StopPathOutcome`
+- strongest alternative that lost:
+  - post-run `RequirementAuditEvaluation.warnings` transport, because outward
+    requirement reports still do not preserve warnings
+
+`implementation`
+
+- `StopPathRunner.run(...)` now sanitizes the returned truth evaluation to
+  `warnings=[]` after gap assembly;
+- `_derived_stop_warnings(...)` now derives truth warning text from
+  `truth_claims.report["errors"]` plus `truth_claims.report["warnings"]`;
+- focused proof now shows `run(...)` returns `truth_claims.warnings == []`
+  while outward stop warnings remain unchanged.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py -k "truth_claims or stop_runtime_context or objective_gap or requirement_audit"`
+- `python3 -m pytest -q tests/test_openai_app_server_bridge.py tests/test_gemini_hooks_bridge.py`
+- `python3 scripts/repo_workflow.py finalize --message "kernel: derive truth warnings at the boundary"`
+
+`verdict`
+
+- Slice `C-S-28` removed post-run `TruthClaimsEvaluation.warnings` transport
+  from the returned stop object;
+- outward stop warnings now derive from the existing truth report rather than
+  the nested field;
+- the branch is back at a clean slice boundary with no live exact
+  implementation artifact selected yet.
 
 ## 8. Standard Slice Entry Template
 

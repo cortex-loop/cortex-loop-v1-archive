@@ -308,7 +308,7 @@ class StopPathRunner:
             report=truth_claims.report,
             gap=truth_claims.gap,
             diagnostics=[],
-            warnings=truth_claims.warnings,
+            warnings=[],
             gap_entries=truth_claims.gap_entries,
         )
         return StopPathOutcome(
@@ -683,7 +683,7 @@ def _derived_stop_warnings(
         warnings.append(required_ids_warning)
 
     warnings.extend(outcome.requirement_audit.warnings)
-    warnings.extend(outcome.truth_claims.warnings)
+    warnings.extend(_derived_truth_claims_warnings(outcome.truth_claims))
 
     if outcome.invariant_report is not None and not outcome.invariant_report.ok:
         warnings.append("Invariant suite reported failures.")
@@ -798,6 +798,30 @@ def _derived_truth_claims_diagnostics(
         for item in truth_claims.report.get("diagnostics", [])
         if isinstance(item, Mapping)
     ]
+
+
+def _derived_truth_claims_warnings(
+    truth_claims: TruthClaimsEvaluation,
+) -> list[str]:
+    if truth_claims.report is None:
+        return []
+
+    warnings: list[str] = []
+    errors = [
+        item
+        for item in (str(value).strip() for value in _as_string_list(truth_claims.report.get("errors")))
+        if item
+    ]
+    if errors:
+        warnings.append("Truth claims reported gaps: " + "; ".join(errors))
+
+    report_warnings = [
+        item
+        for item in (str(value).strip() for value in _as_string_list(truth_claims.report.get("warnings")))
+        if item
+    ]
+    warnings.extend(f"Truth claims note: {warning}" for warning in report_warnings)
+    return warnings
 
 
 def _derived_recommend_revert(
