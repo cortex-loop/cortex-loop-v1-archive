@@ -75,6 +75,8 @@ Current reading:
   Slice C-S-13 and is now consumed decision provenance.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_14.md` selected
   Slice C-S-14 and is now consumed decision provenance.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_15.md` selects
+  Slice C-S-15 as the current live next-slice artifact.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_11.md` selected
   Slice C-S-11 and is now consumed decision provenance.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_5.md` selected
@@ -85,12 +87,79 @@ Current reading:
   and is now consumed decision provenance rather than a live next-slice
   artifact.
 - `observed`: after `C-S-14`, the branch is back at a clean slice boundary
-  again.
+  again, and this pass restored a live next-slice artifact in
+  `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_15.md`.
 - `inferred`: the next implementation prompt should use the fresh
-  candidate-comparison artifact rather than reusing consumed C-S-14,
+  `C-S-15` decision note rather than reusing consumed C-S-14,
   C-S-13, C-S-12, C-S-11, C-B-5, C-S-10, or C-S-6 notes by momentum.
 
 ## 5. Completed Slice Ledger
+
+### Slice C-F-7 — next slice decision selects C-S-15
+
+- `status`: closed on manual branch
+- `phase family`: formalism / decision grounding
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-S-14`, the branch returned to a clean slice boundary but still
+  needed one fresh candidate comparison before more implementation;
+- the strongest surviving structural pressure remained the broad
+  `StopPathOutcome` surface in `cortex/stop_runtime.py:49-67`;
+- `StopPathOutcome.stuck_declaration` still existed as a stored internal field
+  in `cortex/stop_runtime.py:59`, even though the same normalized object
+  already lived on `StopContract` in `cortex/stop_contract.py:82-99` and
+  `cortex/stop_contract.py:151-175`, and controller decisions already consumed
+  only the boolean fact directly from `stop_contract` in
+  `cortex/stop_runtime.py:286-316` and `cortex/stop_runtime.py:320-334`;
+- outward requirement-audit `gap_entries` remained compatibility-only after
+  internal typed requirement entries landed in `cortex/requirements.py:16-22`,
+  `cortex/requirements.py:74-82`, and `cortex/stop_signals.py:251-270`.
+
+`first-principles framing`
+
+- the ideal formalism still defines irreducible stop-time state as
+  `X_t = (B_t, D_t, M_t)`
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:247-267`);
+- later slices should delete broad mixed outcome transport outside that core
+  where possible (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:336-350`);
+- after `C-S-14`, the strongest small next move still came more honestly from
+  state/object-model compression than from outward report-shape drift.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_15.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-7_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared candidates:
+  - internal `StopPathOutcome.stuck_declaration` transport removal
+  - outward `requirement_audit_report["gap_entries"]` compatibility removal
+- selected winner:
+  - `Slice C-S-15 — internal StopPathOutcome.stuck_declaration transport removal`
+- exact primitive expected to disappear if the selected slice is real:
+  - internal `StopPathOutcome.stuck_declaration`
+- invariants that could not move:
+  - outward response/metadata `stuck_declared`
+  - outward response/metadata `stuck_declaration`
+  - hard verdict law
+  - bounded action set
+  - stop-contract stuck normalization
+  - objective-gap-state semantics for truthful stuck declarations
+  - no outward stop-response drift
+- strongest nearby alternative that lost:
+  - outward `requirement_audit_report["gap_entries"]`, because it is now mainly
+    outward compatibility drift rather than internal kernel compression.
+
+`closure review`
+
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_15.md` now restores one explicit
+  live next-slice artifact after `C-S-14`;
+- no runtime code moved in this slice;
+- this decision slice does not justify any realization-model score change
+  because no runtime/product behavior changed.
 
 ### Slice C-S-14 — internal `StopPathOutcome.contract_diagnostic` transport removal
 
