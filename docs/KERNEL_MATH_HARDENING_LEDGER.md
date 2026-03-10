@@ -103,16 +103,96 @@ Current reading:
 - `observed`: `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_13.md` now
   reopens candidate comparison from the clean `C-S-17` boundary and selects
   evidence / deficit representation as the winning family-level next move.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_6.md` now selects
+  Slice C-B-6 as the live next implementation artifact.
 - `observed`: after `C-S-17`, the branch is back at a clean slice boundary
   again and no live next-slice artifact remains yet.
 - `observed`: after `C-F-13`, the branch remains at a clean slice boundary and
   no live exact implementation artifact remains yet.
+- `observed`: after `C-F-14`, the branch remains at a clean slice boundary and
+  now has one live exact implementation artifact again.
 - `inferred`: the next Phase C move should be one exact evidence/deficit
-  decision artifact rather than reusing consumed C-F-11, C-S-17, C-S-16,
-  C-S-15, C-S-14, C-S-13, C-S-12, C-S-11, C-B-5, C-S-10, or C-S-6 notes by
-  momentum.
+  implementation slice, `C-B-6`, rather than reusing consumed C-F-13, C-F-11,
+  C-S-17, C-S-16, C-S-15, C-S-14, C-S-13, C-S-12, C-S-11, C-B-5, C-S-10, or
+  C-S-6 notes by momentum.
 
 ## 5. Completed Slice Ledger
+
+### Slice C-F-14 — exact evidence/deficit decision selects `C-B-6`
+
+- `status`: closed on manual branch
+- `phase family`: exact implementation candidate selection
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-F-13`, the branch was still at a clean slice boundary but the
+  winning `evidence / deficit representation` family still needed one exact
+  seam decision before code;
+- the requirement deficit path still carried typed canonical
+  `details["gap_entries"]` and a second external `required_requirement_ids`
+  fallback inside objective-gap assembly;
+- the surviving outward requirement-audit `gap_entries` field remained
+  compatibility-only.
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:505-519`,
+  `SOUL.md:29-47`);
+- the intended formal target remains explicit `X_t = (B_t, D_t, M_t)` and
+  later slices should delete duplicated derivation paths where typed deficit
+  state already exists (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-379`);
+- therefore the next exact choice had to identify which surviving evidence seam
+  removes real internal duplication rather than spending the slice on outward
+  compatibility churn.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_6.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-14_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitive expected to disappear:
+  - internal parallel `required_requirement_ids` transport inside requirement
+    deficit assembly
+- invariants that could not move:
+  - outward `required_requirement_ids`
+  - outward `required_requirement_ids_source`
+  - outward `requirement_audit_report["gap_entries"]`
+  - requirement-gap taxonomy
+  - hard verdict law
+  - bounded action set
+  - no runtime/product drift
+- strongest nearby alternative that lost:
+  - outward `requirement_audit_report["gap_entries"]` compatibility removal,
+    because it is now mainly outward payload churn rather than internal
+    requirement-deficit compression.
+
+`implementation`
+
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_6.md` now compares the surviving
+  exact evidence/deficit candidates and selects internal parallel required-id
+  transport removal as the live next implementation seam;
+- the note grounds that selection in live code by showing requirement-audit
+  evaluation already emits typed missing entries for both missing-audit and
+  missing-required-id cases, while `_requirement_gap_entries(...)` still keeps
+  an external fallback branch;
+- the note explicitly rejects outward requirement-audit `gap_entries` removal
+  as the next seam because current assisted consumer logic already reads
+  requirement `errors` instead, making that path compatibility-only.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: select next evidence slice"`
+
+`verdict`
+
+- the branch now has one explicit live next implementation artifact again:
+  `C-B-6`, internal parallel required-id transport removal from requirement
+  deficit assembly.
 
 ### Slice C-F-13 — remaining-area comparison reopens from `C-S-17`
 
