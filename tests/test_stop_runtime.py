@@ -793,6 +793,7 @@ def test_run_omits_post_run_requirement_diagnostics(kernel) -> None:
             }
         ],
     }
+    assert outcome.requirement_audit.gap is False
     assert outcome.requirement_audit.diagnostics == []
     assert outcome.objective_gap_signature["requirements"] == [
         ObjectiveGapEntry(namespace="REQ-1", gap_kind="evidence_missing"),

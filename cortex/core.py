@@ -36,6 +36,7 @@ from .stop_contract import reconcile_required_requirement_ids, resolve_stop_cont
 from .stop_runtime import StopPathRunner
 from .stop_runtime import (
     _derived_challenge_coverage_missing,
+    _derived_requirement_audit_gap,
     _derived_structured_stop_violation,
     _derived_truth_claims_gap,
 )
@@ -395,7 +396,7 @@ class CortexKernel:
         truth_claims = stop_outcome.truth_claims
         challenge_report = stop_outcome.challenge_report
         invariant_report = stop_outcome.invariant_report
-        requirement_audit_gap = requirement_audit.gap
+        requirement_audit_gap = _derived_requirement_audit_gap(requirement_audit)
         truth_claims_gap = _derived_truth_claims_gap(truth_claims)
         requirements_gate_gap = requirement_audit_gap or truth_claims_gap
         executive_record, executive_signature = (None, None)

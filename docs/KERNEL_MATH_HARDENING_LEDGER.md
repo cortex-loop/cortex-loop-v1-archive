@@ -8068,6 +8068,84 @@ selection rather than implementation.
 - the branch remains at a clean slice boundary and now has one live exact
   implementation artifact again.
 
+### Slice C-S-31 — remove post-run `RequirementAuditEvaluation.gap` transport
+
+- `status`: closed on manual branch
+- `phase family`: state / object-model structure
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: implementation complete
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree after `C-F-53`;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside this pass.
+
+`first-principles framing`
+
+- the target kernel state remains explicit `X_t = (B_t, D_t, M_t)`;
+- once requirement-gap state is already assembled and the outward report
+  already preserves the same audit truth, the returned nested `gap` boolean no
+  longer belongs to the post-run kernel object;
+- therefore the smallest honest move was to strip the nested post-run boolean
+  and derive every post-run requirement-gap surface from the existing report.
+
+`decision artifact`
+
+- chosen seam:
+  - `cortex/stop_runtime.py`
+  - `cortex/core.py`
+  - `tests/test_stop_runtime.py`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_31.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_31_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitive expected to disappear:
+  - post-run `RequirementAuditEvaluation.gap` transport through the returned
+    stop object
+- invariants preserved:
+  - outward `requirement_audit_report`
+  - outward `requirement_audit_gap`
+  - outward `requirements_gate_gap`
+  - outward `requirement_audit_missing`
+  - requirement taxonomy
+  - requirement warnings
+  - hard verdict law
+  - bounded action set
+  - no runtime/product drift
+
+`implementation`
+
+- `StopPathRunner.run(...)` now sanitizes the returned requirement evaluation
+  to `gap=False` after objective-gap assembly;
+- post-run metadata, response payloads, and verdict recomputation now derive
+  requirement-gap truth from the canonical report surface via
+  `_derived_requirement_audit_gap(...)`;
+- `core.on_stop(...)` now uses the same helper so executive recording and
+  session-close metadata preserve prior behavior without the nested boolean;
+- focused proof now asserts the returned outcome no longer carries
+  requirement-gap state while outward metadata and response surfaces remain
+  unchanged.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py -k "requirement_audit or stop_runtime_context"`
+- `python3 -m pytest -q tests/test_core.py -k "requirement_audit or stop_runtime_context or objective_gap or truth_claims"`
+- `python3 -m pytest -q tests/test_openai_app_server_bridge.py tests/test_gemini_hooks_bridge.py`
+- `python3 -m pytest -q tests/test_stop_runtime.py tests/test_core.py tests/test_openai_app_server_bridge.py tests/test_gemini_hooks_bridge.py tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "kernel: derive requirement gap at the boundary"`
+
+`verdict`
+
+- Slice `C-S-31` removed post-run `RequirementAuditEvaluation.gap` transport
+  from the returned stop outcome;
+- post-run requirement-gap metadata, response payloads, and verdict
+  recomputation now derive from the canonical requirement report;
+- the branch is back at a clean slice boundary with no live next-slice
+  artifact selected yet.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.
