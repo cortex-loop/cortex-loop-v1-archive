@@ -666,6 +666,26 @@ def test_run_omits_parallel_challenge_diagnostics_when_report_exists(kernel) -> 
     assert outcome.challenge_diagnostics == []
 
 
+def test_run_derives_missing_challenge_gap_entries_without_diagnostic_carrier(kernel) -> None:
+    kernel.on_session_start(
+        {"session_id": "sess-stop-run-missing-gap-entries", "objective": "Check missing challenge gap entries"}
+    )
+
+    outcome = kernel.stop_path.run(
+        session_id="sess-stop-run-missing-gap-entries",
+        payload={},
+        stop_contract=replace(_sample_stop_contract(), challenge_coverage=None),
+    )
+
+    assert outcome.challenge_report is None
+    assert outcome.challenge_diagnostics[0]["gap_entries"] == [
+        ObjectiveGapEntry(namespace="__all__", gap_kind="missing")
+    ]
+    assert outcome.objective_gap_signature["challenges"] == [
+        ObjectiveGapEntry(namespace="__all__", gap_kind="missing")
+    ]
+
+
 def test_response_payload_derives_challenge_diagnostics_from_report_without_internal_duplication() -> None:
     outcome = _sample_stop_outcome()
     outcome.challenge_report = ChallengeReport(

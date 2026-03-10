@@ -214,13 +214,22 @@ Current reading:
   clean `C-F-29` boundary.
 - `observed`: after `C-F-30`, the branch remains at a clean slice boundary and
   now has one live exact implementation artifact again.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_9.md` is now consumed
+  decision provenance after Slice `C-B-9`.
+- `observed`: `docs/KERNEL_MATH_SLICE_C_B_9_AUDIT.md` now records the landed
+  implementation of Slice `C-B-9`, removing internal no-report challenge
+  deficit transport via `challenge_diagnostics[*]["gap_entries"]` while
+  preserving outward challenge diagnostics compatibility.
+- `observed`: after `C-B-9`, the branch is back at a clean slice boundary and
+  no live next-slice artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
   evidence contradicts that.
-- `inferred`: the next Phase C move should now be implementation of `C-B-9`,
-  not another family-level comparison, unless a new grounded comparison
-  reopens the candidate set.
+- `inferred`: the next Phase C move should reopen candidate comparison from the
+  clean `C-B-9` boundary rather than continue by momentum, and should do so
+  under the explicit kernel-truth vs host-envelope-truth distinction now
+  carried by active authority docs.
 
 ## 5. Slice Ledger
 
@@ -1134,6 +1143,89 @@ Current reading:
 - broader `objective_gap_signature` multi-object assembly is still open;
 - state/object-model compression is still open;
 - heuristic / policy rationalization is still open.
+
+### Slice C-B-9 — direct no-report challenge gap-entry transport
+
+- `status`: closed on manual branch
+- `phase family`: evidence / deficit representation
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-F-30`, the branch was at a clean slice boundary with one live exact
+  implementation seam selected already;
+- no-report challenge diagnostics already carried typed
+  `ObjectiveGapEntry` values in `gap_entries` in `cortex/challenges.py:139-160`;
+- `build_objective_gap_signature(...)` still took `challenge_diagnostics` as
+  the no-report challenge deficit carrier in `cortex/stop_signals.py:58-80`;
+- `_challenge_gap_entries(...)` still rebuilt no-report challenge deficits from
+  `challenge_diagnostics[*]["gap_entries"]` through
+  `_diagnostic_gap_entries(...)` in `cortex/stop_signals.py:223-225` and
+  `cortex/stop_signals.py:283-287`;
+- outward challenge diagnostics still mattered to humane stop explanation and
+  repair-target guidance in `cortex/stop_runtime.py:382-396`,
+  `cortex/stop_runtime.py:487-500`, and `cortex/stop_runtime.py:702-832`.
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel
+  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:499-537`, `SOUL.md:29-47`);
+- the intended formal target remains explicit `X_t = (B_t, D_t, M_t)`, and
+  later slices should remove reparsing/duplicated deficit derivation where
+  canonical typed state already exists
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-388`);
+- therefore the next honest move was to source no-report challenge gap entries
+  directly and feed them into objective-gap assembly, while preserving outward
+  diagnostics as humane boundary surfaces.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_9.md`
+  - `docs/KERNEL_MATH_SLICE_C_B_9_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitives removed:
+  - internal use of `challenge_diagnostics[*]["gap_entries"]` as the no-report
+    challenge deficit carrier into `_challenge_gap_entries(...)`
+  - `_diagnostic_gap_entries(...)` in `cortex/stop_signals.py`
+  - the `challenge_diagnostics` objective-gap input path that existed only to
+    reconstruct no-report challenge deficits
+- invariants preserved:
+  - outward `challenge_diagnostics`
+  - outward `challenge_coverage_missing`
+  - no-report humane diagnostic wording
+  - challenge taxonomy
+  - challenge repair-target taxonomy
+  - hard verdict law
+  - bounded action set
+  - no runtime/product drift
+
+`implementation`
+
+- `ChallengeEnforcer` now exposes canonical typed no-report gap-entry helpers in
+  `cortex/challenges.py:163-169`, and the missing/invalid diagnostics reuse
+  them in `cortex/challenges.py:139-160`;
+- `StopPathRunner.run(...)` now tracks direct typed `challenge_gap_entries` for
+  invalid and missing challenge coverage in `cortex/stop_runtime.py:125-175`;
+- `build_objective_gap_signature(...)` now consumes `challenge_gap_entries`
+  instead of `challenge_diagnostics` in `cortex/stop_signals.py:58-80`;
+- `_challenge_gap_entries(...)` now reads no-report challenge deficits directly
+  from typed entries, and `_diagnostic_gap_entries(...)` is gone from
+  `cortex/stop_signals.py:218-239`;
+- focused proof now locks the seam in:
+  - `tests/test_stop_signals.py:492-537`
+  - `tests/test_stop_runtime.py:669-686`
+  - `tests/test_core.py:831-840`
+
+`verdict`
+
+- Slice `C-B-9` removes internal no-report challenge-deficit transport through
+  `challenge_diagnostics[*]["gap_entries"]` while preserving outward challenge
+  diagnostics and challenge coverage behavior;
+- the branch is back at a clean slice boundary with no live next-slice
+  artifact selected yet.
 
 ### Slice C-F-23 — remaining-area comparison after `C-B-7`
 

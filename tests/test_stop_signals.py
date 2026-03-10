@@ -112,7 +112,7 @@ def test_build_objective_gap_signature_uses_canonical_shape_and_ignores_prose() 
         structured_stop_violation=False,
         strict_message_fallback_violation=False,
         challenge_report=challenge_report,
-        challenge_diagnostics=list(challenge_report.diagnostics),
+        challenge_gap_entries=[],
         requirement_audit=requirement_eval,
         truth_claims=_truth_claims_evaluation(
             report={
@@ -136,7 +136,7 @@ def test_build_objective_gap_signature_uses_canonical_shape_and_ignores_prose() 
         structured_stop_violation=False,
         strict_message_fallback_violation=False,
         challenge_report=challenge_report,
-        challenge_diagnostics=list(challenge_report.diagnostics),
+        challenge_gap_entries=[],
         requirement_audit=RequirementAuditEvaluation(
             report={"ok": False},
             details={
@@ -323,7 +323,7 @@ def test_objective_gap_relation_treats_invariant_failure_replacement_as_substitu
         structured_stop_violation=False,
         strict_message_fallback_violation=False,
         challenge_report=None,
-        challenge_diagnostics=[],
+        challenge_gap_entries=[],
         requirement_audit=RequirementAuditEvaluation(
             report=None,
             details=None,
@@ -346,7 +346,7 @@ def test_objective_gap_relation_treats_invariant_failure_replacement_as_substitu
         structured_stop_violation=False,
         strict_message_fallback_violation=False,
         challenge_report=None,
-        challenge_diagnostics=[],
+        challenge_gap_entries=[],
         requirement_audit=RequirementAuditEvaluation(
             report=None,
             details=None,
@@ -374,7 +374,7 @@ def test_build_objective_gap_signature_always_includes_all_top_level_keys() -> N
         structured_stop_violation=False,
         strict_message_fallback_violation=False,
         challenge_report=None,
-        challenge_diagnostics=[],
+        challenge_gap_entries=[],
         requirement_audit=RequirementAuditEvaluation(
             report=None,
             details=None,
@@ -439,7 +439,7 @@ def test_build_objective_gap_signature_uses_typed_missing_requirement_entries_wi
         structured_stop_violation=False,
         strict_message_fallback_violation=False,
         challenge_report=None,
-        challenge_diagnostics=[],
+        challenge_gap_entries=[],
         requirement_audit=RequirementAuditEvaluation(
             report=None,
             details={
@@ -465,7 +465,7 @@ def test_build_objective_gap_signature_uses_typed_truth_claim_entries_without_re
         structured_stop_violation=False,
         strict_message_fallback_violation=False,
         challenge_report=None,
-        challenge_diagnostics=[],
+        challenge_gap_entries=[],
         requirement_audit=RequirementAuditEvaluation(
             report=None,
             details=None,
@@ -489,19 +489,14 @@ def test_build_objective_gap_signature_uses_typed_truth_claim_entries_without_re
     ]
 
 
-def test_build_objective_gap_signature_reads_invalid_challenge_shape_from_structured_gap_entries() -> None:
+def test_build_objective_gap_signature_reads_invalid_challenge_shape_from_direct_gap_entries() -> None:
     signature = build_objective_gap_signature(
         stop_source="payload.stop_fields",
         stop_fields_fallback_used=False,
         structured_stop_violation=False,
         strict_message_fallback_violation=False,
         challenge_report=None,
-        challenge_diagnostics=[
-            {
-                "gap_entries": [ObjectiveGapEntry(namespace="__all__", gap_kind="invalid_shape")],
-                "gap_description": "Challenge coverage used an invalid payload shape.",
-            }
-        ],
+        challenge_gap_entries=[ObjectiveGapEntry(namespace="__all__", gap_kind="invalid_shape")],
         requirement_audit=RequirementAuditEvaluation(
             report=None,
             details=None,
@@ -519,19 +514,14 @@ def test_build_objective_gap_signature_reads_invalid_challenge_shape_from_struct
     ]
 
 
-def test_build_objective_gap_signature_reads_missing_challenge_coverage_from_structured_gap_entries() -> None:
+def test_build_objective_gap_signature_reads_missing_challenge_coverage_from_direct_gap_entries() -> None:
     signature = build_objective_gap_signature(
         stop_source="payload.stop_fields",
         stop_fields_fallback_used=False,
         structured_stop_violation=False,
         strict_message_fallback_violation=False,
         challenge_report=None,
-        challenge_diagnostics=[
-            {
-                "gap_entries": [ObjectiveGapEntry(namespace="__all__", gap_kind="missing")],
-                "gap_description": "No challenge_coverage was provided for the stop attempt.",
-            }
-        ],
+        challenge_gap_entries=[ObjectiveGapEntry(namespace="__all__", gap_kind="missing")],
         requirement_audit=RequirementAuditEvaluation(
             report=None,
             details=None,

@@ -6,9 +6,12 @@ Status note:
 
 - This note records the next exact implementation-slice decision after
   `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_29.md`.
-- It is the live exact implementation artifact from the clean `C-F-29`
-  boundary until a later implementation audit consumes it.
+- It is now consumed decision provenance after
+  `docs/KERNEL_MATH_SLICE_C_B_9_AUDIT.md`.
 - It is not a release note or a license to widen the kernel.
+- Historical code references below describe the decision-time seam before
+  implementation; use the later slice audit for live post-implementation
+  references.
 
 ## 1. Why This Note Exists
 

@@ -61,7 +61,7 @@ def build_objective_gap_signature(
     structured_stop_violation: bool,
     strict_message_fallback_violation: bool,
     challenge_report: Any,
-    challenge_diagnostics: list[dict[str, Any]],
+    challenge_gap_entries: list[ObjectiveGapEntry],
     requirement_audit: Any,
     truth_claims: Any,
     invariant_report: Any,
@@ -76,7 +76,7 @@ def build_objective_gap_signature(
             ),
             "challenges": _challenge_gap_entries(
                 challenge_report=challenge_report,
-                challenge_diagnostics=challenge_diagnostics,
+                challenge_gap_entries=challenge_gap_entries,
             ),
             "requirements": _requirement_gap_entries(
                 requirement_audit=requirement_audit,
@@ -218,10 +218,10 @@ def _contract_gap_entries(
 def _challenge_gap_entries(
     *,
     challenge_report: Any,
-    challenge_diagnostics: list[dict[str, Any]],
+    challenge_gap_entries: list[ObjectiveGapEntry],
 ) -> list[ObjectiveGapEntry]:
     if challenge_report is None:
-        return _diagnostic_gap_entries(challenge_diagnostics)
+        return sorted(set(normalize_gap_entries(challenge_gap_entries)), key=lambda entry: entry.encode())
 
     entries = set(normalize_gap_entries(getattr(challenge_report, "gap_entries", [])))
     if entries:
@@ -278,10 +278,3 @@ def _invariant_gap_entries(*, invariant_report: Any) -> list[ObjectiveGapEntry]:
         elif status == "fail":
             entries.append(ObjectiveGapEntry(namespace=test_path, gap_kind="failed"))
     return sorted(set(entries), key=lambda entry: entry.encode())
-
-
-def _diagnostic_gap_entries(diagnostics: list[dict[str, Any]]) -> list[ObjectiveGapEntry]:
-    entries: set[ObjectiveGapEntry] = set()
-    for diagnostic in diagnostics:
-        entries.update(normalize_gap_entries(diagnostic.get("gap_entries")))
-    return sorted(entries, key=lambda entry: entry.encode())

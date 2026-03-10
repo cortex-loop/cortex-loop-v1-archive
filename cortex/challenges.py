@@ -144,7 +144,7 @@ class ChallengeEnforcer:
                 "gap_description": "No challenge_coverage was provided for the stop attempt.",
                 "gap_characterization": "comprehension_gap",
                 "distance_signal": "far",
-                "gap_entries": [ObjectiveGapEntry(namespace="__all__", gap_kind="missing")],
+                "gap_entries": self.missing_coverage_gap_entries(),
             }
         ]
 
@@ -156,9 +156,17 @@ class ChallengeEnforcer:
                 "gap_description": "Challenge coverage used an invalid payload shape.",
                 "gap_characterization": "comprehension_gap",
                 "distance_signal": "far",
-                "gap_entries": [ObjectiveGapEntry(namespace="__all__", gap_kind="invalid_shape")],
+                "gap_entries": self.invalid_coverage_gap_entries(),
             }
         ]
+
+    @staticmethod
+    def missing_coverage_gap_entries() -> list[ObjectiveGapEntry]:
+        return [ObjectiveGapEntry(namespace="__all__", gap_kind="missing")]
+
+    @staticmethod
+    def invalid_coverage_gap_entries() -> list[ObjectiveGapEntry]:
+        return [ObjectiveGapEntry(namespace="__all__", gap_kind="invalid_shape")]
 
     @staticmethod
     def _coerce_coverage(raw: Any) -> tuple[bool, dict[str, Any]]:

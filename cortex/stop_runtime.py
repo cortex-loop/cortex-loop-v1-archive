@@ -125,6 +125,7 @@ class StopPathRunner:
         coverage_payload = stop_contract.challenge_coverage
         challenge_report: ChallengeReport | None = None
         challenge_diagnostics: list[dict[str, Any]] = []
+        challenge_gap_entries: list[ObjectiveGapEntry] = []
         missing_challenge_coverage = False
         require_verifiable_challenge_coverage = (
             self.genome.hooks.mode == "strict"
@@ -159,6 +160,7 @@ class StopPathRunner:
             warnings.append(
                 "Invalid challenge_coverage format; expected an object mapping category names to values."
             )
+            challenge_gap_entries = self.challenges.invalid_coverage_gap_entries()
             challenge_diagnostics = self.challenges.invalid_coverage_diagnostics(coverage_payload)
         elif self.genome.challenges.require_coverage:
             missing_challenge_coverage = True
@@ -169,6 +171,7 @@ class StopPathRunner:
             if self.genome.hooks.allow_message_stop_fallback:
                 message += ", or as a STOP_FIELDS_JSON trailer"
             warnings.append(message + ".")
+            challenge_gap_entries = self.challenges.missing_coverage_gap_entries()
             challenge_diagnostics = self.challenges.missing_coverage_diagnostics()
 
         required_requirement_ids, _required_requirement_ids_source, required_ids_warning = (
@@ -255,7 +258,7 @@ class StopPathRunner:
             structured_stop_violation=structured_stop_violation,
             strict_message_fallback_violation=strict_message_fallback_violation,
             challenge_report=challenge_report,
-            challenge_diagnostics=challenge_diagnostics,
+            challenge_gap_entries=challenge_gap_entries,
             requirement_audit=requirement_audit,
             truth_claims=truth_claims,
             invariant_report=invariant_report,
