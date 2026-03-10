@@ -6,6 +6,8 @@ Status note:
 
 - This note records the next exact implementation-slice decision after
   `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_64.md`.
+- It is now consumed decision provenance after implementation in
+  `docs/KERNEL_MATH_SLICE_C_S_36_AUDIT.md`.
 - It is a decision artifact, not a release note or permission to widen the
   kernel.
 
@@ -48,7 +50,7 @@ transport that no longer belongs to the stop-time kernel object
 
 Inside the surviving `state / object-model structure` family, the strongest
 exact remaining pressure is now the post-run transport of
-`InvariantReport.diagnostics`, because the returned stop object still carries
+result-backed `InvariantReport.diagnostics`, because the returned stop object still carries
 that list only for post-run serialization and `ok` replay while the same
 outward explanation is reconstructible from invariant `results` via
 `_invariant_diagnostic(...)` in `cortex/invariants.py:273-278`.
@@ -59,8 +61,8 @@ outward explanation is reconstructible from invariant `results` via
 
 **Exact seam**
 
-- post-run invariant `diagnostics` transport through the returned outcome in
-  `cortex/stop_runtime.py:314-317`
+- post-run result-backed invariant `diagnostics` transport through the returned
+  outcome in `cortex/stop_runtime.py:314-317`
 - post-run consumers in `cortex/stop_runtime.py:806-842`,
   `cortex/stop_runtime.py:527-530`, and `cortex/core.py:421-424`
 - canonical invariant result surface already carried by
@@ -70,7 +72,7 @@ outward explanation is reconstructible from invariant `results` via
 **Current grounded reality**
 
 - `observed`: after `C-S-35`, post-run `outcome.invariant_report.ok`,
-  `had_errors`, and `recommend_revert` are already gone, but
+  `had_errors`, and `recommend_revert` are already gone, but result-backed
   `outcome.invariant_report.diagnostics` still feeds post-run outward
   serialization and derived `ok`.
 - `observed`: diagnostics are not irreducible evidence; they are a structured
@@ -81,7 +83,8 @@ outward explanation is reconstructible from invariant `results` via
 
 **What it would remove**
 
-- post-run transport of `InvariantReport.diagnostics` through `StopPathOutcome`
+- post-run transport of result-backed `InvariantReport.diagnostics` through
+  `StopPathOutcome`
 - reliance on `outcome.invariant_report.diagnostics` after `run(...)` when the
   same outward explanation can be derived from invariant `results`
 
@@ -96,6 +99,8 @@ outward explanation is reconstructible from invariant `results` via
 - hard verdict law in `cortex/stop_policy.py:13-79`
 - bounded action set in `cortex/stop_policy.py:106-118`
 - no runtime/product drift
+- no-result invariant diagnostics fallback preserved if no invariant `results`
+  exist
 
 **Why it is viable**
 
@@ -112,8 +117,8 @@ outward explanation is reconstructible from invariant `results` via
   redesign instead of one bounded derivation helper, reject it;
 - if preserving outward invariant `ok` requires more than bounded derivation
   from `results` plus derived diagnostics, reject it;
-- if adapter-facing invariant surfaces depend on stored post-run diagnostics as
-  unique truth rather than derived truth, reject it.
+- if adapter-facing invariant surfaces depend on stored post-run result-backed
+  diagnostics as unique truth rather than derived truth, reject it.
 
 ### Candidate S-37: Remove Post-Run `InvariantReport.results` Transport
 
@@ -161,11 +166,11 @@ outward explanation is reconstructible from invariant `results` via
 
 Selected winner:
 
-- `Slice C-S-36 — remove post-run InvariantReport.diagnostics transport`
+- `Slice C-S-36 — remove post-run invariant diagnostics transport`
 
 Exact primitives expected to disappear:
 
-- post-run transport of `InvariantReport.diagnostics` through
+- post-run transport of result-backed `InvariantReport.diagnostics` through
   `StopPathOutcome`
 - reliance on `outcome.invariant_report.diagnostics` after `run(...)` when the
   same post-run explanation is derivable from invariant results

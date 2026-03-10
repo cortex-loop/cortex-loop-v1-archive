@@ -21,7 +21,13 @@ from .core_helpers import (
 )
 from .genome import CortexGenome
 from .graveyard import Graveyard
-from .invariants import InvariantReport, InvariantRunner, _derived_invariant_ok
+from .invariants import (
+    InvariantReport,
+    InvariantRunner,
+    _derived_invariant_had_errors,
+    _derived_invariant_ok,
+    _invariant_diagnostic,
+)
 from .objective_gap_entries import ObjectiveGapEntry, serialize_objective_gap_signature
 from .requirements import (
     RequirementAuditEvaluation,
@@ -314,7 +320,13 @@ class StopPathRunner:
         post_run_invariant_report = (
             None
             if invariant_report is None
-            else replace(invariant_report, ok=False, had_errors=False, recommend_revert=False)
+            else replace(
+                invariant_report,
+                diagnostics=[] if invariant_report.results else invariant_report.diagnostics,
+                ok=False,
+                had_errors=False,
+                recommend_revert=False,
+            )
         )
         return StopPathOutcome(
             challenge_report=challenge_report,
@@ -803,10 +815,20 @@ def _derived_requirement_audit_missing(
     return requirement_audit.missing
 
 
+def _derived_invariant_report_diagnostics(
+    invariant_report: InvariantReport | None,
+) -> list[dict[str, Any]]:
+    if invariant_report is None:
+        return []
+    if not invariant_report.results:
+        return [dict(item) for item in invariant_report.diagnostics if isinstance(item, Mapping)]
+    return [_invariant_diagnostic(result) for result in invariant_report.results if result.status in {"fail", "error", "missing"}]
+
+
 def _derived_invariant_report_ok(invariant_report: InvariantReport | None) -> bool | None:
     if invariant_report is None:
         return None
-    return _derived_invariant_ok(invariant_report.results, diagnostics=invariant_report.diagnostics)
+    return _derived_invariant_ok(invariant_report.results, diagnostics=_derived_invariant_report_diagnostics(invariant_report))
 
 
 def _derived_invariant_report_recommend_revert(
@@ -831,8 +853,13 @@ def _serialize_invariant_report(
 ) -> dict[str, Any] | None:
     if invariant_report is None:
         return None
+    diagnostics = _derived_invariant_report_diagnostics(invariant_report)
     return {
-        **invariant_report.to_dict(),
+        "configured_paths": list(invariant_report.configured_paths),
+        "results": [result.to_dict() for result in invariant_report.results],
+        "diagnostics": diagnostics,
+        "ok": _derived_invariant_ok(invariant_report.results, diagnostics=diagnostics),
+        "had_errors": _derived_invariant_had_errors(invariant_report.results),
         "recommend_revert": bool(
             _derived_invariant_report_recommend_revert(
                 invariant_report,

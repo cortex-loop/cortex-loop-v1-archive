@@ -9183,8 +9183,8 @@ selection rather than implementation.
 - selected winner:
   - `Slice C-S-36 — remove post-run InvariantReport.diagnostics transport`
 - exact primitive expected to disappear:
-  - post-run transport of `InvariantReport.diagnostics` through the returned
-    stop object
+  - post-run transport of result-backed `InvariantReport.diagnostics` through
+    the returned stop object
 
 `implementation`
 
@@ -9206,6 +9206,74 @@ selection rather than implementation.
 - closure still does not win because one stronger bounded next slice remains;
 - the branch remains at a clean slice boundary with one live exact
   implementation artifact selected.
+
+### Slice C-S-36 — remove post-run invariant diagnostics transport
+
+- `status`: closed on manual branch
+- `phase family`: state / object-model structure
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: implementation complete
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree after `C-F-65`;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside this pass.
+
+`first-principles framing`
+
+- humane and adapter-facing invariant explanation should increasingly become
+  projection from canonical invariant evidence rather than a second post-run
+  transport layer;
+- after `C-F-65`, post-run result-backed `InvariantReport.diagnostics` was the
+  cleanest surviving invariant-side explanation list still riding on the
+  returned stop object;
+- the smallest honest repair was to derive that explanation from invariant
+  `results` via `_invariant_diagnostic(...)` rather than widen into raw-result
+  or report redesign.
+
+`decision artifact`
+
+- chosen seam:
+  - `cortex/stop_runtime.py`
+  - `tests/test_stop_runtime.py`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_36.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_36_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitive removed:
+  - post-run result-backed `InvariantReport.diagnostics` transport through the
+    returned stop object
+
+`implementation`
+
+- `run(...)` now sanitizes returned result-backed
+  `InvariantReport.diagnostics` to `[]` after stop-state assembly, while
+  preserving a no-result diagnostics fallback;
+- `_derived_invariant_report_diagnostics(...)` now rebuilds outward invariant
+  diagnostics from invariant `results`;
+- `_derived_invariant_report_ok(...)` and `_serialize_invariant_report(...)`
+  now consume that derived diagnostics view instead of the stored post-run
+  diagnostics list.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py -k "invariant or stop_runtime_context"`
+- `python3 -m pytest -q tests/test_core.py -k "truth_claims or stop_runtime_context or objective_gap or requirement_audit"`
+- `python3 -m pytest -q tests/test_openai_app_server_bridge.py tests/test_gemini_hooks_bridge.py`
+- `python3 scripts/repo_workflow.py finalize --message "kernel: derive invariant diagnostics at the boundary"`
+
+`verdict`
+
+- Slice `C-S-36` removed result-backed post-run
+  `InvariantReport.diagnostics` transport from the returned stop object;
+- outward invariant diagnostics remained stable through derived serialization
+  from canonical invariant results, while no-result fallback diagnostics
+  remained intact;
+- the branch is back at a clean slice boundary with no live next-slice
+  artifact selected yet.
 
 ## 8. Standard Slice Entry Template
 
