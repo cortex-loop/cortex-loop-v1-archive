@@ -185,6 +185,11 @@ Current reading:
   compatibility.
 - `observed`: after `C-B-8`, the branch is back at a clean slice boundary and
   no live next-slice artifact remains yet.
+- `observed`: `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_27.md` now
+  reopens candidate comparison from the clean `C-B-8` boundary and selects
+  state / object-model structure as the winning family-level next move.
+- `observed`: after `C-F-27`, the branch remains at a clean slice boundary and
+  no live exact implementation artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -777,6 +782,60 @@ Current reading:
   challenge-diagnostic string transport and reparsing seam;
 - the next honest move is fresh candidate comparison rather than continued
   implementation by momentum.
+
+### Slice C-F-27 — remaining-area comparison after `C-B-8`
+
+- `status`: closed on manual branch
+- `phase family`: remaining-area comparison
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-B-8`, the branch was back at a clean slice boundary with no live
+  next-slice artifact selected yet;
+- the latest evidence slice made challenge-side internal deficit transport more
+  canonical in `cortex/challenges.py:139-267` and
+  `cortex/stop_signals.py:283-287`;
+- `StopPathOutcome` remained broad in `cortex/stop_runtime.py:49-61`;
+- many outward stop/control surfaces were already boundary-derived in
+  `cortex/stop_runtime.py:389-446` and `cortex/stop_runtime.py:490-520`;
+- the strongest surviving evidence-family seams were now weaker or broader than
+  one obvious next micro-slice.
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel
+  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:499-537`, `SOUL.md:29-47`);
+- clean boundaries must reopen candidate comparison rather than continue by
+  momentum (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:499-519`);
+- host-envelope noise does not by itself decide kernel-math winners
+  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:521-537`,
+  `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:353-381`);
+- later slices should pressure-test broad mixed outcome transport and
+  overlapping projections that are not part of `B_t`, `D_t`, or `M_t`
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-388`).
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_27.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-27_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared families:
+  - `state / object-model structure`
+  - `evidence / deficit representation`
+  - `heuristic / policy rationalization`
+- selected winner:
+  - `state / object-model structure`
+
+`verdict`
+
+- from the clean `C-B-8` boundary, `state / object-model structure` now wins
+  honestly as the next Phase C family-level move;
+- the next honest move is one exact state/object decision artifact rather than
+  direct implementation.
 
 ### Slice C-F-23 — remaining-area comparison after `C-B-7`
 
