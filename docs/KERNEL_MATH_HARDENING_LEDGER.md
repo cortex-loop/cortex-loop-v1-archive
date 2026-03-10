@@ -98,11 +98,88 @@ Current reading:
 - `observed`: `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_11.md` now
   reopens candidate comparison from the remaining three major areas and selects
   state/object-model structure as the winning family-level next move.
-- `inferred`: the next Phase C move should be an exact state/object-model
-  decision artifact rather than reusing consumed C-S-16, C-S-15, C-S-14,
-  C-S-13, C-S-12, C-S-11, C-B-5, C-S-10, or C-S-6 notes by momentum.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_17.md` now selects the
+  exact next state/object-model seam: internal `StopPathOutcome.stop_stage`
+  transport removal.
+- `inferred`: the next Phase C move should implement `C-S-17`, not reopen
+  consumed C-S-16, C-S-15, C-S-14, C-S-13, C-S-12, C-S-11, C-B-5, C-S-10, or
+  C-S-6 notes by momentum.
 
 ## 5. Completed Slice Ledger
+
+### Slice C-F-12 — exact state/object-model decision selects `C-S-17`
+
+- `status`: closed on manual branch
+- `phase family`: exact implementation candidate selection
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-F-11`, the branch was still at a clean slice boundary but the
+  winning `state / object-model structure` family still needed one exact seam
+  decision before code;
+- the live stop object still carried `session_status`, `recommend_revert`, and
+  `stop_stage` as terminal/control transport in `cortex/stop_runtime.py:58-60`;
+- `recommend_revert` still looked policy-sensitive, while `stop_stage` looked
+  closer to a bounded projection from surviving state.
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:30-40`,
+  `SOUL.md:29-47`);
+- the intended formal target remains explicit `X_t = (B_t, D_t, M_t)` and later
+  slices should delete live structure not part of that state
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:247-267`,
+  `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-379`);
+- therefore the next exact choice had to identify which surviving terminal/control
+  field is a true stored projection and which still encodes irreducible policy
+  information.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_17.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-12_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitive expected to disappear:
+  - internal `StopPathOutcome.stop_stage`
+- invariants that could not move:
+  - outward `stop_stage`
+  - outward `terminate_session`
+  - outward `feedback_mode`
+  - outward `proceed`
+  - repair-target taxonomy
+  - hard verdict law
+  - bounded action set
+  - objective-gap taxonomy
+  - no runtime/product drift
+- strongest nearby alternative that lost:
+  - internal `StopPathOutcome.recommend_revert`, because it is still tied to
+    mode/config policy inputs and not yet a bounded projection of surviving
+    state.
+
+`implementation`
+
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_17.md` now compares the surviving
+  exact state/object candidates and selects `stop_stage` removal as the live
+  next implementation seam;
+- the note grounds that selection in live code by showing `stop_stage` is
+  computed from bounded objective-gap reconsider/terminate signals and then used
+  only for later control projection and repair-target gating;
+- the note explicitly rejects `recommend_revert` as the next seam because tests
+  show it still varies with policy context for the same `session_status`.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: select next stop stage slice"`
+
+`verdict`
+
+- the branch now has one explicit live next implementation artifact again:
+  `C-S-17`, internal `StopPathOutcome.stop_stage` transport removal.
 
 ### Slice C-F-11 — remaining-area comparison selects the next family
 
