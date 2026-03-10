@@ -69,6 +69,8 @@ Current reading:
   `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md`. Use that document before opening
   the next implementation slice so candidate selection starts from the whole
   branch state rather than the most recent local seam.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_11.md` now selects
+  Slice C-S-11 and is the live next-slice artifact.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_5.md` selected
   Slice C-B-5 and is now consumed decision provenance.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_10.md` selected
@@ -76,11 +78,97 @@ Current reading:
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION.md` selected Slice C-S-6
   and is now consumed decision provenance rather than a live next-slice
   artifact.
-- `inferred`: the next implementation prompt should start from a fresh
-  candidate comparison rather than reuse consumed C-B-5, C-S-10, or C-S-6
-  decision notes by momentum.
+- `inferred`: the next implementation prompt should start from
+  `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_11.md`, not by reusing consumed
+  C-B-5, C-S-10, or C-S-6 notes by momentum.
 
 ## 5. Completed Slice Ledger
+
+### Slice C-F-3 — next slice decision selects C-S-11
+
+- `status`: closed on manual branch
+- `phase family`: formalism / decision grounding
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-B-5`, the branch returned to a clean slice boundary but still needed
+  one fresh candidate comparison before more implementation;
+- the evidence-side truth seam had just closed, so the strongest surviving
+  nearby comparison became state/object-model compression versus outward
+  compatibility drift;
+- `StopPathOutcome.required_requirement_ids_source` still existed as a stored
+  internal provenance field in `cortex/stop_runtime.py:59`,
+  `cortex/stop_runtime.py:185-190`, and `cortex/stop_runtime.py:350-359`, with
+  outward emission only in `cortex/stop_runtime.py:416-417`;
+- outward truth-claim `gap_entries` had become compatibility-only after
+  internal typing landed in `cortex/requirements.py:28-33`,
+  `cortex/requirements.py:98-243`, and `cortex/stop_signals.py:272-282`.
+
+`first-principles framing`
+
+- the ideal formalism still defines irreducible stop-time state as
+  `X_t = (B_t, D_t, M_t)`
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:246-267`);
+- later slices should delete broad mixed outcome transport outside that core
+  where possible (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-350`);
+- after `C-B-5`, the strongest small next move was more likely to come from
+  stop-object compression than from outward report shape drift.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_11.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-3_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared candidates:
+  - internal `StopPathOutcome.required_requirement_ids_source` transport removal
+  - outward `truth_claims_report["gap_entries"]` compatibility removal
+- selected winner:
+  - `Slice C-S-11 — internal StopPathOutcome.required_requirement_ids_source transport removal`
+- exact primitive expected to disappear if the selected slice is real:
+  - internal `StopPathOutcome.required_requirement_ids_source`
+- invariants that could not move:
+  - outward metadata `required_requirement_ids_source` compatibility
+  - requirement id set semantics
+  - hard verdict law
+  - bounded action set
+  - no requirement-contract redesign
+  - no outward stop-response drift
+- strongest nearby alternative that lost:
+  - outward `truth_claims_report["gap_entries"]`, because it is now mainly
+    outward compatibility drift rather than internal kernel compression.
+
+`observed after closure`
+
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_11.md` now records the post-`C-B-5`
+  candidate comparison and selects `C-S-11`;
+- the repo now has one explicit next implementation seam again rather than an
+  open "fresh decision still needed" state;
+- `C-S-11` is a live next-slice note, not consumed provenance yet.
+
+`observed`
+
+- no runtime code moved in this slice;
+- the selected next seam now comes from state/object-model compression, not
+  continued evidence work by momentum;
+- this decision slice does not justify any realization-model score change.
+
+`inferred`
+
+- this is a real hardening slice because it turns the post-`C-B-5` branch state
+  back into one exact implementation target instead of leaving the next move to
+  local convenience.
+
+`later-phase concerns`
+
+- if `C-S-11` cannot preserve outward provenance without broad extra transport,
+  it should be rejected rather than widened;
+- outward requirement/truth report compatibility still uses encoded gap entries;
+- heuristic / policy rationalization remains open;
+- `docs/KERNEL_MATH_NOTE.md` still contains broader stale pre-H2 wording outside
+  bounded reused passages.
 
 ### Slice C-B-5 — internal typed `TruthClaimsEvaluation.gap_entries`
 
