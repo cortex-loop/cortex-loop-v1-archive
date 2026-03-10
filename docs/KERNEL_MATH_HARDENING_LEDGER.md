@@ -8398,6 +8398,66 @@ selection rather than implementation.
 - the branch remains at a clean slice boundary with no live exact
   implementation artifact selected yet.
 
+### Slice C-F-57 — exact invariant-state decision after `C-F-56`
+
+- `status`: closed on manual branch
+- `phase family`: state / object-model structure
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: exact implementation decision complete
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree after `C-F-56`;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside this pass.
+
+`first-principles framing`
+
+- after `C-F-56`, closure again became the default challenger from the clean
+  boundary;
+- the next slice therefore still had to prove it clearly beat closure;
+- inside the winning `state / object-model structure` family, the strongest
+  exact question became which surviving nested transport on the returned stop
+  object was now the smallest honest deletion.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_33.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-57_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared candidates:
+  - post-run `InvariantReport.had_errors` transport
+  - post-run `InvariantReport.ok` transport
+  - post-run `InvariantReport.recommend_revert` transport
+- selected winner:
+  - `C-S-33`
+- strongest exact reason:
+  - `InvariantReport.had_errors` is already derivable from canonical invariant
+    `results` and no post-run kernel reader still consumes it.
+
+`implementation`
+
+- no runtime code changed in this slice;
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_33.md` now selects `C-S-33` from
+  the clean `C-F-56` boundary.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: select next invariant error slice"`
+
+`verdict`
+
+- Slice `C-F-57` converts the `C-F-56` family win into one live exact
+  implementation artifact again;
+- `C-S-33` is now the next honest move because it removes the cleanest
+  surviving nested invariant transport before revisiting broader invariant
+  state seams.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.
