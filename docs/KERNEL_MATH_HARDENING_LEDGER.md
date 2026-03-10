@@ -171,6 +171,11 @@ Current reading:
   `recommend_revert` and `proceed` behavior.
 - `observed`: after `C-S-21`, the branch is back at a clean slice boundary and
   no live next-slice artifact remains yet.
+- `observed`: `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_25.md` now
+  reopens candidate comparison from the clean `C-S-21` boundary and selects
+  evidence / deficit representation as the winning family-level next move.
+- `observed`: after `C-F-25`, the branch remains at a clean slice boundary and
+  no live exact implementation artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -178,7 +183,8 @@ Current reading:
 - `inferred`: the next Phase C move should reopen candidate comparison from the
   clean `C-S-21` boundary rather than continue by momentum, and should do so
   under the explicit kernel-truth vs host-envelope-truth distinction now
-  carried by active authority docs.
+  carried by active authority docs; from the current `C-F-25` boundary, the
+  next honest move is one exact evidence / deficit decision artifact.
 
 ## 5. Slice Ledger
 
@@ -574,6 +580,62 @@ Current reading:
   `recommend_revert` and `proceed` remain stable;
 - the branch is back at a clean slice boundary with no live next-slice
   artifact selected yet.
+
+### Slice C-F-25 — remaining-area comparison after `C-S-21`
+
+- `status`: closed on manual branch
+- `phase family`: remaining-area comparison
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-S-21`, the branch was back at a clean slice boundary with no live
+  next implementation artifact selected yet;
+- `StopPathOutcome` was leaner in `cortex/stop_runtime.py:49-61`, with many
+  outward stop/control surfaces already boundary-derived in
+  `cortex/stop_runtime.py:390-446` and `cortex/stop_runtime.py:449-536`;
+- the strongest remaining evidence-family seams stayed live in
+  `cortex/requirements.py:217-250`,
+  `cortex/stop_signals.py:219-291`, and
+  `cortex/stop_runtime.py:125-263`;
+- heuristic seams remained hand-set in `cortex/retry.py:15-21`,
+  `cortex/graveyard.py:121-133`, and the fixed loop threshold in
+  `cortex/stop_runtime.py:248-252`.
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel
+  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:499-537`, `SOUL.md:29-47`);
+- clean boundaries must reopen candidate comparison rather than continue by
+  momentum (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:499-519`);
+- host-envelope noise does not by itself decide kernel-math winners
+  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:521-537`,
+  `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:353-381`);
+- later slices should pressure-test remaining encoded outward compatibility and
+  reparsing/duplicated deficit derivation paths where canonical deficit state
+  is still not primary (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-388`).
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_25.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-25_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared families:
+  - `evidence / deficit representation`
+  - `state / object-model structure`
+  - `heuristic / policy rationalization`
+- selected winner:
+  - `evidence / deficit representation`
+
+`verdict`
+
+- from the clean `C-S-21` boundary, `evidence / deficit representation` now
+  wins honestly as the next Phase C family-level move;
+- the next honest move is one exact evidence/deficit decision artifact rather
+  than direct implementation.
 
 ### Slice C-F-23 — remaining-area comparison after `C-B-7`
 
