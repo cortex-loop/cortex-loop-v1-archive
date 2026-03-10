@@ -250,6 +250,14 @@ Current reading:
   clean `C-F-33` boundary.
 - `observed`: after `C-F-34`, the branch remains at a clean slice boundary and
   now has one live exact implementation artifact again.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_10.md` is now consumed
+  decision provenance after Slice `C-B-10`.
+- `observed`: `docs/KERNEL_MATH_SLICE_C_B_10_AUDIT.md` now records the landed
+  implementation of Slice `C-B-10`, removing the report-present challenge
+  category-list fallback in `_challenge_gap_entries(...)` while preserving
+  outward challenge report and diagnostics compatibility.
+- `observed`: after `C-B-10`, the branch is back at a clean slice boundary and
+  no live next-slice artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -5960,6 +5968,90 @@ selection rather than implementation.
   exact evidence/deficit slice;
 - the branch remains at a clean slice boundary and now has one live exact
   implementation artifact again.
+
+### Slice C-B-10 — remove report-present challenge gap fallback derivation
+
+- `status`: closed on manual branch
+- `phase family`: evidence / deficit representation
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-F-34`, the branch was at a clean slice boundary with one live exact
+  implementation seam selected already;
+- `ChallengeEnforcer.evaluate(...)` already emitted canonical typed
+  `ChallengeReport.gap_entries` on the report-present path in
+  `cortex/challenges.py:126-136`;
+- `_challenge_gap_entries(...)` still carried a report-present fallback that
+  recomputed challenge deficits from `missing_categories`,
+  `unverified_categories`, and `uncheckable_categories` when
+  `challenge_report.gap_entries` was empty in `cortex/stop_signals.py:226-239`;
+- outward `challenge_report`, `challenge_diagnostics`, and no-report challenge
+  fallback still mattered to humane stop explanation and repair-target
+  guidance in `cortex/stop_runtime.py:372-525` and
+  `cortex/stop_runtime.py:711-717`.
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel
+  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:499-537`, `SOUL.md:29-47`);
+- the intended formal target remains explicit `X_t = (B_t, D_t, M_t)`, and
+  later slices should remove reparsing and duplicated derivation where
+  canonical typed state already exists
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-388`);
+- therefore the next honest move was to make the report-present challenge path
+  read only from canonical typed `ChallengeReport.gap_entries`, while leaving
+  outward challenge explanation and the no-report fallback untouched.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_10.md`
+  - `docs/KERNEL_MATH_SLICE_C_B_10_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitives removed:
+  - the report-present category-based fallback branch in
+    `_challenge_gap_entries(...)`
+  - internal use of `missing_categories`, `unverified_categories`, and
+    `uncheckable_categories` as a secondary challenge-deficit carrier into
+    `D_t` when `ChallengeReport.gap_entries` is already canonical
+- invariants preserved:
+  - outward `challenge_report.gap_entries`
+  - outward `challenge_diagnostics`
+  - no-report challenge fallback behavior
+  - challenge taxonomy
+  - challenge repair-target taxonomy
+  - hard verdict law
+  - bounded action set
+  - no runtime/product drift
+
+`implementation`
+
+- `_challenge_gap_entries(...)` now reads the report-present challenge side
+  only from canonical typed `challenge_report.gap_entries` in
+  `cortex/stop_signals.py:218-228`;
+- the report-present fallback branch that recomputed challenge deficits from
+  category lists is gone from `cortex/stop_signals.py`;
+- focused proof now locks the seam in:
+  - `tests/test_challenges.py:24-54`
+  - `tests/test_stop_signals.py:538-568`
+
+`verification`
+
+- `python3 -m pytest -q tests/test_challenges.py tests/test_stop_signals.py`
+- `python3 -m pytest -q tests/test_stop_runtime.py tests/test_core.py -k "challenge_diagnostics or challenge_coverage or objective_gap or stop_runtime_context"`
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "kernel: remove report gap fallback derivation"`
+
+`verdict`
+
+- Slice `C-B-10` removes the report-present category-based fallback branch in
+  `_challenge_gap_entries(...)` and stops using challenge category summary
+  lists as a secondary challenge-deficit carrier into `D_t`;
+- the branch is back at a clean slice boundary with no live next-slice
+  artifact selected yet.
 
 ## 8. Standard Slice Entry Template
 

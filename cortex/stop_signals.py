@@ -224,18 +224,6 @@ def _challenge_gap_entries(
         return sorted(set(normalize_gap_entries(challenge_gap_entries)), key=lambda entry: entry.encode())
 
     entries = set(normalize_gap_entries(getattr(challenge_report, "gap_entries", [])))
-    if entries:
-        return sorted(entries, key=lambda entry: entry.encode())
-
-    entries = set()
-    unverified = set(getattr(challenge_report, "unverified_categories", []))
-    uncheckable = set(getattr(challenge_report, "uncheckable_categories", []))
-    for category in sorted(set(getattr(challenge_report, "missing_categories", []))):
-        if category in unverified or category in uncheckable:
-            failure_class = "uncheckable" if category in uncheckable else "unverified"
-        else:
-            failure_class = "uncovered"
-        entries.add(ObjectiveGapEntry(namespace=category, gap_kind=failure_class))
     return sorted(entries, key=lambda entry: entry.encode())
 
 

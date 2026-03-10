@@ -44,6 +44,17 @@ def test_missing_category_returns_missing_list(store) -> None:
     assert report.diagnostics[0]["distance_signal"] == "moderate"
 
 
+def test_missing_category_keeps_report_present_gap_entries_canonical(store) -> None:
+    enforcer = ChallengeEnforcer(store, ChallengesConfig())
+    coverage = _coverage_all_true()
+    coverage["null_inputs"] = False
+
+    report = enforcer.evaluate("sess-gap-entries", coverage)
+
+    assert report.missing_categories == ["null_inputs"]
+    assert report.gap_entries == [ObjectiveGapEntry(namespace="null_inputs", gap_kind="uncovered")]
+
+
 def test_coerce_coverage_variants() -> None:
     covered, evidence = ChallengeEnforcer._coerce_coverage(True)
     assert covered is True and evidence == {}

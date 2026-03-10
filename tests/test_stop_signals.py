@@ -535,3 +535,37 @@ def test_build_objective_gap_signature_reads_missing_challenge_coverage_from_dir
     )
 
     assert signature["challenges"] == [ObjectiveGapEntry(namespace="__all__", gap_kind="missing")]
+
+
+def test_build_objective_gap_signature_uses_report_present_typed_challenge_entries_without_category_fallback() -> None:
+    signature = build_objective_gap_signature(
+        stop_source="payload.stop_fields",
+        stop_fields_fallback_used=False,
+        structured_stop_violation=False,
+        strict_message_fallback_violation=False,
+        challenge_report=ChallengeReport(
+            active_categories=["null_inputs"],
+            custom_paths=[],
+            results=[],
+            missing_categories=["null_inputs"],
+            unverified_categories=[],
+            uncheckable_categories=[],
+            diagnostics=[],
+            config_warnings=[],
+            ok=False,
+            gap_entries=[],
+        ),
+        challenge_gap_entries=[],
+        requirement_audit=RequirementAuditEvaluation(
+            report=None,
+            details=None,
+            gap=False,
+            missing=False,
+            diagnostics=[],
+            warnings=[],
+        ),
+        truth_claims=_truth_claims_evaluation(),
+        invariant_report=None,
+    )
+
+    assert signature["challenges"] == []
