@@ -8948,6 +8948,70 @@ selection rather than implementation.
 - closure can no longer honestly pass while silently hand-waving adapter truth
   or stale live validation.
 
+### Slice C-F-63 — exact state/object decision after `C-F-62`
+
+- `status`: closed on manual branch
+- `phase family`: exact candidate decision
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: exact implementation-candidate selection complete
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree after `C-F-62`;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside this pass.
+
+`first-principles framing`
+
+- after `C-F-62`, the branch still needed one exact state/object decision from
+  the clean boundary before more implementation could start;
+- the updated gates now require humane and adapter-facing explanation to
+  compress toward projection from canonical kernel state rather than a second
+  hidden transport layer;
+- that made the broad `ChallengeReport` transport a worse next candidate than
+  one more bounded invariant-side post-run boolean.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_35.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-63_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared candidates:
+  - post-run `InvariantReport.recommend_revert` transport
+  - post-run `ChallengeReport` transport
+  - closure
+- selected winner:
+  - `Slice C-S-35 — remove post-run InvariantReport.recommend_revert transport`
+- exact primitive expected to disappear:
+  - post-run `InvariantReport.recommend_revert` transport through the returned
+    stop object
+
+`implementation`
+
+- no runtime code changed in this slice;
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_35.md` now selects `C-S-35` from
+  the clean `C-F-62` boundary;
+- the note rejects the broader `ChallengeReport` transport because it still
+  carries too much humane and adapter-facing explanation to satisfy
+  `PHI_MINIFY` from this boundary.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: select next invariant revert slice"`
+
+`verdict`
+
+- `C-S-35` is now the live next implementation artifact from the clean
+  `C-F-62` boundary;
+- closure still does not win because one stronger bounded next slice remains;
+- the branch remains at a clean slice boundary with one live exact
+  implementation artifact selected.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.
