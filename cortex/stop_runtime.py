@@ -21,7 +21,7 @@ from .core_helpers import (
 )
 from .genome import CortexGenome
 from .graveyard import Graveyard
-from .invariants import InvariantReport, InvariantRunner
+from .invariants import InvariantReport, InvariantRunner, _derived_invariant_ok
 from .objective_gap_entries import ObjectiveGapEntry, serialize_objective_gap_signature
 from .requirements import (
     RequirementAuditEvaluation,
@@ -312,7 +312,7 @@ class StopPathRunner:
             gap_entries=[],
         )
         post_run_invariant_report = (
-            None if invariant_report is None else replace(invariant_report, had_errors=False)
+            None if invariant_report is None else replace(invariant_report, ok=False, had_errors=False)
         )
         return StopPathOutcome(
             challenge_report=challenge_report,
@@ -385,7 +385,7 @@ class StopPathRunner:
             stop_attempt_signature=outcome.stop_attempt_signature,
         )
         challenge_ok = None if challenge_report is None else challenge_report.ok
-        invariant_ok = None if invariant_report is None else invariant_report.ok
+        invariant_ok = _derived_invariant_report_ok(invariant_report)
         effective_challenge_diagnostics = _derived_challenge_diagnostics(
             challenge_report=challenge_report,
             objective_gap_signature=outcome.objective_gap_signature,
@@ -700,7 +700,7 @@ def _derived_stop_warnings(
     warnings.extend(outcome.requirement_audit.warnings)
     warnings.extend(_derived_truth_claims_warnings(outcome.truth_claims))
 
-    if outcome.invariant_report is not None and not outcome.invariant_report.ok:
+    if _derived_invariant_report_ok(outcome.invariant_report) is False:
         warnings.append("Invariant suite reported failures.")
 
     loop_similarity = _derived_loop_similarity(
@@ -796,6 +796,12 @@ def _derived_requirement_audit_missing(
     return requirement_audit.missing
 
 
+def _derived_invariant_report_ok(invariant_report: InvariantReport | None) -> bool | None:
+    if invariant_report is None:
+        return None
+    return _derived_invariant_ok(invariant_report.results, diagnostics=invariant_report.diagnostics)
+
+
 def _derived_requirement_audit_ok(
     requirement_audit: RequirementAuditEvaluation,
     *,
@@ -889,7 +895,7 @@ def _derived_recommend_revert(
         fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
         require_requirement_audit=require_requirement_audit,
         challenge_ok=None if challenge_report is None else challenge_report.ok,
-        invariant_ok=None if invariant_report is None else invariant_report.ok,
+        invariant_ok=_derived_invariant_report_ok(invariant_report),
         invariant_recommend_revert=bool(invariant_report and invariant_report.recommend_revert),
         missing_challenge_coverage=_derived_challenge_coverage_missing(
             objective_gap_signature=outcome.objective_gap_signature,
@@ -1232,7 +1238,7 @@ def _invariant_repair_targets(
     *,
     invariant_report: InvariantReport | None,
 ) -> list[dict[str, Any]]:
-    if not entries and (invariant_report is None or invariant_report.ok):
+    if not entries and _derived_invariant_report_ok(invariant_report) is not False:
         return []
 
     failing_paths: list[str] = []

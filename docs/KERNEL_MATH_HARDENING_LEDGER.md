@@ -412,6 +412,14 @@ Current reading:
   clean `C-F-58` boundary.
 - `observed`: after `C-F-59`, the branch remains at a clean slice boundary and
   now has one live exact implementation artifact again.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_34.md` is now consumed
+  decision provenance after Slice `C-S-34`.
+- `observed`: `docs/KERNEL_MATH_SLICE_C_S_34_AUDIT.md` now records the landed
+  implementation of Slice `C-S-34`, removing post-run
+  `InvariantReport.ok` transport while preserving outward invariant `ok`
+  through result-derived serialization and a no-result diagnostics fallback.
+- `observed`: after `C-S-34`, the branch is back at a clean slice boundary and
+  no live exact implementation artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -8272,6 +8280,76 @@ selection rather than implementation.
   implementation artifact: `C-S-34`;
 - the branch remains at a clean slice boundary and now has one live exact
   implementation artifact again.
+
+### Slice C-S-34 — remove post-run `InvariantReport.ok` transport
+
+- `status`: landed on manual branch
+- `phase family`: implementation
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: exact slice execution
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree after `C-F-59`;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside this pass.
+
+`first-principles framing`
+
+- the target kernel state remains explicit `X_t = (B_t, D_t, M_t)`;
+- after `C-F-59`, the smallest honest next move was to remove a redundant
+  post-run invariant boolean that no longer carried unique kernel truth;
+- therefore the slice kept pre-return invariant assembly intact and shifted
+  every post-run `ok` read to one derived helper grounded in canonical
+  invariant results, with a diagnostics fallback for no-result failure cases.
+
+`decision artifact`
+
+- chosen seam:
+  - `cortex/invariants.py`
+  - `cortex/stop_runtime.py`
+  - `tests/test_stop_runtime.py`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_34.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_34_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- primitive removed:
+  - post-run `InvariantReport.ok` transport through the returned stop object
+- strongest exact reason:
+  - the same post-run truth now derives from invariant `results`, with
+    diagnostics preserving custom no-result failure semantics
+
+`implementation`
+
+- `cortex/invariants.py` now derives outward invariant `ok` from canonical
+  `results`, falling back to `diagnostics` for no-result failure cases;
+- `cortex/stop_runtime.py` now sanitizes the returned invariant report to
+  `ok=False` after stop-state assembly;
+- close-session metadata, warning aggregation, repair-target construction, and
+  verdict recomputation now use `_derived_invariant_report_ok(...)` instead of
+  the stored nested field;
+- focused proof in `tests/test_stop_runtime.py` now asserts the returned
+  outcome no longer carries invariant `ok` truth while outward serialization
+  still does.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py -k "invariant_ok or invariant_had_errors or stop_runtime_context"`
+- `python3 -m pytest -q tests/test_core.py -k "invariant_failure_blocks_even_in_advisory_mode or truth_claims or stop_runtime_context or objective_gap or requirement_audit"`
+- `python3 -m pytest -q tests/test_openai_app_server_bridge.py tests/test_gemini_hooks_bridge.py`
+- `python3 -m pytest -q tests/test_stop_runtime.py tests/test_core.py tests/test_openai_app_server_bridge.py tests/test_gemini_hooks_bridge.py tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "kernel: derive invariant ok at the boundary"`
+
+`verdict`
+
+- Slice `C-S-34` removed post-run `InvariantReport.ok` transport from the
+  returned stop object;
+- outward invariant `ok` remained intact through result-derived serialization
+  plus diagnostics fallback for custom no-result failure cases;
+- the branch is back at a clean slice boundary with no live next-slice
+  artifact selected yet.
 
 ### Slice C-F-55 — exact state/object decision after `C-F-54`
 

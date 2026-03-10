@@ -8,6 +8,7 @@ import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
+from collections.abc import Mapping
 from typing import Any, Iterable
 
 from .genome import HooksConfig, InvariantsConfig
@@ -16,6 +17,21 @@ from .store import SQLiteStore
 
 def _derived_invariant_had_errors(results: Iterable["InvariantCaseResult"]) -> bool:
     return any(result.status == "error" for result in results)
+
+
+def _derived_invariant_ok(
+    results: Iterable["InvariantCaseResult"],
+    *,
+    diagnostics: Iterable[Mapping[str, Any]] = (),
+) -> bool:
+    seen_result = False
+    for result in results:
+        seen_result = True
+        if result.status in {"fail", "error", "missing"}:
+            return False
+    if seen_result:
+        return True
+    return not any(isinstance(item, Mapping) for item in diagnostics)
 
 
 @dataclass(slots=True)
@@ -50,7 +66,7 @@ class InvariantReport:
             "configured_paths": self.configured_paths,
             "results": [r.to_dict() for r in self.results],
             "diagnostics": self.diagnostics,
-            "ok": self.ok,
+            "ok": _derived_invariant_ok(self.results, diagnostics=self.diagnostics),
             "had_errors": _derived_invariant_had_errors(self.results),
             "recommend_revert": self.recommend_revert,
         }
