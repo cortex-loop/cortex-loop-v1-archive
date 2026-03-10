@@ -317,6 +317,11 @@ Current reading:
   `state / object-model structure` as the winning family-level next move.
 - `observed`: after `C-F-41`, the branch remains at a clean slice boundary and
   no live exact implementation artifact remains yet.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_26.md` now selects
+  Slice `C-S-26` and is now the live exact implementation artifact from the
+  clean `C-F-41` boundary.
+- `observed`: after `C-F-42`, the branch remains at a clean slice boundary and
+  now has one live exact implementation artifact again.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -6833,6 +6838,66 @@ selection rather than implementation.
   family-level next move;
 - the branch remains at a clean slice boundary and no live exact
   implementation artifact remains yet.
+
+### Slice C-F-42 — exact state/object decision after `C-F-41`
+
+- `status`: closed on manual branch
+- `phase family`: exact decision artifact
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: candidate selection complete
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree after `C-F-41`;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside this pass.
+
+`first-principles framing`
+
+- the target kernel state remains explicit `X_t = (B_t, D_t, M_t)`;
+- after `C-S-25`, the next honest move inside the winning family was to remove
+  another redundant nested post-run transport rather than widen into report
+  redesign;
+- therefore the smallest honest move was to choose between the cleanest
+  surviving post-run diagnostics transports.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_26.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-42_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared exact candidates:
+  - post-run `TruthClaimsEvaluation.diagnostics` transport
+  - post-run `RequirementAuditEvaluation.diagnostics` transport
+- selected winner:
+  - `Slice C-S-26 — remove post-run TruthClaimsEvaluation.diagnostics transport`
+- strongest exact reason:
+  - `TruthClaimsEvaluation.report` already carries outward diagnostics and
+    warnings, making the nested diagnostics field the cleaner redundant
+    post-run seam.
+
+`implementation`
+
+- no runtime code changed in this slice;
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_26.md` now selects `C-S-26` from
+  the clean `C-F-41` boundary and states the exact primitives expected to
+  disappear plus abort conditions.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: select next truth diagnostics slice"`
+
+`verdict`
+
+- Slice `C-F-42` converts the `C-F-41` family win into one live exact
+  implementation artifact: `C-S-26`;
+- the branch remains at a clean slice boundary and now has one live exact
+  implementation artifact again.
 
 ## 8. Standard Slice Entry Template
 
