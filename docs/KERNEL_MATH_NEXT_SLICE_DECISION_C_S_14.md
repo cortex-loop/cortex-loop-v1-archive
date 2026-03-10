@@ -6,12 +6,12 @@ Status note:
 
 - This note records the next implementation-slice decision after
   `docs/KERNEL_MATH_SLICE_C_S_13_AUDIT.md`.
-- It is the current live next-slice artifact until a later implementation
-  audit consumes it.
+- It is now consumed decision provenance after
+  `docs/KERNEL_MATH_SLICE_C_S_14_AUDIT.md`.
 - It is not a release note or a license to widen the kernel.
 - Historical code references below describe the decision-time seam before
   implementation; use the later slice audit for live post-implementation
-  references once this note is consumed.
+  references.
 
 ## 1. Why This Note Exists
 

@@ -86,7 +86,6 @@ def _sample_stop_outcome() -> StopPathOutcome:
             ],
         ),
         required_requirement_ids=["REQ-1"],
-        contract_diagnostic=None,
         stuck_declaration={
             "check": "truth_claims",
             "approaches_tried": ["pytest -q"],
@@ -134,6 +133,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert not hasattr(outcome, "repair_targets")
     assert not hasattr(outcome, "git_snapshot")
     assert not hasattr(outcome, "required_requirement_ids_source")
+    assert not hasattr(outcome, "contract_diagnostic")
     assert not hasattr(outcome, "strict_message_fallback_violation")
     assert not hasattr(outcome, "structured_stop_violation")
     assert metadata["hook"] == "Stop"
@@ -148,6 +148,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
         "error": None,
     }
     assert metadata["stuck_declared"] is True
+    assert metadata["contract_diagnostic"] is None
     assert metadata["strict_message_fallback_violation"] is False
     assert metadata["structured_stop_violation"] is False
     assert metadata["feedback_mode"] == "stuck"
@@ -184,12 +185,14 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     assert not hasattr(outcome, "terminate_session")
     assert not hasattr(outcome, "objective_gap_reason")
     assert not hasattr(outcome, "repair_targets")
+    assert not hasattr(outcome, "contract_diagnostic")
     assert not hasattr(outcome, "structured_stop_violation")
     assert response["enforcement_pass"] is False
     assert response["challenge_report"]["ok"] is True
     assert response["requirement_audit_gap"] is True
     assert response["truth_claims_gap"] is True
     assert response["requirements_gate_gap"] is True
+    assert response["contract_diagnostic"] is None
     assert response["stuck_declared"] is True
     assert response["structured_stop_violation"] is False
     assert response["feedback_mode"] == "stuck"
@@ -342,8 +345,12 @@ def test_response_payload_derives_objective_gap_reason_without_internal_field() 
 
 def test_response_payload_derives_structured_stop_violation_without_internal_field() -> None:
     outcome = _sample_stop_outcome()
-    outcome.contract_diagnostic = {
-        "gap_description": "Completion was claimed without machine-readable stop evidence."
+    outcome.objective_gap_signature = {
+        "contract": [ObjectiveGapEntry(namespace="missing_structured_stop_fields", gap_kind="contract")],
+        "challenges": [],
+        "requirements": [],
+        "truth_claims": [],
+        "invariants": [],
     }
     response = StopPathRunner.response_payload(
         outcome=outcome,
@@ -351,6 +358,14 @@ def test_response_payload_derives_structured_stop_violation_without_internal_fie
     )
 
     assert not hasattr(outcome, "structured_stop_violation")
+    assert not hasattr(outcome, "contract_diagnostic")
+    assert response["contract_diagnostic"] == {
+        "evidence_found": ["no machine-readable stop fields"],
+        "evidence_expected": ["native structured stop fields or payload.stop_fields"],
+        "gap_description": "Completion was claimed without machine-readable stop evidence.",
+        "gap_characterization": "comprehension_gap",
+        "distance_signal": "far",
+    }
     assert response["structured_stop_violation"] is True
 
 
@@ -391,8 +406,12 @@ def test_close_session_metadata_derives_reorient_feedback_mode_without_internal_
 
 def test_close_session_metadata_derives_structured_stop_violation_without_internal_field() -> None:
     outcome = _sample_stop_outcome()
-    outcome.contract_diagnostic = {
-        "gap_description": "Completion was claimed without machine-readable stop evidence."
+    outcome.objective_gap_signature = {
+        "contract": [ObjectiveGapEntry(namespace="missing_structured_stop_fields", gap_kind="contract")],
+        "challenges": [],
+        "requirements": [],
+        "truth_claims": [],
+        "invariants": [],
     }
 
     metadata = StopPathRunner.close_session_metadata(
@@ -405,6 +424,14 @@ def test_close_session_metadata_derives_structured_stop_violation_without_intern
     )
 
     assert not hasattr(outcome, "structured_stop_violation")
+    assert not hasattr(outcome, "contract_diagnostic")
+    assert metadata["contract_diagnostic"] == {
+        "evidence_found": ["no machine-readable stop fields"],
+        "evidence_expected": ["native structured stop fields or payload.stop_fields"],
+        "gap_description": "Completion was claimed without machine-readable stop evidence.",
+        "gap_characterization": "comprehension_gap",
+        "distance_signal": "far",
+    }
     assert metadata["structured_stop_violation"] is True
     assert metadata["required_requirement_ids_source"] == "none"
     assert metadata["git_snapshot"] is None
@@ -415,9 +442,6 @@ def test_close_session_metadata_derives_strict_message_fallback_without_internal
     outcome.session_status = "failed_stop_contract"
     outcome.stuck_declaration = None
     outcome.stop_stage = "repair"
-    outcome.contract_diagnostic = {
-        "gap_description": "Strict mode rejected message-fallback stop evidence."
-    }
     outcome.objective_gap_signature = {
         "contract": [
             ObjectiveGapEntry(namespace="strict_message_fallback_rejected", gap_kind="contract")
@@ -437,7 +461,15 @@ def test_close_session_metadata_derives_strict_message_fallback_without_internal
         executive_record=None,
     )
 
+    assert not hasattr(outcome, "contract_diagnostic")
     assert not hasattr(outcome, "strict_message_fallback_violation")
+    assert metadata["contract_diagnostic"] == {
+        "evidence_found": ["stop_source=message_fallback"],
+        "evidence_expected": ["stop_source=native or payload.stop_fields"],
+        "gap_description": "Strict mode rejected message-fallback stop evidence.",
+        "gap_characterization": "execution_gap",
+        "distance_signal": "close",
+    }
     assert metadata["strict_message_fallback_violation"] is True
     assert metadata["repair_targets"] == [
         {

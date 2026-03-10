@@ -56,7 +56,6 @@ class StopPathOutcome:
     requirement_audit: RequirementAuditEvaluation
     truth_claims: TruthClaimsEvaluation
     required_requirement_ids: list[str]
-    contract_diagnostic: dict[str, Any] | None
     stuck_declaration: dict[str, Any] | None
     session_status: str
     recommend_revert: bool
@@ -352,7 +351,6 @@ class StopPathRunner:
             requirement_audit=requirement_audit,
             truth_claims=truth_claims,
             required_requirement_ids=required_requirement_ids,
-            contract_diagnostic=contract_diagnostic,
             stuck_declaration=stop_contract.stuck_declaration,
             session_status=verdict.session_status,
             recommend_revert=verdict.recommend_revert,
@@ -378,6 +376,7 @@ class StopPathRunner:
         invariant_report = outcome.invariant_report
         requirement_audit = outcome.requirement_audit
         truth_claims = outcome.truth_claims
+        contract_diagnostic = _derived_contract_diagnostic(outcome.objective_gap_signature)
         requirement_audit_gap = requirement_audit.gap
         truth_claims_gap = truth_claims.gap
         requirements_gate_gap = requirement_audit_gap or truth_claims_gap
@@ -411,12 +410,12 @@ class StopPathRunner:
             "requirements_gate_gap": requirements_gate_gap,
             "required_requirement_ids": outcome.required_requirement_ids,
             "required_requirement_ids_source": required_requirement_ids_source,
-            "contract_diagnostic": outcome.contract_diagnostic,
+            "contract_diagnostic": contract_diagnostic,
             "git_snapshot": git_snapshot,
             "stuck_declared": outcome.stuck_declaration is not None,
             "stuck_declaration": outcome.stuck_declaration,
             "structured_stop_violation": _derived_structured_stop_violation(
-                outcome.contract_diagnostic
+                outcome.objective_gap_signature
             ),
             "stop_source": stop_contract.stop_source,
             "stop_fields_source": stop_contract.stop_fields_source,
@@ -453,6 +452,7 @@ class StopPathRunner:
         challenge_report = outcome.challenge_report
         requirement_audit = outcome.requirement_audit
         truth_claims = outcome.truth_claims
+        contract_diagnostic = _derived_contract_diagnostic(outcome.objective_gap_signature)
         repair_targets = _derived_repair_targets(outcome)
         return {
             "session_status": outcome.session_status,
@@ -470,11 +470,11 @@ class StopPathRunner:
             "truth_claims_gap": truth_claims.gap,
             "requirements_gate_gap": requirement_audit.gap or truth_claims.gap,
             "enforcement_pass": _derived_enforcement_pass(outcome.session_status),
-            "contract_diagnostic": outcome.contract_diagnostic,
+            "contract_diagnostic": contract_diagnostic,
             "stuck_declared": outcome.stuck_declaration is not None,
             "stuck_declaration": outcome.stuck_declaration,
             "structured_stop_violation": _derived_structured_stop_violation(
-                outcome.contract_diagnostic
+                outcome.objective_gap_signature
             ),
             "stop_source": stop_contract.stop_source,
             "stop_fields_source": stop_contract.stop_fields_source,
@@ -523,17 +523,43 @@ def _derived_enforcement_pass(session_status: str) -> bool:
     return session_status == "completed"
 
 
-def _derived_structured_stop_violation(contract_diagnostic: Mapping[str, Any] | None) -> bool:
-    return contract_diagnostic is not None
+def _derived_contract_gap_kind(
+    objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]],
+) -> str | None:
+    contract_namespaces = {
+        entry.namespace
+        for entry in objective_gap_signature.get("contract", [])
+        if entry.gap_kind == "contract"
+    }
+    for kind in (
+        "strict_message_fallback_rejected",
+        "trailer_fallback_rejected",
+        "missing_structured_stop_fields",
+    ):
+        if kind in contract_namespaces:
+            return kind
+    return None
+
+
+def _derived_contract_diagnostic(
+    objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]],
+) -> dict[str, Any] | None:
+    kind = _derived_contract_gap_kind(objective_gap_signature)
+    if kind is None:
+        return None
+    return structured_stop_contract_diagnostic(kind)
+
+
+def _derived_structured_stop_violation(
+    objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]],
+) -> bool:
+    return _derived_contract_gap_kind(objective_gap_signature) is not None
 
 
 def _derived_strict_message_fallback_violation(
     objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]],
 ) -> bool:
-    return any(
-        entry.namespace == "strict_message_fallback_rejected" and entry.gap_kind == "contract"
-        for entry in objective_gap_signature.get("contract", [])
-    )
+    return _derived_contract_gap_kind(objective_gap_signature) == "strict_message_fallback_rejected"
 
 
 def _derived_feedback_mode(*, session_status: str, stop_stage: str | None) -> str:
@@ -555,8 +581,8 @@ def _derived_loop_detected(loop_similarity: float | None) -> bool:
 def _derived_repair_targets(outcome: StopPathOutcome) -> list[dict[str, Any]]:
     return _build_repair_targets(
         stop_stage=outcome.stop_stage,
-        structured_stop_violation=_derived_structured_stop_violation(outcome.contract_diagnostic),
-        contract_diagnostic=outcome.contract_diagnostic,
+        structured_stop_violation=_derived_structured_stop_violation(outcome.objective_gap_signature),
+        contract_diagnostic=_derived_contract_diagnostic(outcome.objective_gap_signature),
         objective_gap_signature=outcome.objective_gap_signature,
         challenge_report=outcome.challenge_report,
         challenge_diagnostics=outcome.challenge_diagnostics,

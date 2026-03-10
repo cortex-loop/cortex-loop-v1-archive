@@ -73,8 +73,8 @@ Current reading:
   Slice C-S-12 and is now consumed decision provenance.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_13.md` selected
   Slice C-S-13 and is now consumed decision provenance.
-- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_14.md` selects
-  Slice C-S-14 as the current live next-slice artifact.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_14.md` selected
+  Slice C-S-14 and is now consumed decision provenance.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_11.md` selected
   Slice C-S-11 and is now consumed decision provenance.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_5.md` selected
@@ -84,14 +84,78 @@ Current reading:
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION.md` selected Slice C-S-6
   and is now consumed decision provenance rather than a live next-slice
   artifact.
-- `observed`: after `C-S-13`, the branch is back at a clean slice boundary
-  again, and this pass restored a live next-slice artifact in
-  `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_14.md`.
+- `observed`: after `C-S-14`, the branch is back at a clean slice boundary
+  again.
 - `inferred`: the next implementation prompt should use the fresh
-  `C-S-14` decision note rather than reusing consumed C-S-13, C-S-12,
-  C-S-11, C-B-5, C-S-10, or C-S-6 notes by momentum.
+  candidate-comparison artifact rather than reusing consumed C-S-14,
+  C-S-13, C-S-12, C-S-11, C-B-5, C-S-10, or C-S-6 notes by momentum.
 
 ## 5. Completed Slice Ledger
+
+### Slice C-S-14 — internal `StopPathOutcome.contract_diagnostic` transport removal
+
+- `status`: closed on manual branch
+- `phase family`: state / object-model compression
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_14.md:68-126` recorded that
+  `contract_diagnostic` remained stored on `StopPathOutcome` even though the
+  same structured-stop fact already lived in contract gap taxonomy and a
+  canonical diagnostic constructor;
+- the selected seam required preserving outward
+  `contract_diagnostic`, outward `structured_stop_violation`, and contract
+  repair-target descriptions while deleting the internal field, and required
+  rejection if preservation needed a synthetic `unknown_stop_failure`
+  diagnostic or prose parsing
+  (`docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_14.md:173-190`).
+
+`first-principles framing`
+
+- the ideal formalism still defines irreducible stop-time state as
+  `X_t = (B_t, D_t, M_t)`
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:247-267`);
+- later slices should delete broad mixed outcome transport outside that core
+  where possible (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:336-350`);
+- `contract_diagnostic` is a projection of current contract-gap state, not a
+  separate state primitive, so the honest move was derivation instead of
+  storage.
+
+`implementation`
+
+- `StopPathOutcome` no longer stores `contract_diagnostic` in
+  `cortex/stop_runtime.py:49-67`;
+- outward metadata/response now derive `contract_diagnostic` and
+  `structured_stop_violation` from `objective_gap_signature` in
+  `cortex/stop_runtime.py:379-418` and `cortex/stop_runtime.py:455-478`;
+- the bounded derivation path is explicit in
+  `cortex/stop_runtime.py:526-556`;
+- repair targets now consume the derived diagnostic rather than the removed
+  stored field in `cortex/stop_runtime.py:581-632`;
+- the final implementation also derives the executive-memory
+  `structured_stop_violation` flag from the same contract-gap state in
+  `cortex/core.py:388-402`.
+
+`hardening review`
+
+- the abort conditions did not trigger: no synthetic `unknown_stop_failure`
+  diagnostic was added, and no prose parsing was introduced;
+- the broader stop/core/bridge suite caught one surviving internal read in
+  `cortex/core.py`, and the final implementation removed it;
+- focused proof now locks that the internal field is absent while outward
+  response/metadata still preserve the diagnostic object in
+  `tests/test_stop_runtime.py:117-214` and
+  `tests/test_stop_runtime.py:346-482`.
+
+`closure review`
+
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_14.md` is now consumed decision
+  provenance;
+- the branch is back at a clean slice boundary after implementation;
+- no realization-model score change is justified because user-visible runtime
+  strength and product behavior did not materially change.
 
 ### Slice C-F-6 — next slice decision selects C-S-14
 

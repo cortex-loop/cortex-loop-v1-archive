@@ -33,7 +33,7 @@ from .invariants import InvariantRunner
 from .blocklist import DEFAULT_BLOCKED_TOOLS, evaluate_blocklist
 from .retry import compute_retry_verdict
 from .stop_contract import reconcile_required_requirement_ids, resolve_stop_contract
-from .stop_runtime import StopPathRunner
+from .stop_runtime import StopPathRunner, _derived_structured_stop_violation
 from .store import SQLiteStore
 from .utils import _as_string_list
 
@@ -389,7 +389,9 @@ class CortexKernel:
             executive_record, executive_signature = record_stop_failure_event(
                 self.ctx.store,
                 session_id=session_id,
-                structured_stop_violation=stop_outcome.contract_diagnostic is not None,
+                structured_stop_violation=_derived_structured_stop_violation(
+                    stop_outcome.objective_gap_signature
+                ),
                 challenge_coverage_missing=stop_outcome.missing_challenge_coverage,
                 challenge_report=None if challenge_report is None else challenge_report.to_dict(),
                 requirements_gate_gap=requirements_gate_gap,
