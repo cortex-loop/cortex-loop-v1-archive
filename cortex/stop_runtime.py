@@ -258,7 +258,6 @@ class StopPathRunner:
             strict_message_fallback_violation=strict_message_fallback_violation,
             challenge_report=challenge_report,
             challenge_diagnostics=challenge_diagnostics,
-            missing_challenge_coverage=missing_challenge_coverage,
             requirement_audit=requirement_audit,
             truth_claims=truth_claims,
             invariant_report=invariant_report,

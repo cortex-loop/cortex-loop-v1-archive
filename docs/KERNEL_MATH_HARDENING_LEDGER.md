@@ -151,20 +151,21 @@ Current reading:
 - `observed`: after `C-F-21`, the branch remains at a clean slice boundary and
   no live exact implementation artifact remains yet.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_7.md` now selects
-  Slice `C-B-7` and is now the live exact implementation artifact from the
-  clean `C-F-21` boundary.
-- `observed`: after `C-F-22`, the branch remains at a clean slice boundary and
-  now has one live exact implementation artifact again.
+  Slice `C-B-7` and is now consumed decision provenance.
+- `observed`: `docs/KERNEL_MATH_SLICE_C_B_7_AUDIT.md` now records the landed
+  implementation of Slice `C-B-7`, removing the duplicated internal
+  `missing_challenge_coverage` transport from challenge-deficit assembly while
+  preserving outward challenge coverage behavior.
+- `observed`: after `C-B-7`, the branch is back at a clean slice boundary and
+  no live next-slice artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
   evidence contradicts that.
-- `inferred`: the next Phase C move should reopen candidate comparison rather
-  than reuse consumed `C-S-20` by momentum, and should do so under the
-  explicit kernel-truth vs host-envelope-truth distinction now carried by
-  active authority docs; from the current `C-F-22` boundary, the next honest
-  move is implementation of `C-B-7` unless a new grounded comparison reopens
-  the candidate set.
+- `inferred`: the next Phase C move should reopen candidate comparison from the
+  clean `C-B-7` boundary rather than continue by momentum, and should do so
+  under the explicit kernel-truth vs host-envelope-truth distinction now
+  carried by active authority docs.
 
 ## 5. Slice Ledger
 
@@ -420,6 +421,92 @@ Current reading:
   wins honestly as the next Phase C family, and the next move should be one
   exact evidence/deficit decision artifact rather than immediate
   implementation.
+
+### Slice C-B-7 — remove duplicate challenge deficit transport
+
+- `status`: closed on manual branch
+- `phase family`: evidence / deficit representation
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-F-22`, the branch was at a clean slice boundary with one live exact
+  implementation seam selected;
+- `build_objective_gap_signature(...)` still accepted
+  `missing_challenge_coverage` as a separate internal deficit input in
+  `cortex/stop_signals.py:58-80`;
+- `_challenge_gap_entries(...)` already preferred structured challenge
+  diagnostic `gap_entries` and only fell back to the boolean in
+  `cortex/stop_signals.py:220-225`;
+- missing and invalid-shape no-report challenge cases already emitted
+  structured diagnostic `gap_entries` in `cortex/challenges.py:139-160`;
+- the hard verdict law still consumed the local boolean in
+  `cortex/stop_policy.py:13-55`.
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel
+  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:505-537`, `SOUL.md:29-47`);
+- the intended formal target remains explicit `X_t = (B_t, D_t, M_t)`, and
+  later slices should remove parallel deficit-representation paths where
+  canonical evidence already exists
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-388`);
+- therefore the smallest honest move was to remove the boolean from objective
+  deficit assembly while keeping the local challenge-gate boolean for policy.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_7.md`
+  - `docs/KERNEL_MATH_SLICE_C_B_7_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitives that disappeared:
+  - internal `missing_challenge_coverage` transport into
+    `build_objective_gap_signature(...)`
+  - boolean fallback branch inside `_challenge_gap_entries(...)`
+- invariants that did not move:
+  - local `missing_challenge_coverage` boolean for the hard verdict law
+  - outward `challenge_coverage_missing`
+  - outward `challenge_diagnostics`
+  - missing vs `invalid_shape` challenge taxonomy
+  - challenge repair-target taxonomy
+  - hard verdict law
+  - bounded action set
+  - no runtime/product drift
+- strongest nearby alternative that lost:
+  - removing challenge-diagnostic reparsing before a bounded typed no-report
+    replacement exists.
+
+`implementation`
+
+- `build_objective_gap_signature(...)` no longer accepts
+  `missing_challenge_coverage` in `cortex/stop_signals.py:58-89`;
+- `_challenge_gap_entries(...)` now reads no-report challenge deficits only
+  from structured challenge diagnostics in `cortex/stop_signals.py:220-240`;
+- stop runtime no longer passes the extra boolean into objective-gap assembly
+  in `cortex/stop_runtime.py:254-264`;
+- proof now locks:
+  - structured invalid-shape and missing challenge gaps in
+    `tests/test_stop_signals.py:492-547`;
+  - outward missing-coverage behavior in
+    `tests/test_stop_runtime.py:559-580` and `tests/test_core.py:831-853`.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_signals.py tests/test_core.py -k "challenge_coverage or objective_gap or stop_runtime_context"`
+- `python3 -m pytest -q tests/test_stop_runtime.py -k "challenge_coverage_missing or stop_runtime_context"`
+- `python3 -m pytest -q tests/test_core.py -k "challenge_coverage_missing or missing_challenge or challenge_coverage"`
+- `python3 scripts/repo_workflow.py finalize --message "kernel: remove duplicate challenge deficit transport"`
+
+`verdict`
+
+- `observed`: Slice `C-B-7` removed the duplicated internal
+  `missing_challenge_coverage` transport from challenge-deficit assembly while
+  preserving outward challenge coverage compatibility.
+- `inferred`: the challenge portion of `D_t` now comes from one canonical
+  structured no-report evidence path rather than parallel boolean transport.
 
 ### Slice C-F-22 — exact evidence/deficit decision after `C-F-21`
 

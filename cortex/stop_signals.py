@@ -63,7 +63,6 @@ def build_objective_gap_signature(
     strict_message_fallback_violation: bool,
     challenge_report: Any,
     challenge_diagnostics: list[dict[str, Any]],
-    missing_challenge_coverage: bool,
     requirement_audit: Any,
     truth_claims: Any,
     invariant_report: Any,
@@ -79,7 +78,6 @@ def build_objective_gap_signature(
             "challenges": _challenge_gap_entries(
                 challenge_report=challenge_report,
                 challenge_diagnostics=challenge_diagnostics,
-                missing_challenge_coverage=missing_challenge_coverage,
             ),
             "requirements": _requirement_gap_entries(
                 requirement_audit=requirement_audit,
@@ -222,13 +220,9 @@ def _challenge_gap_entries(
     *,
     challenge_report: Any,
     challenge_diagnostics: list[dict[str, Any]],
-    missing_challenge_coverage: bool,
 ) -> list[ObjectiveGapEntry]:
     if challenge_report is None:
-        entries = _diagnostic_gap_entries(challenge_diagnostics)
-        if entries:
-            return entries
-        return [ObjectiveGapEntry(namespace="__all__", gap_kind="missing")] if missing_challenge_coverage else []
+        return _diagnostic_gap_entries(challenge_diagnostics)
 
     entries = set(normalize_gap_entries(getattr(challenge_report, "gap_entries", [])))
     if entries:
