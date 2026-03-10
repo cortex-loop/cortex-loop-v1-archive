@@ -420,6 +420,11 @@ Current reading:
   through result-derived serialization and a no-result diagnostics fallback.
 - `observed`: after `C-S-34`, the branch is back at a clean slice boundary and
   no live exact implementation artifact remains yet.
+- `observed`: `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_60.md` now
+  reopens candidate comparison from the clean `C-S-34` boundary and selects
+  `state / object-model structure` as the winning family-level next move.
+- `observed`: after `C-F-60`, the branch remains at a clean slice boundary and
+  no live exact implementation artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -8350,6 +8355,72 @@ selection rather than implementation.
   plus diagnostics fallback for custom no-result failure cases;
 - the branch is back at a clean slice boundary with no live next-slice
   artifact selected yet.
+
+### Slice C-F-60 — clean-boundary family comparison after `C-S-34`
+
+- `status`: closed on manual branch
+- `phase family`: family-level comparison
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: candidate family selection complete
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree after `C-S-34`;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside this pass.
+
+`first-principles framing`
+
+- after `C-S-34`, closure again became the default challenger from the clean
+  boundary;
+- the main question was whether the strongest remaining gain still lay in the
+  broad returned stop object, in residual deficit representation seams, or in
+  heuristic/policy rationalization;
+- the winner therefore had to be the family that most clearly still improved
+  the kernel as a whole and moved code toward explicit `B_t`, `D_t`, and
+  `M_t`.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_60.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-60_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared families:
+  - `state / object-model structure`
+  - `evidence / deficit representation`
+  - `heuristic / policy rationalization`
+  - closure as default challenger
+- selected winner:
+  - `state / object-model structure`
+- strongest alternative that lost:
+  - `evidence / deficit representation`, because its nearest surviving seams
+    are now weaker local residue than the still-broad returned stop object.
+
+`implementation`
+
+- no runtime code changed in this slice;
+- `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_60.md` now records the
+  clean-boundary family comparison and sets the next move to one exact
+  decision artifact inside the winning family.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: reopen post-c-s-34 family comparison"`
+
+`verdict`
+
+- Slice `C-F-60` reopens candidate comparison from the clean `C-S-34`
+  boundary and selects `state / object-model structure` as the winning
+  remaining family;
+- closure does not yet win because one stronger bounded next slice still
+  remains inside the still-broad returned stop object;
+- the branch remains at a clean slice boundary with no live exact
+  implementation artifact selected yet.
 
 ### Slice C-F-55 — exact state/object decision after `C-F-54`
 
