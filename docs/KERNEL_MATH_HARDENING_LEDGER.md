@@ -9601,6 +9601,71 @@ selection rather than implementation.
 - the branch returned to a clean slice boundary after the governance slice
   landed.
 
+### Slice C-F-70 — add paper draft scaffold
+
+- `status`: closed on manual branch
+- `phase family`: governance / publication scaffold
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: paper-draft scaffold complete
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree after `C-F-69`;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside this pass.
+
+`first-principles framing`
+
+- the final-core plan and formal-spec outline were now strong enough to support
+  a serious paper draft, but the repo still lacked the narrative scaffold that
+  would let later kernel work be judged against one precise mathematical story;
+- the paper draft needed to stay grounded in live code, adapter-preserving
+  product truth, and humane projection rather than drifting into theory prose.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-70_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact governance gain:
+  - the repo now has a publication-oriented narrative scaffold built directly
+    from the formal objects, maps, and current implementation
+
+`implementation`
+
+- no runtime code changed in this slice;
+- `docs/KERNEL_MATH_PAPER_DRAFT.md` now gives a first full paper narrative:
+  - problem statement
+  - research basis
+  - formal object
+  - core maps
+  - theorem-shaped claims
+  - current limits
+  - worked-trace template
+  - kernel-perfecting use
+- the final-core and formal-spec notes now point to the paper draft as the
+  current narrative scaffold.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 -m pytest -q tests/test_adapters.py tests/test_gemini_hooks_bridge.py tests/test_openai_app_server_bridge.py tests/test_adapter_validation_contract.py tests/test_adapter_validation_fixture_hygiene.py tests/test_adapter_validation_fixture_provenance.py tests/test_gemini_fixture_hygiene.py tests/test_gemini_fixture_provenance.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: add kernel paper draft"`
+
+`verdict`
+
+- the repo now has a paper-ready narrative scaffold precise enough to guide
+  later kernel-perfecting decisions;
+- the draft remains honest about implementation limits and does not yet claim
+  the code has fully reached the final formal object;
+- the branch returned to a clean slice boundary after the scaffold landed.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.

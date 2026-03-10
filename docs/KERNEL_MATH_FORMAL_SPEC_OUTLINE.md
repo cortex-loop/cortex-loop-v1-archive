@@ -352,6 +352,9 @@ This outline is now strong enough to support a real paper plan:
 7. Theorem candidates and empirical limits
 8. Worked traces and adapter-preservation evidence
 
+That narrative scaffold is now drafted directly in
+`docs/KERNEL_MATH_PAPER_DRAFT.md`.
+
 ## 11. How To Use This Note
 
 Use this note as the bridge between:

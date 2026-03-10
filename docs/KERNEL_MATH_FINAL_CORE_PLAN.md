@@ -120,6 +120,8 @@ The key late-phase pressure is:
 
 The paper-ready formal object and map layer for this target is now recorded in
 `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`.
+The current narrative paper scaffold built from that layer is now recorded in
+`docs/KERNEL_MATH_PAPER_DRAFT.md`.
 
 ## 5. Structural Target In Code
 
