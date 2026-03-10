@@ -209,14 +209,18 @@ Current reading:
   evidence / deficit representation as the winning family-level next move.
 - `observed`: after `C-F-29`, the branch remains at a clean slice boundary and
   no live exact implementation artifact remains yet.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_9.md` now selects
+  Slice `C-B-9` and is now the live exact implementation artifact from the
+  clean `C-F-29` boundary.
+- `observed`: after `C-F-30`, the branch remains at a clean slice boundary and
+  now has one live exact implementation artifact again.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
   evidence contradicts that.
-- `inferred`: the next Phase C move should reopen candidate comparison from the
-  clean `C-F-29` boundary rather than continue by momentum, and should do so
-  under the explicit kernel-truth vs host-envelope-truth distinction now
-  carried by active authority docs.
+- `inferred`: the next Phase C move should now be implementation of `C-B-9`,
+  not another family-level comparison, unless a new grounded comparison
+  reopens the candidate set.
 
 ## 5. Slice Ledger
 
@@ -1026,6 +1030,110 @@ Current reading:
   wins honestly as the next family-level move;
 - the branch remains at a clean slice boundary with no live exact
   implementation artifact selected yet.
+
+### Slice C-F-30 — exact evidence/deficit decision after `C-F-29`
+
+- `status`: closed on manual branch
+- `phase family`: exact decision artifact
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-F-29`, the branch remained at a clean slice boundary with no live
+  next implementation artifact selected yet;
+- the winning family was `evidence / deficit representation` from
+  `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_29.md:192-246`;
+- `ChallengeReport.gap_entries` were already typed internally and
+  boundary-serialized in `cortex/challenges.py:37-50`;
+- no-report challenge diagnostics already carried typed
+  `ObjectiveGapEntry` values in `gap_entries` in `cortex/challenges.py:139-160`;
+- `build_objective_gap_signature(...)` still took `challenge_diagnostics` as
+  the no-report challenge deficit carrier in `cortex/stop_signals.py:58-80`;
+- `_challenge_gap_entries(...)` still used
+  `challenge_diagnostics[*]["gap_entries"]` through `_diagnostic_gap_entries(...)`
+  when `challenge_report is None` in `cortex/stop_signals.py:223-225` and
+  `cortex/stop_signals.py:283-287`;
+- outward truth / requirement `gap_entries` remained string-encoded in
+  `cortex/requirements.py:217-250`, but that was already more compatibility
+  residue than the strongest live internal kernel defect.
+
+`first-principles framing`
+
+- Cortex still needed the next move to come from the clean-boundary evidence
+  family win rather than implementation momentum
+  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:499-519`,
+  `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_29.md:192-246`);
+- the intended formal target remained explicit `X_t = (B_t, D_t, M_t)`, and
+  deletion pressure still pointed at reparsing and duplicated deficit derivation
+  where canonical typed state already existed
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:247-267`,
+  `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-388`);
+- therefore the next honest exact move had to remove one live internal
+  no-report challenge-deficit carrier rather than spend the slice on weaker
+  outward compatibility churn.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_9.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-30_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- target files for the future implementation slice:
+  - `cortex/stop_signals.py`
+  - `cortex/stop_runtime.py`
+  - `tests/test_stop_signals.py`
+  - `tests/test_stop_runtime.py`
+  - `tests/test_core.py`
+- primitives expected to disappear:
+  - internal use of `challenge_diagnostics[*]["gap_entries"]` as the no-report
+    challenge deficit carrier into `_challenge_gap_entries(...)`
+  - `_diagnostic_gap_entries(...)` in `cortex/stop_signals.py`
+  - the `challenge_diagnostics` objective-gap input path that exists only to
+    reconstruct no-report challenge deficits
+- invariants that must not move:
+  - outward `challenge_diagnostics`
+  - outward `challenge_coverage_missing`
+  - no-report humane diagnostic wording
+  - challenge taxonomy
+  - challenge repair-target taxonomy
+  - hard verdict law in `cortex/stop_policy.py:13-79`
+  - bounded action set in `cortex/stop_policy.py:106-118`
+  - no runtime/product drift
+- strongest nearby alternative that lost:
+  - outward truth / requirement `gap_entries` compatibility removal, because it
+    is now mainly outward contract churn rather than the strongest live
+    internal deficit-representation seam
+- what is deliberately not touched:
+  - `ChallengeReport`
+  - outward challenge diagnostics schema
+  - verdict/control law
+  - retry/graveyard heuristics
+  - release surfaces
+
+`observed after decision`
+
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_9.md` now selects `C-B-9` as the
+  live exact implementation artifact from the clean `C-F-29` boundary;
+- the winning seam is now direct no-report challenge gap-entry transport into
+  objective-gap assembly, not outward compatibility removal;
+- the branch remains at a clean slice boundary and now has one live exact
+  implementation artifact again.
+
+`inferred`
+
+- this is the smallest honest move because it converts the family-level
+  evidence win into one exact primitive-disappearance seam without widening into
+  broader challenge-object redesign;
+- the selected seam now pressures the challenge side of `D_t` more directly
+  than the losing outward-compatibility alternative.
+
+`later-phase concerns`
+
+- outward truth / requirement `gap_entries` compatibility is still open;
+- broader `objective_gap_signature` multi-object assembly is still open;
+- state/object-model compression is still open;
+- heuristic / policy rationalization is still open.
 
 ### Slice C-F-23 — remaining-area comparison after `C-B-7`
 
