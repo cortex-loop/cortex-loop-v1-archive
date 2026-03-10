@@ -801,6 +801,30 @@ def test_run_omits_post_run_requirement_diagnostics(kernel) -> None:
     ]
 
 
+def test_run_omits_post_run_requirement_missing(kernel) -> None:
+    kernel.ctx.genome.hooks.require_requirement_audit = True
+    kernel.on_session_start(
+        {"session_id": "sess-stop-run-requirement-missing", "objective": "Check requirement missing transport"}
+    )
+
+    outcome = kernel.stop_path.run(
+        session_id="sess-stop-run-requirement-missing",
+        payload={},
+        stop_contract=replace(
+            _sample_stop_contract(),
+            required_requirement_ids=["REQ-1"],
+            requirement_audit=None,
+            stuck_declaration=None,
+        ),
+    )
+
+    assert outcome.requirement_audit.report is None
+    assert outcome.requirement_audit.missing is False
+    assert outcome.objective_gap_signature["requirements"] == [
+        ObjectiveGapEntry(namespace="REQ-1", gap_kind="missing")
+    ]
+
+
 def test_run_omits_post_run_truth_claims_diagnostics(kernel, monkeypatch) -> None:
     kernel.on_session_start(
         {"session_id": "sess-stop-run-truth-diagnostics", "objective": "Check truth diagnostics transport"}

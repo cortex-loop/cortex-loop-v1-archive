@@ -300,7 +300,7 @@ class StopPathRunner:
             report=requirement_audit.report,
             details=None,
             gap=False,
-            missing=requirement_audit.missing,
+            missing=False,
             diagnostics=[],
             warnings=requirement_audit.warnings,
         )
@@ -364,6 +364,10 @@ class StopPathRunner:
         invariant_report = outcome.invariant_report
         requirement_audit = outcome.requirement_audit
         truth_claims = outcome.truth_claims
+        requirement_audit_missing = _derived_requirement_audit_missing(
+            requirement_audit,
+            objective_gap_signature=outcome.objective_gap_signature,
+        )
         contract_diagnostic = _derived_contract_diagnostic(outcome.objective_gap_signature)
         stuck_declaration = stop_contract.stuck_declaration
         stop_stage = _derived_stop_stage(
@@ -407,9 +411,12 @@ class StopPathRunner:
                 [] if challenge_report is None else challenge_report.uncheckable_categories
             ),
             "invariant_ok": invariant_ok,
-            "requirement_audit_ok": _derived_requirement_audit_ok(requirement_audit),
+            "requirement_audit_ok": _derived_requirement_audit_ok(
+                requirement_audit,
+                objective_gap_signature=outcome.objective_gap_signature,
+            ),
             "requirement_audit_diagnostics": _derived_requirement_audit_diagnostics(requirement_audit),
-            "requirement_audit_missing": requirement_audit.missing,
+            "requirement_audit_missing": requirement_audit_missing,
             "requirement_audit_gap": requirement_audit_gap,
             "truth_claims_ok": None if truth_claims.report is None else truth_claims.report["ok"],
             "truth_claims_diagnostics": _derived_truth_claims_diagnostics(truth_claims),
@@ -467,6 +474,10 @@ class StopPathRunner:
         challenge_report = outcome.challenge_report
         requirement_audit = outcome.requirement_audit
         truth_claims = outcome.truth_claims
+        requirement_audit_missing = _derived_requirement_audit_missing(
+            requirement_audit,
+            objective_gap_signature=outcome.objective_gap_signature,
+        )
         contract_diagnostic = _derived_contract_diagnostic(outcome.objective_gap_signature)
         stuck_declaration = stop_contract.stuck_declaration
         loop_similarity = _derived_loop_similarity(
@@ -512,7 +523,7 @@ class StopPathRunner:
             "truth_claims_report": truth_claims.report,
             "truth_claims_diagnostics": _derived_truth_claims_diagnostics(truth_claims),
             "required_requirement_ids": required_requirement_ids,
-            "requirement_audit_missing": requirement_audit.missing,
+            "requirement_audit_missing": requirement_audit_missing,
             "requirement_audit_gap": _derived_requirement_audit_gap(requirement_audit),
             "truth_claims_gap": _derived_truth_claims_gap(truth_claims),
             "requirements_gate_gap": _derived_requirement_audit_gap(requirement_audit)
@@ -769,10 +780,30 @@ def _derived_challenge_coverage_missing(
     )
 
 
-def _derived_requirement_audit_ok(requirement_audit: RequirementAuditEvaluation) -> bool | None:
+def _derived_requirement_audit_missing(
+    requirement_audit: RequirementAuditEvaluation,
+    *,
+    objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]] | None = None,
+) -> bool:
+    if requirement_audit.report is not None:
+        return False
+    if objective_gap_signature is not None:
+        requirement_entries = objective_gap_signature.get("requirements", [])
+        return any(entry.gap_kind == "missing" for entry in requirement_entries)
+    return requirement_audit.missing
+
+
+def _derived_requirement_audit_ok(
+    requirement_audit: RequirementAuditEvaluation,
+    *,
+    objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]] | None = None,
+) -> bool | None:
     if requirement_audit.report is not None:
         return bool(requirement_audit.report.get("ok"))
-    if requirement_audit.missing:
+    if _derived_requirement_audit_missing(
+        requirement_audit,
+        objective_gap_signature=objective_gap_signature,
+    ):
         return False
     return None
 
@@ -864,7 +895,10 @@ def _derived_recommend_revert(
         ),
         requirements_gate_gap=_derived_requirement_audit_gap(outcome.requirement_audit)
         or _derived_truth_claims_gap(outcome.truth_claims),
-        requirement_audit_missing=outcome.requirement_audit.missing,
+        requirement_audit_missing=_derived_requirement_audit_missing(
+            outcome.requirement_audit,
+            objective_gap_signature=outcome.objective_gap_signature,
+        ),
         structured_stop_violation=_derived_structured_stop_violation(outcome.objective_gap_signature),
         reconsider_required=False,
         terminate_session=False,

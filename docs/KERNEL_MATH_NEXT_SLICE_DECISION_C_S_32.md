@@ -4,10 +4,10 @@ Date: 2026-03-10
 
 Status note:
 
-- This note records the next exact implementation-slice decision after
+- This note recorded the next exact implementation-slice decision after
   `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_54.md`.
-- It is a decision artifact, not a release note or permission to widen the
-  kernel.
+- It now serves as consumed decision provenance after implementation in
+  `docs/KERNEL_MATH_SLICE_C_S_32_AUDIT.md`.
 
 ## 1. Why This Note Exists
 

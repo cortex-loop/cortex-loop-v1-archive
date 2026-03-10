@@ -8269,6 +8269,72 @@ selection rather than implementation.
 - the branch remains at a clean slice boundary and now has one live exact
   implementation artifact again.
 
+### Slice C-S-32 — remove post-run `RequirementAuditEvaluation.missing` transport
+
+- `status`: landed on manual branch
+- `phase family`: implementation
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: exact slice execution
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree after `C-F-55`;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside this pass.
+
+`first-principles framing`
+
+- the target kernel state remains explicit `X_t = (B_t, D_t, M_t)`;
+- after `C-F-55`, the smallest honest next move was to remove a post-run
+  nested requirement boolean that no longer carried unique kernel truth;
+- therefore the slice kept pre-return requirement-gap assembly intact and
+  shifted every post-run `missing` read to the surviving report/no-report
+  boundary plus requirement gap signature.
+
+`decision artifact`
+
+- chosen seam:
+  - `cortex/stop_runtime.py`
+  - `cortex/core.py`
+  - `tests/test_stop_runtime.py`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_32.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_32_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- primitive removed:
+  - post-run `RequirementAuditEvaluation.missing` transport through the
+    returned stop object
+- strongest exact reason:
+  - the same post-run truth is now derivable from `report is None` plus the
+    requirement objective-gap signature
+
+`implementation`
+
+- `StopPathRunner.run(...)` now returns `RequirementAuditEvaluation(missing=False)`
+  after objective-gap assembly;
+- `_derived_requirement_audit_missing(...)` now derives missing-state from the
+  surviving report/no-report boundary plus requirement gap signature;
+- close-session metadata, response payloads, and post-run verdict
+  recomputation now use that derived helper instead of the nested boolean.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py -k "requirement_missing or requirement_audit or stop_runtime_context"`
+- `python3 -m pytest -q tests/test_stop_runtime.py tests/test_core.py -k "requirement_audit or stop_runtime_context or objective_gap or truth_claims"`
+- `python3 -m pytest -q tests/test_openai_app_server_bridge.py tests/test_gemini_hooks_bridge.py`
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "kernel: derive requirement missing at the boundary"`
+
+`verdict`
+
+- Slice `C-S-32` removed post-run `RequirementAuditEvaluation.missing`
+  transport from the returned stop object;
+- outward `requirement_audit_missing` remained unchanged;
+- the branch is back at a clean slice boundary with no live next-slice
+  artifact selected yet.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.
