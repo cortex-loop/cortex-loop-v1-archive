@@ -263,6 +263,11 @@ Current reading:
   state / object-model structure as the winning family-level next move.
 - `observed`: after `C-F-35`, the branch remains at a clean slice boundary and
   no live exact implementation artifact remains yet.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_24.md` now selects
+  Slice `C-S-24` and is now the live exact implementation artifact from the
+  clean `C-F-35` boundary.
+- `observed`: after `C-F-36`, the branch remains at a clean slice boundary and
+  now has one live exact implementation artifact again.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -6156,6 +6161,105 @@ selection rather than implementation.
   boundary and selects `state / object-model structure` as the winning family;
 - the branch remains at a clean slice boundary with no live exact
   implementation artifact selected yet.
+
+### Slice C-F-36 — exact state/object decision after `C-F-35`
+
+- `status`: closed on manual branch
+- `branch`: `codex/kernel-math-method-hardening`
+- `date`: 2026-03-10
+- `mode`: implementation candidate selection
+
+`repo / workflow state`
+
+- branch: `codex/kernel-math-method-hardening`
+- tree state: clean at slice start
+- local `main` vs `origin/main`:
+  - `4d0efb0ea143031a042dee9e90aadf38c3d0132d`
+  - `ce040685e9aee75951d833332e443153e892130b`
+- workflow mode: explicit non-session manual branch; use `finalize`
+
+`authority surfaces read`
+
+- `AGENTS.md`
+- `SOUL.md`
+- `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md`
+- `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md`
+- `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+- `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_35.md`
+- `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- live code:
+  - `cortex/stop_runtime.py`
+  - `cortex/challenges.py`
+  - `cortex/core.py`
+
+`grounded reality`
+
+- after `C-F-35`, the branch remained at a clean slice boundary with no live
+  next implementation artifact selected yet;
+- the winning family was `state / object-model structure`;
+- the no-report path still stored `challenge_diagnostics` on `StopPathOutcome`
+  in `cortex/stop_runtime.py:147-154` and `cortex/stop_runtime.py:49-60`;
+- after `C-B-9`, no-report challenge deficits already entered `D_t` directly
+  through typed `challenge_gap_entries` in
+  `cortex/stop_runtime.py:147-154` and `cortex/stop_signals.py:218-224`;
+- `challenge_report` still carried report-present categories, results,
+  diagnostics, config warnings, `ok`, and canonical `gap_entries` in
+  `cortex/challenges.py:27-50`, and still served response projection,
+  executive memory, and repair-target generation.
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel
+  (`SOUL.md:29-47`, `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:499-537`);
+- the intended formal target remains explicit `X_t = (B_t, D_t, M_t)`, and
+  later slices should remove broad mixed transport and overlapping projections
+  not truly part of that state
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-388`);
+- therefore the next honest move from this clean boundary was to choose one
+  exact stop-object primitive that is now mainly explanatory transport rather
+  than primary kernel state.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_24.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-36_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared candidates:
+  - remove no-report `StopPathOutcome.challenge_diagnostics` transport
+  - remove `StopPathOutcome.challenge_report` transport
+- selected winner:
+  - `Slice C-S-24 — remove no-report StopPathOutcome.challenge_diagnostics transport`
+- strongest exact reason:
+  - the no-report challenge deficit is already carried directly by typed
+    `challenge_gap_entries`, so the stored diagnostics are now mainly humane
+    boundary explanation transport rather than deficit truth.
+
+`implementation`
+
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_24.md` now compares the two live
+  exact candidates inside the winning `state / object-model structure`
+  family;
+- the note selects `C-S-24` because no-report challenge diagnostics can be
+  regenerated from existing `stop_contract.challenge_coverage`, challenge
+  config, and current challenge gap kinds, while the stored transport is no
+  longer needed for `D_t`;
+- the note rejects the broader `challenge_report` candidate because that
+  object still owns report-present humane evidence and multiple live
+  response/executive inputs.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: select next challenge fallback slice"`
+
+`verdict`
+
+- Slice `C-F-36` converts the `C-F-35` family win into one exact state/object
+  implementation artifact: `C-S-24`;
+- the branch remains at a clean slice boundary and now has one live exact
+  implementation artifact again.
 
 ## 8. Standard Slice Entry Template
 
