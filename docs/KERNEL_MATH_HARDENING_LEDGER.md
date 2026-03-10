@@ -134,6 +134,11 @@ Current reading:
   state / object-model structure as the winning family-level next move.
 - `observed`: after `C-F-18`, the branch remains at a clean slice boundary and
   no live exact implementation artifact remains yet.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_20.md` now selects
+  Slice C-S-20 and is now the live exact implementation artifact from the clean
+  `C-F-18` boundary.
+- `observed`: after `C-F-19`, the branch remains at a clean slice boundary and
+  now has one live exact implementation artifact again.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -141,10 +146,101 @@ Current reading:
 - `inferred`: the next Phase C move should reopen candidate comparison rather
   than reuse consumed C-S-19 by momentum, and should do so under the explicit
   kernel-truth vs host-envelope-truth distinction now carried by active
-  authority docs, which from this boundary again favors a bounded state/object
-  decision artifact over immediate implementation.
+  authority docs; from the current `C-F-19` boundary, the next honest move is
+  implementation of `C-S-20` unless a new grounded comparison reopens the
+  candidate set.
 
 ## 5. Slice Ledger
+
+### Slice C-F-19 — exact state/object decision after `C-F-18`
+
+- `status`: closed on manual branch
+- `phase family`: exact decision artifact
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-F-18`, the branch remained at a clean slice boundary with no live
+  exact implementation seam selected yet;
+- the winning family was `state / object-model structure`;
+- the live stop object still carried `challenge_diagnostics`,
+  `recommend_revert`, `stop_attempt_signature`, `loop_similarity`,
+  `objective_gap_state`, `objective_gap_unchanged_attempts`, and
+  `objective_gap_signature` in `cortex/stop_runtime.py:49-64`;
+- the kernel note still treated `stop_attempt_signature`,
+  `objective_gap_signature`, and unchanged-attempt count as the canonical
+  memory-bearing primitives, while classifying `loop_similarity` as an inferred
+  quantity (`docs/KERNEL_MATH_NOTE.md:232-243`,
+  `docs/KERNEL_MATH_NOTE.md:335-337`);
+- `challenge_diagnostics` still carried rich explanatory evidence used by
+  repair-target text and assisted prompt composition
+  (`cortex/stop_runtime.py:683-707`,
+  `cortex_ops_cli/openai_app_server_bridge.py:487-490`).
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel
+  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:505-537`, `SOUL.md:29-47`);
+- the intended formal target remains explicit `X_t = (B_t, D_t, M_t)`, and
+  later slices should remove broad mixed transport and overlapping projections
+  not truly part of that state
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:247-267`,
+  `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-388`);
+- therefore the next honest exact move inside the family had to distinguish an
+  inferred scalar already downstream of canonical memory from a richer evidence
+  surface the product still genuinely uses.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_20.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-19_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared candidates:
+  - internal `StopPathOutcome.loop_similarity` transport removal
+  - internal `StopPathOutcome.challenge_diagnostics` transport removal
+- selected winner:
+  - `Slice C-S-20 — internal StopPathOutcome.loop_similarity transport removal`
+- exact primitive expected to disappear:
+  - internal `StopPathOutcome.loop_similarity`
+- invariants that could not move:
+  - outward `loop_similarity`
+  - outward `loop_detected`
+  - loop threshold `0.85`
+  - loop-warning behavior
+  - canonical `stop_attempt_signature`
+  - hard verdict law
+  - bounded action set
+  - no runtime/product drift
+- strongest nearby alternative that lost:
+  - internal `StopPathOutcome.challenge_diagnostics`, because it still carries
+    richer explanatory evidence used by humane repair prompts and assisted
+    correction surfaces.
+
+`implementation`
+
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_20.md` now compares:
+  - internal `loop_similarity` transport removal;
+  - internal `challenge_diagnostics` transport removal.
+- the note selects `C-S-20` because `loop_similarity` is already an inferred
+  scalar from canonical stop-attempt memory and is consumed after `run(...)`
+  only by outward compatibility projections, while `challenge_diagnostics`
+  still carries product-needed explanatory evidence;
+- the note leaves implementation for the next slice and explicitly preserves
+  outward loop fields, loop warning behavior, and canonical stop-attempt
+  signature transport.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: select next loop similarity slice"`
+
+`verdict`
+
+- the branch now has one explicit live next implementation artifact again:
+  `C-S-20`, internal `StopPathOutcome.loop_similarity` transport removal.
 
 ### Slice C-F-18 — remaining-area comparison after `C-F-17`
 
