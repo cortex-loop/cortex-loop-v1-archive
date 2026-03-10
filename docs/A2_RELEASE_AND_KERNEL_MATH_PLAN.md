@@ -544,6 +544,18 @@ operational envelope.
 Late Phase C now has an explicit final-core target in
 `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`.
 
+That target is now paired with a formal specification layer in
+`docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`, which makes the paper-ready kernel
+objects and maps explicit:
+
+- concrete evidence `E_t`
+- canonical kernel state `K_t = (B_t, D_t, M_t)`
+- abstraction `alpha(E_t) = D_t`
+- hard verdict `nu(...)`
+- gap dynamics / memory update `rho(...)`
+- bounded control `pi(...)`
+- humane and adapter-facing runtime projection `Psi_runtime(...)`
+
 That note raises the bar for what should still beat closure:
 
 - prefer top-level kernel-object shape reduction over residue-only cleanup;
@@ -556,6 +568,9 @@ That note raises the bar for what should still beat closure:
 From this point, a candidate that removes only another nested leaf while adding
 comparable projection scaffolding should lose to closure unless it still
 produces a clear top-level shape reduction.
+
+Late slices should also increasingly justify themselves in terms of which of
+those explicit objects or maps they clarify in current code.
 
 ### What Success Means
 

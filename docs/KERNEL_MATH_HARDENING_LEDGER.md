@@ -9528,6 +9528,79 @@ selection rather than implementation.
 - the branch returned to a clean slice boundary after the governance slice
   landed.
 
+### Slice C-F-69 — add formal specification outline
+
+- `status`: closed on manual branch
+- `phase family`: governance / formal specification
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: paper-readiness plan sync complete
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree after `C-F-68`;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside this pass.
+
+`first-principles framing`
+
+- the final-core plan was strong enough to guide strategy, but still one level
+  short of paper-ready mathematical form;
+- the repo needed an explicit formal-spec layer that mapped live code to
+  formal objects, maps, theorem candidates, and proof obligations;
+- that layer had to stay grounded in the current kernel and adapter-facing
+  product mission rather than drifting into abstract theory that deletes
+  nothing.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `AGENTS.md`
+  - `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md`
+  - `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/KERNEL_MATH_PHASE_C_CLOSURE_CRITERIA.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-69_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact governance gain:
+  - the repo now has an explicit formal specification outline for the kernel's
+    evidence object, canonical state, control maps, runtime projection, and
+    theorem candidates
+
+`implementation`
+
+- no runtime code changed in this slice;
+- `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md` now defines:
+  - `E_t`
+  - `K_t = (B_t, D_t, M_t)`
+  - abstraction `alpha`
+  - hard verdict `nu`
+  - gap dynamics / memory update `rho`
+  - bounded control `pi`
+  - runtime projection `Psi_runtime`
+- active authority docs now point to that outline as the paper-readiness
+  bridge between the late-phase plan and any future closure or publication
+  audit.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 -m pytest -q tests/test_adapters.py tests/test_gemini_hooks_bridge.py tests/test_openai_app_server_bridge.py tests/test_adapter_validation_contract.py tests/test_adapter_validation_fixture_hygiene.py tests/test_adapter_validation_fixture_provenance.py tests/test_gemini_fixture_hygiene.py tests/test_gemini_fixture_provenance.py`
+- `python3 -m pytest -q tests/test_kernel_runtime_agnostic_guard.py tests/test_kernel_density_targets.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: add kernel formal spec outline"`
+
+`verdict`
+
+- the repo now has a formal-spec layer strong enough to support a serious math
+  paper outline without inventing a second philosophy for Cortex;
+- closure and future candidate selection can now be judged against explicit
+  objects and maps, not only against conversational strategy;
+- the branch returned to a clean slice boundary after the governance slice
+  landed.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.

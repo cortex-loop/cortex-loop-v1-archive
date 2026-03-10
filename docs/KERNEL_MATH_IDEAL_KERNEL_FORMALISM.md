@@ -276,6 +276,8 @@ The late-phase plan now makes one additional separation explicit:
 
 That execution plan is now recorded directly in
 `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`.
+The corresponding formal objects, maps, and theorem candidates are now outlined
+in `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`.
 
 ## 6. Hard Constraints Versus Legitimate Heuristics
 

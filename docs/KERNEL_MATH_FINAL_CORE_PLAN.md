@@ -118,6 +118,9 @@ The key late-phase pressure is:
 - `Ψ_runtime(...)` should not be stored as extra kernel-owned state if it can
   be projected honestly from `E_t` and `K_t`.
 
+The paper-ready formal object and map layer for this target is now recorded in
+`docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`.
+
 ## 5. Structural Target In Code
 
 Late Phase C should move the code toward a clearer internal split between:

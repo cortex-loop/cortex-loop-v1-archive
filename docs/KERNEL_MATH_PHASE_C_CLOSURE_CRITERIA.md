@@ -38,6 +38,10 @@ This closure gate inherits the active current-cycle rules:
   behavior, so closure cannot ignore adapter-preservation evidence
   (`docs/ADAPTER_VALIDATION.md:8-24`,
   `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:514-516`).
+- the final-core target and its formal-spec outline now define the paper-ready
+  object/map bar for late closure judgment
+  (`docs/KERNEL_MATH_FINAL_CORE_PLAN.md`,
+  `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`).
 
 ## 3. What Closure Means
 
@@ -88,6 +92,8 @@ A mathematically serious reader must be able to answer, from repo surfaces:
 
 - what object the kernel evaluates at stop time;
 - what counts as state, evidence, and transition;
+- what the named abstraction, verdict, memory-dynamics, control, and runtime
+  projection maps are supposed to be;
 - what the current objective-gap relation means;
 - what counts as hard constraint versus heuristic.
 
