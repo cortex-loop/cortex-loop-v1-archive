@@ -129,6 +129,11 @@ Current reading:
   distinction explicit in the active Phase C plan and ideal formalism.
 - `observed`: after `C-F-17`, the branch remains at a clean slice boundary and
   no live next-slice artifact remains yet.
+- `observed`: `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_18.md` now
+  reopens candidate comparison from the clean `C-F-17` boundary and selects
+  state / object-model structure as the winning family-level next move.
+- `observed`: after `C-F-18`, the branch remains at a clean slice boundary and
+  no live exact implementation artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -136,9 +141,90 @@ Current reading:
 - `inferred`: the next Phase C move should reopen candidate comparison rather
   than reuse consumed C-S-19 by momentum, and should do so under the explicit
   kernel-truth vs host-envelope-truth distinction now carried by active
-  authority docs.
+  authority docs, which from this boundary again favors a bounded state/object
+  decision artifact over immediate implementation.
 
 ## 5. Slice Ledger
+
+### Slice C-F-18 — remaining-area comparison after `C-F-17`
+
+- `status`: closed on manual branch
+- `phase family`: remaining-area comparison
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-F-17`, the branch remained at a clean slice boundary with no live
+  next implementation artifact selected yet;
+- the active A2 plan and ideal formalism now explicitly distinguished
+  kernel-math truth from host-envelope truth;
+- the internal stop object remained broad in `cortex/stop_runtime.py:49-64`,
+  while many outward stop/control surfaces were already explicit derived
+  projections in `cortex/stop_runtime.py:372-518`;
+- the evidence family remained open, but its strongest surviving seams were
+  outward gap-entry compatibility in `cortex/requirements.py:217-250` and
+  broader partial deficit extraction in `cortex/stop_signals.py:223-271`;
+- the main heuristics remained hand-set in `cortex/retry.py:15-21`,
+  `cortex/graveyard.py:121-133`, and `cortex/stop_runtime.py:250-255`.
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel
+  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:505-537`, `SOUL.md:29-47`);
+- the intended formal target remains explicit `X_t = (B_t, D_t, M_t)`, so the
+  next family must improve that object rather than respond to environment-
+  sensitive runtime envelope evidence
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-388`);
+- the campaign rebaseline still identifies state/object and evidence/
+  representation as the two strongest remaining kernel families and warns
+  against continuing by local momentum
+  (`docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md:248-266`,
+  `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md:273-324`).
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_18.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-18_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitive expected to disappear:
+  - ambiguity about which remaining major family should drive the next Phase C
+    move after the kernel-truth vs host-envelope-truth authority sync
+- invariants that could not move:
+  - no runtime/product behavior change
+  - no realization-model score change
+  - keep kernel truth and host-envelope truth distinct
+  - keep Cortex's humane-executive / hard-enforcement product mission central
+  - keep clean-boundary candidate reopening mandatory
+- strongest nearby alternative that lost:
+  - reopening evidence/deficit work automatically just because it had won from
+    an earlier boundary before `C-B-6`, `C-S-19`, and `C-F-17`.
+
+`implementation`
+
+- `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_18.md` now reopens the three
+  remaining families from the clean `C-F-17` boundary under the explicit
+  kernel-truth vs host-envelope-truth rule;
+- the comparison selects `state / object-model structure` because the internal
+  stop object is still the clearest remaining whole-kernel structural pressure,
+  while the nearest evidence seams are now weaker bounded gains or broader
+  representation work;
+- the note leaves exact seam selection for one more bounded decision artifact
+  inside the winning family.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: reopen post-c-f-17 family comparison"`
+
+`verdict`
+
+- from the clean `C-F-17` boundary, `state / object-model structure` again
+  wins honestly as the next family because it still offers the strongest
+  bounded whole-kernel elegance gain under the explicit kernel-vs-host truth
+  distinction.
 
 ### Slice C-F-17 — authority sync after `C-S-19`
 
