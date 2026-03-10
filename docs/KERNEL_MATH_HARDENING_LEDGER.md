@@ -433,6 +433,13 @@ Current reading:
   validation.
 - `observed`: after `C-F-61`, the branch remains at a clean slice boundary and
   no live exact implementation artifact remains yet.
+- `observed`: `AGENTS.md`, `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md`,
+  `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`, and
+  `docs/KERNEL_MATH_PHASE_C_CLOSURE_CRITERIA.md` now all explicitly require
+  humane and adapter-facing explanation to compress toward projection from
+  canonical kernel state rather than a second hidden state layer.
+- `observed`: after `C-F-62`, the branch remains at a clean slice boundary and
+  no live exact implementation artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -443,6 +450,72 @@ Current reading:
   carried by active authority docs.
 
 ## 5. Slice Ledger
+
+### Slice C-F-62 — sync mission, adapter, and projection gates
+
+- `status`: closed on manual branch
+- `phase family`: governance / strategy sync
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: current-cycle authority alignment
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree after `C-F-61`;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside this pass.
+
+`first-principles framing`
+
+- Cortex is one product, not a kernel plus optional adapter story;
+- humane and adapter-facing explanation should increasingly be projection from
+  the same kernel object rather than a second hidden state layer;
+- the smallest honest move was to align the active closure, planning,
+  formalism, and repo-guard surfaces around that rule.
+
+`decision artifact`
+
+- chosen seam:
+  - `AGENTS.md`
+  - `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/KERNEL_MATH_PHASE_C_CLOSURE_CRITERIA.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-62_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact seam:
+  - require adapter-preservation and projection-based humane explanation across
+    active Phase C authority
+- primitive expected to disappear:
+  - the governance ambiguity that local kernel compression could still be judged
+    in isolation from adapter truth or from projection-based humane explanation
+
+`implementation`
+
+- no runtime code changed in this slice;
+- `AGENTS.md` now treats shipped adapters as part of product truth and prefers
+  projection-based humane/adapter explanation;
+- `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md` now makes that same question part
+  of clean-boundary candidate selection;
+- `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md` now makes that projection
+  pressure explicit in deletion pressure and later-slice win criteria;
+- `docs/KERNEL_MATH_PHASE_C_CLOSURE_CRITERIA.md` now makes it part of closure's
+  product judgment.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 -m pytest -q tests/test_adapters.py tests/test_gemini_hooks_bridge.py tests/test_openai_app_server_bridge.py tests/test_adapter_validation_contract.py tests/test_adapter_validation_fixture_hygiene.py tests/test_adapter_validation_fixture_provenance.py tests/test_gemini_fixture_hygiene.py tests/test_gemini_fixture_provenance.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: sync kernel mission and adapter gates"`
+
+`verdict`
+
+- Slice `C-F-62` aligns the active gates, planning strategy, formalism, and
+  repo guardrails around one product story;
+- closure can no longer pass while adapter truth is stale, and later slices are
+  now explicitly judged by whether humane/adapter explanation compresses toward
+  projection from canonical kernel state.
 
 ### Slice C-F-19 — exact state/object decision after `C-F-18`
 

@@ -163,7 +163,10 @@ The closure audit should be able to say:
 
 - the kernel still serves Cortex's product mission directly;
 - recent compression has not weakened humane support or truthful enforcement;
-- the branch still reads as one product rather than split philosophies.
+- the branch still reads as one product rather than split philosophies;
+- humane outward guidance and adapter-facing stop explanation are increasingly
+  boundary projections from kernel state and evidence, not a second hidden
+  kernel philosophy carried by parallel transports.
 
 ## 6. Anti-Loop Rule
 

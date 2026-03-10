@@ -513,6 +513,9 @@ At each clean Phase C slice boundary:
   memory `M_t`, rather than simply exhausting the next available candidate
 - ask whether the move keeps Cortex's product mission central: one humane
   executive-layer product with a hard completion-boundary enforcement kernel
+- ask whether humane outward explanation and adapter-facing stop explanation are
+  becoming projections from canonical kernel state and evidence rather than a
+  second transported state layer
 - if those answers are not clearly yes, stop at strategy, plan, or decision
   work rather than implementation
 - if a broader but still bounded structural candidate now wins honestly, choose

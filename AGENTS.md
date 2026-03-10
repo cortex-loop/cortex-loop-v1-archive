@@ -61,8 +61,10 @@ To keep the repository looking professionally maintained:
 - For Phase C kernel-math work, do not treat the release plan's initial slices as standing permission to keep exhausting local candidates after the branch reaches a clean slice boundary.
 - At each clean Phase C slice boundary, reopen candidate comparison from the remaining major areas before starting another implementation slice.
 - Keep Cortex's product mission central: one humane executive-layer product with a hard completion-boundary enforcement kernel. Kernel-math work that improves local neatness but weakens truthful completion, boundedness, or humane support is drift.
+- Treat shipped adapters as part of product truth. A Phase C slice or closure story is incomplete if adapter-preservation is not still true or is only assumed.
 - Before selecting a Phase C slice, ask whether a mathematically serious external reviewer would judge the kernel more explicit, minimal, and robust after the change. If the answer is no, reopen strategy instead of continuing by momentum.
 - Prefer slices that move the kernel toward explicit boundary verdict `B_t`, deficit state `D_t`, and minimal memory `M_t`, and that remove live primitives rather than adding terminology or local compatibility machinery.
+- Prefer slices where humane explanation and adapter-facing stop explanation become boundary projections from canonical kernel state rather than extra kernel-owned transport.
 - If the next honest gain is a broader bounded structural candidate, choose that over another micro-slice.
 
 ## Realization model guard

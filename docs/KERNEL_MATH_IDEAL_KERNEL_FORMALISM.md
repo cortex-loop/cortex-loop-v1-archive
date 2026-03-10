@@ -345,6 +345,9 @@ the live kernel:
   from `cortex/stop_runtime.py:49-72`;
 - overlapping terminal/control summaries that are only compatibility
   projections rather than irreducible state;
+- humane executive explanation and adapter-facing stop summaries that are still
+  carried as extra kernel-owned transport rather than derived from `B_t`, `D_t`,
+  `M_t`, and the surviving evidence boundary;
 - remaining encoded outward gap-entry compatibility where typed deficit state is
   already canonical internally, especially `cortex/requirements.py:234-243`;
 - reparsing or duplicated derivation paths that exist only because the explicit
@@ -376,6 +379,8 @@ A future slice wins only if:
 - it makes one live primitive disappear;
 - it moves the code toward explicit `B_t`, `D_t`, or `M_t` rather than adding a
   parallel abstraction;
+- it makes humane/external explanation more visibly project from canonical
+  kernel state rather than adding another hidden state carrier;
 - it stays small enough that a reviewer can explain the gain in one pass.
 
 A future slice loses if:
