@@ -277,6 +277,7 @@ def test_run_strips_post_run_invariant_had_errors_transport() -> None:
     )
 
     assert outcome.invariant_report is not None
+    assert outcome.invariant_report.configured_paths == []
     assert outcome.invariant_report.diagnostics == []
     assert outcome.invariant_report.had_errors is False
     assert outcome.invariant_report.to_dict()["had_errors"] is True
@@ -356,6 +357,7 @@ def test_run_strips_post_run_invariant_diagnostics_transport() -> None:
     assert _serialize_invariant_report(
         invariant_report=outcome.invariant_report,
         recommend_revert_on_invariant_failure=False,
+        invariant_configured_paths=["tests/invariants/test_fail.py"],
     )["diagnostics"] == [
         {
             "evidence_found": ["tests/invariants/test_fail.py"],
@@ -516,9 +518,88 @@ def test_run_strips_post_run_invariant_recommend_revert_transport() -> None:
         _serialize_invariant_report(
             invariant_report=outcome.invariant_report,
             recommend_revert_on_invariant_failure=True,
+            invariant_configured_paths=["tests/invariants/test_fail.py"],
         )["recommend_revert"]
         is True
     )
+
+
+def test_run_strips_post_run_invariant_configured_paths_transport() -> None:
+    runner = StopPathRunner(
+        root=Path("."),
+        store=cast(Any, object()),
+        genome=cast(Any, object()),
+        challenges=cast(Any, object()),
+        invariants=cast(Any, object()),
+        graveyard=cast(Any, object()),
+    )
+    invariant_report = InvariantReport(
+        configured_paths=["tests/invariants/test_fail.py"],
+        results=[
+            InvariantCaseResult(
+                test_path="tests/invariants/test_fail.py",
+                status="fail",
+                duration_ms=9,
+                stdout="",
+                stderr="boom",
+            )
+        ],
+        diagnostics=[],
+        ok=False,
+        had_errors=False,
+        recommend_revert=False,
+    )
+    monkeypatch_attrs = {
+        "_session_metadata": lambda *_args, **_kwargs: {},
+        "_session_git_snapshot": lambda *_args, **_kwargs: {},
+        "_session_changed_files_since_baseline": lambda **_kwargs: (None, None),
+        "_session_required_requirement_ids": lambda *_args, **_kwargs: [],
+        "_session_witness_context": lambda *_args, **_kwargs: {"commands": [], "tools": []},
+    }
+    for name, value in monkeypatch_attrs.items():
+        setattr(runner, name, value)
+    runner.genome = cast(Any, type("Genome", (), {
+        "hooks": type("Hooks", (), {
+            "mode": "strict",
+            "fail_on_missing_challenge_coverage": True,
+            "fail_on_requirement_audit_gap": True,
+            "require_requirement_audit": True,
+            "require_evidence_for_passed_requirement": True,
+            "allow_message_stop_fallback": False,
+        })(),
+        "challenges": type("Challenges", (), {"require_coverage": False})(),
+        "invariants": type("Invariants", (), {"run_on_stop": True})(),
+    })())
+    runner.invariants = cast(Any, type("InvariantRunnerStub", (), {"run": lambda *_args, **_kwargs: invariant_report})())
+    runner.challenges = cast(Any, type("ChallengeStub", (), {})())
+    runner.graveyard = cast(Any, type("GraveyardStub", (), {"record_failure": lambda *_args, **_kwargs: None})())
+    outcome = runner.run(
+        session_id="sess-invariant-configured-paths",
+        payload={},
+        stop_contract=StopContract(
+            warnings=[],
+            stop_source="payload.stop_fields",
+            stop_fields_source="payload.stop_fields",
+            stop_fields_fallback_used=False,
+            stop_key_normalization_count=0,
+            challenge_coverage=None,
+            requirement_audit={"items": []},
+            truth_claims={"modified_files": []},
+            required_requirement_ids=[],
+            failed_approach=None,
+            stuck_declaration=None,
+            structured_stop_violation=False,
+            contract_diagnostic=None,
+        ),
+    )
+
+    assert outcome.invariant_report is not None
+    assert outcome.invariant_report.configured_paths == []
+    assert _serialize_invariant_report(
+        invariant_report=outcome.invariant_report,
+        recommend_revert_on_invariant_failure=False,
+        invariant_configured_paths=["tests/invariants/test_fail.py"],
+    )["configured_paths"] == ["tests/invariants/test_fail.py"]
 
 
 def test_response_payload_preserves_invariant_ok_without_internal_transport() -> None:
@@ -593,6 +674,40 @@ def test_response_payload_preserves_invariant_diagnostics_without_internal_trans
             "distance_signal": "close",
         }
     ]
+
+
+def test_response_payload_preserves_invariant_configured_paths_without_internal_transport() -> None:
+    outcome = replace(
+        _sample_stop_outcome(),
+        invariant_report=InvariantReport(
+            configured_paths=[],
+            results=[
+                InvariantCaseResult(
+                    test_path="tests/invariants/test_fail.py",
+                    status="fail",
+                    duration_ms=11,
+                    stdout="",
+                    stderr="boom",
+                )
+            ],
+            diagnostics=[],
+            ok=False,
+            had_errors=False,
+            recommend_revert=False,
+        ),
+    )
+    stop_contract = _sample_stop_contract()
+
+    response = StopPathRunner.response_payload(
+        outcome=outcome,
+        stop_contract=stop_contract,
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        challenge_coverage_required=True,
+        required_requirement_ids=["REQ-1"],
+        invariant_configured_paths=["tests/invariants/test_fail.py"],
+    )
+
+    assert response["invariant_report"]["configured_paths"] == ["tests/invariants/test_fail.py"]
 
 
 def test_response_payload_preserves_invariant_recommend_revert_without_internal_transport() -> None:

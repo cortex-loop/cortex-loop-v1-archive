@@ -423,6 +423,7 @@ class CortexKernel:
                     recommend_revert_on_invariant_failure=(
                         self.ctx.genome.hooks.recommend_revert_on_invariant_failure
                     ),
+                    invariant_configured_paths=list(self.ctx.genome.invariants.suite_paths),
                 ),
                 signature_claim=lambda sig: self.ctx.store.claim_executive_stop_signature(session_id, sig),
             )
@@ -475,6 +476,7 @@ class CortexKernel:
                 challenge_coverage_required=self.ctx.genome.challenges.require_coverage,
                 active_challenge_categories=list(self.ctx.genome.challenges.active_categories),
                 required_requirement_ids=required_requirement_ids,
+                invariant_configured_paths=list(self.ctx.genome.invariants.suite_paths),
             ),
         )
 

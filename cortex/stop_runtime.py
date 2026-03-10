@@ -322,6 +322,7 @@ class StopPathRunner:
             if invariant_report is None
             else replace(
                 invariant_report,
+                configured_paths=[],
                 diagnostics=[] if invariant_report.results else invariant_report.diagnostics,
                 ok=False,
                 had_errors=False,
@@ -488,6 +489,7 @@ class StopPathRunner:
         require_requirement_audit: bool = False,
         recommend_revert_on_invariant_failure: bool = True,
         active_challenge_categories: list[str] | None = None,
+        invariant_configured_paths: list[str] | None = None,
     ) -> dict[str, Any]:
         challenge_report = outcome.challenge_report
         requirement_audit = outcome.requirement_audit
@@ -539,6 +541,7 @@ class StopPathRunner:
             "invariant_report": _serialize_invariant_report(
                 invariant_report=outcome.invariant_report,
                 recommend_revert_on_invariant_failure=recommend_revert_on_invariant_failure,
+                invariant_configured_paths=invariant_configured_paths,
             ),
             "requirement_audit_report": requirement_audit.report,
             "requirement_audit_diagnostics": _derived_requirement_audit_diagnostics(requirement_audit),
@@ -825,6 +828,10 @@ def _derived_invariant_report_diagnostics(
     return [_invariant_diagnostic(result) for result in invariant_report.results if result.status in {"fail", "error", "missing"}]
 
 
+def _derived_invariant_report_configured_paths(invariant_report: InvariantReport | None, *, invariant_configured_paths: list[str] | None = None) -> list[str]:
+    return list(invariant_configured_paths) if invariant_configured_paths is not None else ([] if invariant_report is None else list(invariant_report.configured_paths))
+
+
 def _derived_invariant_report_ok(invariant_report: InvariantReport | None) -> bool | None:
     if invariant_report is None:
         return None
@@ -850,12 +857,16 @@ def _serialize_invariant_report(
     invariant_report: InvariantReport | None,
     *,
     recommend_revert_on_invariant_failure: bool,
+    invariant_configured_paths: list[str] | None = None,
 ) -> dict[str, Any] | None:
     if invariant_report is None:
         return None
     diagnostics = _derived_invariant_report_diagnostics(invariant_report)
     return {
-        "configured_paths": list(invariant_report.configured_paths),
+        "configured_paths": _derived_invariant_report_configured_paths(
+            invariant_report,
+            invariant_configured_paths=invariant_configured_paths,
+        ),
         "results": [result.to_dict() for result in invariant_report.results],
         "diagnostics": diagnostics,
         "ok": _derived_invariant_ok(invariant_report.results, diagnostics=diagnostics),

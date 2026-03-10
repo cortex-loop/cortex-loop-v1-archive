@@ -9399,6 +9399,71 @@ selection rather than implementation.
 - the branch remains at a clean slice boundary with one live exact
   implementation artifact selected.
 
+### Slice C-S-37 — remove post-run invariant configured-path transport
+
+- `status`: closed on manual branch
+- `phase family`: state / object-model structure
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: implementation complete
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from an active dirty tree with unfinished `C-S-37` code/test
+  edits already present;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside this pass.
+
+`first-principles framing`
+
+- post-run invariant configured paths no longer carried unique kernel truth
+  once stop-state assembly had completed;
+- the same outward field could be projected from canonical invariant
+  configuration rather than transported through the returned stop object;
+- that made this the smallest honest invariant-side compression that still beat
+  closure.
+
+`decision artifact`
+
+- chosen seam:
+  - `cortex/stop_runtime.py`
+  - `cortex/core.py`
+  - `tests/test_stop_runtime.py`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_37.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_37_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitive removed:
+  - post-run `InvariantReport.configured_paths` transport through the returned
+    stop object
+
+`implementation`
+
+- `cortex/stop_runtime.py` now sanitizes returned configured paths to `[]`
+  after stop-state assembly;
+- outward invariant serialization now derives configured paths from explicit
+  boundary input via `_derived_invariant_report_configured_paths(...)`;
+- `cortex/core.py` now threads canonical genome invariant paths into closeout
+  metadata and response payload serialization;
+- focused proof in `tests/test_stop_runtime.py` locks the stripped post-run
+  field and preserved outward payload.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py tests/test_core.py -k "invariant or stop_runtime_context or objective_gap or requirement_audit or truth_claims"`
+- `python3 -m pytest -q tests/test_openai_app_server_bridge.py tests/test_gemini_hooks_bridge.py`
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "kernel: derive invariant paths at the boundary"`
+
+`verdict`
+
+- Slice `C-S-37` removed post-run `InvariantReport.configured_paths` transport
+  from the returned stop object;
+- outward `invariant_report["configured_paths"]` remained intact through
+  boundary derivation from canonical invariant configuration;
+- the branch returned to a clean slice boundary after the slice landed.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.
