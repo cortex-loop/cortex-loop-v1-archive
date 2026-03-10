@@ -312,7 +312,9 @@ class StopPathRunner:
             gap_entries=[],
         )
         post_run_invariant_report = (
-            None if invariant_report is None else replace(invariant_report, ok=False, had_errors=False)
+            None
+            if invariant_report is None
+            else replace(invariant_report, ok=False, had_errors=False, recommend_revert=False)
         )
         return StopPathOutcome(
             challenge_report=challenge_report,
@@ -472,6 +474,7 @@ class StopPathRunner:
         fail_on_missing_challenge_coverage: bool = False,
         fail_on_requirement_audit_gap: bool = False,
         require_requirement_audit: bool = False,
+        recommend_revert_on_invariant_failure: bool = True,
         active_challenge_categories: list[str] | None = None,
     ) -> dict[str, Any]:
         challenge_report = outcome.challenge_report
@@ -498,6 +501,7 @@ class StopPathRunner:
             fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
             fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
             require_requirement_audit=require_requirement_audit,
+            recommend_revert_on_invariant_failure=recommend_revert_on_invariant_failure,
             challenge_coverage_required=challenge_coverage_required,
         )
         effective_challenge_diagnostics = _derived_challenge_diagnostics(
@@ -520,7 +524,10 @@ class StopPathRunner:
             "challenge_report": None if challenge_report is None else challenge_report.to_dict(),
             "challenge_diagnostics": serialize_challenge_diagnostics(effective_challenge_diagnostics),
             "challenge_coverage_missing": challenge_coverage_missing,
-            "invariant_report": None if outcome.invariant_report is None else outcome.invariant_report.to_dict(),
+            "invariant_report": _serialize_invariant_report(
+                invariant_report=outcome.invariant_report,
+                recommend_revert_on_invariant_failure=recommend_revert_on_invariant_failure,
+            ),
             "requirement_audit_report": requirement_audit.report,
             "requirement_audit_diagnostics": _derived_requirement_audit_diagnostics(requirement_audit),
             "truth_claims_report": truth_claims.report,
@@ -802,6 +809,39 @@ def _derived_invariant_report_ok(invariant_report: InvariantReport | None) -> bo
     return _derived_invariant_ok(invariant_report.results, diagnostics=invariant_report.diagnostics)
 
 
+def _derived_invariant_report_recommend_revert(
+    invariant_report: InvariantReport | None,
+    *,
+    recommend_revert_on_invariant_failure: bool,
+) -> bool | None:
+    return (
+        None
+        if invariant_report is None
+        else bool(
+            recommend_revert_on_invariant_failure
+            and _derived_invariant_report_ok(invariant_report) is False
+        )
+    )
+
+
+def _serialize_invariant_report(
+    invariant_report: InvariantReport | None,
+    *,
+    recommend_revert_on_invariant_failure: bool,
+) -> dict[str, Any] | None:
+    if invariant_report is None:
+        return None
+    return {
+        **invariant_report.to_dict(),
+        "recommend_revert": bool(
+            _derived_invariant_report_recommend_revert(
+                invariant_report,
+                recommend_revert_on_invariant_failure=recommend_revert_on_invariant_failure,
+            )
+        ),
+    }
+
+
 def _derived_requirement_audit_ok(
     requirement_audit: RequirementAuditEvaluation,
     *,
@@ -885,6 +925,7 @@ def _derived_recommend_revert(
     fail_on_missing_challenge_coverage: bool,
     fail_on_requirement_audit_gap: bool,
     require_requirement_audit: bool,
+    recommend_revert_on_invariant_failure: bool,
     challenge_coverage_required: bool,
 ) -> bool:
     challenge_report = outcome.challenge_report
@@ -896,7 +937,12 @@ def _derived_recommend_revert(
         require_requirement_audit=require_requirement_audit,
         challenge_ok=None if challenge_report is None else challenge_report.ok,
         invariant_ok=_derived_invariant_report_ok(invariant_report),
-        invariant_recommend_revert=bool(invariant_report and invariant_report.recommend_revert),
+        invariant_recommend_revert=bool(
+            _derived_invariant_report_recommend_revert(
+                invariant_report,
+                recommend_revert_on_invariant_failure=recommend_revert_on_invariant_failure,
+            )
+        ),
         missing_challenge_coverage=_derived_challenge_coverage_missing(
             objective_gap_signature=outcome.objective_gap_signature,
             challenge_report=challenge_report,

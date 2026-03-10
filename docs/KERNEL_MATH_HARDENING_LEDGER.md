@@ -9012,6 +9012,73 @@ selection rather than implementation.
 - the branch remains at a clean slice boundary with one live exact
   implementation artifact selected.
 
+### Slice C-S-35 — remove post-run invariant revert transport
+
+- `status`: closed on manual branch
+- `phase family`: state / object-model structure
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: implementation complete
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree after `C-F-63`;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside this pass.
+
+`first-principles framing`
+
+- humane and adapter-facing explanation should increasingly become boundary
+  projection from canonical kernel state rather than a second hidden post-run
+  transport layer;
+- after `C-F-63`, post-run `InvariantReport.recommend_revert` was the cleanest
+  surviving invariant-side policy consequence still riding on the returned stop
+  object;
+- the smallest honest repair was to derive that consequence from invariant
+  results plus the existing hook flag rather than widen into invariant-report
+  redesign.
+
+`decision artifact`
+
+- chosen seam:
+  - `cortex/stop_runtime.py`
+  - `cortex/core.py`
+  - `tests/test_stop_runtime.py`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_35.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_35_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitive removed:
+  - post-run `InvariantReport.recommend_revert` transport through the returned
+    stop object
+
+`implementation`
+
+- `run(...)` now sanitizes returned `InvariantReport.recommend_revert` to
+  `False` after stop-state assembly;
+- outward invariant payloads now derive `recommend_revert` from invariant
+  results plus the existing hook flag via a bounded helper;
+- `_derived_recommend_revert(...)` and the executive-record closeout path now
+  consume the derived invariant recommendation instead of the stored post-run
+  field.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py -k "invariant or recommend_revert or stop_runtime_context"`
+- `python3 -m pytest -q tests/test_core.py -k "recommend_revert or invariant_report or truth_claims or requirement_audit or stop_runtime_context or objective_gap"`
+- `python3 -m pytest -q tests/test_openai_app_server_bridge.py tests/test_gemini_hooks_bridge.py`
+- `python3 scripts/repo_workflow.py finalize --message "kernel: derive invariant revert at the boundary"`
+
+`verdict`
+
+- Slice `C-S-35` removed post-run `InvariantReport.recommend_revert` transport
+  from the returned stop object;
+- outward invariant payloads and outward stop response `recommend_revert`
+  remained stable through derived serialization and derived verdict replay;
+- the branch is back at a clean slice boundary with no live next-slice
+  artifact selected yet.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.

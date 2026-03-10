@@ -37,6 +37,7 @@ from .stop_runtime import StopPathRunner
 from .stop_runtime import (
     _derived_challenge_coverage_missing,
     _derived_requirement_audit_gap,
+    _serialize_invariant_report,
     _derived_structured_stop_violation,
     _derived_truth_claims_gap,
 )
@@ -417,7 +418,12 @@ class CortexKernel:
                 requirements_gate_gap=requirements_gate_gap,
                 requirement_audit_report=requirement_audit.report,
                 truth_claims_report=truth_claims.report,
-                invariant_report=None if invariant_report is None else invariant_report.to_dict(),
+                invariant_report=_serialize_invariant_report(
+                    invariant_report=invariant_report,
+                    recommend_revert_on_invariant_failure=(
+                        self.ctx.genome.hooks.recommend_revert_on_invariant_failure
+                    ),
+                ),
                 signature_claim=lambda sig: self.ctx.store.claim_executive_stop_signature(session_id, sig),
             )
 
@@ -463,6 +469,9 @@ class CortexKernel:
                 fail_on_missing_challenge_coverage=self.ctx.genome.hooks.fail_on_missing_challenge_coverage,
                 fail_on_requirement_audit_gap=self.ctx.genome.hooks.fail_on_requirement_audit_gap,
                 require_requirement_audit=self.ctx.genome.hooks.require_requirement_audit,
+                recommend_revert_on_invariant_failure=(
+                    self.ctx.genome.hooks.recommend_revert_on_invariant_failure
+                ),
                 challenge_coverage_required=self.ctx.genome.challenges.require_coverage,
                 active_challenge_categories=list(self.ctx.genome.challenges.active_categories),
                 required_requirement_ids=required_requirement_ids,
