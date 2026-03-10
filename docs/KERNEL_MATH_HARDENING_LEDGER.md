@@ -389,6 +389,11 @@ Current reading:
   `state / object-model structure` as the winning family-level next move.
 - `observed`: after `C-F-50`, the branch remains at a clean slice boundary and
   no live exact implementation artifact remains yet.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_30.md` now selects
+  Slice `C-S-30` and is now the live exact implementation artifact from the
+  clean `C-F-50` boundary.
+- `observed`: after `C-F-51`, the branch remains at a clean slice boundary and
+  now has one live exact implementation artifact again.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -7787,6 +7792,75 @@ selection rather than implementation.
   remains inside the still-broad returned stop object;
 - the branch remains at a clean slice boundary with no live exact
   implementation artifact selected yet.
+
+### Slice C-F-51 — exact state/object decision after `C-F-50`
+
+`repo/workflow state`
+
+- branch: `codex/kernel-math-method-hardening`
+- mode: explicit non-session manual branch; `finalize` is the correct closeout
+  path
+- tree at start: clean
+- local `main` vs `origin/main`: still unreconciled and intentionally outside
+  this pass
+
+`authority surfaces used`
+
+- `AGENTS.md`
+- `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md`
+- `docs/KERNEL_MATH_PHASE_C_CLOSURE_CRITERIA.md`
+- `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md`
+- `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+- `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_50.md`
+- `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- live code in `cortex/stop_runtime.py`, `cortex/core.py`, and
+  `cortex/requirements.py`
+
+`first-principles framing`
+
+- after `C-F-50`, closure again became the default challenger from the clean
+  boundary, so the next slice still had to prove it clearly beat closure;
+- the main question was which exact nested post-run transport still made the
+  returned stop object broader than the intended stop-time state;
+- the winner had to be the seam that removed one live primitive while leaving
+  product truth and outward explanation intact.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_30.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-51_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared exact candidates:
+  - post-run `TruthClaimsEvaluation.gap` transport
+  - post-run `RequirementAuditEvaluation.gap` transport
+  - post-run `RequirementAuditEvaluation.missing` transport
+- selected winner:
+  - `Slice C-S-30 — remove post-run TruthClaimsEvaluation.gap transport`
+- strongest alternative that lost:
+  - post-run `RequirementAuditEvaluation.gap` transport, because it remains
+    more entangled with the distinct `missing` state
+
+`implementation`
+
+- no runtime code changed
+- no realization-model surface changed
+- this slice only records the exact next state/object decision and makes
+  `C-S-30` the live implementation artifact from the clean `C-F-50` boundary
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: select next truth gap slice"`
+
+`verdict`
+
+- Slice `C-F-51` converts the clean `C-F-50` family win into one live exact
+  implementation artifact: `C-S-30`;
+- closure still does not win because this one stronger bounded next slice
+  remains inside the still-broad returned stop object;
+- the branch remains at a clean slice boundary and now has one live exact
+  implementation artifact again.
 
 ## 8. Standard Slice Entry Template
 
