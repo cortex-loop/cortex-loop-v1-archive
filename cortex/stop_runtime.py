@@ -56,7 +56,6 @@ class StopPathOutcome:
     requirement_audit: RequirementAuditEvaluation
     truth_claims: TruthClaimsEvaluation
     required_requirement_ids: list[str]
-    required_requirement_ids_source: str
     contract_diagnostic: dict[str, Any] | None
     git_snapshot: dict[str, Any] | None
     stuck_declaration: dict[str, Any] | None
@@ -182,7 +181,7 @@ class StopPathRunner:
             warnings.append(message + ".")
             challenge_diagnostics = self.challenges.missing_coverage_diagnostics()
 
-        required_requirement_ids, requirement_ids_source, required_ids_warning = (
+        required_requirement_ids, _required_requirement_ids_source, required_ids_warning = (
             reconcile_required_requirement_ids(
                 self._session_required_requirement_ids(self.store, session_id),
                 list(stop_contract.required_requirement_ids),
@@ -355,7 +354,6 @@ class StopPathRunner:
             requirement_audit=requirement_audit,
             truth_claims=truth_claims,
             required_requirement_ids=required_requirement_ids,
-            required_requirement_ids_source=requirement_ids_source,
             contract_diagnostic=contract_diagnostic,
             git_snapshot=baseline_git_snapshot,
             stuck_declaration=stop_contract.stuck_declaration,
@@ -375,6 +373,7 @@ class StopPathRunner:
         *,
         outcome: StopPathOutcome,
         stop_contract: StopContract,
+        required_requirement_ids_source: str,
         executive_signature: str | None,
         executive_record: dict[str, Any] | None,
     ) -> dict[str, Any]:
@@ -414,7 +413,7 @@ class StopPathRunner:
             "truth_claims_gap": truth_claims_gap,
             "requirements_gate_gap": requirements_gate_gap,
             "required_requirement_ids": outcome.required_requirement_ids,
-            "required_requirement_ids_source": outcome.required_requirement_ids_source,
+            "required_requirement_ids_source": required_requirement_ids_source,
             "contract_diagnostic": outcome.contract_diagnostic,
             "git_snapshot": outcome.git_snapshot,
             "stuck_declared": outcome.stuck_declaration is not None,

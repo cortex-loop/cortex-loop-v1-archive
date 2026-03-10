@@ -32,7 +32,7 @@ from .graveyard import Graveyard, explainability_warnings
 from .invariants import InvariantRunner
 from .blocklist import DEFAULT_BLOCKED_TOOLS, evaluate_blocklist
 from .retry import compute_retry_verdict
-from .stop_contract import resolve_stop_contract
+from .stop_contract import reconcile_required_requirement_ids, resolve_stop_contract
 from .stop_runtime import StopPathRunner
 from .store import SQLiteStore
 from .utils import _as_string_list
@@ -404,6 +404,10 @@ class CortexKernel:
             metadata=self.stop_path.close_session_metadata(
                 outcome=stop_outcome,
                 stop_contract=stop_contract,
+                required_requirement_ids_source=reconcile_required_requirement_ids(
+                    session_required_requirement_ids(self.ctx.store, session_id),
+                    list(stop_contract.required_requirement_ids),
+                )[1],
                 executive_signature=executive_signature,
                 executive_record=executive_record,
             ),

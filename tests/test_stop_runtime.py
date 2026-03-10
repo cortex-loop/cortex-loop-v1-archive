@@ -86,7 +86,6 @@ def _sample_stop_outcome() -> StopPathOutcome:
             ],
         ),
         required_requirement_ids=["REQ-1"],
-        required_requirement_ids_source="session",
         contract_diagnostic=None,
         git_snapshot={"available": True, "changed_files": ["src/baseline.py"], "error": None},
         stuck_declaration={
@@ -123,6 +122,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        required_requirement_ids_source="session",
         executive_signature="sig-1",
         executive_record={"id": 7},
     )
@@ -133,12 +133,14 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert not hasattr(outcome, "terminate_session")
     assert not hasattr(outcome, "objective_gap_reason")
     assert not hasattr(outcome, "repair_targets")
+    assert not hasattr(outcome, "required_requirement_ids_source")
     assert not hasattr(outcome, "structured_stop_violation")
     assert metadata["hook"] == "Stop"
     assert metadata["enforcement_pass"] is False
     assert metadata["requirement_audit_gap"] is True
     assert metadata["truth_claims_gap"] is True
     assert metadata["requirements_gate_gap"] is True
+    assert metadata["required_requirement_ids_source"] == "session"
     assert metadata["stuck_declared"] is True
     assert metadata["structured_stop_violation"] is False
     assert metadata["feedback_mode"] == "stuck"
@@ -257,11 +259,13 @@ def test_close_session_metadata_derives_repair_targets_without_internal_field() 
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        required_requirement_ids_source="session",
         executive_signature="sig-1",
         executive_record={"id": 7},
     )
 
     assert not hasattr(outcome, "repair_targets")
+    assert not hasattr(outcome, "required_requirement_ids_source")
     assert metadata["repair_targets"] == [
         {
             "kind": "requirement_audit",
@@ -365,12 +369,14 @@ def test_close_session_metadata_derives_reorient_feedback_mode_without_internal_
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        required_requirement_ids_source="stop_payload",
         executive_signature="sig-1",
         executive_record=None,
     )
 
     assert not hasattr(outcome, "feedback_mode")
     assert metadata["feedback_mode"] == "reconsider_approach"
+    assert metadata["required_requirement_ids_source"] == "stop_payload"
 
 
 def test_close_session_metadata_derives_structured_stop_violation_without_internal_field() -> None:
@@ -382,12 +388,14 @@ def test_close_session_metadata_derives_structured_stop_violation_without_intern
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        required_requirement_ids_source="none",
         executive_signature="sig-1",
         executive_record=None,
     )
 
     assert not hasattr(outcome, "structured_stop_violation")
     assert metadata["structured_stop_violation"] is True
+    assert metadata["required_requirement_ids_source"] == "none"
 
 
 def test_build_repair_targets_covers_current_kernel_gap_taxonomy() -> None:

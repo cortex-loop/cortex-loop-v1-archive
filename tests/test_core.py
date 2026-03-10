@@ -1529,6 +1529,13 @@ def test_on_stop_parses_requirement_audit_from_stop_fields_json(kernel: CortexKe
         "diagnostics",
     }
     assert any("requirement_audit parsed from last assistant message" in w for w in stop["warnings"])
+    with kernel.ctx.store.connection() as conn:
+        row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            ("sess-stop-req-embedded",),
+        ).fetchone()
+    metadata = json.loads(row["metadata_json"])
+    assert metadata["required_requirement_ids_source"] == "stop_payload"
 
 
 def test_on_stop_requirement_audit_enforces_required_ids(kernel: CortexKernel) -> None:
@@ -1606,6 +1613,13 @@ def test_on_stop_ignores_conflicting_stop_requirement_ids_when_session_contract_
         "Ignoring required_requirement_ids from Stop payload" in warning
         for warning in stop["warnings"]
     )
+    with kernel.ctx.store.connection() as conn:
+        row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            ("sess-stop-req-conflict",),
+        ).fetchone()
+    metadata = json.loads(row["metadata_json"])
+    assert metadata["required_requirement_ids_source"] == "session"
 
 
 def test_on_stop_requirement_gap_warns_but_does_not_block_in_advisory_mode(
