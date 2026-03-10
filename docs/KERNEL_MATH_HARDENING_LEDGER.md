@@ -335,6 +335,11 @@ Current reading:
   clean `C-F-43` boundary.
 - `observed`: after `C-F-44`, the branch remains at a clean slice boundary and
   now has one live exact implementation artifact again.
+- `observed`: `docs/KERNEL_MATH_PHASE_C_CLOSURE_CRITERIA.md` now defines the
+  explicit closure gate for deciding when Phase C should stop slicing and begin
+  closure audit.
+- `observed`: after `C-F-45`, the branch remains at a clean slice boundary and
+  the live exact implementation artifact `C-S-27` remains selected.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -7104,6 +7109,73 @@ selection rather than implementation.
   implementation artifact: `C-S-27`;
 - the branch remains at a clean slice boundary and now has one live exact
   implementation artifact again.
+
+### Slice C-F-45 — Phase C closure gate
+
+- `status`: closed on manual branch
+- `phase family`: closure governance
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: candidate selection complete
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree with live exact slice `C-S-27` already
+  selected;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside this pass.
+
+`first-principles framing`
+
+- the repo already had Phase C success criteria, but not one explicit closure
+  gate that could stop endless looping while still honoring the higher bar of
+  elegance and mission fit;
+- closure needed a bounded audit rubric, not a numeric score and not an
+  infinite taste standard;
+- the burden of proof at later clean boundaries should flip from "find another
+  possible slice" to "show a clearly stronger bounded slice still beats
+  closure."
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_PHASE_C_CLOSURE_CRITERIA.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-45_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md`
+  - `AGENTS.md`
+- selected result:
+  - add an explicit Phase C closure gate with blocking gates, judgment gates,
+    and an anti-loop rule
+- strongest exact reason:
+  - the current authority stack said when Phase C is successful, but did not yet
+    provide one explicit repo-level mechanism for deciding when to stop slicing
+    and begin closure audit.
+
+`implementation`
+
+- no runtime code changed in this slice;
+- `docs/KERNEL_MATH_PHASE_C_CLOSURE_CRITERIA.md` now defines the bounded
+  closure gate;
+- `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md` now points at that gate before
+  declaring the Phase C threshold satisfied;
+- `AGENTS.md` now includes the closure criteria file in active kernel-math
+  authority.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: add phase c closure gate"`
+
+`verdict`
+
+- Slice `C-F-45` adds the explicit closure criteria needed to encode mission
+  alignment, bounded mathematical elegance, and anti-loop behavior without
+  displacing the currently selected live implementation slice `C-S-27`;
+- the branch remains at a clean slice boundary and `C-S-27` remains the live
+  next implementation artifact.
 
 ## 8. Standard Slice Entry Template
 

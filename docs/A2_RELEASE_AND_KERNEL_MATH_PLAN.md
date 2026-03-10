@@ -562,6 +562,11 @@ And when all of the following are true:
 - the kernel is no longer carrying an obvious weak seam simply because release
   posture elsewhere is already clean
 
+Before declaring that threshold satisfied, run the explicit closure gate in
+`docs/KERNEL_MATH_PHASE_C_CLOSURE_CRITERIA.md`. That gate exists to keep the
+repo from stopping early because the branch feels calmer, and to prevent
+"elegance" from becoming an endless-loop standard without a bounded audit test.
+
 ### Known Formal Concerns To Resolve Or Bound
 
 Phase C must explicitly engage with these concerns:
