@@ -76,9 +76,9 @@ def _sample_stop_outcome() -> StopPathOutcome:
             warnings=["Requirement audit reported gaps: REQ-1 missing evidence"],
         ),
         truth_claims=TruthClaimsEvaluation(
-            report={"ok": False},
+            report={"ok": False, "diagnostics": [{"gap_description": "truth"}]},
             gap=True,
-            diagnostics=[{"gap_description": "truth"}],
+            diagnostics=[],
             warnings=["Truth claims reported gaps: src/app.py was not observed."],
             gap_entries=[
                 ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified")
@@ -165,6 +165,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert metadata["requirement_audit_gap"] is True
     assert metadata["truth_claims_gap"] is True
     assert metadata["requirements_gate_gap"] is True
+    assert metadata["truth_claims_diagnostics"] == [{"gap_description": "truth"}]
     assert metadata["required_requirement_ids"] == ["REQ-1"]
     assert metadata["required_requirement_ids_source"] == "session"
     assert metadata["git_snapshot"] == {
@@ -229,6 +230,7 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     assert response["requirement_audit_gap"] is True
     assert response["truth_claims_gap"] is True
     assert response["requirements_gate_gap"] is True
+    assert response["truth_claims_diagnostics"] == [{"gap_description": "truth"}]
     assert response["required_requirement_ids"] == ["REQ-1"]
     assert response["contract_diagnostic"] is None
     assert response["stuck_declared"] is True
@@ -738,6 +740,55 @@ def test_run_omits_post_run_requirement_details(kernel) -> None:
     ]
 
 
+def test_run_omits_post_run_truth_claims_diagnostics(kernel, monkeypatch) -> None:
+    kernel.on_session_start(
+        {"session_id": "sess-stop-run-truth-diagnostics", "objective": "Check truth diagnostics transport"}
+    )
+    monkeypatch.setattr(
+        kernel.stop_path,
+        "_session_changed_files_since_baseline",
+        lambda **_: ([], None),
+    )
+
+    outcome = kernel.stop_path.run(
+        session_id="sess-stop-run-truth-diagnostics",
+        payload={},
+        stop_contract=replace(
+            _sample_stop_contract(),
+            truth_claims={"modified_files": ["src/app.py"]},
+            stuck_declaration=None,
+        ),
+    )
+
+    assert outcome.truth_claims.report == {
+        "ok": False,
+        "modified_files_claimed": ["src/app.py"],
+        "modified_files_verified": [],
+        "modified_files_unverified": ["src/app.py"],
+        "modified_files_uncheckable": [],
+        "tests_ran_claimed": [],
+        "tests_ran_verified": [],
+        "tests_ran_unverified": [],
+        "tests_ran_uncheckable": [],
+        "gap_entries": ["modified_files:src/app.py:unverified"],
+        "diagnostics": [
+            {
+                "evidence_found": ["src/app.py"],
+                "evidence_expected": ["src/app.py"],
+                "gap_description": "Some claimed modified files were not observed in the session-scoped file delta.",
+                "gap_characterization": "execution_gap",
+                "distance_signal": "moderate",
+            }
+        ],
+        "errors": ["truth_claims.modified_files not observed in repository changes: src/app.py"],
+        "warnings": [],
+    }
+    assert outcome.truth_claims.diagnostics == []
+    assert outcome.objective_gap_signature["truth_claims"] == [
+        ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified")
+    ]
+
+
 def test_response_payload_derives_challenge_diagnostics_from_report_without_internal_duplication() -> None:
     outcome = _sample_stop_outcome()
     outcome.challenge_report = ChallengeReport(
@@ -933,9 +984,16 @@ def test_build_repair_targets_covers_current_kernel_gap_taxonomy() -> None:
             warnings=[],
         ),
         truth_claims=TruthClaimsEvaluation(
-            report={"ok": False},
+            report={
+                "ok": False,
+                "diagnostics": [
+                    {
+                        "gap_description": "Truth claims reported gaps: modified_files and tests_ran are not fully verifiable."
+                    }
+                ],
+            },
             gap=True,
-            diagnostics=[{"gap_description": "Truth claims reported gaps: modified_files and tests_ran are not fully verifiable."}],
+            diagnostics=[],
             warnings=[],
             gap_entries=[
                 ObjectiveGapEntry(namespace="__truth_claims__", gap_kind="invalid_shape"),

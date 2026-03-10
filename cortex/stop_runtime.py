@@ -304,11 +304,18 @@ class StopPathRunner:
             diagnostics=requirement_audit.diagnostics,
             warnings=requirement_audit.warnings,
         )
+        post_run_truth_claims = TruthClaimsEvaluation(
+            report=truth_claims.report,
+            gap=truth_claims.gap,
+            diagnostics=[],
+            warnings=truth_claims.warnings,
+            gap_entries=truth_claims.gap_entries,
+        )
         return StopPathOutcome(
             challenge_report=challenge_report,
             invariant_report=invariant_report,
             requirement_audit=post_run_requirement_audit,
-            truth_claims=truth_claims,
+            truth_claims=post_run_truth_claims,
             session_status=verdict.session_status,
             stop_attempt_signature=stop_attempt_signature,
             objective_gap_state=objective_gap_state,
@@ -405,7 +412,7 @@ class StopPathRunner:
             "requirement_audit_missing": requirement_audit.missing,
             "requirement_audit_gap": requirement_audit_gap,
             "truth_claims_ok": None if truth_claims.report is None else truth_claims.report["ok"],
-            "truth_claims_diagnostics": truth_claims.diagnostics,
+            "truth_claims_diagnostics": _derived_truth_claims_diagnostics(truth_claims),
             "truth_claims_gap": truth_claims_gap,
             "requirements_gate_gap": requirements_gate_gap,
             "required_requirement_ids": required_requirement_ids,
@@ -503,7 +510,7 @@ class StopPathRunner:
             "requirement_audit_report": requirement_audit.report,
             "requirement_audit_diagnostics": requirement_audit.diagnostics,
             "truth_claims_report": truth_claims.report,
-            "truth_claims_diagnostics": truth_claims.diagnostics,
+            "truth_claims_diagnostics": _derived_truth_claims_diagnostics(truth_claims),
             "required_requirement_ids": required_requirement_ids,
             "requirement_audit_missing": requirement_audit.missing,
             "requirement_audit_gap": requirement_audit.gap,
@@ -767,6 +774,18 @@ def _derived_requirement_audit_ok(requirement_audit: RequirementAuditEvaluation)
     if requirement_audit.missing:
         return False
     return None
+
+
+def _derived_truth_claims_diagnostics(
+    truth_claims: TruthClaimsEvaluation,
+) -> list[dict[str, Any]]:
+    if truth_claims.report is None:
+        return []
+    return [
+        dict(item)
+        for item in truth_claims.report.get("diagnostics", [])
+        if isinstance(item, Mapping)
+    ]
 
 
 def _derived_recommend_revert(
@@ -1112,8 +1131,9 @@ def _truth_claim_repair_targets(
             }
         )
 
-    if truth_claims.diagnostics:
-        gap_description = _first_gap_description(truth_claims.diagnostics)
+    truth_claims_diagnostics = _derived_truth_claims_diagnostics(truth_claims)
+    if truth_claims_diagnostics:
+        gap_description = _first_gap_description(truth_claims_diagnostics)
         if gap_description and targets:
             targets[0].setdefault("gap_description", gap_description)
     return targets

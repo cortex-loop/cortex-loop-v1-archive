@@ -318,10 +318,13 @@ Current reading:
 - `observed`: after `C-F-41`, the branch remains at a clean slice boundary and
   no live exact implementation artifact remains yet.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_26.md` now selects
-  Slice `C-S-26` and is now the live exact implementation artifact from the
-  clean `C-F-41` boundary.
-- `observed`: after `C-F-42`, the branch remains at a clean slice boundary and
-  now has one live exact implementation artifact again.
+  Slice `C-S-26` and is now consumed decision provenance.
+- `observed`: `docs/KERNEL_MATH_SLICE_C_S_26_AUDIT.md` now records the landed
+  implementation of Slice `C-S-26`, removing post-run
+  `TruthClaimsEvaluation.diagnostics` transport while preserving outward
+  truth-claims diagnostics compatibility.
+- `observed`: after `C-S-26`, the branch is back at a clean slice boundary and
+  no live exact implementation artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -6898,6 +6901,81 @@ selection rather than implementation.
   implementation artifact: `C-S-26`;
 - the branch remains at a clean slice boundary and now has one live exact
   implementation artifact again.
+
+### Slice C-S-26 — remove post-run `TruthClaimsEvaluation.diagnostics` transport
+
+- `status`: closed on manual branch
+- `phase family`: state / object-model structure
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: implementation complete
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree after `C-F-42`;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside this pass.
+
+`first-principles framing`
+
+- the target kernel state remains explicit `X_t = (B_t, D_t, M_t)`;
+- once truth-claims gap state is already assembled, post-run nested diagnostics
+  no longer belong to the returned stop object if the outward report already
+  preserves the same explanation;
+- therefore the smallest honest move was to strip the nested diagnostics field
+  after gap assembly and derive every post-run truth-diagnostics surface from
+  `truth_claims.report`.
+
+`decision artifact`
+
+- chosen seam:
+  - `cortex/stop_runtime.py`
+  - `tests/test_stop_runtime.py`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_26.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_26_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- primitive removed:
+  - post-run `TruthClaimsEvaluation.diagnostics` transport on the returned stop
+    object
+- invariants preserved:
+  - outward `truth_claims_report`
+  - outward `truth_claims_diagnostics`
+  - truth-claims taxonomy
+  - truth-claims warnings
+  - hard verdict law
+  - bounded action set
+- strongest alternative that lost:
+  - removing post-run `RequirementAuditEvaluation.diagnostics` transport first,
+    because the requirement-audit object still retains slightly more non-report
+    post-run truth.
+
+`implementation`
+
+- `StopPathRunner.run(...)` now sanitizes the returned truth-claims evaluation
+  to `diagnostics=[]` after gap assembly;
+- `close_session_metadata(...)` and `response_payload(...)` now derive
+  `truth_claims_diagnostics` from `truth_claims.report["diagnostics"]` via
+  `_derived_truth_claims_diagnostics(...)`;
+- truth-claims repair-target `gap_description` now comes from the same derived
+  report diagnostics rather than the nested post-run field.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py -k "truth_claims or requirement_audit or stop_runtime_context or objective_gap"`
+- `python3 -m pytest -q tests/test_openai_app_server_bridge.py tests/test_gemini_hooks_bridge.py`
+- `python3 scripts/repo_workflow.py finalize --message "kernel: derive truth diagnostics at the boundary"`
+
+`verdict`
+
+- Slice `C-S-26` removed post-run `TruthClaimsEvaluation.diagnostics`
+  transport from the returned stop object;
+- outward truth-claims diagnostics and truth-claims repair-target wording now
+  derive from `truth_claims.report["diagnostics"]`;
+- the branch is back at a clean slice boundary with no live exact
+  implementation artifact selected yet.
 
 ## 8. Standard Slice Entry Template
 
