@@ -77,6 +77,8 @@ Current reading:
   Slice C-S-14 and is now consumed decision provenance.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_15.md` selected
   Slice C-S-15 and is now consumed decision provenance.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_16.md` selects
+  Slice C-S-16 as the current live next-slice artifact.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_11.md` selected
   Slice C-S-11 and is now consumed decision provenance.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_5.md` selected
@@ -87,13 +89,78 @@ Current reading:
   and is now consumed decision provenance rather than a live next-slice
   artifact.
 - `observed`: after `C-S-15`, the branch is back at a clean slice boundary
-  again.
+  again, and this pass restored a live next-slice artifact in
+  `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_16.md`.
 - `inferred`: the next implementation prompt should use the fresh
-  candidate-comparison artifact rather than reusing consumed C-S-15,
-  C-S-14,
+  `C-S-16` decision note rather than reusing consumed C-S-15, C-S-14,
   C-S-13, C-S-12, C-S-11, C-B-5, C-S-10, or C-S-6 notes by momentum.
 
 ## 5. Completed Slice Ledger
+
+### Slice C-F-8 — next slice decision selects C-S-16
+
+- `status`: closed on manual branch
+- `phase family`: formalism / decision grounding
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-S-15`, the branch returned to a clean slice boundary but still
+  needed one fresh candidate comparison before more implementation;
+- the strongest surviving structural pressure remained the broad
+  `StopPathOutcome` surface in `cortex/stop_runtime.py:49-66`;
+- `StopPathOutcome.required_requirement_ids` still existed as a stored internal
+  field in `cortex/stop_runtime.py:58`, even though the same reconciliation
+  decision was already recomputed in `cortex/core.py:404-413` to emit
+  `required_requirement_ids_source`;
+- outward requirement-audit `gap_entries` remained compatibility-only after
+  internal typed requirement entries landed in `cortex/requirements.py:16-22`,
+  `cortex/requirements.py:74-82`, and `cortex/stop_signals.py:251-270`.
+
+`first-principles framing`
+
+- the ideal formalism still defines irreducible stop-time state as
+  `X_t = (B_t, D_t, M_t)`
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:247-267`);
+- later slices should delete broad mixed outcome transport outside that core
+  where possible (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:336-350`);
+- after `C-S-15`, the strongest small next move still came more honestly from
+  state/object-model compression than from outward report-shape drift.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_16.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-8_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared candidates:
+  - internal `StopPathOutcome.required_requirement_ids` transport removal
+  - outward `requirement_audit_report["gap_entries"]` compatibility removal
+- selected winner:
+  - `Slice C-S-16 — internal StopPathOutcome.required_requirement_ids transport removal`
+- exact primitive expected to disappear if the selected slice is real:
+  - internal `StopPathOutcome.required_requirement_ids`
+- invariants that could not move:
+  - outward response/metadata `required_requirement_ids`
+  - outward metadata `required_requirement_ids_source`
+  - requirement-audit enforcement semantics
+  - requirement gap taxonomy
+  - hard verdict law
+  - bounded action set
+  - no requirement-contract redesign
+  - no outward stop-response drift
+- strongest nearby alternative that lost:
+  - outward `requirement_audit_report["gap_entries"]`, because it is now mainly
+    outward compatibility drift rather than internal kernel compression.
+
+`closure review`
+
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_16.md` now restores one explicit
+  live next-slice artifact after `C-S-15`;
+- no runtime code moved in this slice;
+- this decision slice does not justify any realization-model score change
+  because no runtime/product behavior changed.
 
 ### Slice C-S-15 — internal `StopPathOutcome.stuck_declaration` transport removal
 
