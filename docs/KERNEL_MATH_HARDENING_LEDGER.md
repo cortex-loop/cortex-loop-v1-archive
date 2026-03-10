@@ -108,6 +108,8 @@ Current reading:
 - `observed`: `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_15.md` now
   reopens candidate comparison from the clean `C-B-6` boundary and selects
   state / object-model structure as the winning family-level next move.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_19.md` now selects
+  Slice C-S-19 and is now a live next-slice artifact.
 - `observed`: after `C-S-17`, the branch is back at a clean slice boundary
   again and no live next-slice artifact remains yet.
 - `observed`: after `C-F-13`, the branch remains at a clean slice boundary and
@@ -118,12 +120,85 @@ Current reading:
   and no live next-slice artifact remains yet.
 - `observed`: after `C-F-15`, the branch remains at a clean slice boundary and
   no live exact implementation artifact remains yet.
-- `inferred`: the next Phase C move should be one exact state/object-model
-  decision artifact rather than reusing consumed C-B-6, C-F-14, C-F-13,
-  C-F-11, C-S-17, C-S-16, C-S-15, C-S-14, C-S-13, C-S-12, C-S-11, C-B-5,
-  C-S-10, or C-S-6 notes by momentum.
+- `observed`: after `C-F-16`, the branch remains at a clean slice boundary and
+  now has one live exact implementation artifact again.
+- `inferred`: the next Phase C move should be implementation of `C-S-19`
+  rather than another family-level recompare or reuse of consumed C-B-6,
+  C-F-14, C-F-13, C-F-11, C-S-17, C-S-16, C-S-15, C-S-14, C-S-13, C-S-12,
+  C-S-11, C-B-5, C-S-10, or C-S-6 notes by momentum.
 
 ## 5. Completed Slice Ledger
+
+### Slice C-F-16 — exact state/object decision after `C-F-15`
+
+- `status`: closed on manual branch
+- `phase family`: exact decision artifact
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-F-15`, the branch remained at a clean slice boundary with no live
+  exact implementation seam selected yet;
+- the winning family was `state / object-model structure`;
+- the stop object still carried both challenge-side transport fields
+  `challenge_diagnostics` and `missing_challenge_coverage`.
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel
+  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:505-519`, `SOUL.md:29-47`);
+- the intended formal target remains explicit `X_t = (B_t, D_t, M_t)` and
+  later slices should remove broad mixed transport and overlapping projections
+  not truly part of that state
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:247-267`,
+  `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-379`);
+- therefore the next honest move inside the family had to distinguish real
+  deficit-state duplication from evidence transport still needed for humane
+  outward guidance.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_19.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-16_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitive expected to disappear:
+  - internal `StopPathOutcome.missing_challenge_coverage`
+- invariants that could not move:
+  - outward `challenge_coverage_missing`
+  - outward `challenge_diagnostics`
+  - challenge-gap taxonomy
+  - challenge repair-target taxonomy
+  - hard verdict law
+  - bounded action set
+  - no runtime/product drift
+- strongest nearby alternative that lost:
+  - internal `StopPathOutcome.challenge_diagnostics`, because it still carries
+    distinct rich evidence used by repair-target text and assisted correction
+    prompts.
+
+`implementation`
+
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_19.md` now compares two exact
+  challenge-side stop-object candidates inside the winning family;
+- the note selects `C-S-19` because `missing_challenge_coverage` is redundant
+  with the already-carried challenge deficit state after `run(...)`, while
+  `challenge_diagnostics` still carries richer outward evidence the product
+  actually uses;
+- the note leaves implementation for the next slice and preserves outward
+  challenge guidance invariants explicitly.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: select next challenge coverage slice"`
+
+`verdict`
+
+- the branch is back at a clean slice boundary with a new live exact next
+  implementation artifact: `C-S-19`.
 
 ### Slice C-F-15 — remaining-area comparison reopens from `C-B-6`
 
