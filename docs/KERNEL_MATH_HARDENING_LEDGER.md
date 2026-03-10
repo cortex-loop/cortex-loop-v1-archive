@@ -9144,6 +9144,69 @@ selection rather than implementation.
 - the next honest move is one exact state/object decision artifact, not
   implementation by momentum.
 
+### Slice C-F-65 — exact state/object decision after `C-F-64`
+
+- `status`: closed on manual branch
+- `phase family`: exact candidate decision
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: exact implementation-candidate selection complete
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree after `C-F-64`;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside this pass.
+
+`first-principles framing`
+
+- after `C-F-64`, the branch still needed one exact state/object decision from
+  the clean boundary before more implementation could start;
+- the broad stop object still matters more than the next random residue, so the
+  next cut had to remove one transport that no longer carries unique kernel
+  truth;
+- that made a post-run invariant diagnostics list a better next candidate than
+  the broader raw invariant results transport or closure.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_36.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-65_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared candidates:
+  - post-run `InvariantReport.diagnostics` transport
+  - post-run `InvariantReport.results` transport
+  - closure
+- selected winner:
+  - `Slice C-S-36 — remove post-run InvariantReport.diagnostics transport`
+- exact primitive expected to disappear:
+  - post-run transport of `InvariantReport.diagnostics` through the returned
+    stop object
+
+`implementation`
+
+- no runtime code changed in this slice;
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_36.md` now selects `C-S-36` from
+  the clean `C-F-64` boundary;
+- the note rejects the broader `InvariantReport.results` transport because it
+  still carries raw humane and adapter-facing evidence.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: select next invariant diagnostics slice"`
+
+`verdict`
+
+- `C-S-36` is now the live next implementation artifact from the clean
+  `C-F-64` boundary;
+- closure still does not win because one stronger bounded next slice remains;
+- the branch remains at a clean slice boundary with one live exact
+  implementation artifact selected.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.
