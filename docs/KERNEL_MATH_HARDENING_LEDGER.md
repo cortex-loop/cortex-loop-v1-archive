@@ -245,6 +245,11 @@ Current reading:
   evidence / deficit representation as the winning family-level next move.
 - `observed`: after `C-F-33`, the branch remains at a clean slice boundary and
   no live exact implementation artifact remains yet.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_10.md` now selects
+  Slice `C-B-10` and is now the live exact implementation artifact from the
+  clean `C-F-33` boundary.
+- `observed`: after `C-F-34`, the branch remains at a clean slice boundary and
+  now has one live exact implementation artifact again.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -5881,6 +5886,80 @@ selection rather than implementation.
   honestly as the next family-level move;
 - the branch remains at a clean slice boundary with no live exact
   implementation artifact selected yet.
+
+### Slice C-F-34 — exact evidence/deficit decision after `C-F-33`
+
+- `status`: closed on manual branch
+- `phase family`: exact decision artifact
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-F-33`, the branch remained at a clean slice boundary with no live
+  next implementation artifact selected yet;
+- `ChallengeReport.gap_entries` were already canonical typed entries on the
+  report-present path in `cortex/challenges.py:126-136`;
+- `_challenge_gap_entries(...)` still carried a report-present fallback that
+  recomputed challenge deficits from `missing_categories`,
+  `unverified_categories`, and `uncheckable_categories` when
+  `challenge_report.gap_entries` was empty in `cortex/stop_signals.py:226-239`;
+- `TruthClaimsEvaluation.gap_entries` were already typed internally, but
+  `_truth_claims_gap_entries(...)` still had a narrower invalid-shape fallback
+  from `report["errors"]` in `cortex/stop_signals.py:254-264`;
+- outward requirement/truth string `gap_entries` compatibility still remained
+  in `cortex/requirements.py:217-250`.
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel
+  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:499-537`, `SOUL.md:29-47`);
+- the intended formal target remained explicit `X_t = (B_t, D_t, M_t)`, and
+  later slices should remove reparsing and duplicated derivation where
+  canonical typed state already exists
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-388`);
+- therefore the next honest exact move had to choose the strongest current
+  duplicated-deficit seam inside the winning evidence/deficit family rather
+  than widen into broader redesign.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_10.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-34_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared exact candidates:
+  - report-present challenge gap fallback derivation
+  - truth-claims report-error invalid-shape fallback
+- selected winner:
+  - `Slice C-B-10 — remove report-present challenge gap fallback derivation`
+- strongest exact reason:
+  - it removes the stronger live duplicated derivation from the challenge side
+    of `D_t`, where canonical typed report entries already exist.
+
+`implementation`
+
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_10.md` now selects `C-B-10` from
+  the clean `C-F-33` boundary;
+- the note chooses the report-present challenge fallback seam because
+  `ChallengeReport.gap_entries` are already canonical, while the surviving
+  `_challenge_gap_entries(...)` category-based fallback remains a stronger
+  duplicated derivation than the narrower truth-claims invalid-shape fallback;
+- the note leaves implementation for the next slice and states the exact
+  primitives expected to disappear plus the abort conditions.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: select next report gap slice"`
+
+`verdict`
+
+- from the clean `C-F-33` boundary, `C-B-10` now wins honestly as the next
+  exact evidence/deficit slice;
+- the branch remains at a clean slice boundary and now has one live exact
+  implementation artifact again.
 
 ## 8. Standard Slice Entry Template
 
