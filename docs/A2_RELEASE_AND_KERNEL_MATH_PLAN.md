@@ -496,6 +496,28 @@ weaknesses are either:
   mistake them for hidden rigor,
 - or explicitly rejected as poor candidates with evidence and a clear reason.
 
+### Clean-Boundary Re-Evaluation Rule
+
+The initial implementation slices named in this plan are proof that the Phase C
+method can produce real gains. They are not standing permission to keep
+implementing by momentum once the branch returns to a clean slice boundary.
+
+At each clean Phase C slice boundary:
+
+- reopen candidate comparison from the remaining major areas before another
+  implementation slice starts
+- ask whether the proposed move makes the kernel more elegant as a whole rather
+  than merely neater locally
+- ask whether the move advances Cortex toward the intended mathematical object,
+  especially explicit boundary verdict `B_t`, deficit state `D_t`, and minimal
+  memory `M_t`, rather than simply exhausting the next available candidate
+- ask whether the move keeps Cortex's product mission central: one humane
+  executive-layer product with a hard completion-boundary enforcement kernel
+- if those answers are not clearly yes, stop at strategy, plan, or decision
+  work rather than implementation
+- if a broader but still bounded structural candidate now wins honestly, choose
+  that over another micro-slice
+
 ### What Success Means
 
 Phase C is successful when a mathematically serious reader can answer, from the

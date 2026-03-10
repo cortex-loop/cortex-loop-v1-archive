@@ -92,11 +92,87 @@ Current reading:
   again and no live next-slice artifact remains yet.
 - `observed`: `AGENTS.md` now explicitly requires clean-boundary candidate
   reopening against mission and formalism, not momentum.
+- `observed`: `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md` now also carries the
+  clean-boundary re-evaluation rule, so the current-cycle plan and repo agent
+  contract say the same thing about post-initial-slice Phase C work.
 - `inferred`: the next Phase C move should reopen candidate comparison rather
   than reusing consumed C-S-16, C-S-15, C-S-14, C-S-13, C-S-12, C-S-11, C-B-5,
   C-S-10, or C-S-6 notes by momentum.
 
 ## 5. Completed Slice Ledger
+
+### Slice C-F-10 — A2 plan now carries the clean-boundary rule
+
+- `status`: closed on manual branch
+- `phase family`: formalism / governance grounding
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-F-9`, the repo-level agent contract required clean-boundary strategy
+  reopening, but the current-cycle plan still did not explicitly say that the
+  initial Phase C slices were only initial method proof rather than a standing
+  queue;
+- the A2 plan already carried the right product thesis and Phase C thesis, but
+  it did not yet encode the new post-clean-boundary decision rule inside the
+  plan itself;
+- the branch remained at a clean slice boundary with no live next implementation
+  slice selected yet.
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:30-40`,
+  `SOUL.md:29-47`);
+- Phase C should improve the kernel as a whole, not merely exhaust the next
+  removable local candidate (`docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md:323-345`);
+- later slices should be filtered against explicit `B_t`, `D_t`, and `M_t`
+  rather than momentum or terminology churn
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:247-267`,
+  `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:363-381`).
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-10_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitive expected to disappear:
+  - strategy ambiguity where the working plan could still be read as permission
+    to continue Phase C by momentum after the initial slices
+- invariants that could not move:
+  - Cortex remains one humane executive-layer product
+  - hard completion-boundary enforcement remains canonical
+  - no runtime/product behavior changes
+  - no realization-model score changes
+
+`implementation`
+
+- `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md` now has a `Clean-Boundary
+  Re-Evaluation Rule` that:
+  - makes the initial implementation slices method proof rather than standing
+    permission;
+  - requires clean-boundary candidate reopening before another implementation
+    slice;
+  - keeps the humane-executive / enforcement mission central;
+  - requires explicit pressure against `B_t`, `D_t`, and `M_t`;
+  - prefers an honestly winning broader bounded structural candidate over
+    another momentum micro-slice.
+- `docs/KERNEL_MATH_HARDENING_LEDGER.md` now records this plan-sync slice so
+  later review can see when the strategy guard moved from repo contract into the
+  cycle plan itself.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: sync phase c plan with strategy guard"`
+
+`verdict`
+
+- the current-cycle plan and repo-level agent contract now agree that the next
+  Phase C move from this clean boundary is fresh remaining-area comparison, not
+  another momentum-driven implementation slice.
 
 ### Slice C-F-9 — strategy guard reorients Phase C selection
 
