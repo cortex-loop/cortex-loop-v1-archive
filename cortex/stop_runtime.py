@@ -306,7 +306,7 @@ class StopPathRunner:
         )
         post_run_truth_claims = TruthClaimsEvaluation(
             report=truth_claims.report,
-            gap=truth_claims.gap,
+            gap=False,
             diagnostics=[],
             warnings=[],
             gap_entries=[],
@@ -371,7 +371,7 @@ class StopPathRunner:
             objective_gap_state=outcome.objective_gap_state,
         )
         requirement_audit_gap = requirement_audit.gap
-        truth_claims_gap = truth_claims.gap
+        truth_claims_gap = _derived_truth_claims_gap(truth_claims)
         requirements_gate_gap = requirement_audit_gap or truth_claims_gap
         loop_similarity = _derived_loop_similarity(
             previous_stop_attempt_signature=previous_stop_attempt_signature,
@@ -514,8 +514,8 @@ class StopPathRunner:
             "required_requirement_ids": required_requirement_ids,
             "requirement_audit_missing": requirement_audit.missing,
             "requirement_audit_gap": requirement_audit.gap,
-            "truth_claims_gap": truth_claims.gap,
-            "requirements_gate_gap": requirement_audit.gap or truth_claims.gap,
+            "truth_claims_gap": _derived_truth_claims_gap(truth_claims),
+            "requirements_gate_gap": requirement_audit.gap or _derived_truth_claims_gap(truth_claims),
             "enforcement_pass": _derived_enforcement_pass(outcome.session_status),
             "contract_diagnostic": contract_diagnostic,
             "stuck_declared": stuck_declaration is not None,
@@ -800,6 +800,12 @@ def _derived_truth_claims_diagnostics(
     ]
 
 
+def _derived_truth_claims_gap(truth_claims: TruthClaimsEvaluation) -> bool:
+    if truth_claims.report is None:
+        return False
+    return not bool(truth_claims.report.get("ok"))
+
+
 def _derived_truth_claims_warnings(
     truth_claims: TruthClaimsEvaluation,
 ) -> list[str]:
@@ -849,7 +855,8 @@ def _derived_recommend_revert(
             challenge_report=challenge_report,
             challenge_coverage_required=challenge_coverage_required,
         ),
-        requirements_gate_gap=outcome.requirement_audit.gap or outcome.truth_claims.gap,
+        requirements_gate_gap=outcome.requirement_audit.gap
+        or _derived_truth_claims_gap(outcome.truth_claims),
         requirement_audit_missing=outcome.requirement_audit.missing,
         structured_stop_violation=_derived_structured_stop_violation(outcome.objective_gap_signature),
         reconsider_required=False,

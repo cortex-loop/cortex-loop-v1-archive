@@ -843,6 +843,7 @@ def test_run_omits_post_run_truth_claims_diagnostics(kernel, monkeypatch) -> Non
         "errors": ["truth_claims.modified_files not observed in repository changes: src/app.py"],
         "warnings": [],
     }
+    assert outcome.truth_claims.gap is False
     assert outcome.truth_claims.diagnostics == []
     assert outcome.truth_claims.warnings == []
     assert outcome.truth_claims.gap_entries == []

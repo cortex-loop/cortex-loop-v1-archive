@@ -34,7 +34,11 @@ from .blocklist import DEFAULT_BLOCKED_TOOLS, evaluate_blocklist
 from .retry import compute_retry_verdict
 from .stop_contract import reconcile_required_requirement_ids, resolve_stop_contract
 from .stop_runtime import StopPathRunner
-from .stop_runtime import _derived_challenge_coverage_missing, _derived_structured_stop_violation
+from .stop_runtime import (
+    _derived_challenge_coverage_missing,
+    _derived_structured_stop_violation,
+    _derived_truth_claims_gap,
+)
 from .store import SQLiteStore
 from .utils import _as_string_list
 
@@ -392,7 +396,7 @@ class CortexKernel:
         challenge_report = stop_outcome.challenge_report
         invariant_report = stop_outcome.invariant_report
         requirement_audit_gap = requirement_audit.gap
-        truth_claims_gap = truth_claims.gap
+        truth_claims_gap = _derived_truth_claims_gap(truth_claims)
         requirements_gate_gap = requirement_audit_gap or truth_claims_gap
         executive_record, executive_signature = (None, None)
         if self.ctx.genome.executive.enabled:

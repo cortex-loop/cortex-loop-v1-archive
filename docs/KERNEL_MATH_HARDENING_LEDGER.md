@@ -394,6 +394,14 @@ Current reading:
   clean `C-F-50` boundary.
 - `observed`: after `C-F-51`, the branch remains at a clean slice boundary and
   now has one live exact implementation artifact again.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_30.md` is now consumed
+  decision provenance after Slice `C-S-30`.
+- `observed`: `docs/KERNEL_MATH_SLICE_C_S_30_AUDIT.md` now records the landed
+  implementation of Slice `C-S-30`, removing post-run
+  `TruthClaimsEvaluation.gap` transport while preserving outward truth-gap
+  compatibility.
+- `observed`: after `C-S-30`, the branch is back at a clean slice boundary and
+  no live exact implementation artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -7861,6 +7869,67 @@ selection rather than implementation.
   remains inside the still-broad returned stop object;
 - the branch remains at a clean slice boundary and now has one live exact
   implementation artifact again.
+
+### Slice C-S-30 — remove post-run truth gap transport
+
+`repo/workflow state`
+
+- branch: `codex/kernel-math-method-hardening`
+- mode: explicit non-session manual branch; `finalize` is the correct closeout
+  path
+- tree at start: clean
+- local `main` vs `origin/main`: still unreconciled and intentionally outside
+  this pass
+
+`first-principles framing`
+
+- after `C-F-51`, the live exact next seam was still post-run
+  `TruthClaimsEvaluation.gap` transport;
+- the truth report already preserved the same post-run boolean truth through
+  `report["ok"]`, so the nested field no longer belonged to the returned
+  stop-time object after gap assembly;
+- the smallest honest move was to strip that transport and derive every
+  post-run usage from the existing report.
+
+`decision artifact`
+
+- chosen seam:
+  - `cortex/stop_runtime.py`
+  - `cortex/core.py`
+  - `tests/test_stop_runtime.py`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_30.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_30_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- primitive expected to disappear:
+  - post-run `TruthClaimsEvaluation.gap` transport through `StopPathOutcome`
+- strongest alternative that lost:
+  - post-run `RequirementAuditEvaluation.gap`, because it remains more
+    entangled with the distinct `missing` state
+
+`implementation`
+
+- `StopPathRunner.run(...)` now sanitizes the returned truth evaluation to
+  `gap=False` after objective-gap assembly;
+- close-session metadata and response payloads now derive `truth_claims_gap`
+  from `truth_claims.report["ok"]`;
+- post-run verdict recomputation and `core.on_stop(...)` now use the same
+  derived truth gap rather than the nested field.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py -k "truth_claims or stop_runtime_context or objective_gap or requirement_audit"`
+- `python3 -m pytest -q tests/test_openai_app_server_bridge.py tests/test_gemini_hooks_bridge.py`
+- `python3 scripts/repo_workflow.py finalize --message "kernel: derive truth gap at the boundary"`
+
+`verdict`
+
+- Slice `C-S-30` removed post-run `TruthClaimsEvaluation.gap` transport from
+  the returned stop object;
+- outward truth-gap metadata, response payloads, and post-run verdict
+  recomputation now derive from the existing truth report;
+- the branch is back at a clean slice boundary with no live exact
+  implementation artifact selected yet.
 
 ## 8. Standard Slice Entry Template
 
