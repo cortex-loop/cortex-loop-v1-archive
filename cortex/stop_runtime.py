@@ -57,7 +57,6 @@ class StopPathOutcome:
     session_status: str
     recommend_revert: bool
     stop_attempt_signature: dict[str, Any]
-    loop_similarity: float | None
     objective_gap_state: str | None
     objective_gap_unchanged_attempts: int
     objective_gap_signature: dict[str, list[ObjectiveGapEntry]]
@@ -347,7 +346,6 @@ class StopPathRunner:
             session_status=verdict.session_status,
             recommend_revert=verdict.recommend_revert,
             stop_attempt_signature=stop_attempt_signature,
-            loop_similarity=loop_similarity,
             objective_gap_state=objective_gap_state,
             objective_gap_unchanged_attempts=objective_gap_unchanged_attempts,
             objective_gap_signature=objective_gap_signature,
@@ -358,6 +356,7 @@ class StopPathRunner:
         *,
         outcome: StopPathOutcome,
         stop_contract: StopContract,
+        previous_stop_attempt_signature: Mapping[str, Any] | None,
         challenge_coverage_required: bool,
         required_requirement_ids: list[str],
         required_requirement_ids_source: str,
@@ -378,6 +377,10 @@ class StopPathRunner:
         requirement_audit_gap = requirement_audit.gap
         truth_claims_gap = truth_claims.gap
         requirements_gate_gap = requirement_audit_gap or truth_claims_gap
+        loop_similarity = _derived_loop_similarity(
+            previous_stop_attempt_signature=previous_stop_attempt_signature,
+            stop_attempt_signature=outcome.stop_attempt_signature,
+        )
         challenge_ok = None if challenge_report is None else challenge_report.ok
         invariant_ok = None if invariant_report is None else invariant_report.ok
         repair_targets = _derived_repair_targets(outcome)
@@ -434,8 +437,8 @@ class StopPathRunner:
             "terminate_session": _derived_terminate_session(stop_stage),
             "stop_stage": stop_stage,
             "stop_attempt_signature": outcome.stop_attempt_signature,
-            "loop_detected": _derived_loop_detected(outcome.loop_similarity),
-            "loop_similarity": outcome.loop_similarity,
+            "loop_detected": _derived_loop_detected(loop_similarity),
+            "loop_similarity": loop_similarity,
             "objective_gap_state": outcome.objective_gap_state,
             "objective_gap_unchanged_attempts": outcome.objective_gap_unchanged_attempts,
             "objective_gap_signature": serialize_objective_gap_signature(outcome.objective_gap_signature),
@@ -451,6 +454,7 @@ class StopPathRunner:
         *,
         outcome: StopPathOutcome,
         stop_contract: StopContract,
+        previous_stop_attempt_signature: Mapping[str, Any] | None,
         challenge_coverage_required: bool,
         required_requirement_ids: list[str],
     ) -> dict[str, Any]:
@@ -459,6 +463,10 @@ class StopPathRunner:
         truth_claims = outcome.truth_claims
         contract_diagnostic = _derived_contract_diagnostic(outcome.objective_gap_signature)
         stuck_declaration = stop_contract.stuck_declaration
+        loop_similarity = _derived_loop_similarity(
+            previous_stop_attempt_signature=previous_stop_attempt_signature,
+            stop_attempt_signature=outcome.stop_attempt_signature,
+        )
         stop_stage = _derived_stop_stage(
             session_status=outcome.session_status,
             objective_gap_state=outcome.objective_gap_state,
@@ -502,8 +510,8 @@ class StopPathRunner:
             "terminate_session": _derived_terminate_session(stop_stage),
             "stop_stage": stop_stage,
             "stop_attempt_signature": outcome.stop_attempt_signature,
-            "loop_detected": _derived_loop_detected(outcome.loop_similarity),
-            "loop_similarity": outcome.loop_similarity,
+            "loop_detected": _derived_loop_detected(loop_similarity),
+            "loop_similarity": loop_similarity,
             "objective_gap_state": outcome.objective_gap_state,
             "objective_gap_unchanged_attempts": outcome.objective_gap_unchanged_attempts,
             "objective_gap_signature": serialize_objective_gap_signature(outcome.objective_gap_signature),
@@ -621,6 +629,14 @@ def _derived_challenge_coverage_missing(
 
 def _derived_loop_detected(loop_similarity: float | None) -> bool:
     return bool(loop_similarity is not None and loop_similarity >= 0.85)
+
+
+def _derived_loop_similarity(
+    *,
+    previous_stop_attempt_signature: Mapping[str, Any] | None,
+    stop_attempt_signature: Mapping[str, Any],
+) -> float | None:
+    return stop_attempt_similarity(previous_stop_attempt_signature, stop_attempt_signature)
 
 
 def _derived_repair_targets(outcome: StopPathOutcome) -> list[dict[str, Any]]:

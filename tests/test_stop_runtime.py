@@ -93,7 +93,6 @@ def _sample_stop_outcome() -> StopPathOutcome:
             "witnessed_commands": ["pytest -q"],
             "file_signal": ["src/app.py"],
         },
-        loop_similarity=0.91,
         objective_gap_state=None,
         objective_gap_unchanged_attempts=0,
         objective_gap_signature={
@@ -108,12 +107,21 @@ def _sample_stop_outcome() -> StopPathOutcome:
     )
 
 
+def _sample_previous_stop_attempt_signature() -> dict[str, object]:
+    return {
+        "challenge_shape": ["null_inputs:covered=True"],
+        "witnessed_commands": ["pytest -q"],
+        "file_signal": ["src/app.py"],
+    }
+
+
 def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     outcome = _sample_stop_outcome()
     stop_contract = _sample_stop_contract()
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
         stop_contract=stop_contract,
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
         required_requirement_ids_source="session",
@@ -137,6 +145,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert not hasattr(outcome, "structured_stop_violation")
     assert not hasattr(outcome, "stop_stage")
     assert not hasattr(outcome, "missing_challenge_coverage")
+    assert not hasattr(outcome, "loop_similarity")
     assert metadata["hook"] == "Stop"
     assert metadata["enforcement_pass"] is False
     assert metadata["requirement_audit_gap"] is True
@@ -158,7 +167,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert metadata["terminate_session"] is False
     assert metadata["stop_stage"] is None
     assert metadata["loop_detected"] is True
-    assert metadata["loop_similarity"] == 0.91
+    assert metadata["loop_similarity"] == 1.0
     assert metadata["objective_gap_state"] is None
     assert metadata["objective_gap_unchanged_attempts"] == 0
     assert metadata["objective_gap_signature"] == {
@@ -181,6 +190,7 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=stop_contract,
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
@@ -197,6 +207,7 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     assert not hasattr(outcome, "structured_stop_violation")
     assert not hasattr(outcome, "stop_stage")
     assert not hasattr(outcome, "missing_challenge_coverage")
+    assert not hasattr(outcome, "loop_similarity")
     assert response["enforcement_pass"] is False
     assert response["challenge_report"]["ok"] is True
     assert response["requirement_audit_gap"] is True
@@ -211,7 +222,7 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     assert response["terminate_session"] is False
     assert response["stop_stage"] is None
     assert response["loop_detected"] is True
-    assert response["loop_similarity"] == 0.91
+    assert response["loop_similarity"] == 1.0
     assert response["objective_gap_state"] is None
     assert response["objective_gap_unchanged_attempts"] == 0
     assert response["objective_gap_signature"] == {
@@ -233,6 +244,7 @@ def test_response_payload_derives_proceed_without_internal_field() -> None:
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
@@ -256,6 +268,7 @@ def test_response_payload_derives_repair_targets_without_internal_field() -> Non
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=stop_contract,
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
@@ -291,6 +304,7 @@ def test_close_session_metadata_derives_repair_targets_without_internal_field() 
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
         stop_contract=stop_contract,
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
         required_requirement_ids_source="session",
@@ -330,6 +344,7 @@ def test_response_payload_derives_enforcement_pass_without_internal_field() -> N
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
@@ -344,16 +359,17 @@ def test_response_payload_derives_enforcement_pass_without_internal_field() -> N
 
 def test_response_payload_derives_loop_detected_without_internal_field() -> None:
     outcome = _sample_stop_outcome()
-    outcome.loop_similarity = None
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        previous_stop_attempt_signature=None,
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
 
     assert not hasattr(outcome, "feedback_mode")
     assert not hasattr(outcome, "loop_detected")
+    assert not hasattr(outcome, "loop_similarity")
     assert not hasattr(outcome, "terminate_session")
     assert response["loop_similarity"] is None
     assert response["loop_detected"] is False
@@ -367,6 +383,7 @@ def test_response_payload_derives_objective_gap_reason_without_internal_field() 
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
@@ -389,6 +406,7 @@ def test_response_payload_derives_structured_stop_violation_without_internal_fie
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
@@ -412,6 +430,7 @@ def test_response_payload_derives_terminate_session_without_internal_field() -> 
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
@@ -432,6 +451,7 @@ def test_close_session_metadata_derives_reorient_feedback_mode_without_internal_
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
         required_requirement_ids_source="stop_payload",
@@ -460,6 +480,7 @@ def test_close_session_metadata_derives_structured_stop_violation_without_intern
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=[],
         required_requirement_ids_source="none",
@@ -500,6 +521,7 @@ def test_close_session_metadata_derives_strict_message_fallback_without_internal
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
         stop_contract=stop_contract,
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=[],
         required_requirement_ids_source="none",
@@ -548,6 +570,7 @@ def test_response_payload_derives_missing_challenge_coverage_without_internal_fi
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=replace(_sample_stop_contract(), challenge_coverage=None),
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
@@ -573,12 +596,14 @@ def test_response_payload_preserves_invalid_shape_missing_flag_when_coverage_req
     required_response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=stop_contract,
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
     optional_response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=stop_contract,
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=False,
         required_requirement_ids=["REQ-1"],
     )

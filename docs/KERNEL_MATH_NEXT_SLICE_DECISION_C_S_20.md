@@ -6,8 +6,7 @@ Status note:
 
 - This note records the next exact implementation-slice decision after
   `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_18.md`.
-- It is now the live next implementation artifact from the clean `C-F-18`
-  boundary.
+- It is now consumed decision provenance after Slice `C-S-20`.
 - It is not a release note or a license to widen the kernel.
 - Historical code references below describe the decision-time seam before
   implementation; use the later slice audit for live post-implementation

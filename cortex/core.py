@@ -378,6 +378,11 @@ class CortexKernel:
             stop_contract=stop_contract,
         )
         stop_session_metadata = session_metadata(self.ctx.store, session_id)
+        previous_stop_attempt_signature = (
+            stop_session_metadata.get("stop_attempt_signature")
+            if isinstance(stop_session_metadata.get("stop_attempt_signature"), Mapping)
+            else None
+        )
         required_requirement_ids, required_requirement_ids_source, _ = reconcile_required_requirement_ids(
             _as_string_list(stop_session_metadata.get("required_requirement_ids")),
             list(stop_contract.required_requirement_ids),
@@ -417,6 +422,7 @@ class CortexKernel:
             metadata=self.stop_path.close_session_metadata(
                 outcome=stop_outcome,
                 stop_contract=stop_contract,
+                previous_stop_attempt_signature=previous_stop_attempt_signature,
                 challenge_coverage_required=self.ctx.genome.challenges.require_coverage,
                 required_requirement_ids=required_requirement_ids,
                 required_requirement_ids_source=required_requirement_ids_source,
@@ -437,6 +443,7 @@ class CortexKernel:
             **self.stop_path.response_payload(
                 outcome=stop_outcome,
                 stop_contract=stop_contract,
+                previous_stop_attempt_signature=previous_stop_attempt_signature,
                 challenge_coverage_required=self.ctx.genome.challenges.require_coverage,
                 required_requirement_ids=required_requirement_ids,
             ),

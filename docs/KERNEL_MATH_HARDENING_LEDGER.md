@@ -139,16 +139,20 @@ Current reading:
   `C-F-18` boundary.
 - `observed`: after `C-F-19`, the branch remains at a clean slice boundary and
   now has one live exact implementation artifact again.
+- `observed`: `docs/KERNEL_MATH_SLICE_C_S_20_AUDIT.md` now records the landed
+  implementation of Slice `C-S-20`, removing internal
+  `StopPathOutcome.loop_similarity` while preserving outward loop surfaces from
+  derived boundary inputs.
+- `observed`: after `C-S-20`, the branch is back at a clean slice boundary and
+  no live next-slice artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
   evidence contradicts that.
 - `inferred`: the next Phase C move should reopen candidate comparison rather
-  than reuse consumed C-S-19 by momentum, and should do so under the explicit
-  kernel-truth vs host-envelope-truth distinction now carried by active
-  authority docs; from the current `C-F-19` boundary, the next honest move is
-  implementation of `C-S-20` unless a new grounded comparison reopens the
-  candidate set.
+  than reuse consumed `C-S-20` by momentum, and should do so under the
+  explicit kernel-truth vs host-envelope-truth distinction now carried by
+  active authority docs.
 
 ## 5. Slice Ledger
 
@@ -241,6 +245,92 @@ Current reading:
 
 - the branch now has one explicit live next implementation artifact again:
   `C-S-20`, internal `StopPathOutcome.loop_similarity` transport removal.
+
+### Slice C-S-20 — internal `StopPathOutcome.loop_similarity` transport removal
+
+- `status`: closed on manual branch
+- `phase family`: state / object-model structure
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-F-19`, the branch remained at a clean slice boundary with one live
+  exact implementation seam selected;
+- `loop_similarity` was still stored on `StopPathOutcome` in
+  `cortex/stop_runtime.py:49-64`;
+- the runtime computed `loop_similarity` from the prior and current
+  `stop_attempt_signature` in `cortex/stop_runtime.py:242-254`;
+- after warning assembly inside `run(...)`, the stored scalar only survived to
+  feed outward `loop_similarity` and outward `loop_detected` projections in
+  `cortex/stop_runtime.py:436-438` and `cortex/stop_runtime.py:504-506`;
+- the kernel note still treated `stop_attempt_signature`,
+  `objective_gap_signature`, and unchanged-attempt count as canonical
+  memory-bearing primitives, while classifying `loop_similarity` as inferred
+  (`docs/KERNEL_MATH_NOTE.md:232-243`,
+  `docs/KERNEL_MATH_NOTE.md:335-337`).
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel
+  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:505-537`, `SOUL.md:29-47`);
+- the intended formal target remains explicit `X_t = (B_t, D_t, M_t)`, and
+  later slices should remove broad mixed transport and overlapping projections
+  not truly part of that state
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:247-267`,
+  `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-388`);
+- therefore the honest move was to keep the similarity scalar local to warning
+  logic and derive outward loop observability from the already-canonical stop
+  attempt signature at the boundary.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_20.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_20_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitive expected to disappear:
+  - internal `StopPathOutcome.loop_similarity`
+- invariants that could not move:
+  - outward `loop_similarity`
+  - outward `loop_detected`
+  - loop threshold `0.85`
+  - loop-warning behavior
+  - canonical `stop_attempt_signature`
+  - hard verdict law
+  - bounded action set
+  - objective-gap taxonomy unchanged
+  - no runtime/product drift
+- strongest nearby alternative that lost:
+  - internal `StopPathOutcome.challenge_diagnostics`, because it still carries
+    richer explanatory evidence used by repair targets and assisted prompt
+    composition.
+
+`implementation`
+
+- `StopPathOutcome` no longer stores `loop_similarity`;
+- `run(...)` still computes a local loop similarity for warning behavior from
+  the prior and current stop-attempt signatures;
+- close-session metadata and stop response now derive outward loop surfaces
+  from the prior `stop_attempt_signature` already available in
+  `core.on_stop(...)` plus the current canonical signature;
+- focused proof now checks that the internal field is absent while the outward
+  loop fields remain compatible.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py -k "loop_detected or loop_similarity or objective_gap_state or stop_stage or challenge_coverage_missing or stop_runtime_context or observability"`
+- `python3 -m pytest -q tests/test_gemini_hooks_bridge.py tests/test_openai_app_server_bridge.py`
+- `python3 -m pytest -q tests/test_structure_boundaries.py -k "stop_path_helpers_to_stop_modules"`
+
+`verdict`
+
+- `C-S-20` is closed on the manual branch; internal
+  `StopPathOutcome.loop_similarity` transport is gone, outward loop
+  observability remains compatible, and the branch is back at a clean slice
+  boundary with no live next-slice artifact selected yet.
 
 ### Slice C-F-18 — remaining-area comparison after `C-F-17`
 
