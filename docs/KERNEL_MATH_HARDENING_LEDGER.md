@@ -227,6 +227,11 @@ Current reading:
   state / object-model structure as the winning family-level next move.
 - `observed`: after `C-F-31`, the branch remains at a clean slice boundary and
   no live exact implementation artifact remains yet.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_23.md` now selects
+  Slice `C-S-23` and is now the live exact implementation artifact from the
+  clean `C-F-31` boundary.
+- `observed`: after `C-F-32`, the branch remains at a clean slice boundary and
+  now has one live exact implementation artifact again.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -1311,6 +1316,101 @@ Current reading:
   honestly as the next family-level move;
 - the branch remains at a clean slice boundary with no live exact
   implementation artifact selected yet.
+
+### Slice C-F-32 — exact state/object decision after `C-F-31`
+
+- `status`: closed on manual branch
+- `phase family`: exact decision artifact
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-F-31`, the branch remained at a clean slice boundary with no live
+  next implementation artifact selected yet;
+- the winning family was `state / object-model structure` from
+  `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_31.md:176-247`;
+- `StopPathOutcome` still carried `warnings` in `cortex/stop_runtime.py:49-61`;
+- `run(...)` still accumulated warnings from stop-contract, challenge,
+  requirement, truth, invariant, and loop/objective-gap facts in
+  `cortex/stop_runtime.py:105-175` and `cortex/stop_runtime.py:330-340`;
+- `core.on_stop(...)` still returned warnings only by reading
+  `stop_outcome.warnings` in `cortex/core.py:439-447`;
+- the no-report `challenge_diagnostics` fallback still carried humane
+  explanatory text and payload-shape detail in `cortex/stop_runtime.py:127-175`
+  and `cortex/challenges.py:139-159`.
+
+`first-principles framing`
+
+- Cortex still needed the next move to come from the clean-boundary
+  state/object family win rather than implementation momentum
+  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:499-519`,
+  `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_31.md:176-247`);
+- the intended formal target remained explicit `X_t = (B_t, D_t, M_t)`, and
+  deletion pressure still pointed at broad mixed transport and overlapping
+  projections that are not truly part of that state
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:247-267`,
+  `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-388`);
+- therefore the next honest exact move had to remove one stored outward
+  consequence from the stop object rather than attack a still-real humane
+  fallback evidence path.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_23.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-32_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- target files for the future implementation slice:
+  - `cortex/stop_runtime.py`
+  - `cortex/core.py`
+  - `tests/test_stop_runtime.py`
+  - `tests/test_core.py`
+- primitive expected to disappear:
+  - internal `StopPathOutcome.warnings` transport
+- invariants that must not move:
+  - outward `warnings` compatibility
+  - strict message-fallback warning wording
+  - no challenge-coverage warning wording
+  - requirement and truth warning wording
+  - loop/objective-gap warning wording
+  - hard verdict law in `cortex/stop_policy.py:13-79`
+  - bounded action set in `cortex/stop_policy.py:106-118`
+  - no runtime/product drift
+- strongest nearby alternative that lost:
+  - removing the no-report `challenge_diagnostics` fallback transport, because
+    it still carries humane explanatory evidence and invalid-shape payload
+    detail rather than a mere outward-consequence transport
+- what is deliberately not touched:
+  - no-report `challenge_diagnostics`
+  - outward warning schema
+  - verdict/control law
+  - evidence/deficit representation work
+  - retry/graveyard heuristics
+
+`observed after decision`
+
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_23.md` now selects `C-S-23` as the
+  live exact implementation artifact from the clean `C-F-31` boundary;
+- the winning seam is now `StopPathOutcome.warnings` transport removal, not
+  the broader no-report challenge fallback redesign;
+- the branch remains at a clean slice boundary and now has one live exact
+  implementation artifact again.
+
+`inferred`
+
+- this is the smallest honest move because it converts the family-level
+  state/object win into one exact primitive-disappearance seam without widening
+  into warning-schema churn or challenge fallback redesign;
+- the selected seam now pressures the stop-time object more directly than the
+  losing no-report diagnostics candidate.
+
+`later-phase concerns`
+
+- the no-report `challenge_diagnostics` fallback remains open;
+- broader `StopPathOutcome` compression remains open;
+- outward truth / requirement `gap_entries` compatibility remains open;
+- heuristic / policy rationalization remains open.
 
 ### Slice C-F-23 — remaining-area comparison after `C-B-7`
 
