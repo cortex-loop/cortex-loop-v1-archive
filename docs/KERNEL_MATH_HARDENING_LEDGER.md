@@ -90,11 +90,76 @@ Current reading:
   artifact.
 - `observed`: after `C-S-16`, the branch is back at a clean slice boundary
   again and no live next-slice artifact remains yet.
+- `observed`: `AGENTS.md` now explicitly requires clean-boundary candidate
+  reopening against mission and formalism, not momentum.
 - `inferred`: the next Phase C move should reopen candidate comparison rather
   than reusing consumed C-S-16, C-S-15, C-S-14, C-S-13, C-S-12, C-S-11, C-B-5,
   C-S-10, or C-S-6 notes by momentum.
 
 ## 5. Completed Slice Ledger
+
+### Slice C-F-9 — strategy guard reorients Phase C selection
+
+- `status`: closed on manual branch
+- `phase family`: formalism / governance grounding
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-S-16`, the branch was back at a clean slice boundary with no live
+  next-slice artifact yet;
+- the campaign rebaseline already warned that more tiny local removals could
+  become cleanup-by-momentum rather than the best small solution
+  (`docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md:248-266`);
+- `AGENTS.md` still lacked explicit Phase C instruction to reopen strategy at
+  clean boundaries and still omitted the rebaseline/formalism docs from active
+  kernel-math authority.
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:30-40`,
+  `SOUL.md:29-47`);
+- the ideal formalism says future slices should move the kernel toward explicit
+  `B_t`, `D_t`, and `M_t`, and reject theory layers that delete nothing
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:247-267`,
+  `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:333-379`);
+- therefore the missing seam was repo-level strategy guidance, not another
+  immediate candidate implementation.
+
+`decision artifact`
+
+- chosen seam:
+  - `AGENTS.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-9_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitive expected to disappear:
+  - strategy drift that treats consumed initial-slice decisions as standing
+    permission to keep exhausting local candidates by momentum
+- invariants that could not move:
+  - Cortex remains one humane executive-layer product
+  - hard completion-boundary enforcement remains canonical
+  - bounded assisted runtime shape remains unchanged
+  - no runtime/product behavior changes
+  - no realization-model score changes
+
+`implementation`
+
+- `AGENTS.md` now includes `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md` and
+  `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md` as active Phase C authority;
+- `AGENTS.md` now adds a `Kernel-Math Strategy Guard` that requires clean-boundary
+  candidate reopening, keeps Cortex's product mission central, and asks whether
+  a mathematically serious external reviewer would judge the kernel more
+  explicit, minimal, and robust after a slice;
+- this slice changed no runtime code and introduced no new next-slice artifact.
+
+`hardening review`
+
+- the slice is governance-specific and narrow: it constrains future Phase C work
+  rather than adding generic process machinery;
+- no realization-model score change is justified because runtime/product
+  behavior did not materially change.
 
 ### Slice C-S-16 — internal `StopPathOutcome.required_requirement_ids` transport removal
 

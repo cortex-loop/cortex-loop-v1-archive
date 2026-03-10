@@ -46,7 +46,7 @@ To keep the repository looking professionally maintained:
 
 - Active launch/status authority: `docs/LAUNCH_PLAN.md`, `docs/ALPHA_RELEASE_PLAN.md`, `docs/INSTALL.md`, `docs/ADAPTERS.md`, `docs/ADAPTER_VALIDATION.md`, `docs/CORTEX_REALIZATION_MODEL.md`
 - Current-cycle working-plan authority: `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md`
-- Current-cycle kernel-math authority (for Phase C kernel work): `docs/KERNEL_MATH_NOTE.md`, `docs/KERNEL_MATH_IMPLEMENTATION_DECISION.md`, `docs/KERNEL_MATH_FIRST_PRINCIPLES_METHOD.md`, `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- Current-cycle kernel-math authority (for Phase C kernel work): `docs/KERNEL_MATH_NOTE.md`, `docs/KERNEL_MATH_IMPLEMENTATION_DECISION.md`, `docs/KERNEL_MATH_FIRST_PRINCIPLES_METHOD.md`, `docs/KERNEL_MATH_HARDENING_LEDGER.md`, `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md`, `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
 - Maintainer workflow authority: `REPO_WORKFLOW.md`
 - Historical context only: `docs/archive/plans/`, `_governance_archive/`
 
@@ -55,6 +55,15 @@ To keep the repository looking professionally maintained:
 - For Phase C kernel-math work, keep `docs/KERNEL_MATH_HARDENING_LEDGER.md` current.
 - Every kernel-math slice should record, at minimum: repo/workflow state, authority surfaces used, first-principles framing, decision artifact, exact seam, primitives expected to disappear, commands/tests run, strongest proof, residual defects, later-phase concerns, and final verdict.
 - Keep that ledger audit-grade: use exact file + line references, label important claims as observed/inferred/uncertain when helpful, and do not dump raw chain-of-thought.
+
+## Kernel-Math Strategy Guard
+
+- For Phase C kernel-math work, do not treat the release plan's initial slices as standing permission to keep exhausting local candidates after the branch reaches a clean slice boundary.
+- At each clean Phase C slice boundary, reopen candidate comparison from the remaining major areas before starting another implementation slice.
+- Keep Cortex's product mission central: one humane executive-layer product with a hard completion-boundary enforcement kernel. Kernel-math work that improves local neatness but weakens truthful completion, boundedness, or humane support is drift.
+- Before selecting a Phase C slice, ask whether a mathematically serious external reviewer would judge the kernel more explicit, minimal, and robust after the change. If the answer is no, reopen strategy instead of continuing by momentum.
+- Prefer slices that move the kernel toward explicit boundary verdict `B_t`, deficit state `D_t`, and minimal memory `M_t`, and that remove live primitives rather than adding terminology or local compatibility machinery.
+- If the next honest gain is a broader bounded structural candidate, choose that over another micro-slice.
 
 ## Realization model guard
 
