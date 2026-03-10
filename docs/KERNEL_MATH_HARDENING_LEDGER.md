@@ -105,6 +105,9 @@ Current reading:
   evidence / deficit representation as the winning family-level next move.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_6.md` now selects
   Slice C-B-6 and is now consumed decision provenance.
+- `observed`: `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_15.md` now
+  reopens candidate comparison from the clean `C-B-6` boundary and selects
+  state / object-model structure as the winning family-level next move.
 - `observed`: after `C-S-17`, the branch is back at a clean slice boundary
   again and no live next-slice artifact remains yet.
 - `observed`: after `C-F-13`, the branch remains at a clean slice boundary and
@@ -113,11 +116,81 @@ Current reading:
   with one live exact implementation artifact again.
 - `observed`: after `C-B-6`, the branch is back at a clean slice boundary again
   and no live next-slice artifact remains yet.
-- `inferred`: the next Phase C move should reopen candidate comparison rather
-  than reusing consumed C-B-6, C-F-14, C-F-13, C-F-11, C-S-17, C-S-16, C-S-15,
-  C-S-14, C-S-13, C-S-12, C-S-11, C-B-5, C-S-10, or C-S-6 notes by momentum.
+- `observed`: after `C-F-15`, the branch remains at a clean slice boundary and
+  no live exact implementation artifact remains yet.
+- `inferred`: the next Phase C move should be one exact state/object-model
+  decision artifact rather than reusing consumed C-B-6, C-F-14, C-F-13,
+  C-F-11, C-S-17, C-S-16, C-S-15, C-S-14, C-S-13, C-S-12, C-S-11, C-B-5,
+  C-S-10, or C-S-6 notes by momentum.
 
 ## 5. Completed Slice Ledger
+
+### Slice C-F-15 — remaining-area comparison reopens from `C-B-6`
+
+- `status`: closed on manual branch
+- `phase family`: remaining-area comparison
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-B-6`, the branch was back at a clean slice boundary with no live
+  next implementation seam selected yet;
+- the evidence family had just lost one duplicated internal derivation path,
+  while the stop object remained visibly broad;
+- the synced A2 plan and `AGENTS.md` still required fresh family-level
+  candidate comparison before any new implementation slice.
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:505-519`,
+  `SOUL.md:29-47`);
+- the intended formal target remains explicit `X_t = (B_t, D_t, M_t)` and later
+  slices should delete live structure not part of that state
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-379`);
+- therefore the next honest move had to ask whether the strongest remaining
+  whole-kernel pressure now lived more in the stop object than in the next
+  evidence-family seam.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_15.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-15_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitive expected to disappear:
+  - ambiguity about which remaining major family should drive the next Phase C
+    move from the clean `C-B-6` boundary
+- invariants that could not move:
+  - Cortex remains one humane executive-layer product
+  - hard completion-boundary enforcement remains canonical
+  - no runtime/product drift
+  - no realization-model score changes
+- strongest nearby alternative that lost:
+  - continuing evidence/deficit work automatically because the previous
+    implementation slice came from that family.
+
+`implementation`
+
+- `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_15.md` now compares the three
+  remaining families again from the live `C-B-6` boundary;
+- the note selects `state / object-model structure` as the new winning family
+  because the broad stop-time object is again the clearest whole-kernel
+  structural pressure, while the surviving evidence seams are now weaker and
+  less sharply bounded from this boundary;
+- the note leaves exact seam selection for one more bounded decision artifact
+  inside the winning family.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: reopen post-b6 family comparison"`
+
+`verdict`
+
+- the branch is back at a clean slice boundary with a new winning family-level
+  direction: `state / object-model structure`.
 
 ### Slice C-B-6 — remove duplicate requirement deficit transport
 
