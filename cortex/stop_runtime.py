@@ -154,7 +154,6 @@ class StopPathRunner:
                     + ", ".join(challenge_report.missing_categories)
                 )
             warnings.extend(challenge_report.config_warnings)
-            challenge_diagnostics = list(challenge_report.diagnostics)
         elif coverage_payload is not None:
             missing_challenge_coverage = self.genome.challenges.require_coverage
             warnings.append(
@@ -381,6 +380,10 @@ class StopPathRunner:
         challenge_ok = None if challenge_report is None else challenge_report.ok
         invariant_ok = None if invariant_report is None else invariant_report.ok
         repair_targets = _derived_repair_targets(outcome)
+        effective_challenge_diagnostics = _effective_challenge_diagnostics(
+            challenge_report=challenge_report,
+            challenge_diagnostics=outcome.challenge_diagnostics,
+        )
         challenge_coverage_missing = _derived_challenge_coverage_missing(
             objective_gap_signature=outcome.objective_gap_signature,
             challenge_report=challenge_report,
@@ -390,7 +393,7 @@ class StopPathRunner:
             "hook": "Stop",
             "enforcement_pass": _derived_enforcement_pass(outcome.session_status),
             "challenge_ok": challenge_ok,
-            "challenge_diagnostics": serialize_challenge_diagnostics(outcome.challenge_diagnostics),
+            "challenge_diagnostics": serialize_challenge_diagnostics(effective_challenge_diagnostics),
             "challenge_coverage_missing": challenge_coverage_missing,
             "challenge_unverified_categories": (
                 [] if challenge_report is None else challenge_report.unverified_categories
@@ -482,6 +485,10 @@ class StopPathRunner:
             challenge_coverage_required=challenge_coverage_required,
         )
         repair_targets = _derived_repair_targets(outcome)
+        effective_challenge_diagnostics = _effective_challenge_diagnostics(
+            challenge_report=challenge_report,
+            challenge_diagnostics=outcome.challenge_diagnostics,
+        )
         challenge_coverage_missing = _derived_challenge_coverage_missing(
             objective_gap_signature=outcome.objective_gap_signature,
             challenge_report=challenge_report,
@@ -490,7 +497,7 @@ class StopPathRunner:
         return {
             "session_status": outcome.session_status,
             "challenge_report": None if challenge_report is None else challenge_report.to_dict(),
-            "challenge_diagnostics": serialize_challenge_diagnostics(outcome.challenge_diagnostics),
+            "challenge_diagnostics": serialize_challenge_diagnostics(effective_challenge_diagnostics),
             "challenge_coverage_missing": challenge_coverage_missing,
             "invariant_report": None if outcome.invariant_report is None else outcome.invariant_report.to_dict(),
             "requirement_audit_report": requirement_audit.report,
@@ -617,6 +624,15 @@ def _derived_terminate_session(stop_stage: str | None) -> bool:
     return stop_stage == "halt"
 
 
+def _effective_challenge_diagnostics(
+    *,
+    challenge_report: ChallengeReport | None,
+    challenge_diagnostics: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    report_diagnostics = [] if challenge_report is None else list(challenge_report.diagnostics)
+    return report_diagnostics or challenge_diagnostics
+
+
 def _derived_challenge_coverage_missing(
     *,
     objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]],
@@ -693,7 +709,10 @@ def _derived_repair_targets(outcome: StopPathOutcome) -> list[dict[str, Any]]:
         contract_diagnostic=_derived_contract_diagnostic(outcome.objective_gap_signature),
         objective_gap_signature=outcome.objective_gap_signature,
         challenge_report=outcome.challenge_report,
-        challenge_diagnostics=outcome.challenge_diagnostics,
+        challenge_diagnostics=_effective_challenge_diagnostics(
+            challenge_report=outcome.challenge_report,
+            challenge_diagnostics=outcome.challenge_diagnostics,
+        ),
         requirement_audit=outcome.requirement_audit,
         truth_claims=outcome.truth_claims,
         invariant_report=outcome.invariant_report,

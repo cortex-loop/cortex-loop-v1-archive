@@ -195,12 +195,21 @@ Current reading:
   clean `C-F-27` boundary.
 - `observed`: after `C-F-28`, the branch remains at a clean slice boundary and
   now has one live exact implementation artifact again.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_22.md` is now consumed
+  decision provenance after Slice `C-S-22`.
+- `observed`: `docs/KERNEL_MATH_SLICE_C_S_22_AUDIT.md` now records the landed
+  implementation of Slice `C-S-22`, removing the report-present parallel
+  transport of `challenge_report.diagnostics` on
+  `StopPathOutcome.challenge_diagnostics` while preserving outward challenge
+  diagnostics compatibility.
+- `observed`: after `C-S-22`, the branch is back at a clean slice boundary and
+  no live next-slice artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
   evidence contradicts that.
 - `inferred`: the next Phase C move should reopen candidate comparison from the
-  clean `C-B-8` boundary rather than continue by momentum, and should do so
+  clean `C-S-22` boundary rather than continue by momentum, and should do so
   under the explicit kernel-truth vs host-envelope-truth distinction now
   carried by active authority docs.
 
@@ -894,6 +903,67 @@ Current reading:
 - the branch now has one explicit live next implementation artifact again:
   `C-S-22`, removal of the parallel `challenge_report.diagnostics` transport
   inside `StopPathOutcome.challenge_diagnostics`.
+
+### Slice C-S-22 — remove parallel challenge report diagnostics transport
+
+- `status`: closed on manual branch
+- `phase family`: state / object-model structure
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-F-28`, the branch had one live exact implementation seam rather
+  than a new candidate question;
+- `StopPathOutcome` still carried both `challenge_report` and
+  `challenge_diagnostics` in `cortex/stop_runtime.py:49-61`;
+- when `challenge_report` existed, `run(...)` still copied
+  `challenge_report.diagnostics` into `challenge_diagnostics` in
+  `cortex/stop_runtime.py:143-157`;
+- `ChallengeReport` already owned the report-present diagnostics in
+  `cortex/challenges.py:27-39`;
+- outward stop metadata and response payload still serialized
+  `outcome.challenge_diagnostics` directly in
+  `cortex/stop_runtime.py:392-449` and `cortex/stop_runtime.py:497-543`.
+
+`first-principles framing`
+
+- the intended mathematical object remains explicit `X_t = (B_t, D_t, M_t)`
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:247-267`);
+- later slices should remove overlapping stop-object projections that are
+  already downstream of canonical state
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-351`);
+- therefore the smallest honest move was to stop storing report-present
+  challenge diagnostics on the outcome and derive effective outward
+  diagnostics from `challenge_report` when it already exists, while keeping the
+  no-report fallback untouched.
+
+`implementation`
+
+- `run(...)` no longer copies `challenge_report.diagnostics` into
+  `challenge_diagnostics` when a report exists
+  (`cortex/stop_runtime.py:143-157`);
+- `_effective_challenge_diagnostics(...)` now derives the outward effective
+  diagnostics from `challenge_report.diagnostics` when present and otherwise
+  falls back to stored no-report diagnostics
+  (`cortex/stop_runtime.py:627-633`);
+- close-session metadata and response payload now serialize the derived
+  effective diagnostics rather than the raw stored field
+  (`cortex/stop_runtime.py:382-396`, `cortex/stop_runtime.py:487-500`);
+- repair targets now consume the same derived effective diagnostics
+  (`cortex/stop_runtime.py:702-715`);
+- focused proof now locks that report-present `run(...)` leaves the stored
+  field empty while outward metadata and response payloads still expose the
+  canonical diagnostics (`tests/test_stop_runtime.py:653-746`).
+
+`verdict`
+
+- Slice `C-S-22` removes the report-present parallel transport of
+  `challenge_report.diagnostics` on `StopPathOutcome.challenge_diagnostics`
+  while preserving outward `challenge_diagnostics`, no-report fallback
+  diagnostics, and challenge repair guidance;
+- the branch is back at a clean slice boundary with no live next-slice
+  artifact selected yet.
 
 ### Slice C-F-23 — remaining-area comparison after `C-B-7`
 

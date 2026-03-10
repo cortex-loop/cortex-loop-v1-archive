@@ -650,6 +650,103 @@ def test_response_payload_derives_missing_challenge_coverage_without_internal_fi
     ]
 
 
+def test_run_omits_parallel_challenge_diagnostics_when_report_exists(kernel) -> None:
+    kernel.on_session_start(
+        {"session_id": "sess-stop-run-report-diagnostics", "objective": "Check challenge diagnostics"}
+    )
+
+    outcome = kernel.stop_path.run(
+        session_id="sess-stop-run-report-diagnostics",
+        payload={},
+        stop_contract=_sample_stop_contract(),
+    )
+
+    assert outcome.challenge_report is not None
+    assert outcome.challenge_report.diagnostics
+    assert outcome.challenge_diagnostics == []
+
+
+def test_response_payload_derives_challenge_diagnostics_from_report_without_internal_duplication() -> None:
+    outcome = _sample_stop_outcome()
+    outcome.challenge_report = ChallengeReport(
+        active_categories=["null_inputs"],
+        custom_paths=[],
+        results=[],
+        missing_categories=["null_inputs"],
+        unverified_categories=[],
+        uncheckable_categories=[],
+        diagnostics=[
+            {
+                "gap_description": "Challenge category 'null_inputs' was not addressed in stop coverage.",
+                "gap_entries": [ObjectiveGapEntry(namespace="null_inputs", gap_kind="missing")],
+            }
+        ],
+        config_warnings=[],
+        ok=False,
+        gap_entries=[ObjectiveGapEntry(namespace="null_inputs", gap_kind="missing")],
+    )
+    outcome.challenge_diagnostics = []
+    outcome.session_status = "failed_challenges"
+    outcome.objective_gap_state = "observed"
+    outcome.requirement_audit = RequirementAuditEvaluation(
+        report={"ok": True, "item_count": 0},
+        details={"ok": True},
+        gap=False,
+        missing=False,
+        diagnostics=[],
+        warnings=[],
+    )
+    outcome.truth_claims = TruthClaimsEvaluation(
+        report={"ok": True},
+        gap=False,
+        diagnostics=[],
+        warnings=[],
+        gap_entries=[],
+    )
+    outcome.objective_gap_signature = {
+        "contract": [],
+        "challenges": [ObjectiveGapEntry(namespace="null_inputs", gap_kind="missing")],
+        "requirements": [],
+        "truth_claims": [],
+        "invariants": [],
+    }
+
+    response = StopPathRunner.response_payload(
+        outcome=outcome,
+        stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        challenge_coverage_required=True,
+        required_requirement_ids=[],
+    )
+    metadata = StopPathRunner.close_session_metadata(
+        outcome=outcome,
+        stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        challenge_coverage_required=True,
+        required_requirement_ids=[],
+        required_requirement_ids_source="none",
+        git_snapshot=None,
+        executive_signature=None,
+        executive_record=None,
+    )
+
+    assert response["challenge_diagnostics"] == [
+        {
+            "gap_description": "Challenge category 'null_inputs' was not addressed in stop coverage.",
+            "gap_entries": ["null_inputs:missing"],
+        }
+    ]
+    assert metadata["challenge_diagnostics"] == response["challenge_diagnostics"]
+    assert response["repair_targets"] == [
+        {
+            "kind": "challenge_coverage",
+            "gap_kind": "missing",
+            "message": "Provide category-specific `challenge_coverage` objects with evidence for: null_inputs.",
+            "categories": ["null_inputs"],
+        }
+    ]
+
+
 def test_response_payload_preserves_invalid_shape_missing_flag_when_coverage_required() -> None:
     outcome = _sample_stop_outcome()
     outcome.challenge_report = None
