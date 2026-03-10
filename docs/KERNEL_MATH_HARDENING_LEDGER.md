@@ -9275,6 +9275,67 @@ selection rather than implementation.
 - the branch is back at a clean slice boundary with no live next-slice
   artifact selected yet.
 
+### Slice C-F-66 — family comparison after `C-S-36`
+
+- `status`: closed on manual branch
+- `phase family`: remaining-area comparison
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: family-level candidate comparison complete
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree after `C-S-36`;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside this pass.
+
+`first-principles framing`
+
+- after `C-S-36`, Phase C still needed a clean-boundary comparison before any
+  new implementation slice could begin;
+- closure had to compete explicitly under the residual-seam and
+  adapter-preservation gates;
+- the real question was whether the broad returned stop object still beat the
+  next evidence residue or whether closure had finally become the stronger
+  honest move.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_66.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-66_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared families:
+  - `state / object-model structure`
+  - `evidence / deficit representation`
+  - `heuristic / policy rationalization`
+  - `closure`
+- selected winner:
+  - `state / object-model structure`
+
+`implementation`
+
+- no runtime code changed in this slice;
+- `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_66.md` now records the clean
+  post-`C-S-36` family comparison and the reason state/object still wins;
+- the note keeps closure as the default challenger and rejects further
+  evidence-side work from this boundary as weaker.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: reopen post-c-s-36 family comparison"`
+
+`verdict`
+
+- `state / object-model structure` remains the winning family from the clean
+  `C-S-36` boundary;
+- closure still does not win because the residual-seam gate is not yet met;
+- the next honest move is one exact state/object decision artifact, not
+  implementation by momentum.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.
