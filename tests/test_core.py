@@ -835,6 +835,7 @@ def test_on_stop_without_challenge_coverage_skips_recording_not_false_zeros(kern
     assert stop["hook"] == "Stop"
     assert stop["challenge_report"] is None
     assert stop["challenge_diagnostics"][0]["gap_characterization"] == "comprehension_gap"
+    assert stop["challenge_diagnostics"][0]["gap_entries"] == ["__all__:missing"]
     assert stop["challenge_coverage_missing"] is True
     assert any("No challenge_coverage provided" in warning for warning in stop["warnings"])
 

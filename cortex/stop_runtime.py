@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .challenges import ChallengeEnforcer, ChallengeReport
+from .challenges import ChallengeEnforcer, ChallengeReport, serialize_challenge_diagnostics
 from .core_helpers import (
     session_changed_files_since_baseline,
     session_git_snapshot,
@@ -390,7 +390,7 @@ class StopPathRunner:
             "hook": "Stop",
             "enforcement_pass": _derived_enforcement_pass(outcome.session_status),
             "challenge_ok": challenge_ok,
-            "challenge_diagnostics": outcome.challenge_diagnostics,
+            "challenge_diagnostics": serialize_challenge_diagnostics(outcome.challenge_diagnostics),
             "challenge_coverage_missing": challenge_coverage_missing,
             "challenge_unverified_categories": (
                 [] if challenge_report is None else challenge_report.unverified_categories
@@ -490,7 +490,7 @@ class StopPathRunner:
         return {
             "session_status": outcome.session_status,
             "challenge_report": None if challenge_report is None else challenge_report.to_dict(),
-            "challenge_diagnostics": outcome.challenge_diagnostics,
+            "challenge_diagnostics": serialize_challenge_diagnostics(outcome.challenge_diagnostics),
             "challenge_coverage_missing": challenge_coverage_missing,
             "invariant_report": None if outcome.invariant_report is None else outcome.invariant_report.to_dict(),
             "requirement_audit_report": requirement_audit.report,

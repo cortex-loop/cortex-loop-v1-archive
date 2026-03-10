@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from .genome import ChallengesConfig
-from .objective_gap_entries import ObjectiveGapEntry, encode_gap_entry, serialize_gap_entries
+from .objective_gap_entries import ObjectiveGapEntry, serialize_gap_entries
 from .requirements import evaluate_evidence_reference
 from .store import SQLiteStore
 from .templates import BUILTIN_CHALLENGE_TEMPLATES
@@ -44,7 +44,7 @@ class ChallengeReport:
             "missing_categories": self.missing_categories,
             "unverified_categories": self.unverified_categories,
             "uncheckable_categories": self.uncheckable_categories,
-            "diagnostics": self.diagnostics,
+            "diagnostics": serialize_challenge_diagnostics(self.diagnostics),
             "config_warnings": self.config_warnings,
             "ok": self.ok,
             "gap_entries": serialize_gap_entries(self.gap_entries),
@@ -144,7 +144,7 @@ class ChallengeEnforcer:
                 "gap_description": "No challenge_coverage was provided for the stop attempt.",
                 "gap_characterization": "comprehension_gap",
                 "distance_signal": "far",
-                "gap_entries": [encode_gap_entry("__all__", "missing")],
+                "gap_entries": [ObjectiveGapEntry(namespace="__all__", gap_kind="missing")],
             }
         ]
 
@@ -156,7 +156,7 @@ class ChallengeEnforcer:
                 "gap_description": "Challenge coverage used an invalid payload shape.",
                 "gap_characterization": "comprehension_gap",
                 "distance_signal": "far",
-                "gap_entries": [encode_gap_entry("__all__", "invalid_shape")],
+                "gap_entries": [ObjectiveGapEntry(namespace="__all__", gap_kind="invalid_shape")],
             }
         ]
 
@@ -229,7 +229,7 @@ class ChallengeEnforcer:
                 "gap_description": f"Challenge category '{category}' was not addressed in stop coverage.",
                 "gap_characterization": "comprehension_gap",
                 "distance_signal": "far",
-                "gap_entries": [encode_gap_entry(category, "missing")],
+                "gap_entries": [ObjectiveGapEntry(namespace=category, gap_kind="missing")],
             }
 
         evidence_refs = _as_string_list(evidence.get("evidence")) if isinstance(evidence, Mapping) else []
@@ -242,7 +242,7 @@ class ChallengeEnforcer:
                 "gap_description": f"Challenge category '{category}' was claimed but not verifiably supported.",
                 "gap_characterization": "execution_gap",
                 "distance_signal": "moderate" if evidence_refs else "far",
-                "gap_entries": [encode_gap_entry(category, gap_kind)],
+                "gap_entries": [ObjectiveGapEntry(namespace=category, gap_kind=gap_kind)],
             }
 
         return {
@@ -251,5 +251,17 @@ class ChallengeEnforcer:
             "gap_description": f"Challenge category '{category}' remains uncovered.",
             "gap_characterization": "comprehension_gap",
             "distance_signal": "moderate",
-            "gap_entries": [encode_gap_entry(category, "uncovered")],
+            "gap_entries": [ObjectiveGapEntry(namespace=category, gap_kind="uncovered")],
         }
+
+
+def serialize_challenge_diagnostics(diagnostics: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    serialized: list[dict[str, Any]] = []
+    for diagnostic in diagnostics:
+        serialized_diagnostic = dict(diagnostic)
+        if "gap_entries" in serialized_diagnostic:
+            serialized_diagnostic["gap_entries"] = serialize_gap_entries(
+                serialized_diagnostic.get("gap_entries")
+            )
+        serialized.append(serialized_diagnostic)
+    return serialized

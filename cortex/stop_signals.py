@@ -8,7 +8,6 @@ from .objective_gap_entries import (
     normalize_gap_entries,
     ObjectiveGapSignature,
     normalize_objective_gap_signature,
-    parse_objective_gap_entry,
 )
 from .utils import _as_string_list
 
@@ -284,8 +283,5 @@ def _invariant_gap_entries(*, invariant_report: Any) -> list[ObjectiveGapEntry]:
 def _diagnostic_gap_entries(diagnostics: list[dict[str, Any]]) -> list[ObjectiveGapEntry]:
     entries: set[ObjectiveGapEntry] = set()
     for diagnostic in diagnostics:
-        for raw in _as_string_list(diagnostic.get("gap_entries")):
-            parsed = parse_objective_gap_entry(str(raw))
-            if parsed is not None:
-                entries.add(parsed)
+        entries.update(normalize_gap_entries(diagnostic.get("gap_entries")))
     return sorted(entries, key=lambda entry: entry.encode())

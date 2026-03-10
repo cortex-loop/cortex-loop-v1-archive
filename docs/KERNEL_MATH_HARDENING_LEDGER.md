@@ -177,20 +177,22 @@ Current reading:
 - `observed`: after `C-F-25`, the branch remains at a clean slice boundary and
   no live exact implementation artifact remains yet.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_8.md` now selects
-  Slice `C-B-8` and is now the live exact implementation artifact from the
-  clean `C-F-25` boundary.
-- `observed`: after `C-F-26`, the branch remains at a clean slice boundary and
-  now has one live exact implementation artifact again.
+  Slice `C-B-8` and is now consumed decision provenance.
+- `observed`: `docs/KERNEL_MATH_SLICE_C_B_8_AUDIT.md` now records the landed
+  implementation of Slice `C-B-8`, removing the internal string transport for
+  challenge diagnostic `gap_entries` and the reparsing path in
+  `_diagnostic_gap_entries(...)` while preserving outward challenge diagnostic
+  compatibility.
+- `observed`: after `C-B-8`, the branch is back at a clean slice boundary and
+  no live next-slice artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
   evidence contradicts that.
 - `inferred`: the next Phase C move should reopen candidate comparison from the
-  clean `C-S-21` boundary rather than continue by momentum, and should do so
+  clean `C-B-8` boundary rather than continue by momentum, and should do so
   under the explicit kernel-truth vs host-envelope-truth distinction now
-  carried by active authority docs; from the current `C-F-26` boundary, the
-  next honest move is implementation of `C-B-8` unless a new grounded
-  comparison reopens the candidate set.
+  carried by active authority docs.
 
 ## 5. Slice Ledger
 
@@ -689,6 +691,92 @@ Current reading:
 
 - the branch now has one explicit live next implementation artifact again:
   `C-B-8`, internal typed challenge-diagnostic gap-entry transport.
+
+### Slice C-B-8 — type challenge diagnostic gap entries internally
+
+- `status`: closed on manual branch
+- `phase family`: evidence / deficit representation
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-F-26`, the branch was at a clean slice boundary with one live exact
+  implementation seam selected already;
+- challenge diagnostics still carried internal string `gap_entries` through
+  `encode_gap_entry(...)` in `cortex/challenges.py:147-254`;
+- `_diagnostic_gap_entries(...)` still reparsed those strings in
+  `cortex/stop_signals.py:284-291`;
+- outward challenge diagnostics still mattered to humane stop explanation and
+  repair-target guidance in `cortex/stop_runtime.py:390-446`,
+  `cortex/stop_runtime.py:449-536`, and `cortex/stop_runtime.py:743-810`.
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel
+  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:499-537`, `SOUL.md:29-47`);
+- the intended formal target remains explicit `X_t = (B_t, D_t, M_t)`, and
+  later slices should remove reparsing/duplicated deficit derivation where
+  canonical typed state already exists
+  (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-388`);
+- therefore the next honest move was to type challenge diagnostic
+  `gap_entries` internally while preserving outward string compatibility.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_8.md`
+  - `docs/KERNEL_MATH_SLICE_C_B_8_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitives removed:
+  - internal string transport for `challenge_diagnostics[*]["gap_entries"]`
+  - reparsing of those internal strings inside `_diagnostic_gap_entries(...)`
+- invariants preserved:
+  - outward `challenge_diagnostics[*]["gap_entries"]` compatibility
+  - outward `challenge_report["gap_entries"]` compatibility
+  - outward `challenge_coverage_missing`
+  - challenge taxonomy
+  - challenge repair-target taxonomy
+  - hard verdict law
+  - bounded action set
+  - no runtime/product drift
+
+`implementation`
+
+- challenge diagnostic constructors now emit typed `ObjectiveGapEntry` objects
+  directly in `cortex/challenges.py:139-254`;
+- challenge report diagnostics now serialize at the outward boundary in
+  `cortex/challenges.py:40-50` and `cortex/challenges.py:258-267`;
+- `_diagnostic_gap_entries(...)` now consumes diagnostic entries through
+  `normalize_gap_entries(...)` instead of reparsing strings in
+  `cortex/stop_signals.py:283-287`;
+- stop metadata and stop response payloads now serialize internal challenge
+  diagnostics at the boundary in `cortex/stop_runtime.py:390-446` and
+  `cortex/stop_runtime.py:449-536`;
+- proof now locks typed internals plus outward string compatibility in
+  `tests/test_challenges.py:27-42`,
+  `tests/test_stop_signals.py:492-547`,
+  `tests/test_stop_runtime.py:116-170`,
+  `tests/test_stop_runtime.py:616-651`, and
+  `tests/test_core.py:831-854`.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_challenges.py tests/test_stop_signals.py`
+  - `30 passed in 0.15s`
+- `python3 -m pytest -q tests/test_stop_runtime.py tests/test_core.py -k "challenge_coverage_missing or stop_runtime_context or challenge_diagnostics"`
+  - `1 passed, 100 deselected in 0.26s`
+- `python3 -m pytest -q tests/test_stop_runtime.py tests/test_openai_app_server_bridge.py tests/test_gemini_hooks_bridge.py`
+  - `80 passed in 0.24s`
+- `python3 scripts/repo_workflow.py finalize --message "kernel: type challenge diagnostic gap entries internally"`
+
+`verdict`
+
+- the branch is back at a clean slice boundary after removing the internal
+  challenge-diagnostic string transport and reparsing seam;
+- the next honest move is fresh candidate comparison rather than continued
+  implementation by momentum.
 
 ### Slice C-F-23 — remaining-area comparison after `C-B-7`
 

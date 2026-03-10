@@ -35,7 +35,11 @@ def test_missing_category_returns_missing_list(store) -> None:
     assert report.gap_entries == [
         ObjectiveGapEntry(namespace="graveyard_regression", gap_kind="uncovered")
     ]
+    assert report.diagnostics[0]["gap_entries"] == [
+        ObjectiveGapEntry(namespace="graveyard_regression", gap_kind="uncovered")
+    ]
     assert report.to_dict()["gap_entries"] == ["graveyard_regression:uncovered"]
+    assert report.to_dict()["diagnostics"][0]["gap_entries"] == ["graveyard_regression:uncovered"]
     assert report.diagnostics[0]["gap_characterization"] == "comprehension_gap"
     assert report.diagnostics[0]["distance_signal"] == "moderate"
 

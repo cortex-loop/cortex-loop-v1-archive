@@ -498,7 +498,7 @@ def test_build_objective_gap_signature_reads_invalid_challenge_shape_from_struct
         challenge_report=None,
         challenge_diagnostics=[
             {
-                "gap_entries": ["__all__:invalid_shape"],
+                "gap_entries": [ObjectiveGapEntry(namespace="__all__", gap_kind="invalid_shape")],
                 "gap_description": "Challenge coverage used an invalid payload shape.",
             }
         ],
@@ -528,7 +528,7 @@ def test_build_objective_gap_signature_reads_missing_challenge_coverage_from_str
         challenge_report=None,
         challenge_diagnostics=[
             {
-                "gap_entries": ["__all__:missing"],
+                "gap_entries": [ObjectiveGapEntry(namespace="__all__", gap_kind="missing")],
                 "gap_description": "No challenge_coverage was provided for the stop attempt.",
             }
         ],
