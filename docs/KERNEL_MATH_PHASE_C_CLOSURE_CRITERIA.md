@@ -34,6 +34,10 @@ This closure gate inherits the active current-cycle rules:
   closure
   (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:521-537`,
   `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:353-358`).
+- shipped adapter surfaces still must preserve kernel-owned truthful stop
+  behavior, so closure cannot ignore adapter-preservation evidence
+  (`docs/ADAPTER_VALIDATION.md:8-24`,
+  `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:514-516`).
 
 ## 3. What Closure Means
 
@@ -109,6 +113,26 @@ For this gate to pass:
 
 If this gate fails, do not close.
 
+### 4.5 Adapter-Preservation Gate
+
+Shipped adapters must still preserve the kernel's product truth at closure time.
+
+For this gate to pass:
+
+- the current shipped adapter contract must still hold, as defined in
+  `docs/ADAPTER_VALIDATION.md`;
+- the repo must have either:
+  - fresh live adapter validation evidence,
+  - or an explicit cited defer decision explaining why live validation is still
+    stale while shipped status remains unchanged;
+- `docs/ADAPTERS.md`, `docs/ADAPTER_VALIDATION.md`, and
+  `docs/CORTEX_REALIZATION_MODEL.md` must not materially disagree about current
+  runtime status or blocker shape;
+- recent kernel compression must not have silently removed or weakened adapter
+  functionality that the kernel still claims to support.
+
+If this gate fails, do not close.
+
 ## 5. Judgment Gates
 
 These are not numeric blockers, but the closure audit must answer them
@@ -178,6 +202,7 @@ When Phase C appears close to done:
 4. write one explicit closure-audit artifact answering:
    - which blocking gates pass;
    - which judgment gates pass;
+   - what adapter-preservation evidence or defer rationale backs closure;
    - what remains open but is now later-cycle work;
    - why no stronger bounded next slice still beats closure;
 5. only then declare the campaign ready to transition from hardening to closure

@@ -561,11 +561,15 @@ And when all of the following are true:
   still shows obvious brittleness or structural overengineering pressure
 - the kernel is no longer carrying an obvious weak seam simply because release
   posture elsewhere is already clean
+- the shipped adapter contract still holds, or any remaining live-validation
+  gap is explicit and closure-blocking rather than silently ignored
 
 Before declaring that threshold satisfied, run the explicit closure gate in
 `docs/KERNEL_MATH_PHASE_C_CLOSURE_CRITERIA.md`. That gate exists to keep the
 repo from stopping early because the branch feels calmer, and to prevent
 "elegance" from becoming an endless-loop standard without a bounded audit test.
+That same gate now also blocks closure if adapter-preservation truth has gone
+stale or contradicted the kernel story.
 
 ### Known Formal Concerns To Resolve Or Bound
 

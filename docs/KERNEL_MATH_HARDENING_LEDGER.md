@@ -425,6 +425,14 @@ Current reading:
   `state / object-model structure` as the winning family-level next move.
 - `observed`: after `C-F-60`, the branch remains at a clean slice boundary and
   no live exact implementation artifact remains yet.
+- `observed`: `docs/KERNEL_MATH_PHASE_C_CLOSURE_CRITERIA.md` now treats
+  adapter-preservation as a blocking closure gate, not an implicit later audit
+  concern.
+- `observed`: `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md` now says Phase C
+  success cannot silently ignore shipped adapter-contract drift or stale live
+  validation.
+- `observed`: after `C-F-61`, the branch remains at a clean slice boundary and
+  no live exact implementation artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -8803,6 +8811,69 @@ selection rather than implementation.
   remains inside the returned stop object;
 - the branch remains at a clean slice boundary with no live exact
   implementation artifact selected yet.
+
+### Slice C-F-61 — add adapter-preservation closure blocker
+
+- `status`: closed on manual branch
+- `phase family`: governance / closure control
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: current-cycle closure hardening
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree after `C-F-60`;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside this pass.
+
+`first-principles framing`
+
+- Cortex is a kernel, but shipped adapters are the user-facing product surface
+  that must preserve kernel-owned stop truth;
+- a Phase C closure story that can ignore adapter-preservation evidence is not
+  mission-complete;
+- the smallest honest repair was to add one explicit closure blocker rather
+  than widen into runtime redesign or realization-model churn.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_PHASE_C_CLOSURE_CRITERIA.md`
+  - `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-61_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact seam:
+  - add adapter-preservation as a blocking closure gate for Phase C
+- primitive expected to disappear:
+  - the governance gap where Phase C closure could be claimed without explicit
+    adapter-preservation proof or defer rationale
+
+`implementation`
+
+- no runtime code changed in this slice;
+- `docs/KERNEL_MATH_PHASE_C_CLOSURE_CRITERIA.md` now includes
+  `4.5 Adapter-Preservation Gate`;
+- `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md` now makes shipped adapter-contract
+  truth part of Phase C success rather than a silent assumption.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 -m pytest -q tests/test_adapters.py tests/test_gemini_hooks_bridge.py tests/test_openai_app_server_bridge.py tests/test_adapter_validation_contract.py tests/test_adapter_validation_fixture_hygiene.py tests/test_adapter_validation_fixture_provenance.py tests/test_gemini_fixture_hygiene.py tests/test_gemini_fixture_provenance.py`
+- `python3 -m pytest -q tests/test_cli.py -k "runtime_install or runtime_check or check_json or write_status"`
+- `python3 -m pytest -q tests/test_install_surfaces.py tests/test_workflow_contract.py tests/test_structure_boundaries.py -k "runtime or adapter or stop_path_helpers_to_stop_modules"`
+- `python3 -m pytest -q tests/test_kernel_runtime_agnostic_guard.py tests/test_kernel_density_targets.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: add adapter preservation closure gate"`
+
+`verdict`
+
+- Slice `C-F-61` makes adapter-preservation a blocking closure gate for Phase
+  C;
+- current adapter/bridge/install/runtime-agnostic repo proof remains green;
+- closure can no longer honestly pass while silently hand-waving adapter truth
+  or stale live validation.
 
 ## 8. Standard Slice Entry Template
 
