@@ -9666,6 +9666,46 @@ selection rather than implementation.
   the code has fully reached the final formal object;
 - the branch returned to a clean slice boundary after the scaffold landed.
 
+### Slice C-F-71 — refine paper draft into implementation-grounded form
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- docs-only governance slice after `C-F-70`
+
+`why this slice existed`
+
+- the first paper draft was a strong scaffold, but it still read too much like
+  a confident position paper and not enough like an implementation-grounded
+  formalization;
+- the live implementation still returns a mixed stop object, so the paper
+  needed a sharper live-vs-target distinction;
+- adapter preservation needed to become a clearer mathematical principle in
+  the narrative itself, not only in closure governance
+
+`what changed`
+
+- `docs/KERNEL_MATH_PAPER_DRAFT.md` was rewritten around:
+  - scope and claim discipline
+  - live kernel versus target kernel
+  - explicit adapter-preservation principle
+  - humane support as projection rather than parallel hidden state
+  - a sharper section on implementation gaps that still matter
+- `docs/KERNEL_MATH_SLICE_C-F-71_AUDIT.md` records the critical pass
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 -m pytest -q tests/test_adapters.py tests/test_gemini_hooks_bridge.py tests/test_openai_app_server_bridge.py tests/test_adapter_validation_contract.py tests/test_adapter_validation_fixture_hygiene.py tests/test_adapter_validation_fixture_provenance.py tests/test_gemini_fixture_hygiene.py tests/test_gemini_fixture_provenance.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: refine kernel paper draft"`
+
+`verdict`
+
+- the paper draft is now more precise, more critical, and more useful as a
+  scaffold for deciding whether later kernel work truly improves the formal
+  core;
+- the branch returned to a clean slice boundary after the rewrite landed.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.
