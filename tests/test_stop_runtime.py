@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from pathlib import Path
+from typing import Any, cast
 
 from cortex.challenges import ChallengeCoverage, ChallengeReport
 from cortex.invariants import InvariantCaseResult, InvariantReport
@@ -203,6 +205,80 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert metadata["executive_last_stop_signature"] == "sig-1"
     assert metadata["executive_memory_recorded"] is True
     assert metadata["executive_memory_record_id"] == 7
+
+
+def test_run_strips_post_run_invariant_had_errors_transport() -> None:
+    runner = StopPathRunner(
+        root=Path("."),
+        store=cast(Any, object()),
+        genome=cast(Any, object()),
+        challenges=cast(Any, object()),
+        invariants=cast(Any, object()),
+        graveyard=cast(Any, object()),
+    )
+    invariant_report = InvariantReport(
+        configured_paths=["tests/invariants/test_error.py"],
+        results=[
+            InvariantCaseResult(
+                test_path="tests/invariants/test_error.py",
+                status="error",
+                duration_ms=11,
+                stdout="",
+                stderr="boom",
+            )
+        ],
+        diagnostics=[{"gap_description": "Invariant error."}],
+        ok=False,
+        had_errors=True,
+        recommend_revert=True,
+    )
+    monkeypatch_attrs = {
+        "_session_metadata": lambda *_args, **_kwargs: {},
+        "_session_git_snapshot": lambda *_args, **_kwargs: {},
+        "_session_changed_files_since_baseline": lambda **_kwargs: (None, None),
+        "_session_required_requirement_ids": lambda *_args, **_kwargs: [],
+        "_session_witness_context": lambda *_args, **_kwargs: {"commands": [], "tools": []},
+    }
+    for name, value in monkeypatch_attrs.items():
+        setattr(runner, name, value)
+    runner.genome = cast(Any, type("Genome", (), {
+        "hooks": type("Hooks", (), {
+            "mode": "strict",
+            "fail_on_missing_challenge_coverage": True,
+            "fail_on_requirement_audit_gap": True,
+            "require_requirement_audit": True,
+            "require_evidence_for_passed_requirement": True,
+            "allow_message_stop_fallback": False,
+        })(),
+        "challenges": type("Challenges", (), {"require_coverage": False})(),
+        "invariants": type("Invariants", (), {"run_on_stop": True})(),
+    })())
+    runner.invariants = cast(Any, type("InvariantRunnerStub", (), {"run": lambda *_args, **_kwargs: invariant_report})())
+    runner.challenges = cast(Any, type("ChallengeStub", (), {})())
+    runner.graveyard = cast(Any, type("GraveyardStub", (), {"record_failure": lambda *_args, **_kwargs: None})())
+    outcome = runner.run(
+        session_id="sess-1",
+        payload={},
+        stop_contract=StopContract(
+            warnings=[],
+            stop_source="payload.stop_fields",
+            stop_fields_source="payload.stop_fields",
+            stop_fields_fallback_used=False,
+            stop_key_normalization_count=0,
+            challenge_coverage=None,
+            requirement_audit={"items": []},
+            truth_claims={"modified_files": []},
+            required_requirement_ids=[],
+            failed_approach=None,
+            stuck_declaration=None,
+            structured_stop_violation=False,
+            contract_diagnostic=None,
+        ),
+    )
+
+    assert outcome.invariant_report is not None
+    assert outcome.invariant_report.had_errors is False
+    assert outcome.invariant_report.to_dict()["had_errors"] is True
 
 
 def test_response_payload_preserves_stop_result_surface() -> None:

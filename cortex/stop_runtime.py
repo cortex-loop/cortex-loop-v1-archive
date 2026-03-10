@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -311,9 +311,12 @@ class StopPathRunner:
             warnings=[],
             gap_entries=[],
         )
+        post_run_invariant_report = (
+            None if invariant_report is None else replace(invariant_report, had_errors=False)
+        )
         return StopPathOutcome(
             challenge_report=challenge_report,
-            invariant_report=invariant_report,
+            invariant_report=post_run_invariant_report,
             requirement_audit=post_run_requirement_audit,
             truth_claims=post_run_truth_claims,
             session_status=verdict.session_status,

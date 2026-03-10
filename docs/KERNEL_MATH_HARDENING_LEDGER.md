@@ -8458,6 +8458,75 @@ selection rather than implementation.
   surviving nested invariant transport before revisiting broader invariant
   state seams.
 
+### Slice C-S-33 — remove post-run invariant error transport
+
+- `status`: landed on manual branch
+- `phase family`: state / object-model structure
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: implementation complete
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree after `C-F-57`;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside this pass.
+
+`first-principles framing`
+
+- after `C-F-57`, the branch had one live exact implementation artifact,
+  `C-S-33`;
+- the slice only won if it could remove one redundant nested post-run boolean
+  without changing direct invariant runner behavior or widening into invariant
+  redesign;
+- the canonical invariant truth already lived in `results`, so the only honest
+  move was to stop transporting `had_errors` after stop-state assembly.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_33.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_33_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitive expected to disappear:
+  - post-run `InvariantReport.had_errors` transport
+- strongest proof:
+  - the returned stop object now carries `had_errors=False`, while outward
+    `invariant_report.to_dict()["had_errors"]` still derives correctly from
+    invariant `results`.
+
+`implementation`
+
+- exact files changed:
+  - `cortex/invariants.py`
+  - `cortex/stop_runtime.py`
+  - `tests/test_stop_runtime.py`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_33.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_33_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact seam changed:
+  - removed post-run `InvariantReport.had_errors` transport and switched
+    outward serialization to derive `had_errors` from invariant `results`
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py -k "invariant_had_errors or stop_runtime_context"`
+- `python3 -m pytest -q tests/test_core.py -k "truth_claims or stop_runtime_context or objective_gap or requirement_audit"`
+- `python3 -m pytest -q tests/test_openai_app_server_bridge.py tests/test_gemini_hooks_bridge.py`
+- `python3 -m pytest -q tests/test_stop_runtime.py tests/test_core.py tests/test_openai_app_server_bridge.py tests/test_gemini_hooks_bridge.py tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "kernel: derive invariant error state at the boundary"`
+
+`verdict`
+
+- Slice `C-S-33` removed post-run `InvariantReport.had_errors` transport from
+  the returned stop object;
+- outward `invariant_report.had_errors` remained unchanged through
+  result-derived serialization;
+- the branch is back at a clean slice boundary with no live next-slice
+  artifact selected yet.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.

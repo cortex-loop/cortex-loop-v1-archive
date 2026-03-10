@@ -14,6 +14,10 @@ from .genome import HooksConfig, InvariantsConfig
 from .store import SQLiteStore
 
 
+def _derived_invariant_had_errors(results: Iterable["InvariantCaseResult"]) -> bool:
+    return any(result.status == "error" for result in results)
+
+
 @dataclass(slots=True)
 class InvariantCaseResult:
     test_path: str
@@ -47,7 +51,7 @@ class InvariantReport:
             "results": [r.to_dict() for r in self.results],
             "diagnostics": self.diagnostics,
             "ok": self.ok,
-            "had_errors": self.had_errors,
+            "had_errors": _derived_invariant_had_errors(self.results),
             "recommend_revert": self.recommend_revert,
         }
 
