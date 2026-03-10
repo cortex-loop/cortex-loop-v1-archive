@@ -246,9 +246,6 @@ def _truth_claims_gap_entries(
     if not getattr(truth_claims, "gap", False):
         return []
     entries = set(normalize_gap_entries(getattr(truth_claims, "gap_entries", [])))
-    report = getattr(truth_claims, "report", None)
-    if not entries and isinstance(report, Mapping) and report.get("errors"):
-        entries.add(ObjectiveGapEntry(namespace="__truth_claims__", gap_kind="invalid_shape"))
     return sorted(entries, key=lambda entry: entry.encode())
 
 

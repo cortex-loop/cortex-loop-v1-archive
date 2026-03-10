@@ -286,6 +286,14 @@ Current reading:
   clean `C-F-37` boundary.
 - `observed`: after `C-F-38`, the branch remains at a clean slice boundary and
   now has one live exact implementation artifact again.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_11.md` is now consumed
+  decision provenance after Slice `C-B-11`.
+- `observed`: `docs/KERNEL_MATH_SLICE_C_B_11_AUDIT.md` now records the landed
+  implementation of Slice `C-B-11`, removing the duplicated truth-claims
+  invalid-shape fallback in `_truth_claims_gap_entries(...)` while preserving
+  outward truth-claims reporting.
+- `observed`: after `C-B-11`, the branch is back at a clean slice boundary and
+  no live exact implementation artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -6483,6 +6491,73 @@ selection rather than implementation.
   implementation artifact: `C-B-11`;
 - the branch remains at a clean slice boundary and now has one live exact
   implementation artifact again.
+
+### Slice C-B-11 — remove truth-claims report-error invalid-shape fallback
+
+- `status`: closed on manual branch
+- `phase family`: evidence / deficit representation
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: implementation complete
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree after `C-F-38`;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside this pass.
+
+`first-principles framing`
+
+- the target kernel state remains explicit `X_t = (B_t, D_t, M_t)`;
+- the canonical typed invalid-shape truth already existed upstream in
+  `TruthClaimsEvaluation.gap_entries`;
+- therefore the smallest honest move was to remove the duplicated internal
+  invalid-shape derivation from `report["errors"]` while preserving outward
+  truth-claims explanation.
+
+`decision artifact`
+
+- chosen seam:
+  - `cortex/stop_signals.py`
+  - `tests/test_stop_signals.py`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_B_11.md`
+  - `docs/KERNEL_MATH_SLICE_C_B_11_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitive expected to disappear:
+  - the `report["errors"]` invalid-shape fallback branch in
+    `_truth_claims_gap_entries(...)`
+- invariants preserved:
+  - outward `truth_claims.report["gap_entries"]`
+  - outward `truth_claims.report["errors"]`
+  - truth-claims invalid-shape taxonomy
+  - truth-claims diagnostics and warnings wording
+  - hard verdict law
+  - bounded action set
+  - no runtime/product drift
+
+`implementation`
+
+- `_truth_claims_gap_entries(...)` now reads only canonical typed
+  `truth_claims.gap_entries` and no longer rebuilds invalid-shape truth from
+  outward report errors;
+- `tests/test_stop_signals.py` now proves `report["errors"]` alone no longer
+  acts as an internal truth-claims deficit source;
+- upstream typed invalid-shape construction and outward truth-claims report
+  compatibility remain unchanged.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_signals.py tests/test_requirements.py`
+- `python3 scripts/repo_workflow.py finalize --message "kernel: remove truth invalid shape fallback"`
+
+`verdict`
+
+- Slice `C-B-11` removed the duplicated truth-claims invalid-shape fallback in
+  `_truth_claims_gap_entries(...)`;
+- the branch is back at a clean slice boundary and no live exact
+  implementation artifact remains yet.
 
 ## 8. Standard Slice Entry Template
 

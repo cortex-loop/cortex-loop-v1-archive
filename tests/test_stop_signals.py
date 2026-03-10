@@ -489,6 +489,33 @@ def test_build_objective_gap_signature_uses_typed_truth_claim_entries_without_re
     ]
 
 
+def test_build_objective_gap_signature_does_not_reconstruct_truth_claim_invalid_shape_from_report_errors() -> None:
+    signature = build_objective_gap_signature(
+        stop_source="payload.stop_fields",
+        stop_fields_fallback_used=False,
+        structured_stop_violation=False,
+        strict_message_fallback_violation=False,
+        challenge_report=None,
+        challenge_gap_entries=[],
+        requirement_audit=RequirementAuditEvaluation(
+            report=None,
+            details=None,
+            gap=False,
+            missing=False,
+            diagnostics=[],
+            warnings=[],
+        ),
+        truth_claims=_truth_claims_evaluation(
+            report={"ok": False, "gap_entries": [], "errors": ["Invalid truth_claims format; expected an object."]},
+            gap=True,
+            gap_entries=[],
+        ),
+        invariant_report=None,
+    )
+
+    assert signature["truth_claims"] == []
+
+
 def test_build_objective_gap_signature_reads_invalid_challenge_shape_from_direct_gap_entries() -> None:
     signature = build_objective_gap_signature(
         stop_source="payload.stop_fields",
