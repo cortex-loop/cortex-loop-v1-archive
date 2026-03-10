@@ -111,6 +111,11 @@ For this gate to pass:
   - broader redesign pressure,
   - or weaker local cleanup that no longer honestly beats closure.
 
+Once `docs/KERNEL_MATH_FINAL_CORE_PLAN.md` is active authority, a candidate
+should beat closure only if it still produces a clear top-level kernel-object
+shape reduction or collapses a full projection path. Residue-only nested-leaf
+cleanup should lose by default from that point.
+
 If this gate fails, do not close.
 
 ### 4.5 Adapter-Preservation Gate
@@ -144,6 +149,9 @@ The closure audit should be able to say, with citations:
 
 - the stop-time object is materially smaller and less mixed than at campaign
   rebaseline;
+- the late-phase final-core target is explicit enough that humane and
+  adapter-facing explanation increasingly reads as projection from canonical
+  kernel state and evidence rather than a second hidden state layer;
 - surviving transports are not obviously redundant in the current cycle;
 - remaining inelegance is real, but no longer dominated by one obvious current
   primitive that should simply disappear next.

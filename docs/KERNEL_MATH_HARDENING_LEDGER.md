@@ -9464,6 +9464,70 @@ selection rather than implementation.
   boundary derivation from canonical invariant configuration;
 - the branch returned to a clean slice boundary after the slice landed.
 
+### Slice C-F-68 — add final-core late-phase plan
+
+- `status`: closed on manual branch
+- `phase family`: governance / late-phase strategy
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: strategy and authority sync complete
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree after `C-S-37`;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside this pass.
+
+`first-principles framing`
+
+- after `C-S-37`, late Phase C was close enough to diminishing returns that
+  valid residue slices could stop reducing kernel shape meaningfully;
+- the repo needed an explicit final-core target that kept humane/adaptor-facing
+  explanation inside the same canonical kernel reality;
+- adapter-preservation had to remain part of that target, because Cortex ships
+  through adapters rather than as a kernel in isolation.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`
+  - `AGENTS.md`
+  - `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/KERNEL_MATH_PHASE_C_CLOSURE_CRITERIA.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-68_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact governance gain:
+  - late Phase C now has an explicit final-core plan grounded in abstract
+    interpretation pressure, supervisory-control pressure, and adapter-aware
+    product constraints
+
+`implementation`
+
+- no runtime code changed in this slice;
+- `docs/KERNEL_MATH_FINAL_CORE_PLAN.md` now defines the late-phase target as
+  canonical kernel state plus evidence boundary plus outward projection;
+- active authority docs now say residue-only cleanup should lose once it no
+  longer produces clear top-level shape reduction.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 -m pytest -q tests/test_adapters.py tests/test_gemini_hooks_bridge.py tests/test_openai_app_server_bridge.py tests/test_adapter_validation_contract.py tests/test_adapter_validation_fixture_hygiene.py tests/test_adapter_validation_fixture_provenance.py tests/test_gemini_fixture_hygiene.py tests/test_gemini_fixture_provenance.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: add final kernel core plan"`
+
+`verdict`
+
+- late Phase C now has an explicit final-core target rather than relying only
+  on conversational strategy;
+- closure and future candidate selection are now judged against top-level
+  kernel shape reduction, adapter preservation, and projection-based humane
+  explanation;
+- the branch returned to a clean slice boundary after the governance slice
+  landed.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.

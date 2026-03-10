@@ -539,6 +539,24 @@ operational envelope.
   runtime-envelope work instead of distorting Phase C kernel candidate
   selection
 
+### Final-Core Pivot
+
+Late Phase C now has an explicit final-core target in
+`docs/KERNEL_MATH_FINAL_CORE_PLAN.md`.
+
+That note raises the bar for what should still beat closure:
+
+- prefer top-level kernel-object shape reduction over residue-only cleanup;
+- prefer explicit separation between canonical kernel state, surviving
+  evidence, and outward projections;
+- prefer humane and adapter-facing explanation that is visibly projected from
+  canonical kernel state and evidence rather than carried as extra kernel-owned
+  transport.
+
+From this point, a candidate that removes only another nested leaf while adding
+comparable projection scaffolding should lose to closure unless it still
+produces a clear top-level shape reduction.
+
 ### What Success Means
 
 Phase C is successful when a mathematically serious reader can answer, from the
@@ -573,6 +591,9 @@ repo from stopping early because the branch feels calmer, and to prevent
 "elegance" from becoming an endless-loop standard without a bounded audit test.
 That same gate now also blocks closure if adapter-preservation truth has gone
 stale or contradicted the kernel story.
+The final-core plan further tightens that standard by making closure compete
+directly against only the strongest remaining top-level shape reductions, not
+the next available residue cleanup.
 
 ### Known Formal Concerns To Resolve Or Bound
 

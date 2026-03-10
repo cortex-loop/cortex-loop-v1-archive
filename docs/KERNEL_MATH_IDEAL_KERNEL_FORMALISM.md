@@ -267,6 +267,16 @@ It is:
 That is why the right end state is closer to an extended finite-state
 controller than to a plain finite-state machine.
 
+The late-phase plan now makes one additional separation explicit:
+
+- `E_t` as concrete evidence;
+- `K_t = (B_t, D_t, M_t)` as canonical kernel state;
+- `Ψ_runtime(...)` as humane and adapter-facing projection from evidence,
+  kernel state, bounded action, and configuration.
+
+That execution plan is now recorded directly in
+`docs/KERNEL_MATH_FINAL_CORE_PLAN.md`.
+
 ## 6. Hard Constraints Versus Legitimate Heuristics
 
 The formalism should harden one separation:
@@ -367,6 +377,13 @@ the current method and campaign docs:
   (`docs/KERNEL_MATH_FIRST_PRINCIPLES_METHOD.md:474-498`);
 - state / object-model structure
   (`docs/KERNEL_MATH_FIRST_PRINCIPLES_METHOD.md:500-520`).
+
+The late-phase implication is now sharper:
+
+- top-level kernel-object shape reduction and full projection-path collapse are
+  stronger remaining moves than residue-only cleanup;
+- if a candidate cannot make the kernel-state / evidence / projection split
+  more explicit, closure should become the default challenger.
 
 ## 9. How To Use This Note
 

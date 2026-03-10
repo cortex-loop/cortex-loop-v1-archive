@@ -46,7 +46,7 @@ To keep the repository looking professionally maintained:
 
 - Active launch/status authority: `docs/LAUNCH_PLAN.md`, `docs/ALPHA_RELEASE_PLAN.md`, `docs/INSTALL.md`, `docs/ADAPTERS.md`, `docs/ADAPTER_VALIDATION.md`, `docs/CORTEX_REALIZATION_MODEL.md`
 - Current-cycle working-plan authority: `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md`
-- Current-cycle kernel-math authority (for Phase C kernel work): `docs/KERNEL_MATH_NOTE.md`, `docs/KERNEL_MATH_IMPLEMENTATION_DECISION.md`, `docs/KERNEL_MATH_FIRST_PRINCIPLES_METHOD.md`, `docs/KERNEL_MATH_HARDENING_LEDGER.md`, `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md`, `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`, `docs/KERNEL_MATH_PHASE_C_CLOSURE_CRITERIA.md`
+- Current-cycle kernel-math authority (for Phase C kernel work): `docs/KERNEL_MATH_NOTE.md`, `docs/KERNEL_MATH_IMPLEMENTATION_DECISION.md`, `docs/KERNEL_MATH_FIRST_PRINCIPLES_METHOD.md`, `docs/KERNEL_MATH_HARDENING_LEDGER.md`, `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md`, `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`, `docs/KERNEL_MATH_PHASE_C_CLOSURE_CRITERIA.md`, `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`
 - Maintainer workflow authority: `REPO_WORKFLOW.md`
 - Historical context only: `docs/archive/plans/`, `_governance_archive/`
 
@@ -65,6 +65,8 @@ To keep the repository looking professionally maintained:
 - Before selecting a Phase C slice, ask whether a mathematically serious external reviewer would judge the kernel more explicit, minimal, and robust after the change. If the answer is no, reopen strategy instead of continuing by momentum.
 - Prefer slices that move the kernel toward explicit boundary verdict `B_t`, deficit state `D_t`, and minimal memory `M_t`, and that remove live primitives rather than adding terminology or local compatibility machinery.
 - Prefer slices where humane explanation and adapter-facing stop explanation become boundary projections from canonical kernel state rather than extra kernel-owned transport.
+- In late Phase C, prefer slices that reduce top-level kernel-object shape or collapse a full projection path. If a candidate only strips nested residue while adding similar projection scaffolding, closure should win unless the shape reduction is still clear.
+- Treat the late-phase target as a bounded internal split between canonical kernel state, surviving evidence boundary, and outward projection helpers. That split is representation discipline, not permission to create a second kernel or broader subsystem.
 - If the next honest gain is a broader bounded structural candidate, choose that over another micro-slice.
 
 ## Realization model guard
