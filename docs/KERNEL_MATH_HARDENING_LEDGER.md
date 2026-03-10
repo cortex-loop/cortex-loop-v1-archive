@@ -164,21 +164,21 @@ Current reading:
 - `observed`: after `C-F-23`, the branch remains at a clean slice boundary and
   no live exact implementation artifact remains yet.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_21.md` now selects
-  Slice `C-S-21` and is now the live exact implementation artifact from the
-  clean `C-F-23` boundary.
-- `observed`: after `C-F-24`, the branch remains at a clean slice boundary and
-  now has one live exact implementation artifact again.
+  Slice `C-S-21` and is now consumed decision provenance.
+- `observed`: `docs/KERNEL_MATH_SLICE_C_S_21_AUDIT.md` now records the landed
+  implementation of Slice `C-S-21`, removing internal
+  `StopPathOutcome.recommend_revert` storage while preserving outward
+  `recommend_revert` and `proceed` behavior.
+- `observed`: after `C-S-21`, the branch is back at a clean slice boundary and
+  no live next-slice artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
   evidence contradicts that.
 - `inferred`: the next Phase C move should reopen candidate comparison from the
-  clean `C-B-7` boundary rather than continue by momentum, and should do so
+  clean `C-S-21` boundary rather than continue by momentum, and should do so
   under the explicit kernel-truth vs host-envelope-truth distinction now
-  carried by active authority docs; from the current `C-F-23` boundary, the
-  next honest move is one exact state / object-model decision artifact; from
-  the current `C-F-24` boundary, the next honest move is implementation of
-  `C-S-21` unless a new grounded comparison reopens the candidate set.
+  carried by active authority docs.
 
 ## 5. Slice Ledger
 
@@ -503,6 +503,77 @@ Current reading:
 
 - the branch now has one explicit live next implementation artifact again:
   `C-S-21`, internal `StopPathOutcome.recommend_revert` transport removal.
+
+### Slice C-S-21 — internal `StopPathOutcome.recommend_revert` transport removal
+
+- `status`: closed on manual branch
+- `phase family`: state / object-model structure
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-F-24`, the branch was at a clean slice boundary with one live exact
+  implementation seam selected;
+- `recommend_revert` was still stored on `StopPathOutcome` in
+  `cortex/stop_runtime.py:58` even though it was already a bounded verdict
+  consequence in `cortex/stop_policy.py:64-79`;
+- after `run(...)`, the stored field only survived for outward response
+  projection in `cortex/stop_runtime.py:519-523`.
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel
+  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:499-537`, `SOUL.md:29-47`);
+- the intended formal target remains explicit `X_t = (B_t, D_t, M_t)`, and
+  later slices should delete overlapping stop-object projections not truly part
+  of that state (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-388`);
+- therefore the next honest move was to keep the bounded verdict law intact and
+  remove only the stored revert consequence.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_21.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_21_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact primitive expected to disappear:
+  - internal `StopPathOutcome.recommend_revert`
+- invariants that could not move:
+  - outward `recommend_revert`
+  - outward `proceed`
+  - outward `feedback_mode`
+  - outward `terminate_session`
+  - hard verdict law
+  - bounded action set
+
+`implementation`
+
+- `StopPathOutcome` no longer stores `recommend_revert` in
+  `cortex/stop_runtime.py:49-61`;
+- the returned stop outcome now omits the field in
+  `cortex/stop_runtime.py:337-349`;
+- response projection now derives outward `recommend_revert` from current stop
+  evidence plus hook policy inputs via `_derived_recommend_revert(...)` in
+  `cortex/stop_runtime.py:463-549` and `cortex/stop_runtime.py:653-684`;
+- `core.on_stop(...)` now threads the already-available hook mode and
+  requirement/challenge gate flags into `response_payload(...)` in
+  `cortex/core.py:443-456`.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py`
+- `python3 -m pytest -q tests/test_openai_app_server_bridge.py`
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+
+`verdict`
+
+- internal `StopPathOutcome.recommend_revert` storage is gone while outward
+  `recommend_revert` and `proceed` remain stable;
+- the branch is back at a clean slice boundary with no live next-slice
+  artifact selected yet.
 
 ### Slice C-F-23 — remaining-area comparison after `C-B-7`
 

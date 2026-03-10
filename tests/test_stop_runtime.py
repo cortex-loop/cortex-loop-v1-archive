@@ -87,7 +87,6 @@ def _sample_stop_outcome() -> StopPathOutcome:
             ],
         ),
         session_status="stuck",
-        recommend_revert=False,
         stop_attempt_signature={
             "challenge_shape": ["null_inputs:covered=True"],
             "witnessed_commands": ["pytest -q"],
@@ -208,6 +207,7 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     assert not hasattr(outcome, "stop_stage")
     assert not hasattr(outcome, "missing_challenge_coverage")
     assert not hasattr(outcome, "loop_similarity")
+    assert not hasattr(outcome, "recommend_revert")
     assert response["enforcement_pass"] is False
     assert response["challenge_report"]["ok"] is True
     assert response["requirement_audit_gap"] is True
@@ -239,17 +239,23 @@ def test_response_payload_preserves_stop_result_surface() -> None:
 
 def test_response_payload_derives_proceed_without_internal_field() -> None:
     outcome = _sample_stop_outcome()
+    stop_contract = replace(_sample_stop_contract(), stuck_declaration=None)
     outcome.session_status = "failed_stop_contract"
     outcome.objective_gap_state = "observed"
     response = StopPathRunner.response_payload(
         outcome=outcome,
-        stop_contract=_sample_stop_contract(),
+        stop_contract=stop_contract,
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        mode="advisory",
+        fail_on_missing_challenge_coverage=True,
+        fail_on_requirement_audit_gap=True,
+        require_requirement_audit=True,
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
 
     assert not hasattr(outcome, "proceed")
+    assert not hasattr(outcome, "recommend_revert")
     assert not hasattr(outcome, "feedback_mode")
     assert not hasattr(outcome, "terminate_session")
     assert not hasattr(outcome, "stop_stage")
@@ -258,6 +264,42 @@ def test_response_payload_derives_proceed_without_internal_field() -> None:
     assert response["stop_stage"] == "repair"
     assert response["terminate_session"] is False
     assert response["proceed"] is True
+
+
+def test_response_payload_derives_recommend_revert_without_internal_field() -> None:
+    outcome = _sample_stop_outcome()
+    stop_contract = replace(_sample_stop_contract(), stuck_declaration=None)
+    outcome.session_status = "failed_requirements"
+    outcome.objective_gap_state = "observed"
+
+    strict_response = StopPathRunner.response_payload(
+        outcome=outcome,
+        stop_contract=stop_contract,
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        mode="strict",
+        fail_on_missing_challenge_coverage=True,
+        fail_on_requirement_audit_gap=True,
+        require_requirement_audit=True,
+        challenge_coverage_required=True,
+        required_requirement_ids=["REQ-1"],
+    )
+    advisory_response = StopPathRunner.response_payload(
+        outcome=outcome,
+        stop_contract=stop_contract,
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        mode="advisory",
+        fail_on_missing_challenge_coverage=True,
+        fail_on_requirement_audit_gap=True,
+        require_requirement_audit=True,
+        challenge_coverage_required=True,
+        required_requirement_ids=["REQ-1"],
+    )
+
+    assert not hasattr(outcome, "recommend_revert")
+    assert strict_response["recommend_revert"] is True
+    assert strict_response["proceed"] is False
+    assert advisory_response["recommend_revert"] is False
+    assert advisory_response["proceed"] is True
 
 
 def test_response_payload_derives_repair_targets_without_internal_field() -> None:

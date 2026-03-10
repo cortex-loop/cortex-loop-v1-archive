@@ -55,7 +55,6 @@ class StopPathOutcome:
     requirement_audit: RequirementAuditEvaluation
     truth_claims: TruthClaimsEvaluation
     session_status: str
-    recommend_revert: bool
     stop_attempt_signature: dict[str, Any]
     objective_gap_state: str | None
     objective_gap_unchanged_attempts: int
@@ -343,7 +342,6 @@ class StopPathRunner:
             requirement_audit=requirement_audit,
             truth_claims=truth_claims,
             session_status=verdict.session_status,
-            recommend_revert=verdict.recommend_revert,
             stop_attempt_signature=stop_attempt_signature,
             objective_gap_state=objective_gap_state,
             objective_gap_unchanged_attempts=objective_gap_unchanged_attempts,
@@ -456,6 +454,10 @@ class StopPathRunner:
         previous_stop_attempt_signature: Mapping[str, Any] | None,
         challenge_coverage_required: bool,
         required_requirement_ids: list[str],
+        mode: str = "advisory",
+        fail_on_missing_challenge_coverage: bool = False,
+        fail_on_requirement_audit_gap: bool = False,
+        require_requirement_audit: bool = False,
     ) -> dict[str, Any]:
         challenge_report = outcome.challenge_report
         requirement_audit = outcome.requirement_audit
@@ -469,6 +471,15 @@ class StopPathRunner:
         stop_stage = _derived_stop_stage(
             session_status=outcome.session_status,
             objective_gap_state=outcome.objective_gap_state,
+        )
+        recommend_revert = _derived_recommend_revert(
+            outcome=outcome,
+            stop_contract=stop_contract,
+            mode=mode,
+            fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
+            fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
+            require_requirement_audit=require_requirement_audit,
+            challenge_coverage_required=challenge_coverage_required,
         )
         repair_targets = _derived_repair_targets(outcome)
         challenge_coverage_missing = _derived_challenge_coverage_missing(
@@ -516,10 +527,10 @@ class StopPathRunner:
             "objective_gap_signature": serialize_objective_gap_signature(outcome.objective_gap_signature),
             "objective_gap_reason": objective_gap_reason_for_state(outcome.objective_gap_state),
             "repair_targets": repair_targets,
-            "recommend_revert": outcome.recommend_revert,
+            "recommend_revert": recommend_revert,
             "proceed": _derived_stop_response_proceed(
                 session_status=outcome.session_status,
-                recommend_revert=outcome.recommend_revert,
+                recommend_revert=recommend_revert,
                 stop_stage=stop_stage,
             ),
         }
@@ -624,6 +635,40 @@ def _derived_challenge_coverage_missing(
             for entry in challenge_entries
         )
     )
+
+
+def _derived_recommend_revert(
+    *,
+    outcome: StopPathOutcome,
+    stop_contract: StopContract,
+    mode: str,
+    fail_on_missing_challenge_coverage: bool,
+    fail_on_requirement_audit_gap: bool,
+    require_requirement_audit: bool,
+    challenge_coverage_required: bool,
+) -> bool:
+    challenge_report = outcome.challenge_report
+    invariant_report = outcome.invariant_report
+    return compute_stop_outcome(
+        mode=mode,
+        fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
+        fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
+        require_requirement_audit=require_requirement_audit,
+        challenge_ok=None if challenge_report is None else challenge_report.ok,
+        invariant_ok=None if invariant_report is None else invariant_report.ok,
+        invariant_recommend_revert=bool(invariant_report and invariant_report.recommend_revert),
+        missing_challenge_coverage=_derived_challenge_coverage_missing(
+            objective_gap_signature=outcome.objective_gap_signature,
+            challenge_report=challenge_report,
+            challenge_coverage_required=challenge_coverage_required,
+        ),
+        requirements_gate_gap=outcome.requirement_audit.gap or outcome.truth_claims.gap,
+        requirement_audit_missing=outcome.requirement_audit.missing,
+        structured_stop_violation=_derived_structured_stop_violation(outcome.objective_gap_signature),
+        reconsider_required=False,
+        terminate_session=False,
+        stuck_declared=stop_contract.stuck_declaration is not None,
+    ).recommend_revert
 
 
 def _derived_loop_detected(loop_similarity: float | None) -> bool:
