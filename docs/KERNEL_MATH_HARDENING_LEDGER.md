@@ -8007,6 +8007,67 @@ selection rather than implementation.
 - the branch remains at a clean slice boundary with no live exact
   implementation artifact selected yet.
 
+### Slice C-F-53 — exact state/object decision after `C-F-52`
+
+- `status`: closed on manual branch
+- `phase family`: exact decision artifact
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: candidate selection complete
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree after `C-F-52`;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside this pass.
+
+`first-principles framing`
+
+- the target kernel state remains explicit `X_t = (B_t, D_t, M_t)`;
+- after `C-F-52`, the next honest move inside the winning family was to remove
+  another redundant post-run transport rather than widen into report redesign;
+- therefore the smallest honest move was to choose between the cleanest
+  surviving post-run requirement-state transports.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_31.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-53_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared exact candidates:
+  - post-run `RequirementAuditEvaluation.gap` transport
+  - post-run `RequirementAuditEvaluation.missing` transport
+  - post-run `RequirementAuditEvaluation.warnings` transport
+- selected winner:
+  - `Slice C-S-31 — remove post-run RequirementAuditEvaluation.gap transport`
+- strongest exact reason:
+  - the requirement report already preserves the same post-run boolean truth
+    through `report["ok"]`, and the surviving `missing` carrier already
+    disambiguates the no-report case, so the returned nested `gap` boolean is
+    redundant from this boundary.
+
+`implementation`
+
+- no runtime code changed in this slice;
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_31.md` now selects `C-S-31` from
+  the clean `C-F-52` boundary and states the exact primitives expected to
+  disappear plus abort conditions.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: select next requirement gap slice"`
+
+`verdict`
+
+- Slice `C-F-53` converts the `C-F-52` family win into one live exact
+  implementation artifact: `C-S-31`;
+- the branch remains at a clean slice boundary and now has one live exact
+  implementation artifact again.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.
