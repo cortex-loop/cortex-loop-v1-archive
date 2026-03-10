@@ -58,7 +58,6 @@ class StopPathOutcome:
     required_requirement_ids: list[str]
     contract_diagnostic: dict[str, Any] | None
     stuck_declaration: dict[str, Any] | None
-    strict_message_fallback_violation: bool
     session_status: str
     recommend_revert: bool
     stop_stage: str | None
@@ -355,7 +354,6 @@ class StopPathRunner:
             required_requirement_ids=required_requirement_ids,
             contract_diagnostic=contract_diagnostic,
             stuck_declaration=stop_contract.stuck_declaration,
-            strict_message_fallback_violation=strict_message_fallback_violation,
             session_status=verdict.session_status,
             recommend_revert=verdict.recommend_revert,
             stop_stage=verdict.stop_stage,
@@ -424,7 +422,9 @@ class StopPathRunner:
             "stop_fields_source": stop_contract.stop_fields_source,
             "stop_fields_fallback_used": stop_contract.stop_fields_fallback_used,
             "stop_key_normalization_count": stop_contract.stop_key_normalization_count,
-            "strict_message_fallback_violation": outcome.strict_message_fallback_violation,
+            "strict_message_fallback_violation": _derived_strict_message_fallback_violation(
+                outcome.objective_gap_signature
+            ),
             "feedback_mode": _derived_feedback_mode(
                 session_status=outcome.session_status,
                 stop_stage=outcome.stop_stage,
@@ -527,6 +527,15 @@ def _derived_structured_stop_violation(contract_diagnostic: Mapping[str, Any] | 
     return contract_diagnostic is not None
 
 
+def _derived_strict_message_fallback_violation(
+    objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]],
+) -> bool:
+    return any(
+        entry.namespace == "strict_message_fallback_rejected" and entry.gap_kind == "contract"
+        for entry in objective_gap_signature.get("contract", [])
+    )
+
+
 def _derived_feedback_mode(*, session_status: str, stop_stage: str | None) -> str:
     if session_status == "stuck":
         return "stuck"
@@ -547,7 +556,6 @@ def _derived_repair_targets(outcome: StopPathOutcome) -> list[dict[str, Any]]:
     return _build_repair_targets(
         stop_stage=outcome.stop_stage,
         structured_stop_violation=_derived_structured_stop_violation(outcome.contract_diagnostic),
-        strict_message_fallback_violation=outcome.strict_message_fallback_violation,
         contract_diagnostic=outcome.contract_diagnostic,
         objective_gap_signature=outcome.objective_gap_signature,
         challenge_report=outcome.challenge_report,
@@ -562,7 +570,6 @@ def _build_repair_targets(
     *,
     stop_stage: str | None,
     structured_stop_violation: bool,
-    strict_message_fallback_violation: bool,
     contract_diagnostic: Mapping[str, Any] | None,
     objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]],
     challenge_report: ChallengeReport | None,
@@ -583,14 +590,19 @@ def _build_repair_targets(
                 entry[key] = value
         targets.append(entry)
 
-    contract_entries = {entry.encode() for entry in objective_gap_signature.get("contract", [])}
+    contract_entries = list(objective_gap_signature.get("contract", []))
+    contract_entry_tokens = {entry.encode() for entry in contract_entries}
     if structured_stop_violation or contract_entries:
-        contract_kind = "invalid_message_fallback" if strict_message_fallback_violation else "structured_stop"
+        contract_kind = (
+            "invalid_message_fallback"
+            if _derived_strict_message_fallback_violation(objective_gap_signature)
+            else "structured_stop"
+        )
         _append(
             "contract",
             "End with exactly one final line beginning `STOP_FIELDS_JSON:` followed by valid JSON.",
             contract_kind=contract_kind,
-            entries=sorted(contract_entries),
+            entries=sorted(contract_entry_tokens),
             gap_description=_gap_description(contract_diagnostic),
         )
 

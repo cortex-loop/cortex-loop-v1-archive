@@ -92,7 +92,6 @@ def _sample_stop_outcome() -> StopPathOutcome:
             "approaches_tried": ["pytest -q"],
             "obstacle": "delta mismatch",
         },
-        strict_message_fallback_violation=False,
         session_status="stuck",
         recommend_revert=False,
         stop_stage=None,
@@ -135,6 +134,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert not hasattr(outcome, "repair_targets")
     assert not hasattr(outcome, "git_snapshot")
     assert not hasattr(outcome, "required_requirement_ids_source")
+    assert not hasattr(outcome, "strict_message_fallback_violation")
     assert not hasattr(outcome, "structured_stop_violation")
     assert metadata["hook"] == "Stop"
     assert metadata["enforcement_pass"] is False
@@ -148,6 +148,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
         "error": None,
     }
     assert metadata["stuck_declared"] is True
+    assert metadata["strict_message_fallback_violation"] is False
     assert metadata["structured_stop_violation"] is False
     assert metadata["feedback_mode"] == "stuck"
     assert metadata["terminate_session"] is False
@@ -409,6 +410,46 @@ def test_close_session_metadata_derives_structured_stop_violation_without_intern
     assert metadata["git_snapshot"] is None
 
 
+def test_close_session_metadata_derives_strict_message_fallback_without_internal_field() -> None:
+    outcome = _sample_stop_outcome()
+    outcome.session_status = "failed_stop_contract"
+    outcome.stuck_declaration = None
+    outcome.stop_stage = "repair"
+    outcome.contract_diagnostic = {
+        "gap_description": "Strict mode rejected message-fallback stop evidence."
+    }
+    outcome.objective_gap_signature = {
+        "contract": [
+            ObjectiveGapEntry(namespace="strict_message_fallback_rejected", gap_kind="contract")
+        ],
+        "challenges": [],
+        "requirements": [],
+        "truth_claims": [],
+        "invariants": [],
+    }
+
+    metadata = StopPathRunner.close_session_metadata(
+        outcome=outcome,
+        stop_contract=_sample_stop_contract(),
+        required_requirement_ids_source="none",
+        git_snapshot=None,
+        executive_signature="sig-1",
+        executive_record=None,
+    )
+
+    assert not hasattr(outcome, "strict_message_fallback_violation")
+    assert metadata["strict_message_fallback_violation"] is True
+    assert metadata["repair_targets"] == [
+        {
+            "kind": "contract",
+            "message": "End with exactly one final line beginning `STOP_FIELDS_JSON:` followed by valid JSON.",
+            "contract_kind": "invalid_message_fallback",
+            "entries": ["strict_message_fallback_rejected:contract"],
+            "gap_description": "Strict mode rejected message-fallback stop evidence.",
+        }
+    ]
+
+
 def test_build_repair_targets_covers_current_kernel_gap_taxonomy() -> None:
     challenge_report = ChallengeReport(
         active_categories=["null_inputs", "boundary_values", "error_handling", "graveyard_regression"],
@@ -454,7 +495,6 @@ def test_build_repair_targets_covers_current_kernel_gap_taxonomy() -> None:
     repair_targets = _build_repair_targets(
         stop_stage="repair",
         structured_stop_violation=True,
-        strict_message_fallback_violation=False,
         contract_diagnostic={"gap_description": "Completion was claimed without machine-readable stop evidence."},
         objective_gap_signature={
             "contract": [ObjectiveGapEntry(namespace="missing_structured_stop_fields", gap_kind="contract")],
@@ -508,6 +548,7 @@ def test_build_repair_targets_covers_current_kernel_gap_taxonomy() -> None:
     )
 
     messages = [item["message"] for item in repair_targets]
+    assert repair_targets[0]["contract_kind"] == "structured_stop"
     assert "End with exactly one final line beginning `STOP_FIELDS_JSON:` followed by valid JSON." in messages
     assert "Use a `challenge_coverage` object keyed by the active challenge categories, not a collapsed or invalid shape." in messages
     assert "Provide category-specific `challenge_coverage` objects with evidence for: null_inputs." in messages
