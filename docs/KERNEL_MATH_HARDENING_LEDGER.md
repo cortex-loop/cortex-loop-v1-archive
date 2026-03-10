@@ -9079,6 +9079,71 @@ selection rather than implementation.
 - the branch is back at a clean slice boundary with no live next-slice
   artifact selected yet.
 
+### Slice C-F-64 — remaining-area comparison after `C-S-35`
+
+- `status`: closed on manual branch
+- `phase family`: remaining-area comparison
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: family-level comparison complete
+
+`repo/workflow state`
+
+- branch remained `codex/kernel-math-method-hardening`, not `main`;
+- this remained an intentional non-session manual branch, so `finalize` stayed
+  the correct workflow;
+- the pass began from a clean tree after `C-S-35`;
+- local `main` still differed from `origin/main`, so publish/reconcile stayed
+  outside this pass.
+
+`first-principles framing`
+
+- after `C-S-35`, the branch needed a fresh clean-boundary comparison before
+  any new implementation could start;
+- closure again had to compete explicitly under the updated adapter-preservation
+  and projection-based product gates;
+- the key question was whether another state/object slice still beats closure
+  more honestly than evidence residue or heuristic work.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_64.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-64_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared families:
+  - `state / object-model structure`
+  - `evidence / deficit representation`
+  - `heuristic / policy rationalization`
+  - `closure`
+- selected winner:
+  - `state / object-model structure`
+- strongest exact reason:
+  - the returned stop object in `cortex/stop_runtime.py:55-65` remains the
+    clearest stronger bounded seam from this boundary, while the nearest
+    evidence seams now read as weaker residue or broader canonicalization
+    pressure.
+
+`implementation`
+
+- no runtime code changed in this slice;
+- `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_64.md` records the fresh
+  family-level comparison from the real post-`C-S-35` boundary;
+- closure competed explicitly and lost because one stronger bounded state/object
+  slice still remains.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: reopen post-c-s-35 family comparison"`
+
+`verdict`
+
+- `state / object-model structure` remains the winning family from the clean
+  `C-S-35` boundary;
+- closure still does not win because the residual-seam gate is not yet met;
+- the next honest move is one exact state/object decision artifact, not
+  implementation by momentum.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.
