@@ -163,6 +163,11 @@ Current reading:
   state / object-model structure as the winning family-level next move.
 - `observed`: after `C-F-23`, the branch remains at a clean slice boundary and
   no live exact implementation artifact remains yet.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_21.md` now selects
+  Slice `C-S-21` and is now the live exact implementation artifact from the
+  clean `C-F-23` boundary.
+- `observed`: after `C-F-24`, the branch remains at a clean slice boundary and
+  now has one live exact implementation artifact again.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -171,7 +176,9 @@ Current reading:
   clean `C-B-7` boundary rather than continue by momentum, and should do so
   under the explicit kernel-truth vs host-envelope-truth distinction now
   carried by active authority docs; from the current `C-F-23` boundary, the
-  next honest move is one exact state / object-model decision artifact.
+  next honest move is one exact state / object-model decision artifact; from
+  the current `C-F-24` boundary, the next honest move is implementation of
+  `C-S-21` unless a new grounded comparison reopens the candidate set.
 
 ## 5. Slice Ledger
 
@@ -427,6 +434,75 @@ Current reading:
   wins honestly as the next Phase C family, and the next move should be one
   exact evidence/deficit decision artifact rather than immediate
   implementation.
+
+### Slice C-F-24 — exact state/object decision after `C-F-23`
+
+- `status`: closed on manual branch
+- `phase family`: exact decision artifact
+- `branch`: `codex/kernel-math-method-hardening`
+- `mode`: closure complete
+
+`observed before implementation`
+
+- after `C-F-23`, the branch remained at a clean slice boundary with no live
+  exact implementation seam selected yet;
+- the winning family was `state / object-model structure`;
+- `recommend_revert` was still stored on `StopPathOutcome` in
+  `cortex/stop_runtime.py:58` even though it is already a verdict consequence
+  in `cortex/stop_policy.py:64-79`;
+- `challenge_diagnostics` still carried rich humane evidence to outward
+  responses, repair targets, and assisted prompts in
+  `cortex/stop_runtime.py:395`, `cortex/stop_runtime.py:482`,
+  `cortex/stop_runtime.py:698-755`, and
+  `cortex_ops_cli/openai_app_server_bridge.py:487-490`.
+
+`first-principles framing`
+
+- Cortex remains one humane executive-layer product with a hard
+  completion-boundary enforcement kernel
+  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:499-537`, `SOUL.md:29-47`);
+- the intended formal target remains explicit `X_t = (B_t, D_t, M_t)`, and
+  later slices should remove overlapping projections not truly part of that
+  state (`docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md:341-388`);
+- therefore the next honest move had to distinguish a surviving overlapping
+  control projection from a still-needed rich evidence transport.
+
+`decision artifact`
+
+- chosen seam:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_21.md`
+  - `docs/KERNEL_MATH_SLICE_C-F-24_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- compared candidates:
+  - internal `StopPathOutcome.recommend_revert` transport removal
+  - internal `StopPathOutcome.challenge_diagnostics` transport removal
+- selected winner:
+  - `Slice C-S-21 — internal StopPathOutcome.recommend_revert transport removal`
+- strongest nearby alternative that lost:
+  - `challenge_diagnostics`, because it still carries humane explanatory
+    evidence the product actively uses and has not replaced.
+
+`implementation`
+
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_21.md` now compares:
+  - internal `recommend_revert` transport removal;
+  - internal `challenge_diagnostics` transport removal.
+- the note selects `C-S-21` because `recommend_revert` is already a bounded
+  verdict consequence downstream of canonical stop inputs and current hook
+  configuration, while `challenge_diagnostics` is not;
+- the note leaves implementation for the next slice and explicitly preserves
+  outward `recommend_revert`, `proceed`, `feedback_mode`, and
+  `terminate_session` behavior.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: select next revert slice"`
+
+`verdict`
+
+- the branch now has one explicit live next implementation artifact again:
+  `C-S-21`, internal `StopPathOutcome.recommend_revert` transport removal.
 
 ### Slice C-F-23 — remaining-area comparison after `C-B-7`
 
