@@ -301,7 +301,7 @@ class StopPathRunner:
             details=None,
             gap=requirement_audit.gap,
             missing=requirement_audit.missing,
-            diagnostics=requirement_audit.diagnostics,
+            diagnostics=[],
             warnings=requirement_audit.warnings,
         )
         post_run_truth_claims = TruthClaimsEvaluation(
@@ -408,7 +408,7 @@ class StopPathRunner:
             ),
             "invariant_ok": invariant_ok,
             "requirement_audit_ok": _derived_requirement_audit_ok(requirement_audit),
-            "requirement_audit_diagnostics": requirement_audit.diagnostics,
+            "requirement_audit_diagnostics": _derived_requirement_audit_diagnostics(requirement_audit),
             "requirement_audit_missing": requirement_audit.missing,
             "requirement_audit_gap": requirement_audit_gap,
             "truth_claims_ok": None if truth_claims.report is None else truth_claims.report["ok"],
@@ -508,7 +508,7 @@ class StopPathRunner:
             "challenge_coverage_missing": challenge_coverage_missing,
             "invariant_report": None if outcome.invariant_report is None else outcome.invariant_report.to_dict(),
             "requirement_audit_report": requirement_audit.report,
-            "requirement_audit_diagnostics": requirement_audit.diagnostics,
+            "requirement_audit_diagnostics": _derived_requirement_audit_diagnostics(requirement_audit),
             "truth_claims_report": truth_claims.report,
             "truth_claims_diagnostics": _derived_truth_claims_diagnostics(truth_claims),
             "required_requirement_ids": required_requirement_ids,
@@ -774,6 +774,18 @@ def _derived_requirement_audit_ok(requirement_audit: RequirementAuditEvaluation)
     if requirement_audit.missing:
         return False
     return None
+
+
+def _derived_requirement_audit_diagnostics(
+    requirement_audit: RequirementAuditEvaluation,
+) -> list[dict[str, Any]]:
+    if requirement_audit.report is None:
+        return []
+    return [
+        dict(item)
+        for item in requirement_audit.report.get("diagnostics", [])
+        if isinstance(item, Mapping)
+    ]
 
 
 def _derived_truth_claims_diagnostics(
@@ -1079,8 +1091,9 @@ def _requirement_repair_targets(
             }
         )
 
-    if requirement_audit.diagnostics:
-        gap_description = _first_gap_description(requirement_audit.diagnostics)
+    requirement_audit_diagnostics = _derived_requirement_audit_diagnostics(requirement_audit)
+    if requirement_audit_diagnostics:
+        gap_description = _first_gap_description(requirement_audit_diagnostics)
         if gap_description and targets:
             targets[0].setdefault("gap_description", gap_description)
     return targets

@@ -6,7 +6,9 @@ Status note:
 
 - This note records the next exact implementation-slice decision after
   `docs/KERNEL_MATH_REMAINING_AREA_COMPARISON_C_F_43.md`.
-- It is a live decision artifact, not a release note or permission to widen the
+- It is now consumed decision provenance after implementation audit
+  `docs/KERNEL_MATH_SLICE_C_S_27_AUDIT.md`.
+- It is a decision artifact, not a release note or permission to widen the
   kernel.
 
 ## 1. Why This Note Exists

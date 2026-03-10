@@ -68,7 +68,7 @@ def _sample_stop_outcome() -> StopPathOutcome:
         challenge_report=challenge_report,
         invariant_report=invariant_report,
         requirement_audit=RequirementAuditEvaluation(
-            report={"ok": False, "item_count": 1},
+            report={"ok": False, "item_count": 1, "diagnostics": [{"gap_description": "requirement"}]},
             details=None,
             gap=True,
             missing=False,
@@ -165,6 +165,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert metadata["requirement_audit_gap"] is True
     assert metadata["truth_claims_gap"] is True
     assert metadata["requirements_gate_gap"] is True
+    assert metadata["requirement_audit_diagnostics"] == [{"gap_description": "requirement"}]
     assert metadata["truth_claims_diagnostics"] == [{"gap_description": "truth"}]
     assert metadata["required_requirement_ids"] == ["REQ-1"]
     assert metadata["required_requirement_ids_source"] == "session"
@@ -230,6 +231,7 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     assert response["requirement_audit_gap"] is True
     assert response["truth_claims_gap"] is True
     assert response["requirements_gate_gap"] is True
+    assert response["requirement_audit_diagnostics"] == [{"gap_description": "requirement"}]
     assert response["truth_claims_diagnostics"] == [{"gap_description": "truth"}]
     assert response["required_requirement_ids"] == ["REQ-1"]
     assert response["contract_diagnostic"] is None
@@ -737,6 +739,59 @@ def test_run_omits_post_run_requirement_details(kernel) -> None:
     assert outcome.requirement_audit.details is None
     assert outcome.objective_gap_signature["requirements"] == [
         ObjectiveGapEntry(namespace="REQ-1", gap_kind="fail_declared")
+    ]
+
+
+def test_run_omits_post_run_requirement_diagnostics(kernel) -> None:
+    kernel.on_session_start(
+        {"session_id": "sess-stop-run-requirement-diagnostics", "objective": "Check requirement diagnostics transport"}
+    )
+
+    outcome = kernel.stop_path.run(
+        session_id="sess-stop-run-requirement-diagnostics",
+        payload={},
+        stop_contract=replace(
+            _sample_stop_contract(),
+            requirement_audit={
+                "items": [{"id": "REQ-1", "status": "pass", "evidence": []}],
+                "completeness_verdict": "pass",
+            },
+            stuck_declaration=None,
+        ),
+    )
+
+    assert outcome.requirement_audit.report == {
+        "ok": False,
+        "errors": [
+            "requirement 'REQ-1' is pass but has no evidence.",
+            "requirement_audit.completeness_verdict=pass does not match computed verdict=fail.",
+        ],
+        "gap_entries": ["REQ-1:evidence_missing", "__audit__:incomplete"],
+        "missing_required_ids": [],
+        "item_count": 1,
+        "pass_count": 1,
+        "fail_count": 0,
+        "diagnostics": [
+            {
+                "evidence_found": ["requirement 'REQ-1' marked pass without evidence"],
+                "evidence_expected": ["verified evidence for requirement 'REQ-1'"],
+                "gap_description": "Requirement 'REQ-1' was marked pass without evidence.",
+                "gap_characterization": "execution_gap",
+                "distance_signal": "close",
+            },
+            {
+                "evidence_found": ["completeness_verdict=pass"],
+                "evidence_expected": ["completeness_verdict=fail"],
+                "gap_description": "Requirement audit completeness verdict did not match the computed result.",
+                "gap_characterization": "execution_gap",
+                "distance_signal": "close",
+            }
+        ],
+    }
+    assert outcome.requirement_audit.diagnostics == []
+    assert outcome.objective_gap_signature["requirements"] == [
+        ObjectiveGapEntry(namespace="REQ-1", gap_kind="evidence_missing"),
+        ObjectiveGapEntry(namespace="__audit__", gap_kind="incomplete"),
     ]
 
 
