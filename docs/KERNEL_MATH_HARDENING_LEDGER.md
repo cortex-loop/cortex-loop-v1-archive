@@ -376,6 +376,14 @@ Current reading:
   clean `C-F-48` boundary.
 - `observed`: after `C-F-49`, the branch remains at a clean slice boundary and
   now has one live exact implementation artifact again.
+- `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_29.md` is now consumed
+  decision provenance after Slice `C-S-29`.
+- `observed`: `docs/KERNEL_MATH_SLICE_C_S_29_AUDIT.md` now records the landed
+  implementation of Slice `C-S-29`, removing post-run
+  `TruthClaimsEvaluation.gap_entries` transport while preserving canonical
+  truth-gap assembly and outward truth-report compatibility.
+- `observed`: after `C-S-29`, the branch is back at a clean slice boundary and
+  no live exact implementation artifact remains yet.
 - `observed`: the current latency blocker reproduces on the pre-slice baseline
   at commit `8ebd8411893e79782482b8027dbcc77594523659`, so treat it as a
   closure blocker external to the slice’s functional logic unless later
@@ -7626,6 +7634,83 @@ selection rather than implementation.
   entries after they have already been consumed into `objective_gap_signature`;
 - the branch remains at a clean slice boundary and the next Phase C move should
   be implementation of `C-S-29`, not another comparison.
+
+### Slice C-S-29 — remove post-run truth gap-entry transport
+
+`repo/workflow state`
+
+- branch: `codex/kernel-math-method-hardening`
+- mode: explicit non-session manual branch; `finalize` is the correct closeout
+  path
+- tree at start: clean
+- local `main` vs `origin/main`: still unreconciled and intentionally outside
+  this pass
+
+`authority surfaces used`
+
+- `AGENTS.md`
+- `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md`
+- `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md`
+- `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_29.md`
+- live code in `cortex/stop_runtime.py`, `cortex/stop_signals.py`,
+  `tests/test_stop_runtime.py`, and `tests/test_core.py`
+
+`first-principles framing`
+
+- after `C-F-49`, the branch had one live exact implementation target rather
+  than a new candidate question;
+- the key question was whether canonical typed truth gap entries still belonged
+  to the returned stop object after `objective_gap_signature` assembly;
+- the winner had to preserve the hard boundary law, preserve the bounded action
+  set, and remove only one dead post-run transport primitive.
+
+`decision artifact`
+
+- chosen seam:
+  - `cortex/stop_runtime.py`
+  - `tests/test_stop_runtime.py`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_29.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_29_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- primitive expected to disappear:
+  - post-run `TruthClaimsEvaluation.gap_entries` transport
+- invariants that could not move:
+  - canonical truth-gap taxonomy
+  - `objective_gap_signature`
+  - outward `truth_claims_report`
+  - outward `truth_claims_diagnostics`
+  - hard verdict law
+  - bounded action set
+- strongest alternative that lost:
+  - post-run `TruthClaimsEvaluation.gap`, because it still has live post-run
+    consumers
+
+`implementation`
+
+- `StopPathRunner.run(...)` now returns `TruthClaimsEvaluation(gap_entries=[])`
+  after objective-gap assembly in `cortex/stop_runtime.py:307-312`
+- the canonical truth-gap path remains unchanged earlier in
+  `cortex/stop_runtime.py:224-234` and `cortex/stop_signals.py:242-249`
+- focused proof now shows the returned outcome no longer carries truth gap
+  entries while `objective_gap_signature["truth_claims"]` remains intact in
+  `tests/test_stop_runtime.py`
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py -k "truth_claims or stop_runtime_context"`
+- `python3 -m pytest -q tests/test_core.py -k "truth_claims or objective_gap or stop_runtime_context or requirement_audit"`
+- `python3 -m pytest -q tests/test_openai_app_server_bridge.py tests/test_gemini_hooks_bridge.py`
+- `python3 scripts/repo_workflow.py finalize --message "kernel: remove post-run truth gap entries"`
+
+`verdict`
+
+- Slice `C-S-29` removed post-run `TruthClaimsEvaluation.gap_entries`
+  transport from the returned stop object;
+- canonical typed truth gap entries still feed `objective_gap_signature`
+  before return;
+- the branch is back at a clean slice boundary with no live exact
+  implementation artifact selected yet.
 
 ## 8. Standard Slice Entry Template
 

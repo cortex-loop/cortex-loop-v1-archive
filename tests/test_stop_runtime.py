@@ -845,6 +845,7 @@ def test_run_omits_post_run_truth_claims_diagnostics(kernel, monkeypatch) -> Non
     }
     assert outcome.truth_claims.diagnostics == []
     assert outcome.truth_claims.warnings == []
+    assert outcome.truth_claims.gap_entries == []
     assert outcome.objective_gap_signature["truth_claims"] == [
         ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified")
     ]

@@ -309,7 +309,7 @@ class StopPathRunner:
             gap=truth_claims.gap,
             diagnostics=[],
             warnings=[],
-            gap_entries=truth_claims.gap_entries,
+            gap_entries=[],
         )
         return StopPathOutcome(
             challenge_report=challenge_report,
