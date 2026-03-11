@@ -84,6 +84,10 @@ Status note (2026-03-11):
   bounded completeness proof surface: requirement-audit gap,
   requirement-audit missing when required, and truth-claims gap each induce
   direct canonical deficits without post-`alpha_c(E)` repair.
+- `observed`: the bounded `rho / pi` surface is now tighter as a proof surface:
+  when prior gap memory and the current gap state match, changing only the
+  prior stop-attempt signature can change outward loop diagnostics without
+  changing transition residue or bounded control posture.
 - `observed`: returned challenge evidence is now tighter as a packaging
   surface: post-run `missing_categories`, `unverified_categories`,
   `uncheckable_categories`, and `ok` no longer cross the returned evidence

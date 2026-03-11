@@ -11224,3 +11224,35 @@ A good entry makes it easy for a later reviewer to answer:
 
 If the ledger entry cannot answer those questions, the slice was not recorded
 well enough.
+## 2026-03-12 - Slice C-S-64: prove bounded transition/control sufficiency
+
+- branch: `codex/kernel-math-method-hardening`
+- previous landed commit: `5dafc268095f13874f21e3b2fa19515a2c06b37d`
+- intent: tighten the strongest remaining bounded Gap-2 theorem surface by
+  proving the live `rho / pi` residue is fixed by bounded prior gap memory plus
+  current gap state rather than broader hidden history.
+- observed:
+  - `_build_stop_path_transition(...)` already reads only previous
+    objective-gap signature, previous unchanged attempts, current
+    objective-gap signature, `session_status`, and `stuck_declared`;
+  - outward `loop_detected` / `loop_similarity` still read previous
+    stop-attempt signature, so the strongest honest proof seam is that changing
+    only prior stop signature changes loop diagnostics without changing
+    transition residue or bounded control posture.
+- exact files changed:
+  - `tests/test_stop_runtime.py`
+  - `tests/test_core.py`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_64_AUDIT.md`
+- strongest proof:
+  - focused runtime tests now prove identical prior gap memory and current gap
+    state yield identical `objective_gap_state`,
+    `objective_gap_unchanged_attempts`, `stop_stage`, `feedback_mode`, and
+    `terminate_session` even when prior stop-attempt signature diverges.
+- residual defect:
+  - this remains a bounded theorem surface, not a full proof of universal
+    witness-production or universal `rho / pi` sufficiency for every future
+    producer shape.

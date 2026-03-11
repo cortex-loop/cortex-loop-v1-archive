@@ -497,6 +497,10 @@ The late-phase implication is now sharper:
   complete at the live boundary: missing challenge coverage and the current
   invalid-shape sibling case should each induce canonical challenge deficits
   directly rather than depending on post-`alpha_c(E)` repair;
+- bounded `rho / pi` should already be insensitive to prior stop-attempt
+  signature once prior gap memory and the current gap state match; any changed
+  prior stop signature should affect outward loop diagnostics only, not
+  transition residue or bounded control posture;
 - returned `stop_stage` should no longer be treated as irreducible claim-carrier
   state once it is derived only from returned `session_status` plus explicit
   transition state at the shared projection boundary;

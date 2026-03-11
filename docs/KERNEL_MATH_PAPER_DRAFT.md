@@ -306,6 +306,10 @@ The live code is closer to this than it was:
   no surviving witness/report surface exists; outward
   `requirement_audit_report` / `truth_claims_report` compatibility now stays
   `None` at the projection edge instead of crossing as a no-op carrier
+- bounded `rho / pi` proof support is now tighter: when prior gap memory and
+  the current gap state match, changing only the prior stop-attempt signature
+  changes outward loop diagnostics but does not change transition residue or
+  bounded control posture
 
 But the returned stop object is still not yet the explicit kernel object.
 
@@ -316,7 +320,8 @@ This draft is now structurally honest, but it is still missing:
 - explicit proof of hard-fact sufficiency beyond the currently landed
   hard-fact/transition proof surface
 - explicit proof of deficit soundness
-- explicit proof of memory sufficiency
+- explicit proof of memory sufficiency beyond the currently landed bounded
+  transition/control proof surface
 - explicit proof of projection conservativity
 - explicit proof of adapter preservation
 - a smaller live returned stop object that more visibly matches `K_t` plus

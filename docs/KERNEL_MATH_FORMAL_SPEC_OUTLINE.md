@@ -274,6 +274,25 @@ Current bounded proof surface:
 If `(H, D, S, M) = (H', D', S', M')`, then `rho(H, D, S, M) = rho(H', D', S', M')`,
 and the bounded control output depends only on `(H, D, M, R)`.
 
+Current bounded proof surface:
+
+- `_build_stop_path_transition(...)` now builds the live `rho` residue only from
+  `previous_objective_gap_signature`, `previous_objective_gap_unchanged_attempts`,
+  `current_objective_gap_signature`, `session_status`, and `stuck_declared`;
+- focused runtime tests now prove that when prior gap memory and the current
+  gap state match, changing the prior stop-attempt signature can change outward
+  loop diagnostics without changing `objective_gap_state`,
+  `objective_gap_unchanged_attempts`, `stop_stage`, `feedback_mode`, or
+  `terminate_session`;
+- focused metadata tests now prove the bounded control surface stays fixed by
+  explicit claims plus explicit transition even when prior stop-attempt
+  signature changes.
+
+This is still weaker than a full proof that all live `rho` / `pi` behavior is
+fixed by the final intended bounded state tuple, because the repo still does not
+prove universal witness-production sufficiency or exhaustiveness for every
+future producer shape.
+
 ### 5.4 Projection Conservativity
 
 If `C = C'`, then the claim-bearing content of `Omega(C, E)` and

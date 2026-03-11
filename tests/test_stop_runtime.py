@@ -1542,6 +1542,64 @@ def test_close_session_metadata_reads_explicit_canonical_claims_without_local_re
     assert metadata["repair_targets"] == []
 
 
+def test_close_session_metadata_keeps_control_surface_when_previous_stop_signature_changes() -> None:
+    claims = StopPathClaims(
+        session_status="missing_challenge_coverage",
+        recommend_revert=False,
+    )
+    transition = _with_transition(
+        _sample_stop_transition(),
+        objective_gap_state="stagnant",
+        objective_gap_unchanged_attempts=2,
+    )
+
+    matching = StopPathRunner.close_session_metadata(
+        outcome=_sample_stop_outcome(),
+        transition=transition,
+        stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        challenge_coverage_required=True,
+        required_requirement_ids=["REQ-1"],
+        required_requirement_ids_source="session",
+        git_snapshot=None,
+        executive_signature=None,
+        executive_record=None,
+        claims=claims,
+    )
+    divergent = StopPathRunner.close_session_metadata(
+        outcome=_sample_stop_outcome(),
+        transition=transition,
+        stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
+        previous_stop_attempt_signature={
+            "challenge_shape": ["other:covered=False"],
+            "witnessed_commands": ["python -m pytest"],
+            "file_signal": ["src/other.py"],
+        },
+        challenge_coverage_required=True,
+        required_requirement_ids=["REQ-1"],
+        required_requirement_ids_source="session",
+        git_snapshot=None,
+        executive_signature=None,
+        executive_record=None,
+        claims=claims,
+    )
+
+    assert matching["loop_detected"] is True
+    assert matching["loop_similarity"] == 1.0
+    assert divergent["loop_detected"] is False
+    assert divergent["loop_similarity"] == 0.0
+    for key in (
+        "enforcement_pass",
+        "feedback_mode",
+        "terminate_session",
+        "stop_stage",
+        "objective_gap_state",
+        "objective_gap_unchanged_attempts",
+        "objective_gap_reason",
+    ):
+        assert matching[key] == divergent[key]
+
+
 def test_response_payload_and_close_session_metadata_share_claim_projection_surface() -> None:
     claims = StopPathClaims(
         session_status="failed_requirements",

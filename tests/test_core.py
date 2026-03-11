@@ -1119,6 +1119,73 @@ def test_on_stop_detects_looped_stop_attempts_when_structural_signal_repeats(ker
     assert any("still resembles the previous failed Stop" in warning for warning in second["warnings"])
 
 
+def test_on_stop_gap_transition_ignores_previous_stop_signature_when_bounded_gap_memory_matches(
+    kernel: CortexKernel,
+) -> None:
+    kernel.ctx.genome.hooks.mode = "strict"
+    kernel.ctx.genome.hooks.fail_on_missing_challenge_coverage = True
+
+    payload_a = {
+        "session_id": "sess-stop-gap-memory-a",
+        "run_invariants": False,
+        "challenge_coverage": {
+            "null_inputs": False,
+            "boundary_values": False,
+            "error_handling": False,
+            "graveyard_regression": False,
+        },
+    }
+    payload_b = {
+        "session_id": "sess-stop-gap-memory-b",
+        "run_invariants": False,
+        "challenge_coverage": {
+            "null_inputs": False,
+            "boundary_values": False,
+            "error_handling": False,
+            "graveyard_regression": False,
+        },
+    }
+    kernel.on_session_start({"session_id": payload_a["session_id"], "objective": "Challenge memory check A"})
+    kernel.on_session_start({"session_id": payload_b["session_id"], "objective": "Challenge memory check B"})
+
+    first_a = kernel.on_stop(payload_a)
+    first_b = kernel.on_stop(payload_b)
+    assert first_a["objective_gap_signature"] == first_b["objective_gap_signature"]
+    assert first_a["objective_gap_unchanged_attempts"] == first_b["objective_gap_unchanged_attempts"] == 1
+
+    with kernel.ctx.store.connection() as conn:
+        row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            (payload_b["session_id"],),
+        ).fetchone()
+        metadata = json.loads(row["metadata_json"])
+        metadata["stop_attempt_signature"] = {
+            "challenge_shape": ["other:covered=False"],
+            "witnessed_commands": ["python -m pytest"],
+            "file_signal": ["src/other.py"],
+        }
+        conn.execute(
+            "UPDATE sessions SET metadata_json = ? WHERE session_id = ?",
+            (json.dumps(metadata), payload_b["session_id"]),
+        )
+
+    second_a = kernel.on_stop(payload_a)
+    second_b = kernel.on_stop(payload_b)
+
+    assert second_a["session_status"] == second_b["session_status"] == "failed_challenges"
+    assert second_a["loop_detected"] is True
+    assert second_b["loop_detected"] is False
+    assert second_a["loop_similarity"] == 1.0
+    assert second_b["loop_similarity"] == 0.0
+    assert second_a["objective_gap_signature"] == second_b["objective_gap_signature"]
+    assert second_a["objective_gap_state"] == second_b["objective_gap_state"] == "stagnant"
+    assert second_a["objective_gap_unchanged_attempts"] == second_b["objective_gap_unchanged_attempts"] == 2
+    assert second_a["stop_stage"] == second_b["stop_stage"] == "reorient"
+    assert second_a["terminate_session"] is False
+    assert second_b["terminate_session"] is False
+    assert second_a["feedback_mode"] == second_b["feedback_mode"] == "reconsider_approach"
+
+
 def test_on_stop_escalates_to_terminal_identical_gap_after_third_unchanged_objective_gap(
     kernel: CortexKernel,
 ) -> None:
