@@ -194,13 +194,17 @@ The first bounded canonical-claim embodiment seam is now also live.
 `kernel.claims` concentrates the main claim-bearing stop semantics:
 
 - `session_status`
-- `objective_gap_state` / `objective_gap_unchanged_attempts` / `objective_gap_reason`
 - `stop_stage`
 - `feedback_mode`
 - `terminate_session`
 - `recommend_revert`
 - `proceed`
 - `enforcement_pass`
+
+`kernel.transition` remains the explicit carrier for
+`objective_gap_state` and `objective_gap_unchanged_attempts`, and outward
+`objective_gap_reason` is projected from that transition rather than stored as a
+second claim copy.
 
 ## 6. Current Program Standard
 

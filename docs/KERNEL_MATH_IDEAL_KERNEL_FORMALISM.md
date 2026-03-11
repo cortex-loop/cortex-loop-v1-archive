@@ -426,10 +426,13 @@ The late-phase implication is now sharper:
 - the first bounded `H_t` embodiment is now also live;
 - the first bounded `rho` embodiment is now also live;
 - the first bounded canonical-claim embodiment is now also live;
-- future work should start from the true post-`C-S-45` boundary rather than
+- future work should start from the true post-`C-S-46` boundary rather than
   pretending hard-fact, transition, bounded claim embodiment, or returned
   kernel-boundary compression is still
   pending;
+- overlapping `R`/`C` summaries inside the returned claim carrier should no
+  longer be treated as an open late-phase primitive once they are removed from
+  `kernel.claims`;
 - if a candidate cannot make the remaining `K_t` / `O_t` story more
   explicit without widening scope, it should lose to a stronger compression or
   proof obligation rather than win by default.

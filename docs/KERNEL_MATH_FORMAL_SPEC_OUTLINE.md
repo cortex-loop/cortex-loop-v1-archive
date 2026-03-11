@@ -132,8 +132,9 @@ It may not add claim-bearing meaning beyond `C`.
   `objective_gap_unchanged_attempts`.
 - `Sigma(H_t, D_t, M_t, R_t, A_t)` is now approximated by
   `StopPathKernelBoundary.claims` in `cortex/stop_runtime.py`, which
-  concentrates the bounded canonical stop claims consumed by close-session
-  metadata, warnings, response payloads, and `cortex/core.py`.
+  concentrates the bounded verdict/control claims consumed by close-session
+  metadata, warnings, response payloads, and `cortex/core.py`, while
+  progress-state residue stays in `StopPathTransition`.
 - `Omega(C_t, E_t)` is approximated by the projection helpers in
   `cortex/stop_runtime.py:363`, `cortex/stop_runtime.py:578`,
   `cortex/core.py:365`, `cortex_ops_cli/gemini_hooks.py:81`, and
@@ -190,10 +191,11 @@ broad evidence bundles still survive beside it.
 | returned `kernel.state.objective_gap_signature` | `StopPathKernelState` | `D` | `alpha_c(E)` | yes | grounded inside explicit kernel state |
 | returned `kernel.transition.objective_gap_state` | `StopPathTransition` | `R` | `rho(H, D, S, M)` | yes | grounded inside explicit transition |
 | returned `kernel.transition.objective_gap_unchanged_attempts` | `StopPathTransition` | `M_{t+1}` residue | `rho(H, D, S, M)` | yes | grounded inside explicit transition |
-| returned explicit canonical stop claims (`session_status`, `objective_gap_state`, `objective_gap_unchanged_attempts`, `objective_gap_reason`, `stop_stage`, `feedback_mode`, `terminate_session`, `recommend_revert`, `proceed`, `enforcement_pass`) | `kernel.claims` | `C` | `Sigma(H, D, M, R, A)` | yes | returned bounded explicit claim carrier |
+| returned explicit canonical stop claims (`session_status`, `stop_stage`, `feedback_mode`, `terminate_session`, `recommend_revert`, `proceed`, `enforcement_pass`) | `kernel.claims` | `C` | `Sigma(H, D, M, R, A)` | yes | returned bounded explicit claim carrier |
 | returned `evidence.challenge_report`, `evidence.invariant_report`, `evidence.requirement_audit`, `evidence.truth_claims` | `StopPathEvidence` | `E` / `W` | raw evidence plus witness shaping | no | broad return packaging remains |
-| outward `objective_gap_state` | metadata / response claim | `C` via `R` | `StopPathClaims` | no | boundary projection from explicit claims |
-| outward `objective_gap_unchanged_attempts` | metadata / response claim | `C` via `R` | `StopPathClaims` | no | boundary projection from explicit claims |
+| outward `objective_gap_state` | metadata / response claim | `C` via `R` | `StopPathTransition` | no | boundary projection from explicit transition |
+| outward `objective_gap_unchanged_attempts` | metadata / response claim | `C` via `R` | `StopPathTransition` | no | boundary projection from explicit transition |
+| outward `objective_gap_reason` | metadata / response claim | `W` via `R` | `objective_gap_reason_for_state(StopPathTransition.objective_gap_state)` | no | boundary projection from explicit transition |
 | stop stage / recommend_revert / proceed / terminate_session | response/metadata projections | `A` / `C` | `StopPathClaims` | no | boundary projection from explicit claims |
 | session status | outward payload and close-session metadata | `C` via `B` | `StopPathClaims` | no | boundary projection from explicit claims |
 | diagnostics, warnings, repair targets | stop runtime projections | `W` | `Omega(C, E)` | no | boundary projection from explicit claims plus evidence |

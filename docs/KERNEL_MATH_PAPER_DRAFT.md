@@ -247,6 +247,10 @@ The live code is closer to this than it was:
 - the main claim-bearing stop semantics are now concentrated in
   returned `kernel.claims` rather than being spread across payload, metadata,
   and close-session builders
+- the returned claim carrier no longer duplicates transition residue;
+  `objective_gap_state` / `objective_gap_unchanged_attempts` stay in
+  `kernel.transition`, and outward `objective_gap_reason` is projected from that
+  explicit transition rather than stored as a second claim copy
 
 But the returned stop object is still not yet the explicit kernel object.
 

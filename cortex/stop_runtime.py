@@ -82,9 +82,6 @@ class StopPathTransition:
 @dataclass(slots=True)
 class StopPathClaims:
     session_status: str
-    objective_gap_state: str | None
-    objective_gap_unchanged_attempts: int
-    objective_gap_reason: str
     stop_stage: str | None
     feedback_mode: str
     terminate_session: bool
@@ -327,7 +324,7 @@ class StopPathRunner:
             reconsider_required=reconsider_required,
             terminate_session=terminate_session,
         )
-        claims = _build_stop_path_claims(verdict=verdict, transition=transition)
+        claims = _build_stop_path_claims(verdict=verdict)
         post_run_requirement_audit = RequirementAuditEvaluation(report=requirement_audit.report, details=None, gap=False, missing=False, diagnostics=[], warnings=requirement_audit.warnings)
         post_run_truth_claims = TruthClaimsEvaluation(report=truth_claims.report, gap=False, diagnostics=[], warnings=[], gap_entries=[])
         post_run_invariant_report = (
@@ -388,7 +385,7 @@ class StopPathRunner:
             kernel_state=kernel_state,
             evidence=evidence,
             transition=transition,
-            objective_gap_state=claims.objective_gap_state,
+            objective_gap_state=transition.objective_gap_state,
             session_status=claims.session_status,
             stop_contract=stop_contract,
             previous_stop_attempt_signature=previous_stop_attempt_signature,
@@ -486,10 +483,10 @@ class StopPathRunner:
             "terminate_session": claims.terminate_session, "stop_stage": claims.stop_stage,
             "stop_attempt_signature": transition.stop_attempt_signature, "loop_detected": _derived_loop_detected(loop_similarity),
             "loop_similarity": loop_similarity,
-            "objective_gap_state": claims.objective_gap_state,
-            "objective_gap_unchanged_attempts": claims.objective_gap_unchanged_attempts,
+            "objective_gap_state": transition.objective_gap_state,
+            "objective_gap_unchanged_attempts": transition.objective_gap_unchanged_attempts,
             "objective_gap_signature": serialize_objective_gap_signature(kernel_state.objective_gap_signature),
-            "objective_gap_reason": claims.objective_gap_reason,
+            "objective_gap_reason": objective_gap_reason_for_state(transition.objective_gap_state),
             "repair_targets": repair_targets,
             "executive_last_stop_signature": executive_signature, "executive_memory_recorded": bool(executive_record),
             "executive_memory_record_id": None if executive_record is None else executive_record["id"],
@@ -567,10 +564,10 @@ class StopPathRunner:
             "terminate_session": claims.terminate_session, "stop_stage": claims.stop_stage,
             "stop_attempt_signature": transition.stop_attempt_signature, "loop_detected": _derived_loop_detected(loop_similarity),
             "loop_similarity": loop_similarity,
-            "objective_gap_state": claims.objective_gap_state,
-            "objective_gap_unchanged_attempts": claims.objective_gap_unchanged_attempts,
+            "objective_gap_state": transition.objective_gap_state,
+            "objective_gap_unchanged_attempts": transition.objective_gap_unchanged_attempts,
             "objective_gap_signature": serialize_objective_gap_signature(kernel_state.objective_gap_signature),
-            "objective_gap_reason": claims.objective_gap_reason,
+            "objective_gap_reason": objective_gap_reason_for_state(transition.objective_gap_state),
             "repair_targets": repair_targets, "recommend_revert": claims.recommend_revert,
             "proceed": claims.proceed,
         }
@@ -596,7 +593,7 @@ class StopPathRunner:
             reconsider_required=transition.objective_gap_state in {"stagnant", "terminal_identical_gap"},
             terminate_session=transition.objective_gap_state == "terminal_identical_gap",
         )
-        return _build_stop_path_claims(verdict=verdict, transition=transition)
+        return _build_stop_path_claims(verdict=verdict)
 
 def _safe_int(value: Any, *, default: int) -> int:
     try:
@@ -635,29 +632,21 @@ def _build_stop_path_transition(
 def _build_stop_path_claims(
     *,
     verdict: StopVerdict,
-    transition: StopPathTransition,
 ) -> StopPathClaims:
-    stop_stage = _derived_stop_stage(
-        session_status=verdict.session_status,
-        objective_gap_state=transition.objective_gap_state,
-    )
-    terminate_session = _derived_terminate_session(stop_stage)
+    terminate_session = _derived_terminate_session(verdict.stop_stage)
     return StopPathClaims(
         session_status=verdict.session_status,
-        objective_gap_state=transition.objective_gap_state,
-        objective_gap_unchanged_attempts=transition.objective_gap_unchanged_attempts,
-        objective_gap_reason=objective_gap_reason_for_state(transition.objective_gap_state),
-        stop_stage=stop_stage,
+        stop_stage=verdict.stop_stage,
         feedback_mode=_derived_feedback_mode(
             session_status=verdict.session_status,
-            stop_stage=stop_stage,
+            stop_stage=verdict.stop_stage,
         ),
         terminate_session=terminate_session,
         recommend_revert=verdict.recommend_revert,
         proceed=_derived_stop_response_proceed(
             session_status=verdict.session_status,
             recommend_revert=verdict.recommend_revert,
-            stop_stage=stop_stage,
+            stop_stage=verdict.stop_stage,
         ),
         enforcement_pass=_derived_enforcement_pass(verdict.session_status),
     )
@@ -696,15 +685,6 @@ def _derived_strict_message_fallback_violation(
     hard_facts: StopPathHardFacts,
 ) -> bool:
     return hard_facts.strict_message_fallback_violation
-
-
-def _derived_stop_stage(*, session_status: str, objective_gap_state: str | None) -> str | None:
-    return (
-        None if session_status in {"completed", "stuck"}
-        else "halt" if objective_gap_state == "terminal_identical_gap"
-        else "reorient" if objective_gap_state == "stagnant"
-        else "repair"
-    )
 
 
 def _derived_feedback_mode(*, session_status: str, stop_stage: str | None) -> str:

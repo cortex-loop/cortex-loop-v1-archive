@@ -53,9 +53,6 @@ def _sample_stop_outcome() -> StopPathOutcome:
     transition = _sample_stop_transition()
     claims = StopPathClaims(
         session_status="stuck",
-        objective_gap_state=transition.objective_gap_state,
-        objective_gap_unchanged_attempts=transition.objective_gap_unchanged_attempts,
-        objective_gap_reason="",
         stop_stage=None,
         feedback_mode="stuck",
         terminate_session=False,
@@ -235,9 +232,10 @@ def test_canonical_claims_embody_explicit_stop_claim_surface() -> None:
 
     assert not hasattr(outcome, "session_status")
     assert not hasattr(outcome, "stop_stage")
+    assert not hasattr(claims, "objective_gap_state")
+    assert not hasattr(claims, "objective_gap_unchanged_attempts")
+    assert not hasattr(claims, "objective_gap_reason")
     assert claims.session_status == "failed_requirements"
-    assert claims.objective_gap_state == "stagnant"
-    assert claims.objective_gap_unchanged_attempts == 2
     assert claims.stop_stage == "reorient"
     assert claims.feedback_mode == "reconsider_approach"
     assert claims.terminate_session is False
@@ -249,9 +247,6 @@ def test_canonical_claims_embody_explicit_stop_claim_surface() -> None:
 def test_response_warnings_reads_explicit_canonical_claims_without_local_rederivation() -> None:
     claims = StopPathClaims(
         session_status="failed_requirements",
-        objective_gap_state="stagnant",
-        objective_gap_unchanged_attempts=2,
-        objective_gap_reason="manual canonical reason",
         stop_stage="reorient",
         feedback_mode="reconsider_approach",
         terminate_session=False,
@@ -259,10 +254,15 @@ def test_response_warnings_reads_explicit_canonical_claims_without_local_rederiv
         proceed=False,
         enforcement_pass=False,
     )
+    transition = _with_transition(
+        _sample_stop_transition(),
+        objective_gap_state="stagnant",
+        objective_gap_unchanged_attempts=2,
+    )
 
     warnings = StopPathRunner.response_warnings(
         outcome=_sample_stop_outcome(),
-        transition=_sample_stop_transition(),
+        transition=transition,
         stop_contract=_sample_stop_contract(),
         previous_stop_attempt_signature=None,
         mode="advisory",
@@ -1380,9 +1380,6 @@ def test_close_session_metadata_derives_reorient_feedback_mode_without_internal_
 def test_close_session_metadata_reads_explicit_canonical_claims_without_local_rederivation() -> None:
     claims = StopPathClaims(
         session_status="completed",
-        objective_gap_state="terminal_identical_gap",
-        objective_gap_unchanged_attempts=3,
-        objective_gap_reason="manual canonical reason",
         stop_stage="halt",
         feedback_mode="reconsider_approach",
         terminate_session=True,
@@ -1390,10 +1387,15 @@ def test_close_session_metadata_reads_explicit_canonical_claims_without_local_re
         proceed=False,
         enforcement_pass=True,
     )
+    transition = _with_transition(
+        _sample_stop_transition(),
+        objective_gap_state="terminal_identical_gap",
+        objective_gap_unchanged_attempts=3,
+    )
 
     metadata = StopPathRunner.close_session_metadata(
         outcome=_sample_stop_outcome(),
-        transition=_sample_stop_transition(),
+        transition=transition,
         stop_contract=_sample_stop_contract(),
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
@@ -1411,7 +1413,9 @@ def test_close_session_metadata_reads_explicit_canonical_claims_without_local_re
     assert metadata["stop_stage"] == "halt"
     assert metadata["objective_gap_state"] == "terminal_identical_gap"
     assert metadata["objective_gap_unchanged_attempts"] == 3
-    assert metadata["objective_gap_reason"] == "manual canonical reason"
+    assert metadata["objective_gap_reason"] == (
+        "Unresolved objective gap is identical across 3+ failed stops; bounded terminal control is triggered because the same gap remains unresolved."
+    )
     assert metadata["repair_targets"] == []
 
 
@@ -1731,7 +1735,7 @@ def test_run_returns_explicit_objective_gap_transition(kernel) -> None:
     assert not hasattr(outcome, "objective_gap_unchanged_attempts")
     assert transition.objective_gap_state == "observed"
     assert transition.objective_gap_unchanged_attempts == 1
-    assert _claims(outcome).objective_gap_state == "observed"
+    assert not hasattr(_claims(outcome), "objective_gap_state")
     assert _claims(outcome).stop_stage == "repair"
 
 
@@ -1873,9 +1877,6 @@ def test_response_payload_derives_challenge_diagnostics_from_report_without_inte
 def test_response_payload_reads_explicit_canonical_claims_without_local_rederivation() -> None:
     claims = StopPathClaims(
         session_status="completed",
-        objective_gap_state="terminal_identical_gap",
-        objective_gap_unchanged_attempts=3,
-        objective_gap_reason="manual canonical reason",
         stop_stage="halt",
         feedback_mode="reconsider_approach",
         terminate_session=True,
@@ -1883,10 +1884,15 @@ def test_response_payload_reads_explicit_canonical_claims_without_local_rederiva
         proceed=False,
         enforcement_pass=True,
     )
+    transition = _with_transition(
+        _sample_stop_transition(),
+        objective_gap_state="terminal_identical_gap",
+        objective_gap_unchanged_attempts=3,
+    )
 
     response = StopPathRunner.response_payload(
         outcome=_sample_stop_outcome(),
-        transition=_sample_stop_transition(),
+        transition=transition,
         stop_contract=_sample_stop_contract(),
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
@@ -1901,7 +1907,9 @@ def test_response_payload_reads_explicit_canonical_claims_without_local_rederiva
     assert response["stop_stage"] == "halt"
     assert response["objective_gap_state"] == "terminal_identical_gap"
     assert response["objective_gap_unchanged_attempts"] == 3
-    assert response["objective_gap_reason"] == "manual canonical reason"
+    assert response["objective_gap_reason"] == (
+        "Unresolved objective gap is identical across 3+ failed stops; bounded terminal control is triggered because the same gap remains unresolved."
+    )
     assert response["recommend_revert"] is True
     assert response["proceed"] is False
     assert response["repair_targets"] == []

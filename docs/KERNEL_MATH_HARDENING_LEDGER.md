@@ -10175,6 +10175,45 @@ selection rather than implementation.
   boundary object plus evidence, while outward payload and adapter-facing
   meaning remain materially unchanged.
 
+### Slice C-S-46 — remove transition residue from returned claims
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- bounded implementation slice under the active kernel-first pre-critique
+  program
+
+`what changed`
+
+- narrowed `StopPathClaims` so it now carries only verdict/control claims:
+  `session_status`, `stop_stage`, `feedback_mode`, `terminate_session`,
+  `recommend_revert`, `proceed`, and `enforcement_pass`;
+- removed duplicated `objective_gap_state`,
+  `objective_gap_unchanged_attempts`, and `objective_gap_reason` from
+  `kernel.claims`;
+- made `close_session_metadata(...)`, `response_payload(...)`, and
+  `response_warnings(...)` read objective-gap progress from
+  `kernel.transition`, while outward `objective_gap_reason` is now projected
+  from `objective_gap_reason_for_state(...)`;
+- synced the active kernel docs to the narrower `C` carrier and the sharper
+  `R`/`C` split.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py -k "stop or on_stop or objective_gap or recommend_revert or proceed or feedback_mode or terminate_session"`
+- `python3 -m pytest -q tests/test_gemini_hooks_bridge.py tests/test_openai_app_server_bridge.py tests/test_adapters.py`
+- `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+
+`verdict`
+
+- the strongest active obligation at this boundary was still semantic
+  compression, not another theorem-only note or packaging trim;
+- the primitive removed was duplicated transition residue inside the returned
+  canonical-claim carrier;
+- the returned kernel boundary now has a sharper `R` / `C` partition while
+  outward payload and adapter-facing meaning remain materially unchanged.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.
