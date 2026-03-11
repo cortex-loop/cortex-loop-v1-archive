@@ -580,6 +580,42 @@ def test_build_objective_gap_signature_uses_report_present_typed_challenge_entri
             diagnostics=[],
             config_warnings=[],
             ok=False,
+            gap_entries=[ObjectiveGapEntry(namespace="null_inputs", gap_kind="uncovered")],
+        ),
+        challenge_gap_entries=[],
+        requirement_audit=RequirementAuditEvaluation(
+            report=None,
+            details=None,
+            gap=False,
+            missing=False,
+            diagnostics=[],
+            warnings=[],
+        ),
+        truth_claims=_truth_claims_evaluation(),
+        invariant_report=None,
+    )
+
+    assert signature["challenges"] == [
+        ObjectiveGapEntry(namespace="null_inputs", gap_kind="uncovered")
+    ]
+
+
+def test_build_objective_gap_signature_derives_challenge_entries_from_report_categories_when_typed_entries_missing() -> None:
+    signature = build_objective_gap_signature(
+        stop_source="payload.stop_fields",
+        stop_fields_fallback_used=False,
+        structured_stop_violation=False,
+        strict_message_fallback_violation=False,
+        challenge_report=ChallengeReport(
+            active_categories=["null_inputs", "boundary_values", "error_handling"],
+            custom_paths=[],
+            results=[],
+            missing_categories=["null_inputs"],
+            unverified_categories=["boundary_values"],
+            uncheckable_categories=["error_handling"],
+            diagnostics=[],
+            config_warnings=[],
+            ok=False,
             gap_entries=[],
         ),
         challenge_gap_entries=[],
@@ -595,4 +631,8 @@ def test_build_objective_gap_signature_uses_report_present_typed_challenge_entri
         invariant_report=None,
     )
 
-    assert signature["challenges"] == []
+    assert signature["challenges"] == [
+        ObjectiveGapEntry(namespace="boundary_values", gap_kind="unverified"),
+        ObjectiveGapEntry(namespace="error_handling", gap_kind="uncheckable"),
+        ObjectiveGapEntry(namespace="null_inputs", gap_kind="uncovered"),
+    ]

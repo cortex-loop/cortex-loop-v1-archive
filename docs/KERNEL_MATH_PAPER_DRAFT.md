@@ -264,6 +264,10 @@ The live code is closer to this than it was:
   returned hard facts plus transition, and focused tests prove altered
   evidence/deficit bundles do not change canonical claims when those explicit
   kernel inputs stay fixed
+- challenge deficit canonicality is now tighter: report-present challenge
+  surfaces can no longer erase canonical challenge deficits merely by omitting
+  typed `gap_entries` while still declaring missing, unverified, or
+  uncheckable categories
 - returned requirement/truth evidence no longer keeps the broader post-run
   `RequirementAuditEvaluation` / `TruthClaimsEvaluation` object scaffolding,
   and returned invariant evidence no longer keeps the broader post-run

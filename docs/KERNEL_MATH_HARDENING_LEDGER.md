@@ -10442,6 +10442,46 @@ selection rather than implementation.
 - the live kernel now has a sharper `K/E/C/O` partition while outward payloads
   and adapter-facing meaning remain materially unchanged.
 
+### Slice C-S-53 — preserve canonical challenge deficits when typed report entries are absent
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- bounded implementation slice under the active kernel-first pre-critique
+  program
+
+`what changed`
+
+- tightened `build_objective_gap_signature(...)` so a report-present challenge
+  surface now falls back to `missing_categories`, `unverified_categories`, and
+  `uncheckable_categories` when typed challenge `gap_entries` are absent;
+- prevented report-present challenge evidence from erasing canonical deficits
+  merely because a report omitted typed entries while still carrying
+  category-level deficit witnesses;
+- synced the active kernel docs to record that bounded deficit
+  soundness/canonicality support.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_signals.py -k "challenge_entries or objective_gap_signature"`
+- `python3 -m pytest -q tests/test_stop_signals.py`
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py -k "stop or on_stop or objective_gap or recommend_revert or proceed or feedback_mode or terminate_session or invariant_report"`
+- `python3 -m pytest -q tests/test_requirements.py tests/test_gemini_hooks_bridge.py tests/test_openai_app_server_bridge.py tests/test_adapters.py tests/test_adapter_validation_contract.py tests/test_adapter_validation_fixture_hygiene.py tests/test_adapter_validation_fixture_provenance.py`
+- `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+
+`verdict`
+
+- the strongest active obligation at this boundary was theorem/proof pressure,
+  not another returned-kernel compression seam and not another packaging trim;
+- the strongest theorem surface was deficit soundness/canonicality on the
+  challenge side;
+- the primitive removed was report-present challenge deficit erasure when typed
+  challenge `gap_entries` were absent;
+- the live kernel now has a stronger bounded canonicality proof surface showing
+  category-level challenge deficit witnesses still induce canonical entries in
+  `alpha_c(E)`.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.

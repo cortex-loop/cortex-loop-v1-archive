@@ -224,6 +224,20 @@ def _challenge_gap_entries(
         return sorted(set(normalize_gap_entries(challenge_gap_entries)), key=lambda entry: entry.encode())
 
     entries = set(normalize_gap_entries(getattr(challenge_report, "gap_entries", [])))
+    if entries:
+        return sorted(entries, key=lambda entry: entry.encode())
+
+    missing_categories = {str(value) for value in getattr(challenge_report, "missing_categories", []) if str(value)}
+    unverified_categories = {str(value) for value in getattr(challenge_report, "unverified_categories", []) if str(value)}
+    uncheckable_categories = {str(value) for value in getattr(challenge_report, "uncheckable_categories", []) if str(value)}
+    for category in sorted(missing_categories | unverified_categories | uncheckable_categories):
+        if category in uncheckable_categories:
+            gap_kind = "uncheckable"
+        elif category in unverified_categories:
+            gap_kind = "unverified"
+        else:
+            gap_kind = "uncovered"
+        entries.add(ObjectiveGapEntry(namespace=category, gap_kind=gap_kind))
     return sorted(entries, key=lambda entry: entry.encode())
 
 

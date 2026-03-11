@@ -65,6 +65,10 @@ Status note (2026-03-11):
   post-transition verdict helper over returned hard facts plus transition, and
   focused tests prove canonical claims stay fixed when evidence and deficit
   bundles change while those explicit kernel inputs stay fixed.
+- `observed`: challenge deficit canonicality is now tighter: a report-present
+  challenge surface can no longer erase canonical challenge deficits merely by
+  omitting typed `gap_entries` while still declaring missing, unverified, or
+  uncheckable categories.
 - `observed`: returned requirement/truth evidence no longer carries the broader
   post-run `RequirementAuditEvaluation` / `TruthClaimsEvaluation` scaffolding,
   and returned invariant evidence no longer carries the broader post-run

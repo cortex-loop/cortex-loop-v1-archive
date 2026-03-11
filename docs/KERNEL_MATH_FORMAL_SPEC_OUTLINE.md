@@ -228,6 +228,17 @@ Every tracked unsatisfied obligation in `e` induces a canonical gap entry in
 `alpha_c(e)`, and every canonical gap entry in `alpha_c(e)` corresponds to a
 real tracked unsatisfied obligation in `e`.
 
+Current bounded proof surface:
+
+- `build_objective_gap_signature(...)` now treats report-present challenge
+  `gap_entries` as authoritative when present, but falls back to the report's
+  `missing_categories`, `unverified_categories`, and `uncheckable_categories`
+  when typed challenge entries are absent;
+- focused tests now prove a report-present challenge surface cannot erase
+  canonical challenge deficits merely by omitting typed `gap_entries` while the
+  category-level deficit witness still says the obligation is missing,
+  unverified, or uncheckable.
+
 ### 5.3 Memory Sufficiency
 
 If `(H, D, S, M) = (H', D', S', M')`, then `rho(H, D, S, M) = rho(H', D', S', M')`,
