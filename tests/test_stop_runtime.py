@@ -1855,6 +1855,66 @@ def test_run_failed_requirements_keeps_requirement_deficit_without_synthetic_unk
     )
 
 
+def test_run_missing_requirement_audit_keeps_canonical_requirement_deficit_without_synthetic_unknown_failure(kernel) -> None:
+    kernel.ctx.genome.hooks.mode = "strict"
+    kernel.ctx.genome.hooks.fail_on_requirement_audit_gap = True
+    kernel.ctx.genome.hooks.require_requirement_audit = True
+    kernel.on_session_start(
+        {"session_id": "sess-stop-run-requirement-missing-gap-complete", "objective": "Check missing requirement audit gap completeness"}
+    )
+
+    outcome = kernel.stop_path.run(
+        session_id="sess-stop-run-requirement-missing-gap-complete",
+        payload={},
+        stop_contract=replace(
+            _sample_stop_contract(),
+            challenge_coverage={"null_inputs": True},
+            requirement_audit=None,
+            truth_claims=None,
+            required_requirement_ids=["REQ-1"],
+            failed_approach=None,
+            stuck_declaration=None,
+        ),
+    )
+
+    _assert_failed_run_keeps_canonical_deficits(
+        outcome,
+        expected_status="failed_requirements",
+        expected_namespace="requirements",
+        expected_entries=[ObjectiveGapEntry(namespace="REQ-1", gap_kind="missing")],
+    )
+
+
+def test_run_failed_requirements_keeps_truth_claim_deficit_without_synthetic_unknown_failure(kernel) -> None:
+    kernel.ctx.genome.hooks.mode = "strict"
+    kernel.ctx.genome.hooks.fail_on_requirement_audit_gap = True
+    kernel.ctx.genome.hooks.require_requirement_audit = False
+    kernel.on_session_start(
+        {"session_id": "sess-stop-run-truth-gap-complete", "objective": "Check truth-claims gap completeness"}
+    )
+
+    outcome = kernel.stop_path.run(
+        session_id="sess-stop-run-truth-gap-complete",
+        payload={},
+        stop_contract=replace(
+            _sample_stop_contract(),
+            challenge_coverage={"null_inputs": True},
+            requirement_audit=None,
+            truth_claims=["invalid", "shape"],  # type: ignore[arg-type]
+            required_requirement_ids=[],
+            failed_approach=None,
+            stuck_declaration=None,
+        ),
+    )
+
+    _assert_failed_run_keeps_canonical_deficits(
+        outcome,
+        expected_status="failed_requirements",
+        expected_namespace="truth_claims",
+        expected_entries=[ObjectiveGapEntry(namespace="__truth_claims__", gap_kind="invalid_shape")],
+    )
+
+
 def test_run_failed_invariants_keeps_invariant_deficit_without_synthetic_unknown_failure(kernel) -> None:
     kernel.ctx.genome.invariants.run_on_stop = True
     kernel.on_session_start(

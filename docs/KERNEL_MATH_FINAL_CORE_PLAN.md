@@ -80,6 +80,10 @@ Status note (2026-03-11):
 - `observed`: the live stop runtime no longer needs a synthetic
   `unknown_stop_failure` fallback: the current non-`completed`,
   non-`stuck` verdict producers already induce canonical deficits directly.
+- `observed`: the current `failed_requirements` family is now tighter as a
+  bounded completeness proof surface: requirement-audit gap,
+  requirement-audit missing when required, and truth-claims gap each induce
+  direct canonical deficits without post-`alpha_c(E)` repair.
 - `observed`: `kernel.claims` is now smaller again: `stop_stage` no longer
   crosses the returned kernel boundary as stored claim state and is instead
   projected from `session_status` plus explicit transition state.

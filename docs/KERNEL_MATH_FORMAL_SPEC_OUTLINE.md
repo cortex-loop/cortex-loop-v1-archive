@@ -259,7 +259,11 @@ Current bounded proof surface:
 - focused runtime tests now prove the current live non-`completed`,
   non-`stuck` verdict producers already induce at least one canonical deficit
   entry directly, so the stop runtime no longer needs a synthetic
-  `unknown_stop_failure` fallback after `alpha_c(E)`.
+  `unknown_stop_failure` fallback after `alpha_c(E)`;
+- focused runtime tests now also prove the current `failed_requirements`
+  family is complete at the live boundary: requirement-audit gap,
+  requirement-audit missing when required, and truth-claims gap each induce
+  direct canonical deficits without post-`alpha_c(E)` repair.
 
 ### 5.3 Memory Sufficiency
 

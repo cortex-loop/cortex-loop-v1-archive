@@ -279,6 +279,10 @@ The live code is closer to this than it was:
 - the live non-`completed`, non-`stuck` verdict producers now have direct
   canonical deficit support, so the runtime no longer needs a synthetic
   `unknown_stop_failure` fallback after `alpha_c(E)`
+- the current `failed_requirements` family is now tighter as a bounded
+  completeness proof surface: requirement-audit gap, requirement-audit
+  missing when required, and truth-claims gap each induce direct canonical
+  deficits without post-`alpha_c(E)` repair
 - returned challenge evidence no longer keeps canonical challenge `gap_entries`
   as a post-run evidence primitive; outward `challenge_report.gap_entries`
   compatibility is now serialized only from canonical challenge deficits at the
