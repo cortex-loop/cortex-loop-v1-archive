@@ -248,8 +248,17 @@ def _requirement_gap_entries(
     if not getattr(requirement_audit, "gap", False) and not getattr(requirement_audit, "missing", False):
         return []
 
+    report = getattr(requirement_audit, "report", None)
     details = getattr(requirement_audit, "details", None)
     entries = set(normalize_gap_entries((details or {}).get("gap_entries")))
+    if not entries:
+        entries.update(normalize_gap_entries((report or {}).get("gap_entries")))
+    if not entries:
+        entries.update(
+            ObjectiveGapEntry(namespace=item_id, gap_kind="missing")
+            for item_id in _as_string_list((report or {}).get("missing_required_ids"))
+            if item_id
+        )
     return sorted(entries, key=lambda entry: entry.encode())
 
 
@@ -260,6 +269,8 @@ def _truth_claims_gap_entries(
     if not getattr(truth_claims, "gap", False):
         return []
     entries = set(normalize_gap_entries(getattr(truth_claims, "gap_entries", [])))
+    if not entries:
+        entries.update(normalize_gap_entries((getattr(truth_claims, "report", None) or {}).get("gap_entries")))
     return sorted(entries, key=lambda entry: entry.encode())
 
 

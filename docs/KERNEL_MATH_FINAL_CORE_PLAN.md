@@ -69,6 +69,10 @@ Status note (2026-03-11):
   challenge surface can no longer erase canonical challenge deficits merely by
   omitting typed `gap_entries` while still declaring missing, unverified, or
   uncheckable categories.
+- `observed`: requirement/truth deficit canonicality is now tighter: canonical
+  requirement and truth deficits no longer disappear merely because a parallel
+  helper field is absent when typed internal report entries already carry the
+  surviving deficit witness surface.
 - `observed`: returned requirement/truth evidence no longer carries the broader
   post-run `RequirementAuditEvaluation` / `TruthClaimsEvaluation` scaffolding,
   and returned invariant evidence no longer carries the broader post-run

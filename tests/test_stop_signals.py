@@ -458,6 +458,62 @@ def test_build_objective_gap_signature_uses_typed_missing_requirement_entries_wi
     assert signature["requirements"] == [ObjectiveGapEntry(namespace="REQ-1", gap_kind="missing")]
 
 
+def test_build_objective_gap_signature_uses_typed_requirement_report_entries_when_details_are_absent() -> None:
+    signature = build_objective_gap_signature(
+        stop_source="payload.stop_fields",
+        stop_fields_fallback_used=False,
+        structured_stop_violation=False,
+        strict_message_fallback_violation=False,
+        challenge_report=None,
+        challenge_gap_entries=[],
+        requirement_audit=RequirementAuditEvaluation(
+            report={
+                "ok": False,
+                "gap_entries": [ObjectiveGapEntry(namespace="REQ-1", gap_kind="evidence_unverified")],
+                "missing_required_ids": [],
+            },
+            details=None,
+            gap=True,
+            missing=False,
+            diagnostics=[],
+            warnings=[],
+        ),
+        truth_claims=_truth_claims_evaluation(),
+        invariant_report=None,
+    )
+
+    assert signature["requirements"] == [
+        ObjectiveGapEntry(namespace="REQ-1", gap_kind="evidence_unverified")
+    ]
+
+
+def test_build_objective_gap_signature_uses_requirement_missing_ids_when_typed_entries_are_absent() -> None:
+    signature = build_objective_gap_signature(
+        stop_source="payload.stop_fields",
+        stop_fields_fallback_used=False,
+        structured_stop_violation=False,
+        strict_message_fallback_violation=False,
+        challenge_report=None,
+        challenge_gap_entries=[],
+        requirement_audit=RequirementAuditEvaluation(
+            report={
+                "ok": False,
+                "gap_entries": [],
+                "missing_required_ids": ["REQ-2"],
+            },
+            details=None,
+            gap=True,
+            missing=False,
+            diagnostics=[],
+            warnings=[],
+        ),
+        truth_claims=_truth_claims_evaluation(),
+        invariant_report=None,
+    )
+
+    assert signature["requirements"] == [ObjectiveGapEntry(namespace="REQ-2", gap_kind="missing")]
+
+
 def test_build_objective_gap_signature_uses_typed_truth_claim_entries_without_reparsing_strings() -> None:
     signature = build_objective_gap_signature(
         stop_source="payload.stop_fields",
@@ -486,6 +542,41 @@ def test_build_objective_gap_signature_uses_typed_truth_claim_entries_without_re
 
     assert signature["truth_claims"] == [
         ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified")
+    ]
+
+
+def test_build_objective_gap_signature_uses_typed_truth_report_entries_when_gap_entries_are_absent() -> None:
+    signature = build_objective_gap_signature(
+        stop_source="payload.stop_fields",
+        stop_fields_fallback_used=False,
+        structured_stop_violation=False,
+        strict_message_fallback_violation=False,
+        challenge_report=None,
+        challenge_gap_entries=[],
+        requirement_audit=RequirementAuditEvaluation(
+            report=None,
+            details=None,
+            gap=False,
+            missing=False,
+            diagnostics=[],
+            warnings=[],
+        ),
+        truth_claims=_truth_claims_evaluation(
+            report={
+                "ok": False,
+                "gap_entries": [
+                    ObjectiveGapEntry(namespace="tests_ran", detail="pytest -q", gap_kind="unverified")
+                ],
+                "errors": ["truth gap"],
+            },
+            gap=True,
+            gap_entries=[],
+        ),
+        invariant_report=None,
+    )
+
+    assert signature["truth_claims"] == [
+        ObjectiveGapEntry(namespace="tests_ran", detail="pytest -q", gap_kind="unverified")
     ]
 
 

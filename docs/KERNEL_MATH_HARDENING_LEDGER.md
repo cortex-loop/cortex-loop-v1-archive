@@ -10516,6 +10516,48 @@ selection rather than implementation.
   stay only in `D_t`, while outward `challenge_report.gap_entries` compatibility
   is projected from that canonical state.
 
+### Slice C-S-55 — preserve canonical requirement and truth deficits from typed report witnesses
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- bounded implementation slice under the active kernel-first pre-critique
+  program
+
+`what changed`
+
+- tightened `build_objective_gap_signature(...)` so requirement-side canonical
+  deficits now fall back from `details.gap_entries` to typed internal
+  `report.gap_entries`, and then to `missing_required_ids`, when helper
+  transport is absent;
+- tightened truth-side canonical deficits so typed internal `report.gap_entries`
+  still induce canonical entries when the parallel `gap_entries` helper field is
+  absent;
+- synced the active kernel docs to record that stronger bounded deficit
+  soundness/canonicality support.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_signals.py -k "requirement or truth_claim"`
+- `python3 -m pytest -q tests/test_stop_signals.py`
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py -k "stop or on_stop or objective_gap or recommend_revert or proceed or feedback_mode or terminate_session or invariant_report"`
+- `python3 -m pytest -q tests/test_requirements.py tests/test_gemini_hooks_bridge.py tests/test_openai_app_server_bridge.py tests/test_adapters.py tests/test_adapter_validation_contract.py tests/test_adapter_validation_fixture_hygiene.py tests/test_adapter_validation_fixture_provenance.py`
+- `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+
+`verdict`
+
+- the strongest active obligation at this boundary was theorem/proof pressure,
+  not another returned-kernel compression seam and not another packaging trim;
+- the strongest theorem surface was requirement/truth-side deficit
+  soundness/canonicality;
+- the primitive removed was report-present requirement/truth deficit erasure
+  when typed internal report entries survived but the parallel helper field did
+  not;
+- the live kernel now has stronger bounded proof support that typed
+  requirement/truth witness surfaces still induce canonical entries in
+  `alpha_c(E)`.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.

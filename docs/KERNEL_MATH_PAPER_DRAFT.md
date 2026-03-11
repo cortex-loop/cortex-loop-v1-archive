@@ -268,6 +268,9 @@ The live code is closer to this than it was:
   surfaces can no longer erase canonical challenge deficits merely by omitting
   typed `gap_entries` while still declaring missing, unverified, or
   uncheckable categories
+- requirement/truth deficit canonicality is now tighter: report-present typed
+  requirement/truth deficit witnesses no longer disappear merely because a
+  parallel helper field is absent
 - returned challenge evidence no longer keeps canonical challenge `gap_entries`
   as a post-run evidence primitive; outward `challenge_report.gap_entries`
   compatibility is now serialized only from canonical challenge deficits at the

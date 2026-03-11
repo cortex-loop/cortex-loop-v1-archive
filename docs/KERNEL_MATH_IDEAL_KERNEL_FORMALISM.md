@@ -467,6 +467,10 @@ The late-phase implication is now sharper:
   erase canonical challenge deficits merely because typed challenge
   `gap_entries` are absent; the category-level missing/unverified/uncheckable
   witness surface must still induce canonical challenge entries in `alpha_c(E)`;
+- report-present typed requirement/truth deficit witnesses should no longer be
+  allowed to disappear from `alpha_c(E)` merely because the parallel
+  `details`/`gap_entries` helper transport is absent when the typed internal
+  report still carries the surviving deficit witness surface;
 - if a candidate cannot make the remaining `K_t` / `O_t` story more
   explicit without widening scope, it should lose to a stronger compression or
   proof obligation rather than win by default.

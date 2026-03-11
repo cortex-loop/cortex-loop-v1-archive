@@ -235,10 +235,17 @@ Current bounded proof surface:
   `gap_entries` as authoritative when present, but falls back to the report's
   `missing_categories`, `unverified_categories`, and `uncheckable_categories`
   when typed challenge entries are absent;
+- requirement/truth deficit extraction now also falls back to typed internal
+  report `gap_entries`, and requirement extraction falls back further to
+  `missing_required_ids`, when the parallel helper field is absent;
 - focused tests now prove a report-present challenge surface cannot erase
   canonical challenge deficits merely by omitting typed `gap_entries` while the
   category-level deficit witness still says the obligation is missing,
-  unverified, or uncheckable.
+  unverified, or uncheckable;
+- focused tests now prove report-present requirement/truth surfaces cannot erase
+  canonical deficits merely because `details` or `gap_entries` helper transport
+  is absent when the typed internal report still carries the surviving deficit
+  witness surface.
 
 ### 5.3 Memory Sufficiency
 
