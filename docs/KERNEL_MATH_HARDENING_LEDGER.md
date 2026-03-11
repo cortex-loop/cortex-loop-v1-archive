@@ -10021,6 +10021,42 @@ selection rather than implementation.
 - closure must now be reopened from the true post-`C-S-44` boundary rather than
   from the stale distributed-claims story.
 
+### Slice C-F-74 — Phase C closure audit after `C-S-44`
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- explicit closure review from the true post-`C-S-44` boundary
+
+`what changed`
+
+- added `docs/KERNEL_MATH_SLICE_C-F-74_AUDIT.md` as the explicit closure-audit
+  artifact required by `docs/KERNEL_MATH_PHASE_C_CLOSURE_CRITERIA.md`;
+- evaluated all blocking gates, all judgment gates, the adapter-preservation
+  gate, and the closure-vs-slice test from live code and active authority;
+- recorded an explicit adapter-preservation defer rationale: current shipped
+  statuses remain unchanged, the latest live validation fixtures remain the
+  active shipped evidence, late kernel slices did not modify bridge files, and
+  focused adapter/bridge regression tests remained green.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py -k "stop or on_stop or objective_gap or recommend_revert or proceed or feedback_mode or terminate_session"`
+- `python3 -m pytest -q tests/test_gemini_hooks_bridge.py tests/test_openai_app_server_bridge.py tests/test_adapters.py tests/test_structure_boundaries.py`
+- `python3 -m pytest -q tests/test_adapter_validation_contract.py tests/test_adapter_validation_fixture_hygiene.py tests/test_adapter_validation_fixture_provenance.py`
+- `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+
+`verdict`
+
+- all blocking closure gates pass from the true post-`C-S-44` boundary;
+- all judgment gates pass with explicit later-cycle caveats;
+- no stronger bounded next slice still beats closure under the active late-phase
+  standard;
+- Phase C closes now as a hardening campaign, with remaining first-class `K_t` /
+  `O_t` compression pressure and theorem-proof pressure explicitly deferred as
+  later-cycle work rather than reopened as a speculative `C-S-45`.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.
