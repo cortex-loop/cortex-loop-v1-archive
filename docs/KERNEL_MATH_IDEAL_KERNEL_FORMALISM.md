@@ -4,8 +4,8 @@ Date: 2026-03-11
 
 Status note:
 
-- This note defines the bounded target mathematical object for later Phase C
-  kernel work.
+- This note defines the bounded target mathematical object for the active
+  kernel-first pre-critique program.
 - It is a design target, not an implemented architecture.
 - It does not authorize a kernel rewrite, release-surface drift, or realization
   score change.
@@ -388,8 +388,8 @@ disappear, it is not the right formalism for Cortex yet.
 This note does not itself remove code primitives. It does define where real
 primitive-disappearance pressure should now land.
 
-If this formalism is right, later slices should pressure-test and remove from
-the live kernel:
+If this formalism is right, active pre-critique work should pressure-test and
+remove from the live kernel:
 
 - overlapping terminal/control summaries that are only compatibility
   projections rather than irreducible state;
@@ -426,15 +426,16 @@ The late-phase implication is now sharper:
 - the first bounded `H_t` embodiment is now also live;
 - the first bounded `rho` embodiment is now also live;
 - the first bounded canonical-claim embodiment is now also live;
-- future slices should reopen from the new boundary rather than pretending
-  hard-fact, transition, or bounded claim embodiment is still pending;
+- future work should start from the true post-`C-S-44` boundary rather than
+  pretending hard-fact, transition, or bounded claim embodiment is still
+  pending;
 - if a candidate cannot make the remaining `K_t` / `O_t` story more
-  explicit without widening scope, closure should become the default
-  challenger.
+  explicit without widening scope, it should lose to a stronger compression or
+  proof obligation rather than win by default.
 
 ## 9. How To Use This Note
 
-Use this note as a filter for later Phase C slices.
+Use this note as a filter for active kernel-first pre-critique work.
 
 A future slice wins only if:
 
@@ -456,4 +457,4 @@ A future slice loses if:
   in `H_t`, `D_t`, `M_t`, or the bounded transition law;
 - it leaves all the current live primitives in place and only adds terminology.
 
-That is the bounded target state for the next round of Phase C work.
+That is the bounded target state for the current pre-critique kernel program.

@@ -25,6 +25,18 @@ Version note:
   section, and release tag must be reconciled explicitly. Do not hand-wave that
   mismatch.
 
+Status note (2026-03-11 kernel-goal reset):
+
+- release remains parked and subordinate;
+- this file remains active as the release-linked `a2` plan and parked release
+  integration authority;
+- it is no longer the governing kernel-program authority;
+- use `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md` for the active kernel-first
+  pre-critique objective;
+- `docs/KERNEL_MATH_SLICE_C-F-74_AUDIT.md` and
+  `docs/KERNEL_MATH_POST_CLOSURE_DISPOSITION.md` remain historically true under
+  the old Phase C threshold.
+
 ## Part 1: Cycle Thesis
 
 Cortex is one humane executive-layer product.
@@ -432,11 +444,14 @@ Status note (2026-03-11):
 
 - the explicit Phase C closure audit landed in
   `docs/KERNEL_MATH_SLICE_C-F-74_AUDIT.md`;
-- the Phase C method, gates, and deliverables below remain active provenance for
-  how the branch closed;
-- they are no longer standing permission to reopen Phase C by momentum;
-- current deferred residuals and post-closure lifecycle disposition now live in
-  `docs/KERNEL_MATH_POST_CLOSURE_DISPOSITION.md`.
+- the post-closure governance sync landed in
+  `docs/KERNEL_MATH_POST_CLOSURE_DISPOSITION.md`;
+- the Phase C method, gates, and deliverables below remain provenance for how
+  the old threshold was satisfied;
+- current governing kernel-program authority now lives in
+  `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`;
+- do not treat the later-cycle or release-plan language below as the active
+  kernel direction.
 
 ### Phase C Thesis
 
@@ -796,12 +811,13 @@ Phase C is done when:
 
 Status update:
 
-- `C-F-74` now records that this Phase C threshold is satisfied on the current
+- `C-F-74` records that the old Phase C threshold was satisfied on the current
   manual branch;
-- the consciously deferred residuals from that closure result are now recorded
-  in `docs/KERNEL_MATH_POST_CLOSURE_DISPOSITION.md`;
-- the next broader lifecycle question is release-plan re-entry, not another
-  default kernel-math slice.
+- `docs/KERNEL_MATH_POST_CLOSURE_DISPOSITION.md` records the honest immediate
+  post-closure disposition under that old goal;
+- the active kernel-program authority is now
+  `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`, so this `a2` plan no longer
+  governs kernel direction by default.
 
 ## Part 5: Phase D - Post-A2 Deferred Work
 

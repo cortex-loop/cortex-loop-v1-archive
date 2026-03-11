@@ -45,30 +45,32 @@ To keep the repository looking professionally maintained:
 ## Authority and planning
 
 - Active launch/status authority: `docs/LAUNCH_PLAN.md`, `docs/ALPHA_RELEASE_PLAN.md`, `docs/INSTALL.md`, `docs/ADAPTERS.md`, `docs/ADAPTER_VALIDATION.md`, `docs/CORTEX_REALIZATION_MODEL.md`
-- Current-cycle working-plan authority: `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md`
-- Current-cycle kernel-math authority (for Phase C kernel work): `docs/KERNEL_MATH_NOTE.md`, `docs/KERNEL_MATH_IMPLEMENTATION_DECISION.md`, `docs/KERNEL_MATH_FIRST_PRINCIPLES_METHOD.md`, `docs/KERNEL_MATH_HARDENING_LEDGER.md`, `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md`, `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`, `docs/KERNEL_MATH_PHASE_C_CLOSURE_CRITERIA.md`, `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`, `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+- Parked release-linked plan authority: `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md`
+- Current governing kernel-program authority: `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
+- Current kernel-math technical authority: `docs/KERNEL_MATH_NOTE.md`, `docs/KERNEL_MATH_IMPLEMENTATION_DECISION.md`, `docs/KERNEL_MATH_FIRST_PRINCIPLES_METHOD.md`, `docs/KERNEL_MATH_HARDENING_LEDGER.md`, `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`, `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`, `docs/KERNEL_MATH_PAPER_DRAFT.md`, `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+- Historical or old-threshold kernel provenance: `docs/KERNEL_MATH_PHASE_C_CLOSURE_CRITERIA.md`, `docs/KERNEL_MATH_SLICE_C-F-74_AUDIT.md`, `docs/KERNEL_MATH_POST_CLOSURE_DISPOSITION.md`, `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md`
 - Maintainer workflow authority: `REPO_WORKFLOW.md`
 - Historical context only: `docs/archive/plans/`, `_governance_archive/`
 
 ## Kernel-Math Audit Discipline
 
-- For Phase C kernel-math work, keep `docs/KERNEL_MATH_HARDENING_LEDGER.md` current.
-- Every kernel-math slice should record, at minimum: repo/workflow state, authority surfaces used, first-principles framing, decision artifact, exact seam, primitives expected to disappear, commands/tests run, strongest proof, residual defects, later-phase concerns, and final verdict.
+- For active kernel-program work, keep `docs/KERNEL_MATH_HARDENING_LEDGER.md` current.
+- Every kernel-math slice or governance pass should record, at minimum: repo/workflow state, authority surfaces used, first-principles framing, decision artifact, exact seam, primitives expected to disappear, commands/tests run, strongest proof, residual defects, later-phase concerns, and final verdict.
 - Keep that ledger audit-grade: use exact file + line references, label important claims as observed/inferred/uncertain when helpful, and do not dump raw chain-of-thought.
 
 ## Kernel-Math Strategy Guard
 
-- For Phase C kernel-math work, do not treat the release plan's initial slices as standing permission to keep exhausting local candidates after the branch reaches a clean slice boundary.
-- At each clean Phase C slice boundary, reopen candidate comparison from the remaining major areas before starting another implementation slice.
+- For active kernel-program work, do not treat the release plan's initial slices or the old Phase C closure threshold as standing permission either to keep exhausting local candidates by habit or to stop by default once the branch feels calmer.
+- At each clean kernel-program boundary, reopen candidate comparison from the remaining major areas before starting another implementation slice.
 - Keep Cortex's product mission central: one humane executive-layer product with a hard completion-boundary enforcement kernel. Kernel-math work that improves local neatness but weakens truthful completion, boundedness, or humane support is drift.
-- Treat shipped adapters as part of product truth. A Phase C slice or closure story is incomplete if adapter-preservation is not still true or is only assumed.
-- Before selecting a Phase C slice, ask whether a mathematically serious external reviewer would judge the kernel more explicit, minimal, and robust after the change. If the answer is no, reopen strategy instead of continuing by momentum.
+- Treat shipped adapters as part of product truth. A kernel hardening story is incomplete if adapter-preservation is not still true or is only assumed.
+- Before selecting a kernel slice or preserving a defer, ask whether a mathematically serious external reviewer would judge the kernel more explicit, minimal, and robust after the change. If the answer is no, reopen strategy instead of continuing by momentum.
 - Prefer slices that move the kernel toward explicit hard-gate facts `H_t`, deficit state `D_t`, current stop signature `S_t` where needed for dynamics, and minimal memory `M_t`, and that remove live primitives rather than adding terminology or local compatibility machinery.
 - Prefer slices where humane explanation and adapter-facing stop explanation become boundary projections from canonical kernel state rather than extra kernel-owned transport.
-- In late Phase C, prefer slices that reduce top-level kernel-object shape or collapse a full projection path. If a candidate only strips nested residue while adding similar projection scaffolding, closure should win unless the shape reduction is still clear.
+- In late kernel hardening, prefer slices that reduce top-level kernel-object shape or collapse a full projection path. If a candidate only strips nested residue while adding similar projection scaffolding, it should lose unless the shape reduction or proof gain is still clear.
 - Treat the late-phase target as a bounded internal split between canonical kernel state, surviving evidence boundary, and outward projection helpers. That split is representation discipline, not permission to create a second kernel or broader subsystem.
-- In late Phase C, prefer slices and plans that make the formal maps explicit: hard-fact extraction `eta`, deficit abstraction `alpha`, stop-signature extraction `sigma`, verdict `nu`, dynamics `rho`, bounded control `pi`, canonical claims `Sigma`, and output/witness projection `Omega`.
-- If the next honest gain is a broader bounded structural candidate, choose that over another micro-slice.
+- In late kernel hardening, prefer slices and plans that make the formal maps explicit: hard-fact extraction `eta`, deficit abstraction `alpha`, stop-signature extraction `sigma`, verdict `nu`, dynamics `rho`, bounded control `pi`, canonical claims `Sigma`, and output/witness projection `Omega`.
+- If the next honest gain is a broader bounded structural or theorem-facing candidate, choose that over another micro-slice.
 
 ## Realization model guard
 

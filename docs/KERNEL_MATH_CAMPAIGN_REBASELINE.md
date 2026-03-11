@@ -26,8 +26,10 @@ Historical status note (2026-03-11):
   embodiment work and before the landed closure audit in
   `docs/KERNEL_MATH_SLICE_C-F-74_AUDIT.md`;
 - the open-Phase-C judgments below are historical to that pre-closure boundary;
-- current post-closure status and deferred residual classification now live in
-  `docs/KERNEL_MATH_POST_CLOSURE_DISPOSITION.md`.
+- `docs/KERNEL_MATH_POST_CLOSURE_DISPOSITION.md` remains the honest immediate
+  post-closure disposition under the old threshold;
+- current governing kernel-program status now lives in
+  `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`.
 
 ## 2. Repo / Workflow State
 

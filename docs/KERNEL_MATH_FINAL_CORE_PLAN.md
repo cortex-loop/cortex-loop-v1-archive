@@ -4,7 +4,9 @@ Date: 2026-03-11
 
 ## 1. Purpose
 
-This note defines the late-phase kernel target for Phase C.
+This note defines the late-phase kernel target that the old Phase C hardening
+campaign reached and that the current kernel-first pre-critique program now
+continues to pressure-test.
 
 It exists because the current hardening method has succeeded at removing a
 large amount of residue, but is now close enough to diminishing returns that
@@ -15,16 +17,20 @@ The purpose of this plan is to make the remaining direction explicit:
 - keep Cortex as one humane executive-layer product with a hard
   completion-boundary enforcement kernel;
 - move the kernel toward a decently small formal core;
-- keep adapter-preservation inside the closure standard;
+- keep adapter-preservation inside the governing kernel standard;
 - prefer object-shape reduction over residue-only cleanup.
 
 Status note (2026-03-11):
 
 - `docs/KERNEL_MATH_SLICE_C-F-74_AUDIT.md` now records a passing Phase C closure
   audit from the true post-`C-S-44` boundary;
-- this note remains active as the target/bar that Phase C satisfied;
-- use `docs/KERNEL_MATH_POST_CLOSURE_DISPOSITION.md` for post-closure lifecycle
-  truth rather than reopening slices from this note alone.
+- `docs/KERNEL_MATH_POST_CLOSURE_DISPOSITION.md` remains true as the immediate
+  post-closure governance sync under that old threshold;
+- this note remains active as the technical target/bar the branch should still
+  pressure against;
+- current governing kernel-program authority now lives in
+  `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`, not in the old
+  closure/disposition threshold alone.
 
 ## 2. Grounded Current Reality
 
@@ -48,10 +54,11 @@ Status note (2026-03-11):
   path now reads that carrier instead of re-deriving claim semantics locally.
 - `observed`: many humane and adapter-facing stop outputs are already derived
   at the boundary in `cortex/stop_runtime.py:349-561`.
-- `observed`: the branch has reached the point where residue-only slices no
-  longer clearly beat closure, and future slices must now beat closure by
-  making the remaining `K_t` / `O_t` story more explicit without
-  widening scope.
+- `observed`: the old Phase C closure contest reached the point where
+  residue-only slices no longer clearly beat closure.
+- `observed`: the active successor program now reopens the remaining `K_t` /
+  `O_t`, proof, and packaging pressure under a stricter pre-critique goal
+  rather than treating those residuals as deferred by default.
 
 That means the late-phase question is no longer "what nested field can
 disappear next?"
@@ -60,8 +67,9 @@ It is now:
 
 - what remaining move most clearly turns the kernel into a smaller explicit
   object while preserving humane and adapter-facing truth?
-- and specifically, whether any bounded post-`H_t` / post-`rho` semantic move
-  still beats closure from the current split-state boundary.
+- what proof surface most honestly needs tightening before outside critique?
+- and which residuals still materially block critique of the real kernel rather
+  than merely sounding inelegant in prose?
 
 ## 3. Research Basis
 
@@ -148,7 +156,8 @@ The current narrative paper scaffold built from that layer is now recorded in
 
 ## 5. Structural Target In Code
 
-Late Phase C should move the code toward a clearer internal split between:
+Late kernel hardening should move the code toward a clearer internal split
+between:
 
 - one small kernel-owned state object, equivalent to `K_t = (H_t, D_t, M_t)`;
 - one bounded evidence boundary object carrying the surviving concrete
@@ -190,14 +199,15 @@ The first bounded canonical-claim embodiment seam is now also live.
 - `proceed`
 - `enforcement_pass`
 
-## 6. Strategy Pivot
+## 6. Current Program Standard
 
-From this note forward, late Phase C should use a stricter standard.
-
-A slice only beats closure if it does at least one of these:
+From this note forward under the active kernel-first pre-critique program, a
+kernel move should justify itself by doing at least one of these:
 
 - removes a top-level transport from the returned stop object;
 - collapses an entire projection path rather than another nested leaf;
+- makes one explicit `K_t` pressure materially smaller rather than only neater in
+  prose;
 - makes `nu(H_t)` explicit by carrying hard facts with kernel-owned state
   instead of reconstructing them from `D_t` plus evidence;
 - makes `Sigma(H_t, D_t, M_t, R_t, A_t)` more explicit by carrying canonical
@@ -205,21 +215,25 @@ A slice only beats closure if it does at least one of these:
   multiple payload/metadata helpers;
 - makes humane/adaptor-facing explanation more clearly a projection from
   canonical kernel state and evidence;
+- materially tightens one real theorem/proof surface instead of only naming it
+  again;
 - preserves adapter truth with direct proof.
 
-A slice should lose to closure if it:
+A move should lose if it:
 
 - removes only one more nested leaf while adding comparable projection
   scaffolding;
 - leaves the top-level returned object shape materially unchanged;
+- adds packaging without removing a real primitive or tightening a real proof
+  obligation;
 - only introduces a local helper while leaving `kernel_state` semantically as
   `D_t` residue;
 - improves local neatness without making the kernel easier to explain in one
   pass.
 
-## 7. Execution Plan
+## 7. Historical Phase C Execution Result
 
-The late-phase plan is:
+The old late-phase Phase C plan resolved as follows:
 
 ### Step 1 — Clean-Boundary Comparison Against Closure
 
@@ -259,8 +273,10 @@ This step is now also complete:
 
 - `C-F-74` reran the adapter-preservation proof and the explicit closure gate;
 - closure won honestly from the true post-`C-S-44` boundary;
-- remaining `K_t` / `O_t` and theorem pressure is now later-cycle rather than a
-  standing instruction for another Phase C slice.
+- the old threshold classified the remaining `K_t` / `O_t` and theorem pressure
+  as later-cycle rather than a standing instruction for another Phase C slice;
+- the current successor program reopens those pressures under a stricter
+  pre-critique goal without falsifying the truth of that old closure result.
 
 ## 8. Non-Goals
 
@@ -288,5 +304,5 @@ This plan succeeds when the repo can honestly say:
   claims consumed by payload, metadata, and close-session handling;
 - humane and adapter-facing stop behavior are increasingly outputs of that
   same canonical kernel reality;
-- remaining issues are weaker residue or later-cycle redesign pressure rather
-  than one obvious current-cycle primitive that should still disappear.
+- remaining issues are either active pre-critique obligations or genuinely
+  non-kernel later work, not silent deferrals preserved by inertia.

@@ -2,10 +2,19 @@
 
 Date: 2026-03-11
 
+Status note (2026-03-11 kernel-goal reset):
+
+- this note remains true as the immediate post-closure governance disposition
+  under the old Phase C threshold;
+- it is no longer the governing kernel-program authority after
+  `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`;
+- its later-cycle / non-blocking classifications are historical to that old goal
+  and are not standing permission to keep those items deferred now.
+
 ## 1. Purpose
 
-This note turns the landed Phase C closure result into current repo/governance
-truth.
+This note turns the landed Phase C closure result into the immediate
+post-closure repo/governance truth under the old Phase C threshold.
 
 It exists to answer four bounded questions after `C-F-74`:
 

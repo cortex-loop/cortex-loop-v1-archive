@@ -4,7 +4,9 @@ Date: 2026-03-09
 
 ## 1. Purpose
 
-This file is the living audit ledger for Phase C kernel-math hardening.
+This file is the living audit ledger for the kernel-math hardening campaign on
+this branch, including the closed Phase C threshold and the successor
+kernel-first pre-critique program.
 
 It exists so later reviewers do not have to reconstruct the campaign from chat
 transcripts, memory, or scattered commit history.
@@ -37,10 +39,10 @@ For important claims in this ledger:
 
 ## 3. Active Authority Stack
 
-Current-cycle authority for kernel-math work:
+Current governing authority for active kernel-program work:
 
 - `AGENTS.md`
-- `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md`
+- `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
 - `docs/KERNEL_MATH_NOTE.md`
 - `docs/KERNEL_MATH_IMPLEMENTATION_DECISION.md`
 - `docs/KERNEL_MATH_FIRST_PRINCIPLES_METHOD.md`
@@ -48,34 +50,40 @@ Current-cycle authority for kernel-math work:
 - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
 - `docs/KERNEL_MATH_PAPER_DRAFT.md`
 - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+- `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+
+Historical or parked supporting authority:
+
+- `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md`
 - `docs/KERNEL_MATH_PHASE_C_CLOSURE_CRITERIA.md`
 - `docs/KERNEL_MATH_SLICE_C-F-74_AUDIT.md`
 - `docs/KERNEL_MATH_POST_CLOSURE_DISPOSITION.md`
+- `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md`
 
-## 4. Current Phase C Status Snapshot
+## 4. Current Kernel Program Status Snapshot
 
 Status:
 
 - `Phase A`: complete and landed.
-- `Phase B`: complete as a release gate; publish remains parked behind the known
-  version/tag/changelog blocker and broader Phase C completion.
-- `Phase C`: closed as a hardening campaign.
+- `Phase B`: complete as a release gate; release remains parked and subordinate.
+- `Phase C`: closed as a hardening campaign under the old threshold.
+- successor kernel-first pre-critique program: active.
 
 Current reading:
 
 - `observed`: the explicit closure audit landed in
   `docs/KERNEL_MATH_SLICE_C-F-74_AUDIT.md`.
-- `observed`: the closure result is that no bounded next slice still clearly
-  beats closure from the true post-`C-S-44` boundary.
-- `observed`: remaining theorem pressure, `K_t` / `O_t` compression pressure, and
-  evidence/output packaging pressure are now classified as later-cycle or
-  non-blocking in `docs/KERNEL_MATH_POST_CLOSURE_DISPOSITION.md`.
-- `inferred`: the immediate next lifecycle question is no longer another Phase C
-  slice; it is post-closure governance sync followed by release-plan re-entry
-  when that broader lifecycle pass is actually opened.
+- `observed`: `docs/KERNEL_MATH_POST_CLOSURE_DISPOSITION.md` remains the honest
+  immediate post-closure sync under that old goal.
+- `observed`: the active kernel goal is now recorded in
+  `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`, which reactivates theorem,
+  semantic-compression, and evidence/output packaging pressure as current
+  obligations before outside critique.
+- `observed`: `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md` is now parked
+  release-linked authority rather than the governing kernel objective.
 - `observed`: `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md` remains useful as the
   pre-closure campaign snapshot, but it is no longer the current status authority
-  for whether Phase C is open.
+  for whether Phase C is open or what the active kernel program now is.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_12.md` selected
   Slice C-S-12 and is now consumed decision provenance.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_13.md` selected
@@ -10095,6 +10103,38 @@ selection rather than implementation.
   speculative slice selection, reconcile-prep, or release work by momentum;
 - the next broader lifecycle question after this sync is release-plan re-entry,
   not another Phase C implementation pass.
+
+### Slice C-F-76 — goal-reset authority rebase for kernel-first pre-critique work
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- docs-only goal-reset and authority rebase after `C-F-75`
+
+`what changed`
+
+- added `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md` as the active governing
+  kernel-program artifact;
+- updated `AGENTS.md` so the repo agent contract no longer treats the
+  release-linked `a2` plan or the old Phase C closure threshold as the active
+  kernel governor;
+- synced the top-level hardening-ledger status snapshot, final-core plan, ideal
+  formalism, campaign rebaseline, and `a2` plan so they preserve `C-F-74` /
+  `C-F-75` historically while demoting their defer-by-default and
+  release-plan-re-entry framing from active authority.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+
+`verdict`
+
+- the correct governing structure is a successor kernel-first pre-critique
+  program rather than a misleading reopening of Phase C;
+- theorem/proof debt, semantic-compression debt, and evidence/output packaging
+  debt are reactivated as current obligations before outside critique;
+- release remains parked and subordinate, and release-plan re-entry no longer
+  governs kernel work by default.
 
 ## 8. Standard Slice Entry Template
 
