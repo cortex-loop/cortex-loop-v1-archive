@@ -9982,6 +9982,45 @@ selection rather than implementation.
 - closure must now be reopened from the true post-`C-S-43` boundary rather than
   from the pre-transition-embodiment story.
 
+### Slice C-S-44 — embody explicit canonical stop claims
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- bounded canonical-claim embodiment inside `cortex/stop_runtime.py`
+
+`what changed`
+
+- introduced `StopPathClaims` as one explicit bounded claim carrier for
+  `session_status`, `objective_gap_state`, `objective_gap_unchanged_attempts`,
+  `objective_gap_reason`, `stop_stage`, `feedback_mode`,
+  `terminate_session`, `recommend_revert`, `proceed`, and
+  `enforcement_pass`;
+- added `StopPathRunner.canonical_claims(...)` so stop verdict and transition
+  state now feed one explicit claim builder instead of being re-derived across
+  multiple outward helpers;
+- changed stop warnings, close-session metadata, response payload generation,
+  and the core close-session status path to read the explicit claim carrier;
+- synced the active final-core-plan, formal-spec, paper, and ideal-formalism
+  surfaces to the landed post-`C-S-44` boundary.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py -k "stop or objective_gap or recommend_revert or proceed or feedback_mode or terminate_session"`
+- `python3 -m pytest -q tests/test_openai_app_server_bridge.py tests/test_gemini_hooks_bridge.py tests/test_adapters.py tests/test_structure_boundaries.py`
+
+`verdict`
+
+- the live stop path now has one explicit bounded canonical-claim carrier
+  instead of repeatedly reconstructing claim-bearing stop semantics across the
+  main outward projection path;
+- the primitive removed was repeated local canonical-claim derivation across
+  warnings, close-session metadata, response payload generation, and the core
+  close-session path;
+- closure must now be reopened from the true post-`C-S-44` boundary rather than
+  from the stale distributed-claims story.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.

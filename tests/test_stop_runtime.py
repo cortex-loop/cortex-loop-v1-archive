@@ -10,6 +10,7 @@ from cortex.objective_gap_entries import ObjectiveGapEntry
 from cortex.requirements import RequirementAuditEvaluation, TruthClaimsEvaluation
 from cortex.stop_contract import StopContract
 from cortex.stop_runtime import (
+    StopPathClaims,
     StopPathEvidence,
     StopPathHardFacts,
     StopPathKernelState,
@@ -174,12 +175,83 @@ def _with_transition(transition: StopPathTransition, **changes: Any) -> StopPath
     return replace(transition, **changes)
 
 
+def _sample_stop_claims(
+    *,
+    outcome: StopPathOutcome | None = None,
+    transition: StopPathTransition | None = None,
+) -> StopPathClaims:
+    return StopPathRunner.canonical_claims(
+        outcome=_sample_stop_outcome() if outcome is None else outcome,
+        transition=_sample_stop_transition() if transition is None else transition,
+        mode="strict",
+        fail_on_requirement_audit_gap=True,
+        require_requirement_audit=True,
+    )
+
+
 def _sample_previous_stop_attempt_signature() -> dict[str, object]:
     return {
         "challenge_shape": ["null_inputs:covered=True"],
         "witnessed_commands": ["pytest -q"],
         "file_signal": ["src/app.py"],
     }
+
+
+def test_canonical_claims_embody_explicit_stop_claim_surface() -> None:
+    outcome = _with_hard_facts(_sample_stop_outcome(), stuck_declared=False)
+    transition = _with_transition(
+        _sample_stop_transition(),
+        objective_gap_state="stagnant",
+        objective_gap_unchanged_attempts=2,
+    )
+
+    claims = _sample_stop_claims(outcome=outcome, transition=transition)
+
+    assert not hasattr(outcome, "session_status")
+    assert not hasattr(outcome, "stop_stage")
+    assert claims.session_status == "failed_requirements"
+    assert claims.objective_gap_state == "stagnant"
+    assert claims.objective_gap_unchanged_attempts == 2
+    assert claims.stop_stage == "reorient"
+    assert claims.feedback_mode == "reconsider_approach"
+    assert claims.terminate_session is False
+    assert claims.recommend_revert is True
+    assert claims.proceed is False
+    assert claims.enforcement_pass is False
+
+
+def test_response_warnings_reads_explicit_canonical_claims_without_local_rederivation() -> None:
+    claims = StopPathClaims(
+        session_status="failed_requirements",
+        objective_gap_state="stagnant",
+        objective_gap_unchanged_attempts=2,
+        objective_gap_reason="manual canonical reason",
+        stop_stage="reorient",
+        feedback_mode="reconsider_approach",
+        terminate_session=False,
+        recommend_revert=True,
+        proceed=False,
+        enforcement_pass=False,
+    )
+
+    warnings = StopPathRunner.response_warnings(
+        outcome=_sample_stop_outcome(),
+        transition=_sample_stop_transition(),
+        stop_contract=_sample_stop_contract(),
+        previous_stop_attempt_signature=None,
+        mode="advisory",
+        allow_message_stop_fallback=False,
+        challenge_coverage_required=True,
+        required_requirement_ids=["REQ-1"],
+        required_requirement_ids_source="session",
+        claims=claims,
+    )
+
+    assert warnings == [
+        "Requirement audit reported gaps: REQ-1 missing evidence",
+        "Truth claims reported gaps: src/app.py was not observed.",
+        "Unresolved objective gap is identical across failed stops; local activity is not reducing the real gap.",
+    ]
 
 
 def test_close_session_metadata_preserves_stop_runtime_context() -> None:
@@ -1279,6 +1351,44 @@ def test_close_session_metadata_derives_reorient_feedback_mode_without_internal_
     assert metadata["required_requirement_ids_source"] == "stop_payload"
 
 
+def test_close_session_metadata_reads_explicit_canonical_claims_without_local_rederivation() -> None:
+    claims = StopPathClaims(
+        session_status="completed",
+        objective_gap_state="terminal_identical_gap",
+        objective_gap_unchanged_attempts=3,
+        objective_gap_reason="manual canonical reason",
+        stop_stage="halt",
+        feedback_mode="reconsider_approach",
+        terminate_session=True,
+        recommend_revert=True,
+        proceed=False,
+        enforcement_pass=True,
+    )
+
+    metadata = StopPathRunner.close_session_metadata(
+        outcome=_sample_stop_outcome(),
+        transition=_sample_stop_transition(),
+        stop_contract=_sample_stop_contract(),
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        challenge_coverage_required=True,
+        required_requirement_ids=["REQ-1"],
+        required_requirement_ids_source="session",
+        git_snapshot=None,
+        executive_signature=None,
+        executive_record=None,
+        claims=claims,
+    )
+
+    assert metadata["enforcement_pass"] is True
+    assert metadata["feedback_mode"] == "reconsider_approach"
+    assert metadata["terminate_session"] is True
+    assert metadata["stop_stage"] == "halt"
+    assert metadata["objective_gap_state"] == "terminal_identical_gap"
+    assert metadata["objective_gap_unchanged_attempts"] == 3
+    assert metadata["objective_gap_reason"] == "manual canonical reason"
+    assert metadata["repair_targets"] == []
+
+
 def test_close_session_metadata_derives_structured_stop_violation_without_internal_field() -> None:
     outcome = _sample_stop_outcome()
     _kernel_state(outcome).objective_gap_signature = {
@@ -1727,6 +1837,43 @@ def test_response_payload_derives_challenge_diagnostics_from_report_without_inte
             "categories": ["null_inputs"],
         }
     ]
+
+
+def test_response_payload_reads_explicit_canonical_claims_without_local_rederivation() -> None:
+    claims = StopPathClaims(
+        session_status="completed",
+        objective_gap_state="terminal_identical_gap",
+        objective_gap_unchanged_attempts=3,
+        objective_gap_reason="manual canonical reason",
+        stop_stage="halt",
+        feedback_mode="reconsider_approach",
+        terminate_session=True,
+        recommend_revert=True,
+        proceed=False,
+        enforcement_pass=True,
+    )
+
+    response = StopPathRunner.response_payload(
+        outcome=_sample_stop_outcome(),
+        transition=_sample_stop_transition(),
+        stop_contract=_sample_stop_contract(),
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        challenge_coverage_required=True,
+        required_requirement_ids=["REQ-1"],
+        claims=claims,
+    )
+
+    assert response["session_status"] == "completed"
+    assert response["enforcement_pass"] is True
+    assert response["feedback_mode"] == "reconsider_approach"
+    assert response["terminate_session"] is True
+    assert response["stop_stage"] == "halt"
+    assert response["objective_gap_state"] == "terminal_identical_gap"
+    assert response["objective_gap_unchanged_attempts"] == 3
+    assert response["objective_gap_reason"] == "manual canonical reason"
+    assert response["recommend_revert"] is True
+    assert response["proceed"] is False
+    assert response["repair_targets"] == []
 
 
 def test_response_payload_reads_invalid_shape_missing_flag_from_hard_facts() -> None:

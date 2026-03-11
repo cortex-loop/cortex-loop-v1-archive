@@ -130,9 +130,13 @@ It may not add claim-bearing meaning beyond `C`.
   `cortex/stop_runtime.py`, which now carries the current
   `stop_attempt_signature` plus the derived `objective_gap_state` and
   `objective_gap_unchanged_attempts`.
+- `Sigma(H_t, D_t, M_t, R_t, A_t)` is now approximated by
+  `StopPathClaims` in `cortex/stop_runtime.py`, which concentrates the bounded
+  canonical stop claims consumed by close-session metadata, warnings, response
+  payloads, and `cortex/core.py`.
 - `Omega(C_t, E_t)` is approximated by the projection helpers in
-  `cortex/stop_runtime.py:349`, `cortex/stop_runtime.py:616`,
-  `cortex/core.py:394`, `cortex_ops_cli/gemini_hooks.py:81`, and
+  `cortex/stop_runtime.py:348`, `cortex/stop_runtime.py:597`,
+  `cortex/core.py:427`, `cortex_ops_cli/gemini_hooks.py:81`, and
   `cortex_ops_cli/openai_app_server_bridge.py:460`.
 
 ### 3.2 Theorem Targets, Not Yet Live Facts
@@ -163,8 +167,10 @@ It currently returns:
 
 So the implementation no longer mixes all of these as peer top-level fields,
 and both `H_t` and the first bounded `rho` embodiment are now explicit in the
-returned stop path. But `K_t`, `C_t`, and `O_t` are still not first-class code
-objects, and broad evidence bundles still survive beside kernel state.
+returned stop path. The main bounded stop claims are now also explicit in
+`StopPathClaims`. But `K_t` and `O_t` are still not first-class code objects,
+`StopPathClaims` is not yet the final returned semantic kernel object, and
+broad evidence bundles still survive beside kernel state.
 
 ## 4. Field Partition Table
 
@@ -187,12 +193,13 @@ objects, and broad evidence bundles still survive beside kernel state.
 | returned `kernel_state.objective_gap_signature` | `StopPathKernelState` | `D` | `alpha_c(E)` | yes | grounded inside explicit kernel state |
 | returned `transition.objective_gap_state` | `StopPathTransition` | `R` | `rho(H, D, S, M)` | yes | grounded inside explicit transition |
 | returned `transition.objective_gap_unchanged_attempts` | `StopPathTransition` | `M_{t+1}` residue | `rho(H, D, S, M)` | yes | grounded inside explicit transition |
+| explicit canonical stop claims (`session_status`, `objective_gap_state`, `objective_gap_unchanged_attempts`, `objective_gap_reason`, `stop_stage`, `feedback_mode`, `terminate_session`, `recommend_revert`, `proceed`, `enforcement_pass`) | `StopPathClaims` | `C` | `Sigma(H, D, M, R, A)` | yes | bounded explicit claim carrier |
 | returned `evidence.challenge_report`, `evidence.invariant_report`, `evidence.requirement_audit`, `evidence.truth_claims` | `StopPathEvidence` | `E` / `W` | raw evidence plus witness shaping | no | broad return packaging remains |
-| outward `objective_gap_state` | metadata / response claim | `R` | returned transition | no | boundary projection from explicit transition |
-| outward `objective_gap_unchanged_attempts` | metadata / response claim | `M_{t+1}` residue | returned transition | no | boundary projection from explicit transition |
-| stop stage / recommend_revert / proceed / terminate_session | response/metadata projections | `A` / `C` | `pi` and `Sigma` | no | implementation mismatch |
-| session status | outward payload and close-session metadata | `C` via `B` | `nu(H)` / `Sigma` | no | boundary projection |
-| diagnostics, warnings, repair targets | stop runtime projections | `W` | `Omega(C, E)` | no | implementation mismatch |
+| outward `objective_gap_state` | metadata / response claim | `C` via `R` | `StopPathClaims` | no | boundary projection from explicit claims |
+| outward `objective_gap_unchanged_attempts` | metadata / response claim | `C` via `R` | `StopPathClaims` | no | boundary projection from explicit claims |
+| stop stage / recommend_revert / proceed / terminate_session | response/metadata projections | `A` / `C` | `StopPathClaims` | no | boundary projection from explicit claims |
+| session status | outward payload and close-session metadata | `C` via `B` | `StopPathClaims` | no | boundary projection from explicit claims |
+| diagnostics, warnings, repair targets | stop runtime projections | `W` | `Omega(C, E)` | no | boundary projection from explicit claims plus evidence |
 | adapter-facing bridge payloads | Gemini/OpenAI bridge layers | `W` | `Omega_a(C, E)` | no | grounded |
 
 ## 5. Theorem Targets

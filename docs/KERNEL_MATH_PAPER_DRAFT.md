@@ -144,11 +144,16 @@ It currently returns:
 - `transition` carrying the current `stop_attempt_signature` plus explicit
   progress/memory-update residue through `objective_gap_state` and
   `objective_gap_unchanged_attempts`
+- `StopPathClaims` carrying the bounded canonical stop claims consumed by
+  close-session metadata, response warnings, response payloads, and the core
+  close-session status path
 
-So the draft is now claiming first bounded `H_t` embodiment and first bounded
-`rho` embodiment, but not full semantic closure. `K_t`, `C_t`, and `O_t` are
-still not first-class code objects, and broad evidence bundles still survive
-beside kernel state.
+So the draft is now claiming first bounded `H_t` embodiment, first bounded
+`rho` embodiment, and first bounded `C_t`-like embodiment, but not full
+semantic closure. `K_t` and `O_t` are still not first-class code objects,
+`StopPathClaims` is still only a bounded claim carrier rather than the final
+semantic kernel object, and broad evidence bundles still survive beside kernel
+state.
 
 ## 5. Closed Factorization
 
@@ -245,6 +250,9 @@ The live code is closer to this than it was:
   transported
 - the returned transition now carries explicit progress/memory-update residue
   rather than forcing payload and metadata builders to re-derive that relation
+- the main claim-bearing stop semantics are now concentrated in
+  `StopPathClaims` rather than being spread across payload, metadata, and
+  close-session builders
 
 But the returned stop object is still not yet the explicit kernel object.
 

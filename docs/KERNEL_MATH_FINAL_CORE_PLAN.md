@@ -34,11 +34,15 @@ The purpose of this plan is to make the remaining direction explicit:
   plus explicit `objective_gap_state` and
   `objective_gap_unchanged_attempts`, so the first bounded `rho` embodiment is
   also live.
+- `observed`: claim-bearing stop semantics are now concentrated in an explicit
+  `StopPathClaims` carrier in `cortex/stop_runtime.py:88-99` and
+  `cortex/stop_runtime.py:543-638`, and the main close-session/payload/warning
+  path now reads that carrier instead of re-deriving claim semantics locally.
 - `observed`: many humane and adapter-facing stop outputs are already derived
   at the boundary in `cortex/stop_runtime.py:349-561`.
 - `observed`: the branch has reached the point where residue-only slices no
   longer clearly beat closure, and future slices must now beat closure by
-  making the remaining `K_t` / `C_t` / `O_t` story more explicit without
+  making the remaining `K_t` / `O_t` story more explicit without
   widening scope.
 
 That means the late-phase question is no longer "what nested field can
@@ -166,6 +170,18 @@ The first bounded transition embodiment seam is now also live.
 `transition` now carries the current `S_t` carrier plus explicit
 progress/memory-update residue from `rho(H_t, D_t, S_t, M_t)`.
 
+The first bounded canonical-claim embodiment seam is now also live.
+`StopPathClaims` concentrates the main claim-bearing stop semantics:
+
+- `session_status`
+- `objective_gap_state` / `objective_gap_unchanged_attempts` / `objective_gap_reason`
+- `stop_stage`
+- `feedback_mode`
+- `terminate_session`
+- `recommend_revert`
+- `proceed`
+- `enforcement_pass`
+
 ## 6. Strategy Pivot
 
 From this note forward, late Phase C should use a stricter standard.
@@ -176,6 +192,9 @@ A slice only beats closure if it does at least one of these:
 - collapses an entire projection path rather than another nested leaf;
 - makes `nu(H_t)` explicit by carrying hard facts with kernel-owned state
   instead of reconstructing them from `D_t` plus evidence;
+- makes `Sigma(H_t, D_t, M_t, R_t, A_t)` more explicit by carrying canonical
+  stop claims in one bounded claim surface instead of spreading them across
+  multiple payload/metadata helpers;
 - makes humane/adaptor-facing explanation more clearly a projection from
   canonical kernel state and evidence;
 - preserves adapter truth with direct proof.
@@ -221,10 +240,11 @@ That slice is now landed:
 
 From the new boundary:
 
-- treat the first bounded `H_t` and `rho` embodiments as already landed;
+- treat the first bounded `H_t`, `rho`, and canonical-claim embodiments as
+  already landed;
 - reopen the remaining strongest candidate honestly against closure;
-- do not assume another slice wins simply because hard-fact or transition
-  embodiment landed;
+- do not assume another slice wins simply because hard-fact, transition, or
+  claim embodiment landed;
 - do not widen into adapter redesign.
 
 ### Step 5 — Adapter and Closure Audit
@@ -256,6 +276,9 @@ This plan succeeds when the repo can honestly say:
   already explainable as `nu(H_t)` from explicit hard facts;
 - the bounded transition law is no longer only helper-mediated; the returned
   transition now carries explicit progress/memory-update residue from `rho`;
+- the main claim-bearing stop semantics are no longer only helper-distributed;
+  one explicit bounded claim carrier now concentrates the canonical stop
+  claims consumed by payload, metadata, and close-session handling;
 - humane and adapter-facing stop behavior are increasingly outputs of that
   same canonical kernel reality;
 - remaining issues are weaker residue or later-cycle redesign pressure rather
