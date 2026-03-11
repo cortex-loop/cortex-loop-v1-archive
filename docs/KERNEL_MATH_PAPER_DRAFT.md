@@ -302,6 +302,10 @@ The live code is closer to this than it was:
   `InvariantReport` compatibility scaffold; only the surviving
   report/warning/result witness surface remains in the returned evidence
   boundary
+- returned requirement/truth evidence no longer crosses as empty shells when
+  no surviving witness/report surface exists; outward
+  `requirement_audit_report` / `truth_claims_report` compatibility now stays
+  `None` at the projection edge instead of crossing as a no-op carrier
 
 But the returned stop object is still not yet the explicit kernel object.
 

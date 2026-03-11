@@ -7,7 +7,6 @@ from typing import Any, cast
 from cortex.challenges import ChallengeCoverage
 from cortex.invariants import InvariantCaseResult, InvariantReport
 from cortex.objective_gap_entries import ObjectiveGapEntry
-from cortex.requirements import RequirementAuditEvaluation, TruthClaimsEvaluation
 from cortex.stop_contract import StopContract
 from cortex.stop_runtime import (
     StopPathClaims,
@@ -2140,12 +2139,59 @@ def test_run_omits_post_run_requirement_missing(kernel) -> None:
         ),
     )
 
+    assert _evidence(outcome).requirement_audit is not None
     assert _evidence(outcome).requirement_audit.report is None
-    assert not hasattr(_evidence(outcome).requirement_audit, "missing")
+    assert any(
+        "No requirement_audit provided" in warning
+        for warning in _evidence(outcome).requirement_audit.warnings
+    )
     assert _hard_facts(outcome).requirement_audit_missing is True
     assert _kernel_state(outcome).objective_gap_signature["requirements"] == [
         ObjectiveGapEntry(namespace="REQ-1", gap_kind="missing")
     ]
+
+
+def test_run_omits_empty_requirement_and_truth_evidence_carriers(kernel) -> None:
+    kernel.on_session_start(
+        {"session_id": "sess-stop-run-empty-evidence", "objective": "Check empty evidence carrier transport"}
+    )
+
+    outcome = kernel.stop_path.run(
+        session_id="sess-stop-run-empty-evidence",
+        payload={},
+        stop_contract=replace(
+            _sample_stop_contract(),
+            required_requirement_ids=[],
+            requirement_audit=None,
+            truth_claims=None,
+            stuck_declaration=None,
+        ),
+    )
+
+    assert _evidence(outcome).requirement_audit is None
+    assert _evidence(outcome).truth_claims is None
+
+    response = StopPathRunner.response_payload(
+        outcome=outcome,
+        transition=_sample_stop_transition(),
+        stop_contract=replace(
+            _sample_stop_contract(),
+            required_requirement_ids=[],
+            requirement_audit=None,
+            truth_claims=None,
+            stuck_declaration=None,
+        ),
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        challenge_coverage_required=True,
+        required_requirement_ids=[],
+    )
+
+    assert response["requirement_audit_report"] is None
+    assert response["truth_claims_report"] is None
+    assert response["requirement_audit_diagnostics"] == []
+    assert response["truth_claims_diagnostics"] == []
+    assert response["requirement_audit_gap"] is False
+    assert response["truth_claims_gap"] is False
 
 
 def test_run_omits_post_run_stop_attempt_signature_transport(kernel) -> None:
@@ -2520,15 +2566,18 @@ def test_build_repair_targets_covers_current_kernel_gap_taxonomy() -> None:
         },
         challenge_report=challenge_report,
         challenge_diagnostics=challenge_report.diagnostics,
-        requirement_audit=RequirementAuditEvaluation(
-            report={"ok": False},
-            details={"ok": False},
-            gap=True,
-            missing=False,
-            diagnostics=[{"gap_description": "Requirement audit reported gaps: invalid shape, missing ids, and unverifiable evidence."}],
+        requirement_audit=StopPathRequirementAuditEvidence(
+            report={
+                "ok": False,
+                "diagnostics": [
+                    {
+                        "gap_description": "Requirement audit reported gaps: invalid shape, missing ids, and unverifiable evidence."
+                    }
+                ],
+            },
             warnings=[],
         ),
-        truth_claims=TruthClaimsEvaluation(
+        truth_claims=StopPathTruthClaimsEvidence(
             report={
                 "ok": False,
                 "diagnostics": [
@@ -2537,14 +2586,6 @@ def test_build_repair_targets_covers_current_kernel_gap_taxonomy() -> None:
                     }
                 ],
             },
-            gap=True,
-            diagnostics=[],
-            warnings=[],
-            gap_entries=[
-                ObjectiveGapEntry(namespace="__truth_claims__", gap_kind="invalid_shape"),
-                ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified"),
-                ObjectiveGapEntry(namespace="tests_ran", detail="python -m pytest -q", gap_kind="uncheckable"),
-            ],
         ),
         invariant_report=invariant_report,
     )

@@ -31,8 +31,6 @@ from .invariants import (
 )
 from .objective_gap_entries import ObjectiveGapEntry, serialize_gap_entries, serialize_objective_gap_signature
 from .requirements import (
-    RequirementAuditEvaluation,
-    TruthClaimsEvaluation,
     evaluate_requirement_audit_payload,
     evaluate_truth_claims_payload,
     serialize_requirement_audit_report,
@@ -67,7 +65,7 @@ class StopPathKernelState:
 @dataclass(slots=True)
 class StopPathEvidence:
     challenge_report: StopPathChallengeEvidence | None; invariant_report: StopPathInvariantEvidence | None  # noqa: E702
-    requirement_audit: StopPathRequirementAuditEvidence; truth_claims: StopPathTruthClaimsEvidence  # noqa: E702
+    requirement_audit: StopPathRequirementAuditEvidence | None; truth_claims: StopPathTruthClaimsEvidence | None  # noqa: E702
 
 
 @dataclass(slots=True)
@@ -327,10 +325,19 @@ class StopPathRunner:
             diagnostics=[dict(item) for item in challenge_report.diagnostics],
             config_warnings=list(challenge_report.config_warnings),
         )
-        post_run_requirement_audit = StopPathRequirementAuditEvidence(
-            report=requirement_audit.report, warnings=requirement_audit.warnings
+        post_run_requirement_audit = (
+            None
+            if requirement_audit.report is None and not requirement_audit.warnings
+            else StopPathRequirementAuditEvidence(
+                report=requirement_audit.report,
+                warnings=requirement_audit.warnings,
+            )
         )
-        post_run_truth_claims = StopPathTruthClaimsEvidence(report=truth_claims.report)
+        post_run_truth_claims = (
+            None
+            if truth_claims.report is None
+            else StopPathTruthClaimsEvidence(report=truth_claims.report)
+        )
         post_run_invariant_report = None if invariant_report is None else StopPathInvariantEvidence(
             results=list(invariant_report.results),
             diagnostics=[] if invariant_report.results else [dict(item) for item in invariant_report.diagnostics],
@@ -459,7 +466,7 @@ class StopPathRunner:
             ),
             "requirement_audit_diagnostics": _derived_requirement_audit_diagnostics(requirement_audit), "requirement_audit_missing": requirement_audit_missing,
             "requirement_audit_gap": requirement_audit_gap,
-            "truth_claims_ok": None if truth_claims.report is None else truth_claims.report["ok"],
+            "truth_claims_ok": None if truth_claims is None or truth_claims.report is None else truth_claims.report["ok"],
             "truth_claims_diagnostics": _derived_truth_claims_diagnostics(truth_claims), "truth_claims_gap": truth_claims_gap,
             "requirements_gate_gap": requirements_gate_gap,
             "required_requirement_ids": required_requirement_ids,
@@ -547,8 +554,8 @@ class StopPathRunner:
                 recommend_revert_on_invariant_failure=recommend_revert_on_invariant_failure,
                 invariant_configured_paths=invariant_configured_paths,
             ),
-            "requirement_audit_report": serialize_requirement_audit_report(requirement_audit.report), "requirement_audit_diagnostics": _derived_requirement_audit_diagnostics(requirement_audit),
-            "truth_claims_report": serialize_truth_claims_report(truth_claims.report), "truth_claims_diagnostics": _derived_truth_claims_diagnostics(truth_claims),
+            "requirement_audit_report": serialize_requirement_audit_report(None if requirement_audit is None else requirement_audit.report), "requirement_audit_diagnostics": _derived_requirement_audit_diagnostics(requirement_audit),
+            "truth_claims_report": serialize_truth_claims_report(None if truth_claims is None else truth_claims.report), "truth_claims_diagnostics": _derived_truth_claims_diagnostics(truth_claims),
             "required_requirement_ids": required_requirement_ids, "requirement_audit_missing": requirement_audit_missing,
             "requirement_audit_gap": _derived_requirement_audit_gap(requirement_audit), "truth_claims_gap": _derived_truth_claims_gap(truth_claims),
             "requirements_gate_gap": kernel_state.hard_facts.requirements_gate_gap,
@@ -801,7 +808,10 @@ def _derived_stop_warnings(
         warnings.append(required_ids_warning)
 
     warnings.extend(
-        (*evidence.requirement_audit.warnings, *_derived_truth_claims_warnings(evidence.truth_claims))
+        (
+            *_derived_requirement_audit_warnings(evidence.requirement_audit),
+            *_derived_truth_claims_warnings(evidence.truth_claims),
+        )
     )
 
     if _derived_invariant_report_ok(evidence.invariant_report) is False:
@@ -1009,10 +1019,12 @@ def _derived_challenge_ok(
 
 
 def _derived_requirement_audit_ok(
-    requirement_audit: StopPathRequirementAuditEvidence,
+    requirement_audit: StopPathRequirementAuditEvidence | None,
     *,
     hard_facts: StopPathHardFacts,
 ) -> bool | None:
+    if requirement_audit is None:
+        return False if _derived_requirement_audit_missing(hard_facts) else None
     if requirement_audit.report is not None:
         return bool(requirement_audit.report.get("ok"))
     if _derived_requirement_audit_missing(hard_facts):
@@ -1020,34 +1032,50 @@ def _derived_requirement_audit_ok(
     return None
 
 
-def _derived_requirement_audit_gap(requirement_audit: StopPathRequirementAuditEvidence) -> bool:
-    if requirement_audit.report is None:
+def _derived_requirement_audit_gap(
+    requirement_audit: StopPathRequirementAuditEvidence | None,
+) -> bool:
+    if requirement_audit is None or requirement_audit.report is None:
         return False
     return not bool(requirement_audit.report.get("ok"))
 
 
-def _derived_requirement_audit_diagnostics(requirement_audit: StopPathRequirementAuditEvidence) -> list[dict[str, Any]]:
-    if requirement_audit.report is None:
+def _derived_requirement_audit_diagnostics(
+    requirement_audit: StopPathRequirementAuditEvidence | None,
+) -> list[dict[str, Any]]:
+    if requirement_audit is None or requirement_audit.report is None:
         return []
     return [dict(item) for item in requirement_audit.report.get("diagnostics", []) if isinstance(item, Mapping)]
 
 
-def _derived_truth_claims_diagnostics(truth_claims: StopPathTruthClaimsEvidence) -> list[dict[str, Any]]:
-    if truth_claims.report is None:
+def _derived_requirement_audit_warnings(
+    requirement_audit: StopPathRequirementAuditEvidence | None,
+) -> list[str]:
+    if requirement_audit is None:
+        return []
+    return list(requirement_audit.warnings)
+
+
+def _derived_truth_claims_diagnostics(
+    truth_claims: StopPathTruthClaimsEvidence | None,
+) -> list[dict[str, Any]]:
+    if truth_claims is None or truth_claims.report is None:
         return []
     return [dict(item) for item in truth_claims.report.get("diagnostics", []) if isinstance(item, Mapping)]
 
 
-def _derived_truth_claims_gap(truth_claims: StopPathTruthClaimsEvidence) -> bool:
-    if truth_claims.report is None:
+def _derived_truth_claims_gap(
+    truth_claims: StopPathTruthClaimsEvidence | None,
+) -> bool:
+    if truth_claims is None or truth_claims.report is None:
         return False
     return not bool(truth_claims.report.get("ok"))
 
 
 def _derived_truth_claims_warnings(
-    truth_claims: StopPathTruthClaimsEvidence,
+    truth_claims: StopPathTruthClaimsEvidence | None,
 ) -> list[str]:
-    if truth_claims.report is None:
+    if truth_claims is None or truth_claims.report is None:
         return []
 
     warnings: list[str] = []
@@ -1113,8 +1141,8 @@ def _build_repair_targets(
     objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]],
     challenge_report: StopPathChallengeEvidence | None,
     challenge_diagnostics: list[dict[str, Any]],
-    requirement_audit: StopPathRequirementAuditEvidence,
-    truth_claims: StopPathTruthClaimsEvidence,
+    requirement_audit: StopPathRequirementAuditEvidence | None,
+    truth_claims: StopPathTruthClaimsEvidence | None,
     invariant_report: StopPathInvariantEvidence | None,
 ) -> list[dict[str, Any]]:
     if stop_stage not in {"repair", "reorient"}:
@@ -1253,7 +1281,7 @@ def _challenge_repair_targets(
 def _requirement_repair_targets(
     entries: list[ObjectiveGapEntry],
     *,
-    requirement_audit: RequirementAuditEvaluation,
+    requirement_audit: StopPathRequirementAuditEvidence | None,
 ) -> list[dict[str, Any]]:
     if not entries:
         return []
@@ -1340,7 +1368,7 @@ def _requirement_repair_targets(
 def _truth_claim_repair_targets(
     entries: list[ObjectiveGapEntry],
     *,
-    truth_claims: TruthClaimsEvaluation,
+    truth_claims: StopPathTruthClaimsEvidence | None,
 ) -> list[dict[str, Any]]:
     if not entries:
         return []

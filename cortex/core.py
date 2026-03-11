@@ -419,8 +419,12 @@ class CortexKernel:
                     hard_facts=stop_kernel_state.hard_facts,
                 ),
                 requirements_gate_gap=requirements_gate_gap,
-                requirement_audit_report=requirement_audit.report,
-                truth_claims_report=truth_claims.report,
+                requirement_audit_report=(
+                    None if requirement_audit is None else requirement_audit.report
+                ),
+                truth_claims_report=(
+                    None if truth_claims is None else truth_claims.report
+                ),
                 invariant_report=_serialize_invariant_report(
                     invariant_report=invariant_report,
                     recommend_revert_on_invariant_failure=(

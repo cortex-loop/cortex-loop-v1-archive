@@ -102,6 +102,11 @@ Status note (2026-03-11):
   `InvariantReport` compatibility scaffold; the returned evidence boundary now
   keeps only the surviving report/warning/result witness surface that still
   feeds outward repair and report projection.
+- `observed`: returned requirement/truth evidence no longer crosses as empty
+  shells when no surviving witness/report surface exists; those carriers are
+  now absent from the returned evidence boundary and outward
+  `requirement_audit_report` / `truth_claims_report` compatibility stays
+  derived as `None` at projection time.
 - `observed`: returned challenge evidence no longer carries canonical
   `challenge_report.gap_entries` transport; the returned evidence boundary now
   keeps only the surviving challenge witness surface, while outward

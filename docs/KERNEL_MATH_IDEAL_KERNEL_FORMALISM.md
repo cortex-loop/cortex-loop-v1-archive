@@ -467,6 +467,11 @@ The late-phase implication is now sharper:
   summary fields (`missing_categories`, `unverified_categories`,
   `uncheckable_categories`, `ok`) once those can be projected from surviving
   challenge results plus explicit hard facts only at the outward boundary;
+- post-run returned requirement/truth evidence should no longer cross the
+  boundary as empty shells once no surviving report/warning witness surface
+  remains; in that case the carrier should be absent and outward
+  `requirement_audit_report` / `truth_claims_report` compatibility should stay
+  `None` only at projection time;
 - report-present challenge category witnesses should no longer be allowed to
   erase canonical challenge deficits merely because typed challenge
   `gap_entries` are absent; the category-level missing/unverified/uncheckable
