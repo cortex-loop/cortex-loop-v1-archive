@@ -251,6 +251,9 @@ The live code is closer to this than it was:
   `objective_gap_state` / `objective_gap_unchanged_attempts` stay in
   `kernel.transition`, and outward `objective_gap_reason` is projected from that
   explicit transition rather than stored as a second claim copy
+- requirement/truth evidence now preserves typed internal `gap_entries`, while
+  the outward response surface serializes those entries only at the projection
+  edge for compatibility
 
 But the returned stop object is still not yet the explicit kernel object.
 

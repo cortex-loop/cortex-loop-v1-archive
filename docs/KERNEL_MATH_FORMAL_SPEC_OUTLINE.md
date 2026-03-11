@@ -176,8 +176,8 @@ broad evidence bundles still survive beside it.
 | --- | --- | --- | --- | --- | --- |
 | structured stop payload, stop source, fallback facts | `stop_contract` | `E` | raw stop payload | no | grounded |
 | challenge coverage payload and witness-backed challenge evidence | `challenge_report` or raw payload | `E` | raw payload + witness | no | grounded |
-| requirement report and diagnostics | `requirement_audit.report` | `E` / `W` | raw audit payload | no | grounded |
-| truth report and diagnostics | `truth_claims.report` | `E` / `W` | raw truth payload | no | grounded |
+| requirement report and diagnostics | `requirement_audit.report` | `E` / `W` | raw audit payload | no | grounded with typed internal gap-entry continuity |
+| truth report and diagnostics | `truth_claims.report` | `E` / `W` | raw truth payload | no | grounded with typed internal gap-entry continuity |
 | invariant results | `invariant_report.results` | `E` | invariant execution | no | grounded |
 | contract fail kind | `kernel.state.hard_facts.contract_gap_kind` | `H` | `eta_c(E)` | yes | explicit |
 | challenge gate status | `kernel.state.hard_facts.challenge_ok` and `kernel.state.hard_facts.missing_challenge_coverage` | `H` | `eta_c(E)` | yes | explicit |
@@ -192,13 +192,14 @@ broad evidence bundles still survive beside it.
 | returned `kernel.transition.objective_gap_state` | `StopPathTransition` | `R` | `rho(H, D, S, M)` | yes | grounded inside explicit transition |
 | returned `kernel.transition.objective_gap_unchanged_attempts` | `StopPathTransition` | `M_{t+1}` residue | `rho(H, D, S, M)` | yes | grounded inside explicit transition |
 | returned explicit canonical stop claims (`session_status`, `stop_stage`, `feedback_mode`, `terminate_session`, `recommend_revert`, `proceed`, `enforcement_pass`) | `kernel.claims` | `C` | `Sigma(H, D, M, R, A)` | yes | returned bounded explicit claim carrier |
-| returned `evidence.challenge_report`, `evidence.invariant_report`, `evidence.requirement_audit`, `evidence.truth_claims` | `StopPathEvidence` | `E` / `W` | raw evidence plus witness shaping | no | broad return packaging remains |
+| returned `evidence.challenge_report`, `evidence.invariant_report`, `evidence.requirement_audit`, `evidence.truth_claims` | `StopPathEvidence` | `E` / `W` | raw evidence plus witness shaping | no | broad return packaging remains, but requirement/truth gap entries are now typed internally |
 | outward `objective_gap_state` | metadata / response claim | `C` via `R` | `StopPathTransition` | no | boundary projection from explicit transition |
 | outward `objective_gap_unchanged_attempts` | metadata / response claim | `C` via `R` | `StopPathTransition` | no | boundary projection from explicit transition |
 | outward `objective_gap_reason` | metadata / response claim | `W` via `R` | `objective_gap_reason_for_state(StopPathTransition.objective_gap_state)` | no | boundary projection from explicit transition |
 | stop stage / recommend_revert / proceed / terminate_session | response/metadata projections | `A` / `C` | `StopPathClaims` | no | boundary projection from explicit claims |
 | session status | outward payload and close-session metadata | `C` via `B` | `StopPathClaims` | no | boundary projection from explicit claims |
 | diagnostics, warnings, repair targets | stop runtime projections | `W` | `Omega(C, E)` | no | boundary projection from explicit claims plus evidence |
+| outward `requirement_audit_report.gap_entries` / `truth_claims_report.gap_entries` | response payload compatibility | `W` | serialization from typed internal evidence gap entries | no | outward compatibility only |
 | adapter-facing bridge payloads | Gemini/OpenAI bridge layers | `W` | `Omega_a(C, E)` | no | grounded |
 
 ## 5. Theorem Targets

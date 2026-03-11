@@ -57,6 +57,10 @@ Status note (2026-03-11):
   helper-rebuilding claims on demand.
 - `observed`: many humane and adapter-facing stop outputs are already derived
   at the boundary in `cortex/stop_runtime.py:363-605`.
+- `observed`: requirement/truth evidence now keeps typed internal
+  `gap_entries` continuity inside the returned evidence boundary, while outward
+  report compatibility stays string-encoded only at the response projection
+  edge.
 - `observed`: the old Phase C closure contest reached the point where
   residue-only slices no longer clearly beat closure.
 - `observed`: the active successor program now reopens the remaining `K_t` /

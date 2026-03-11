@@ -34,6 +34,8 @@ from .requirements import (
     TruthClaimsEvaluation,
     evaluate_requirement_audit_payload,
     evaluate_truth_claims_payload,
+    serialize_requirement_audit_report,
+    serialize_truth_claims_report,
 )
 from .stop_contract import (
     StopContract,
@@ -549,8 +551,8 @@ class StopPathRunner:
                 recommend_revert_on_invariant_failure=recommend_revert_on_invariant_failure,
                 invariant_configured_paths=invariant_configured_paths,
             ),
-            "requirement_audit_report": requirement_audit.report, "requirement_audit_diagnostics": _derived_requirement_audit_diagnostics(requirement_audit),
-            "truth_claims_report": truth_claims.report, "truth_claims_diagnostics": _derived_truth_claims_diagnostics(truth_claims),
+            "requirement_audit_report": serialize_requirement_audit_report(requirement_audit.report), "requirement_audit_diagnostics": _derived_requirement_audit_diagnostics(requirement_audit),
+            "truth_claims_report": serialize_truth_claims_report(truth_claims.report), "truth_claims_diagnostics": _derived_truth_claims_diagnostics(truth_claims),
             "required_requirement_ids": required_requirement_ids, "requirement_audit_missing": requirement_audit_missing,
             "requirement_audit_gap": _derived_requirement_audit_gap(requirement_audit), "truth_claims_gap": _derived_truth_claims_gap(truth_claims),
             "requirements_gate_gap": kernel_state.hard_facts.requirements_gate_gap,

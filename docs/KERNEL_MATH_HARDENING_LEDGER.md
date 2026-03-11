@@ -10214,6 +10214,44 @@ selection rather than implementation.
 - the returned kernel boundary now has a sharper `R` / `C` partition while
   outward payload and adapter-facing meaning remain materially unchanged.
 
+### Slice C-S-47 — type requirement/truth gap entries inside returned evidence
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- bounded implementation slice under the active kernel-first pre-critique
+  program
+
+`what changed`
+
+- requirement/truth internal evidence reports now keep typed
+  `ObjectiveGapEntry` values in `gap_entries` instead of storing serialized
+  string entries inside the returned evidence boundary;
+- added explicit serialization helpers so outward
+  `requirement_audit_report.gap_entries` and `truth_claims_report.gap_entries`
+  remain unchanged string arrays at the response boundary;
+- synced the active kernel docs to state that typed deficit continuity now
+  survives internally while string encoding is confined to outward
+  compatibility projection.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_requirements.py tests/test_stop_runtime.py -k "gap_entries or requirement_audit or truth_claims or response_payload_serializes_typed_requirement_and_truth_gap_entries"`
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py -k "stop or on_stop or requirement_audit_report or truth_claims_report or objective_gap or recommend_revert or proceed or feedback_mode or terminate_session"`
+- `python3 -m pytest -q tests/test_gemini_hooks_bridge.py tests/test_openai_app_server_bridge.py tests/test_adapters.py`
+- `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+
+`verdict`
+
+- the strongest active obligation at this boundary was evidence/output
+  packaging, not another semantic-compression win by default and not a
+  proof-only note;
+- the primitive removed was string-encoded requirement/truth `gap_entries`
+  inside the internal returned evidence boundary;
+- outward payload and adapter-facing meaning remain materially unchanged because
+  serialization now happens only at the outward response edge.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.

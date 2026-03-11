@@ -1604,7 +1604,9 @@ def test_run_omits_post_run_requirement_details(kernel) -> None:
     assert _evidence(outcome).requirement_audit.report == {
         "ok": False,
         "errors": [],
-        "gap_entries": ["REQ-1:fail_declared"],
+        "gap_entries": [
+            ObjectiveGapEntry(namespace="REQ-1", gap_kind="fail_declared")
+        ],
         "missing_required_ids": [],
         "item_count": 1,
         "pass_count": 0,
@@ -1641,7 +1643,10 @@ def test_run_omits_post_run_requirement_diagnostics(kernel) -> None:
             "requirement 'REQ-1' is pass but has no evidence.",
             "requirement_audit.completeness_verdict=pass does not match computed verdict=fail.",
         ],
-        "gap_entries": ["REQ-1:evidence_missing", "__audit__:incomplete"],
+        "gap_entries": [
+            ObjectiveGapEntry(namespace="REQ-1", gap_kind="evidence_missing"),
+            ObjectiveGapEntry(namespace="__audit__", gap_kind="incomplete"),
+        ],
         "missing_required_ids": [],
         "item_count": 1,
         "pass_count": 1,
@@ -1769,7 +1774,9 @@ def test_run_omits_post_run_truth_claims_diagnostics(kernel, monkeypatch) -> Non
         "tests_ran_verified": [],
         "tests_ran_unverified": [],
         "tests_ran_uncheckable": [],
-        "gap_entries": ["modified_files:src/app.py:unverified"],
+        "gap_entries": [
+            ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified")
+        ],
         "diagnostics": [
             {
                 "evidence_found": ["src/app.py"],
@@ -1789,6 +1796,61 @@ def test_run_omits_post_run_truth_claims_diagnostics(kernel, monkeypatch) -> Non
     assert _kernel_state(outcome).objective_gap_signature["truth_claims"] == [
         ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified")
     ]
+
+
+def test_response_payload_serializes_typed_requirement_and_truth_gap_entries() -> None:
+    outcome = _sample_stop_outcome()
+    _evidence(outcome).requirement_audit = RequirementAuditEvaluation(
+        report={
+            "ok": False,
+            "errors": [],
+            "gap_entries": [ObjectiveGapEntry(namespace="REQ-1", gap_kind="fail_declared")],
+            "missing_required_ids": [],
+            "item_count": 1,
+            "pass_count": 0,
+            "fail_count": 1,
+            "diagnostics": [],
+        },
+        details=None,
+        gap=False,
+        missing=False,
+        diagnostics=[],
+        warnings=[],
+    )
+    _evidence(outcome).truth_claims = TruthClaimsEvaluation(
+        report={
+            "ok": False,
+            "modified_files_claimed": ["src/app.py"],
+            "modified_files_verified": [],
+            "modified_files_unverified": ["src/app.py"],
+            "modified_files_uncheckable": [],
+            "tests_ran_claimed": [],
+            "tests_ran_verified": [],
+            "tests_ran_unverified": [],
+            "tests_ran_uncheckable": [],
+            "gap_entries": [
+                ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified")
+            ],
+            "diagnostics": [],
+            "errors": ["truth_claims.modified_files not observed in repository changes: src/app.py"],
+            "warnings": [],
+        },
+        gap=False,
+        diagnostics=[],
+        warnings=[],
+        gap_entries=[],
+    )
+
+    response = StopPathRunner.response_payload(
+        outcome=outcome,
+        stop_contract=_sample_stop_contract(),
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        challenge_coverage_required=True,
+        required_requirement_ids=["REQ-1"],
+    )
+
+    assert response["requirement_audit_report"]["gap_entries"] == ["REQ-1:fail_declared"]
+    assert response["truth_claims_report"]["gap_entries"] == ["modified_files:src/app.py:unverified"]
 
 
 def test_response_payload_derives_challenge_diagnostics_from_report_without_internal_duplication() -> None:

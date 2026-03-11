@@ -124,7 +124,7 @@ def evaluate_truth_claims_payload(
             "tests_ran_verified": [],
             "tests_ran_unverified": [],
             "tests_ran_uncheckable": [],
-            "gap_entries": serialize_gap_entries(gap_entries),
+            "gap_entries": gap_entries,
             "errors": ["Invalid truth_claims format; expected an object."],
             "warnings": [],
         }
@@ -225,7 +225,7 @@ def evaluate_truth_claims_payload(
         "tests_ran_verified": tests_ran_verified,
         "tests_ran_unverified": tests_ran_unverified,
         "tests_ran_uncheckable": tests_ran_uncheckable,
-        "gap_entries": serialize_gap_entries(normalized_gap_entries),
+        "gap_entries": normalized_gap_entries,
         "diagnostics": diagnostics,
         "errors": errors,
         "warnings": report_warnings,
@@ -247,12 +247,47 @@ def minimal_requirement_audit_report(report: Mapping[str, Any]) -> dict[str, Any
     return {
         "ok": bool(report.get("ok")),
         "errors": [str(v) for v in _as_string_list(report.get("errors"))],
+        "gap_entries": normalize_gap_entries(report.get("gap_entries")),
+        "missing_required_ids": [str(v) for v in _as_string_list(report.get("missing_required_ids"))],
+        "item_count": int(report.get("item_count") or 0),
+        "pass_count": int(report.get("pass_count") or 0),
+        "fail_count": int(report.get("fail_count") or 0),
+        "diagnostics": [dict(item) for item in report.get("diagnostics", []) if isinstance(item, Mapping)],
+    }
+
+
+def serialize_requirement_audit_report(report: Mapping[str, Any] | None) -> dict[str, Any] | None:
+    if report is None:
+        return None
+    return {
+        "ok": bool(report.get("ok")),
+        "errors": [str(v) for v in _as_string_list(report.get("errors"))],
         "gap_entries": serialize_gap_entries(report.get("gap_entries")),
         "missing_required_ids": [str(v) for v in _as_string_list(report.get("missing_required_ids"))],
         "item_count": int(report.get("item_count") or 0),
         "pass_count": int(report.get("pass_count") or 0),
         "fail_count": int(report.get("fail_count") or 0),
         "diagnostics": [dict(item) for item in report.get("diagnostics", []) if isinstance(item, Mapping)],
+    }
+
+
+def serialize_truth_claims_report(report: Mapping[str, Any] | None) -> dict[str, Any] | None:
+    if report is None:
+        return None
+    return {
+        "ok": bool(report.get("ok")),
+        "modified_files_claimed": [str(v) for v in _as_string_list(report.get("modified_files_claimed"))],
+        "modified_files_verified": [str(v) for v in _as_string_list(report.get("modified_files_verified"))],
+        "modified_files_unverified": [str(v) for v in _as_string_list(report.get("modified_files_unverified"))],
+        "modified_files_uncheckable": [str(v) for v in _as_string_list(report.get("modified_files_uncheckable"))],
+        "tests_ran_claimed": [str(v) for v in _as_string_list(report.get("tests_ran_claimed"))],
+        "tests_ran_verified": [str(v) for v in _as_string_list(report.get("tests_ran_verified"))],
+        "tests_ran_unverified": [str(v) for v in _as_string_list(report.get("tests_ran_unverified"))],
+        "tests_ran_uncheckable": [str(v) for v in _as_string_list(report.get("tests_ran_uncheckable"))],
+        "gap_entries": serialize_gap_entries(report.get("gap_entries")),
+        "diagnostics": [dict(item) for item in report.get("diagnostics", []) if isinstance(item, Mapping)],
+        "errors": [str(v) for v in _as_string_list(report.get("errors"))],
+        "warnings": [str(v) for v in _as_string_list(report.get("warnings"))],
     }
 
 
