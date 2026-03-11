@@ -79,6 +79,10 @@ Current reading:
   `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`, which reactivates theorem,
   semantic-compression, and evidence/output packaging pressure as current
   obligations before outside critique.
+- `observed`: `docs/KERNEL_MATH_SLICE_C_S_45_AUDIT.md` now records one bounded
+  semantic-compression slice under that active program, returning one explicit
+  kernel boundary carrier plus evidence instead of splitting the main stop
+  semantics across a peer tuple and helper-rebuilt claims.
 - `observed`: `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md` is now parked
   release-linked authority rather than the governing kernel objective.
 - `observed`: `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md` remains useful as the
@@ -10135,6 +10139,41 @@ selection rather than implementation.
   debt are reactivated as current obligations before outside critique;
 - release remains parked and subordinate, and release-plan re-entry no longer
   governs kernel work by default.
+
+### Slice C-S-45 — returned kernel-boundary embodiment
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- bounded implementation slice under the active kernel-first pre-critique
+  program
+
+`what changed`
+
+- introduced `StopPathKernelBoundary(state=..., transition=..., claims=...)`
+  inside `StopPathOutcome(kernel=..., evidence=...)`;
+- changed `StopPathRunner.run(...)` to return one explicit kernel boundary plus
+  evidence instead of a peer tuple of outcome and transition;
+- built canonical stop claims once inside `run(...)` and made the main runtime
+  path consume stored returned claims rather than helper-mediated recomputation;
+- updated active kernel docs to describe the new returned boundary shape.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py -k "stop or on_stop or objective_gap or recommend_revert or proceed or feedback_mode or terminate_session"`
+- `python3 -m pytest -q tests/test_openai_app_server_bridge.py tests/test_gemini_hooks_bridge.py tests/test_adapters.py tests/test_structure_boundaries.py`
+- `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+
+`verdict`
+
+- the strongest active obligation at this boundary was semantic compression, not
+  another theorem-only note or packaging trim;
+- the primitive removed was the main-path split across returned outcome,
+  separate returned transition, and helper-rebuilt claims;
+- the returned stop boundary is now materially closer to one explicit kernel
+  boundary object plus evidence, while outward payload and adapter-facing
+  meaning remain materially unchanged.
 
 ## 8. Standard Slice Entry Template
 

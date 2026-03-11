@@ -88,10 +88,10 @@ The branch is still not yet elegant because the main remaining gaps are now
 semantic-structural rather than naming-level:
 
 - the stop path already returns
-  `StopPathOutcome(kernel_state=..., evidence=...)` plus
-  `StopPathTransition(...)` in `cortex/stop_runtime.py:61-82` and
-  `cortex/stop_runtime.py:320-325`;
-- `kernel_state` now carries explicit hard facts beside
+  `StopPathOutcome(kernel=..., evidence=...)`, where `kernel` carries explicit
+  `state`, `transition`, and `claims` in `cortex/stop_runtime.py:61-106` and
+  `cortex/stop_runtime.py:345-360`;
+- `kernel.state` now carries explicit hard facts beside
   `objective_gap_signature`, so the live stop state is closer to
   `(H_t, D_t)` even though it is not yet a full explicit `K_t`;
 - `H_t` is now explicit in `StopPathHardFacts`, and `nu(H_t)` plus the main
@@ -394,8 +394,8 @@ remove from the live kernel:
 - overlapping terminal/control summaries that are only compatibility
   projections rather than irreducible state;
 - remaining boundary claim paths that still bypass one explicit canonical-claim
-  carrier and force payload/metadata builders to reconstruct claim-bearing stop
-  semantics locally;
+  carrier and force the returned boundary to spill meaning across separate
+  transport instead of one explicit kernel boundary object;
 - humane executive explanation and adapter-facing stop summaries that still
   carry more meaning than the explicit canonical claim carrier plus the
   surviving evidence boundary;
@@ -422,12 +422,13 @@ the current method and campaign docs:
 
 The late-phase implication is now sharper:
 
-- the first `kernel_state / evidence / transition` split is already live;
+- the first returned `kernel / evidence` split is already live;
 - the first bounded `H_t` embodiment is now also live;
 - the first bounded `rho` embodiment is now also live;
 - the first bounded canonical-claim embodiment is now also live;
-- future work should start from the true post-`C-S-44` boundary rather than
-  pretending hard-fact, transition, or bounded claim embodiment is still
+- future work should start from the true post-`C-S-45` boundary rather than
+  pretending hard-fact, transition, bounded claim embodiment, or returned
+  kernel-boundary compression is still
   pending;
 - if a candidate cannot make the remaining `K_t` / `O_t` story more
   explicit without widening scope, it should lose to a stronger compression or

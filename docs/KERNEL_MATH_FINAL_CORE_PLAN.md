@@ -38,22 +38,25 @@ Status note (2026-03-11):
   `cortex/stop_policy.py`.
 - `observed`: the current deficit abstraction is already explicit in
   `cortex/stop_signals.py`.
-- `observed`: the returned stop path is already split into `kernel_state`,
-  `evidence`, and `transition` in `cortex/stop_runtime.py:61-82` and
-  `cortex/stop_runtime.py:320-325`.
-- `observed`: `kernel_state` now carries explicit hard facts beside
+- `observed`: the returned stop path is now split into
+  `StopPathOutcome(kernel=..., evidence=...)`, where `kernel` carries explicit
+  `state`, `transition`, and `claims` in `cortex/stop_runtime.py:61-106` and
+  `cortex/stop_runtime.py:345-360`.
+- `observed`: `kernel.state` now carries explicit hard facts beside
   `objective_gap_signature`, so the returned kernel-owned state is closer to
   `(H_t, D_t)` than it was at the post-`C-S-41` boundary.
-- `observed`: `transition` now carries the current `stop_attempt_signature`
+- `observed`: `kernel.transition` now carries the current
+  `stop_attempt_signature`
   plus explicit `objective_gap_state` and
   `objective_gap_unchanged_attempts`, so the first bounded `rho` embodiment is
   also live.
-- `observed`: claim-bearing stop semantics are now concentrated in an explicit
-  `StopPathClaims` carrier in `cortex/stop_runtime.py:88-99` and
-  `cortex/stop_runtime.py:543-638`, and the main close-session/payload/warning
-  path now reads that carrier instead of re-deriving claim semantics locally.
+- `observed`: claim-bearing stop semantics are now concentrated in
+  `kernel.claims`, an explicit `StopPathClaims` carrier in
+  `cortex/stop_runtime.py:82-106`, and the main stop path now builds that
+  carrier once in `run(...)` rather than returning a separate transition and
+  helper-rebuilding claims on demand.
 - `observed`: many humane and adapter-facing stop outputs are already derived
-  at the boundary in `cortex/stop_runtime.py:349-561`.
+  at the boundary in `cortex/stop_runtime.py:363-605`.
 - `observed`: the old Phase C closure contest reached the point where
   residue-only slices no longer clearly beat closure.
 - `observed`: the active successor program now reopens the remaining `K_t` /
@@ -173,22 +176,22 @@ What matters is that the repo becomes able to point to:
 - projection helpers that turn canonical semantic claims plus evidence into
   runtime-facing outputs.
 
-The first bounded split is now already live:
+The next bounded structural compression seam is now also live:
 
-- `StopPathOutcome(kernel_state=..., evidence=...)`
-- `StopPathTransition(stop_attempt_signature=..., objective_gap_state=..., objective_gap_unchanged_attempts=...)`
+- `StopPathOutcome(kernel=..., evidence=...)`
+- `StopPathKernelBoundary(state=..., transition=..., claims=...)`
 
 The first bounded hard-fact embodiment seam is now also live.
-`kernel_state` now carries explicit hard facts beside
+`kernel.state` now carries explicit hard facts beside
 `objective_gap_signature`, so the stop kernel state is closer to
 `K_t = (H_t, D_t, M_t)` than it was at the post-`C-S-41` boundary.
 
 The first bounded transition embodiment seam is now also live.
-`transition` now carries the current `S_t` carrier plus explicit
+`kernel.transition` now carries the current `S_t` carrier plus explicit
 progress/memory-update residue from `rho(H_t, D_t, S_t, M_t)`.
 
 The first bounded canonical-claim embodiment seam is now also live.
-`StopPathClaims` concentrates the main claim-bearing stop semantics:
+`kernel.claims` concentrates the main claim-bearing stop semantics:
 
 - `session_status`
 - `objective_gap_state` / `objective_gap_unchanged_attempts` / `objective_gap_reason`
@@ -298,10 +301,12 @@ This plan succeeds when the repo can honestly say:
 - `kernel_state` is no longer just `D_t` residue and the hard verdict path is
   already explainable as `nu(H_t)` from explicit hard facts;
 - the bounded transition law is no longer only helper-mediated; the returned
-  transition now carries explicit progress/memory-update residue from `rho`;
-- the main claim-bearing stop semantics are no longer only helper-distributed;
-  one explicit bounded claim carrier now concentrates the canonical stop
-  claims consumed by payload, metadata, and close-session handling;
+  kernel boundary now carries explicit progress/memory-update residue from
+  `rho`;
+- the main claim-bearing stop semantics are no longer only helper-distributed
+  or helper-rebuilt; one explicit returned bounded claim carrier now
+  concentrates the canonical stop claims consumed by payload, metadata, and
+  close-session handling;
 - humane and adapter-facing stop behavior are increasingly outputs of that
   same canonical kernel reality;
 - remaining issues are either active pre-critique obligations or genuinely

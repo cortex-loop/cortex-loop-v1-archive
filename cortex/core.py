@@ -376,11 +376,12 @@ class CortexKernel:
             payload,
             capture_git_snapshot=True,
         )
-        stop_outcome, stop_transition = self.stop_path.run(
+        stop_outcome = self.stop_path.run(
             session_id=session_id,
             payload=payload,
             stop_contract=stop_contract,
         )
+        stop_kernel = stop_outcome.kernel
         stop_session_metadata = session_metadata(self.ctx.store, session_id)
         previous_stop_attempt_signature = (
             stop_session_metadata.get("stop_attempt_signature")
@@ -391,8 +392,9 @@ class CortexKernel:
             _as_string_list(stop_session_metadata.get("required_requirement_ids")),
             list(stop_contract.required_requirement_ids),
         )
-        stop_kernel_state = stop_outcome.kernel_state
+        stop_kernel_state = stop_kernel.state
         stop_evidence = stop_outcome.evidence
+        stop_claims = stop_kernel.claims
         requirement_audit = stop_evidence.requirement_audit
         truth_claims = stop_evidence.truth_claims
         challenge_report = stop_evidence.challenge_report
@@ -424,19 +426,11 @@ class CortexKernel:
                 signature_claim=lambda sig: self.ctx.store.claim_executive_stop_signature(session_id, sig),
             )
 
-        stop_claims = self.stop_path.canonical_claims(
-            outcome=stop_outcome, mode=self.ctx.genome.hooks.mode,
-            transition=stop_transition,
-            fail_on_missing_challenge_coverage=self.ctx.genome.hooks.fail_on_missing_challenge_coverage,
-            fail_on_requirement_audit_gap=self.ctx.genome.hooks.fail_on_requirement_audit_gap,
-            require_requirement_audit=self.ctx.genome.hooks.require_requirement_audit,
-        )
-
         self.ctx.store.close_session(
             session_id=session_id,
             status=stop_claims.session_status,
             metadata=self.stop_path.close_session_metadata(
-                outcome=stop_outcome, transition=stop_transition, stop_contract=stop_contract, previous_stop_attempt_signature=previous_stop_attempt_signature, mode=self.ctx.genome.hooks.mode,
+                outcome=stop_outcome, stop_contract=stop_contract, previous_stop_attempt_signature=previous_stop_attempt_signature, mode=self.ctx.genome.hooks.mode,
                 fail_on_missing_challenge_coverage=self.ctx.genome.hooks.fail_on_missing_challenge_coverage, fail_on_requirement_audit_gap=self.ctx.genome.hooks.fail_on_requirement_audit_gap,
                 require_requirement_audit=self.ctx.genome.hooks.require_requirement_audit, challenge_coverage_required=self.ctx.genome.challenges.require_coverage,
                 active_challenge_categories=list(self.ctx.genome.challenges.active_categories), required_requirement_ids=required_requirement_ids,
@@ -451,7 +445,7 @@ class CortexKernel:
             hook="Stop",
             session_id=session_id,
             warnings=self.stop_path.response_warnings(
-                outcome=stop_outcome, transition=stop_transition, stop_contract=stop_contract, previous_stop_attempt_signature=previous_stop_attempt_signature, mode=self.ctx.genome.hooks.mode,
+                outcome=stop_outcome, stop_contract=stop_contract, previous_stop_attempt_signature=previous_stop_attempt_signature, mode=self.ctx.genome.hooks.mode,
                 fail_on_missing_challenge_coverage=self.ctx.genome.hooks.fail_on_missing_challenge_coverage, fail_on_requirement_audit_gap=self.ctx.genome.hooks.fail_on_requirement_audit_gap,
                 require_requirement_audit=self.ctx.genome.hooks.require_requirement_audit, allow_message_stop_fallback=self.ctx.genome.hooks.allow_message_stop_fallback,
                 challenge_coverage_required=self.ctx.genome.challenges.require_coverage, required_requirement_ids=required_requirement_ids,
@@ -459,7 +453,7 @@ class CortexKernel:
                 claims=stop_claims,
             ),
             **self.stop_path.response_payload(
-                outcome=stop_outcome, transition=stop_transition, stop_contract=stop_contract, previous_stop_attempt_signature=previous_stop_attempt_signature, mode=self.ctx.genome.hooks.mode,
+                outcome=stop_outcome, stop_contract=stop_contract, previous_stop_attempt_signature=previous_stop_attempt_signature, mode=self.ctx.genome.hooks.mode,
                 fail_on_missing_challenge_coverage=self.ctx.genome.hooks.fail_on_missing_challenge_coverage, fail_on_requirement_audit_gap=self.ctx.genome.hooks.fail_on_requirement_audit_gap,
                 require_requirement_audit=self.ctx.genome.hooks.require_requirement_audit,
                 recommend_revert_on_invariant_failure=(

@@ -13,6 +13,7 @@ from cortex.stop_runtime import (
     StopPathClaims,
     StopPathEvidence,
     StopPathHardFacts,
+    StopPathKernelBoundary,
     StopPathKernelState,
     StopPathOutcome,
     StopPathRunner,
@@ -49,6 +50,19 @@ def _sample_stop_contract() -> StopContract:
 
 
 def _sample_stop_outcome() -> StopPathOutcome:
+    transition = _sample_stop_transition()
+    claims = StopPathClaims(
+        session_status="stuck",
+        objective_gap_state=transition.objective_gap_state,
+        objective_gap_unchanged_attempts=transition.objective_gap_unchanged_attempts,
+        objective_gap_reason="",
+        stop_stage=None,
+        feedback_mode="stuck",
+        terminate_session=False,
+        recommend_revert=False,
+        proceed=False,
+        enforcement_pass=False,
+    )
     challenge_report = ChallengeReport(
         active_categories=["null_inputs"],
         custom_paths=[],
@@ -77,30 +91,34 @@ def _sample_stop_outcome() -> StopPathOutcome:
         recommend_revert=False,
     )
     return StopPathOutcome(
-        kernel_state=StopPathKernelState(
-            hard_facts=StopPathHardFacts(
-                challenge_ok=True,
-                invariant_ok=True,
-                invariant_recommend_revert=False,
-                missing_challenge_coverage=False,
-                requirements_gate_gap=True,
-                requirement_audit_missing=False,
-                contract_gap_kind=None,
-                stuck_declared=True,
+        kernel=StopPathKernelBoundary(
+            state=StopPathKernelState(
+                hard_facts=StopPathHardFacts(
+                    challenge_ok=True,
+                    invariant_ok=True,
+                    invariant_recommend_revert=False,
+                    missing_challenge_coverage=False,
+                    requirements_gate_gap=True,
+                    requirement_audit_missing=False,
+                    contract_gap_kind=None,
+                    stuck_declared=True,
+                ),
+                objective_gap_signature={
+                    "contract": [],
+                    "challenges": [],
+                    "requirements": [ObjectiveGapEntry(namespace="REQ-1", gap_kind="fail_declared")],
+                    "truth_claims": [
+                        ObjectiveGapEntry(
+                            namespace="modified_files",
+                            detail="src/app.py",
+                            gap_kind="unverified",
+                        )
+                    ],
+                    "invariants": [],
+                },
             ),
-            objective_gap_signature={
-                "contract": [],
-                "challenges": [],
-                "requirements": [ObjectiveGapEntry(namespace="REQ-1", gap_kind="fail_declared")],
-                "truth_claims": [
-                    ObjectiveGapEntry(
-                        namespace="modified_files",
-                        detail="src/app.py",
-                        gap_kind="unverified",
-                    )
-                ],
-                "invariants": [],
-            }
+            transition=transition,
+            claims=claims,
         ),
         evidence=StopPathEvidence(
             challenge_report=challenge_report,
@@ -148,7 +166,15 @@ def _sample_stop_transition() -> StopPathTransition:
 
 
 def _kernel_state(outcome: StopPathOutcome) -> StopPathKernelState:
-    return outcome.kernel_state
+    return outcome.kernel.state
+
+
+def _transition(outcome: StopPathOutcome) -> StopPathTransition:
+    return outcome.kernel.transition
+
+
+def _claims(outcome: StopPathOutcome) -> StopPathClaims:
+    return outcome.kernel.claims
 
 
 def _evidence(outcome: StopPathOutcome) -> StopPathEvidence:
@@ -156,7 +182,7 @@ def _evidence(outcome: StopPathOutcome) -> StopPathEvidence:
 
 
 def _hard_facts(outcome: StopPathOutcome) -> StopPathHardFacts:
-    return outcome.kernel_state.hard_facts
+    return outcome.kernel.state.hard_facts
 
 
 def _with_evidence(outcome: StopPathOutcome, **changes: Any) -> StopPathOutcome:
@@ -164,11 +190,11 @@ def _with_evidence(outcome: StopPathOutcome, **changes: Any) -> StopPathOutcome:
 
 
 def _with_kernel_state(outcome: StopPathOutcome, **changes: Any) -> StopPathOutcome:
-    return replace(outcome, kernel_state=replace(outcome.kernel_state, **changes))
+    return replace(outcome, kernel=replace(outcome.kernel, state=replace(outcome.kernel.state, **changes)))
 
 
 def _with_hard_facts(outcome: StopPathOutcome, **changes: Any) -> StopPathOutcome:
-    return _with_kernel_state(outcome, hard_facts=replace(outcome.kernel_state.hard_facts, **changes))
+    return _with_kernel_state(outcome, hard_facts=replace(outcome.kernel.state.hard_facts, **changes))
 
 
 def _with_transition(transition: StopPathTransition, **changes: Any) -> StopPathTransition:
@@ -395,7 +421,7 @@ def test_run_strips_post_run_invariant_had_errors_transport() -> None:
     runner.invariants = cast(Any, type("InvariantRunnerStub", (), {"run": lambda *_args, **_kwargs: invariant_report})())
     runner.challenges = cast(Any, type("ChallengeStub", (), {})())
     runner.graveyard = cast(Any, type("GraveyardStub", (), {"record_failure": lambda *_args, **_kwargs: None})())
-    outcome, _ = runner.run(
+    outcome = runner.run(
         session_id="sess-1",
         payload={},
         stop_contract=StopContract(
@@ -471,7 +497,7 @@ def test_run_strips_post_run_invariant_diagnostics_transport() -> None:
     runner.invariants = cast(Any, type("InvariantRunnerStub", (), {"run": lambda *_args, **_kwargs: invariant_report})())
     runner.challenges = cast(Any, type("ChallengeStub", (), {})())
     runner.graveyard = cast(Any, type("GraveyardStub", (), {"record_failure": lambda *_args, **_kwargs: None})())
-    outcome, _ = runner.run(
+    outcome = runner.run(
         session_id="sess-invariant-diagnostics",
         payload={},
         stop_contract=StopContract(
@@ -557,7 +583,7 @@ def test_run_strips_post_run_invariant_ok_transport() -> None:
     runner.invariants = cast(Any, type("InvariantRunnerStub", (), {"run": lambda *_args, **_kwargs: invariant_report})())
     runner.challenges = cast(Any, type("ChallengeStub", (), {})())
     runner.graveyard = cast(Any, type("GraveyardStub", (), {"record_failure": lambda *_args, **_kwargs: None})())
-    outcome, _ = runner.run(
+    outcome = runner.run(
         session_id="sess-2",
         payload={},
         stop_contract=StopContract(
@@ -633,7 +659,7 @@ def test_run_strips_post_run_invariant_recommend_revert_transport() -> None:
     runner.invariants = cast(Any, type("InvariantRunnerStub", (), {"run": lambda *_args, **_kwargs: invariant_report})())
     runner.challenges = cast(Any, type("ChallengeStub", (), {})())
     runner.graveyard = cast(Any, type("GraveyardStub", (), {"record_failure": lambda *_args, **_kwargs: None})())
-    outcome, _ = runner.run(
+    outcome = runner.run(
         session_id="sess-3",
         payload={},
         stop_contract=StopContract(
@@ -716,7 +742,7 @@ def test_run_strips_post_run_invariant_configured_paths_transport() -> None:
     runner.invariants = cast(Any, type("InvariantRunnerStub", (), {"run": lambda *_args, **_kwargs: invariant_report})())
     runner.challenges = cast(Any, type("ChallengeStub", (), {})())
     runner.graveyard = cast(Any, type("GraveyardStub", (), {"record_failure": lambda *_args, **_kwargs: None})())
-    outcome, _ = runner.run(
+    outcome = runner.run(
         session_id="sess-invariant-configured-paths",
         payload={},
         stop_contract=StopContract(
@@ -1523,7 +1549,7 @@ def test_run_omits_parallel_challenge_diagnostics_when_report_exists(kernel) -> 
         {"session_id": "sess-stop-run-report-diagnostics", "objective": "Check challenge diagnostics"}
     )
 
-    outcome, _ = kernel.stop_path.run(
+    outcome = kernel.stop_path.run(
         session_id="sess-stop-run-report-diagnostics",
         payload={},
         stop_contract=_sample_stop_contract(),
@@ -1539,7 +1565,7 @@ def test_run_derives_missing_challenge_gap_entries_without_diagnostic_carrier(ke
         {"session_id": "sess-stop-run-missing-gap-entries", "objective": "Check missing challenge gap entries"}
     )
 
-    outcome, _ = kernel.stop_path.run(
+    outcome = kernel.stop_path.run(
         session_id="sess-stop-run-missing-gap-entries",
         payload={},
         stop_contract=replace(_sample_stop_contract(), challenge_coverage=None),
@@ -1558,7 +1584,7 @@ def test_run_omits_post_run_requirement_details(kernel) -> None:
         {"session_id": "sess-stop-run-requirement-details", "objective": "Check requirement details transport"}
     )
 
-    outcome, _ = kernel.stop_path.run(
+    outcome = kernel.stop_path.run(
         session_id="sess-stop-run-requirement-details",
         payload={},
         stop_contract=replace(
@@ -1592,7 +1618,7 @@ def test_run_omits_post_run_requirement_diagnostics(kernel) -> None:
         {"session_id": "sess-stop-run-requirement-diagnostics", "objective": "Check requirement diagnostics transport"}
     )
 
-    outcome, _ = kernel.stop_path.run(
+    outcome = kernel.stop_path.run(
         session_id="sess-stop-run-requirement-diagnostics",
         payload={},
         stop_contract=replace(
@@ -1647,7 +1673,7 @@ def test_run_omits_post_run_requirement_missing(kernel) -> None:
         {"session_id": "sess-stop-run-requirement-missing", "objective": "Check requirement missing transport"}
     )
 
-    outcome, _ = kernel.stop_path.run(
+    outcome = kernel.stop_path.run(
         session_id="sess-stop-run-requirement-missing",
         payload={},
         stop_contract=replace(
@@ -1671,13 +1697,15 @@ def test_run_omits_post_run_stop_attempt_signature_transport(kernel) -> None:
         {"session_id": "sess-stop-run-signature", "objective": "Check stop attempt signature transport"}
     )
 
-    outcome, transition = kernel.stop_path.run(
+    outcome = kernel.stop_path.run(
         session_id="sess-stop-run-signature",
         payload={},
         stop_contract=_sample_stop_contract(),
     )
+    transition = _transition(outcome)
 
     assert not hasattr(outcome, "stop_attempt_signature")
+    assert outcome.kernel.claims is _claims(outcome)
     assert transition.stop_attempt_signature == {
         "challenge_shape": ["null_inputs:covered=True"],
         "witnessed_commands": [],
@@ -1692,16 +1720,19 @@ def test_run_returns_explicit_objective_gap_transition(kernel) -> None:
         {"session_id": "sess-stop-run-transition", "objective": "Check objective gap transition embodiment"}
     )
 
-    outcome, transition = kernel.stop_path.run(
+    outcome = kernel.stop_path.run(
         session_id="sess-stop-run-transition",
         payload={},
         stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
     )
+    transition = _transition(outcome)
 
     assert not hasattr(outcome, "objective_gap_state")
     assert not hasattr(outcome, "objective_gap_unchanged_attempts")
     assert transition.objective_gap_state == "observed"
     assert transition.objective_gap_unchanged_attempts == 1
+    assert _claims(outcome).objective_gap_state == "observed"
+    assert _claims(outcome).stop_stage == "repair"
 
 
 def test_run_omits_post_run_truth_claims_diagnostics(kernel, monkeypatch) -> None:
@@ -1714,7 +1745,7 @@ def test_run_omits_post_run_truth_claims_diagnostics(kernel, monkeypatch) -> Non
         lambda **_: ([], None),
     )
 
-    outcome, _ = kernel.stop_path.run(
+    outcome = kernel.stop_path.run(
         session_id="sess-stop-run-truth-diagnostics",
         payload={},
         stop_contract=replace(

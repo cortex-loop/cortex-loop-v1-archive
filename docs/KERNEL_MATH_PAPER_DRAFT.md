@@ -131,29 +131,23 @@ The crucial shift is that the kernel object is no longer modeled as
 
 ### 4.2 Live Implementation Mismatch
 
-The live stop-boundary return shape in `cortex/stop_runtime.py:55` is now more
+The live stop-boundary return shape in `cortex/stop_runtime.py:61` is now more
 structured but still not yet the final semantic object.
 
 It currently returns:
 
-- `kernel_state` carrying explicit hard facts plus canonical deficit residue
-  through `hard_facts` and `objective_gap_signature`
+- `kernel`, a returned boundary carrier containing explicit
+  `state`, `transition`, and `claims`
 - `evidence` carrying broad report/result bundles such as
   `challenge_report`, `invariant_report`, `requirement_audit`, and
   `truth_claims`
-- `transition` carrying the current `stop_attempt_signature` plus explicit
-  progress/memory-update residue through `objective_gap_state` and
-  `objective_gap_unchanged_attempts`
-- `StopPathClaims` carrying the bounded canonical stop claims consumed by
-  close-session metadata, response warnings, response payloads, and the core
-  close-session status path
 
 So the draft is now claiming first bounded `H_t` embodiment, first bounded
 `rho` embodiment, and first bounded `C_t`-like embodiment, but not full
 semantic closure. `K_t` and `O_t` are still not first-class code objects,
-`StopPathClaims` is still only a bounded claim carrier rather than the final
-semantic kernel object, and broad evidence bundles still survive beside kernel
-state.
+`StopPathKernelBoundary` is still only a bounded returned kernel boundary
+rather than the final semantic kernel object, and broad evidence bundles still
+survive beside it.
 
 ## 5. Closed Factorization
 
@@ -251,8 +245,8 @@ The live code is closer to this than it was:
 - the returned transition now carries explicit progress/memory-update residue
   rather than forcing payload and metadata builders to re-derive that relation
 - the main claim-bearing stop semantics are now concentrated in
-  `StopPathClaims` rather than being spread across payload, metadata, and
-  close-session builders
+  returned `kernel.claims` rather than being spread across payload, metadata,
+  and close-session builders
 
 But the returned stop object is still not yet the explicit kernel object.
 

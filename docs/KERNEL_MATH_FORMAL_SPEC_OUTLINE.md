@@ -131,12 +131,12 @@ It may not add claim-bearing meaning beyond `C`.
   `stop_attempt_signature` plus the derived `objective_gap_state` and
   `objective_gap_unchanged_attempts`.
 - `Sigma(H_t, D_t, M_t, R_t, A_t)` is now approximated by
-  `StopPathClaims` in `cortex/stop_runtime.py`, which concentrates the bounded
-  canonical stop claims consumed by close-session metadata, warnings, response
-  payloads, and `cortex/core.py`.
+  `StopPathKernelBoundary.claims` in `cortex/stop_runtime.py`, which
+  concentrates the bounded canonical stop claims consumed by close-session
+  metadata, warnings, response payloads, and `cortex/core.py`.
 - `Omega(C_t, E_t)` is approximated by the projection helpers in
-  `cortex/stop_runtime.py:348`, `cortex/stop_runtime.py:597`,
-  `cortex/core.py:427`, `cortex_ops_cli/gemini_hooks.py:81`, and
+  `cortex/stop_runtime.py:363`, `cortex/stop_runtime.py:578`,
+  `cortex/core.py:365`, `cortex_ops_cli/gemini_hooks.py:81`, and
   `cortex_ops_cli/openai_app_server_bridge.py:460`.
 
 ### 3.2 Theorem Targets, Not Yet Live Facts
@@ -151,26 +151,23 @@ These are still theorem-shaped goals, not implementation claims:
 
 ### 3.3 Implementation Mismatch Still Open
 
-The live stop-boundary return shape in `cortex/stop_runtime.py:55` is now more
+The live stop-boundary return shape in `cortex/stop_runtime.py:61` is now more
 structured but still not yet the final semantic object.
 
 It currently returns:
 
-- `kernel_state` carrying explicit hard facts plus canonical deficit residue
-  through `hard_facts` and `objective_gap_signature`
-- `evidence` carrying broad report/result bundles such as
+- `kernel`, an explicit returned boundary carrier containing
+  `state`, `transition`, and `claims`
+- `evidence`, carrying broad report/result bundles such as
   `challenge_report`, `invariant_report`, `requirement_audit`, and
   `truth_claims`
-- `transition` carrying the current `stop_attempt_signature` plus explicit
-  progress/memory-update residue through `objective_gap_state` and
-  `objective_gap_unchanged_attempts`
 
-So the implementation no longer mixes all of these as peer top-level fields,
-and both `H_t` and the first bounded `rho` embodiment are now explicit in the
-returned stop path. The main bounded stop claims are now also explicit in
-`StopPathClaims`. But `K_t` and `O_t` are still not first-class code objects,
-`StopPathClaims` is not yet the final returned semantic kernel object, and
-broad evidence bundles still survive beside kernel state.
+So the implementation no longer mixes these as peer top-level fields, and
+`H_t`, the first bounded `rho` embodiment, and the main bounded `C_t`-like
+claim carrier are all now explicit inside the returned kernel boundary. But
+`K_t` and `O_t` are still not first-class code objects, `StopPathKernelBoundary`
+is still a boundary carrier rather than the final minimal kernel object, and
+broad evidence bundles still survive beside it.
 
 ## 4. Field Partition Table
 
@@ -181,19 +178,19 @@ broad evidence bundles still survive beside kernel state.
 | requirement report and diagnostics | `requirement_audit.report` | `E` / `W` | raw audit payload | no | grounded |
 | truth report and diagnostics | `truth_claims.report` | `E` / `W` | raw truth payload | no | grounded |
 | invariant results | `invariant_report.results` | `E` | invariant execution | no | grounded |
-| contract fail kind | `kernel_state.hard_facts.contract_gap_kind` | `H` | `eta_c(E)` | yes | explicit |
-| challenge gate status | `kernel_state.hard_facts.challenge_ok` and `kernel_state.hard_facts.missing_challenge_coverage` | `H` | `eta_c(E)` | yes | explicit |
-| requirement gate status | `kernel_state.hard_facts.requirements_gate_gap` and `kernel_state.hard_facts.requirement_audit_missing` | `H` | `eta_c(E)` | yes | explicit |
-| invariant gate status and revert advice | `kernel_state.hard_facts.invariant_ok` and `kernel_state.hard_facts.invariant_recommend_revert` | `H` | `eta_c(E)` | yes | explicit |
+| contract fail kind | `kernel.state.hard_facts.contract_gap_kind` | `H` | `eta_c(E)` | yes | explicit |
+| challenge gate status | `kernel.state.hard_facts.challenge_ok` and `kernel.state.hard_facts.missing_challenge_coverage` | `H` | `eta_c(E)` | yes | explicit |
+| requirement gate status | `kernel.state.hard_facts.requirements_gate_gap` and `kernel.state.hard_facts.requirement_audit_missing` | `H` | `eta_c(E)` | yes | explicit |
+| invariant gate status and revert advice | `kernel.state.hard_facts.invariant_ok` and `kernel.state.hard_facts.invariant_recommend_revert` | `H` | `eta_c(E)` | yes | explicit |
 | stuck declaration presence | stop contract | `H` | `eta_c(E)` | yes | grounded |
 | objective gap signature | `objective_gap_signature` | `D` | `alpha_c(E)` | yes | grounded |
 | current stop-attempt signature | `stop_attempt_signature` | `S` | `sigma_c(E)` | yes | transition carrier only |
 | previous stop signature, previous deficit, unchanged counter | session metadata | `M` | persisted memory | yes | grounded |
-| returned `kernel_state.hard_facts` | `StopPathKernelState` | `H` | `eta_c(E)` | yes | grounded and explicit |
-| returned `kernel_state.objective_gap_signature` | `StopPathKernelState` | `D` | `alpha_c(E)` | yes | grounded inside explicit kernel state |
-| returned `transition.objective_gap_state` | `StopPathTransition` | `R` | `rho(H, D, S, M)` | yes | grounded inside explicit transition |
-| returned `transition.objective_gap_unchanged_attempts` | `StopPathTransition` | `M_{t+1}` residue | `rho(H, D, S, M)` | yes | grounded inside explicit transition |
-| explicit canonical stop claims (`session_status`, `objective_gap_state`, `objective_gap_unchanged_attempts`, `objective_gap_reason`, `stop_stage`, `feedback_mode`, `terminate_session`, `recommend_revert`, `proceed`, `enforcement_pass`) | `StopPathClaims` | `C` | `Sigma(H, D, M, R, A)` | yes | bounded explicit claim carrier |
+| returned `kernel.state.hard_facts` | `StopPathKernelState` | `H` | `eta_c(E)` | yes | grounded and explicit |
+| returned `kernel.state.objective_gap_signature` | `StopPathKernelState` | `D` | `alpha_c(E)` | yes | grounded inside explicit kernel state |
+| returned `kernel.transition.objective_gap_state` | `StopPathTransition` | `R` | `rho(H, D, S, M)` | yes | grounded inside explicit transition |
+| returned `kernel.transition.objective_gap_unchanged_attempts` | `StopPathTransition` | `M_{t+1}` residue | `rho(H, D, S, M)` | yes | grounded inside explicit transition |
+| returned explicit canonical stop claims (`session_status`, `objective_gap_state`, `objective_gap_unchanged_attempts`, `objective_gap_reason`, `stop_stage`, `feedback_mode`, `terminate_session`, `recommend_revert`, `proceed`, `enforcement_pass`) | `kernel.claims` | `C` | `Sigma(H, D, M, R, A)` | yes | returned bounded explicit claim carrier |
 | returned `evidence.challenge_report`, `evidence.invariant_report`, `evidence.requirement_audit`, `evidence.truth_claims` | `StopPathEvidence` | `E` / `W` | raw evidence plus witness shaping | no | broad return packaging remains |
 | outward `objective_gap_state` | metadata / response claim | `C` via `R` | `StopPathClaims` | no | boundary projection from explicit claims |
 | outward `objective_gap_unchanged_attempts` | metadata / response claim | `C` via `R` | `StopPathClaims` | no | boundary projection from explicit claims |
