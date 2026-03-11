@@ -84,6 +84,11 @@ Status note (2026-03-11):
   bounded completeness proof surface: requirement-audit gap,
   requirement-audit missing when required, and truth-claims gap each induce
   direct canonical deficits without post-`alpha_c(E)` repair.
+- `observed`: returned challenge evidence is now tighter as a packaging
+  surface: post-run `missing_categories`, `unverified_categories`,
+  `uncheckable_categories`, and `ok` no longer cross the returned evidence
+  boundary and are derived only at warning/metadata/response projection time
+  from surviving challenge results plus `hard_facts.challenge_ok`.
 - `observed`: the strict `missing_challenge_coverage` family is now tighter as
   a bounded completeness proof surface: missing challenge coverage and the
   current invalid-shape sibling case each induce direct canonical challenge

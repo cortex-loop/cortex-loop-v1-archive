@@ -63,12 +63,8 @@ def _sample_stop_outcome() -> StopPathOutcome:
         active_categories=["null_inputs"],
         custom_paths=[],
         results=[ChallengeCoverage(category="null_inputs", covered=True, evidence={})],
-        missing_categories=[],
-        unverified_categories=[],
-        uncheckable_categories=[],
         diagnostics=[],
         config_warnings=[],
-        ok=True,
     )
     invariant_report = StopPathInvariantEvidence(
         results=[
@@ -287,13 +283,9 @@ def test_canonical_claims_ignore_evidence_and_deficit_when_hard_facts_and_transi
         challenge_report=StopPathChallengeEvidence(
             active_categories=["null_inputs"],
             custom_paths=[],
-            results=[],
-            missing_categories=["null_inputs"],
-            unverified_categories=[],
-            uncheckable_categories=[],
+            results=[ChallengeCoverage(category="null_inputs", covered=False, evidence={})],
             diagnostics=[{"gap_description": "different challenge evidence"}],
             config_warnings=["different warning"],
-            ok=False,
         ),
         requirement_audit=StopPathRequirementAuditEvidence(
             report={
@@ -1398,10 +1390,7 @@ def test_response_payload_derives_terminate_session_without_internal_field() -> 
     _evidence(outcome).challenge_report = StopPathChallengeEvidence(
         active_categories=["null_inputs"],
         custom_paths=[],
-        results=[],
-        missing_categories=["null_inputs"],
-        unverified_categories=[],
-        uncheckable_categories=[],
+        results=[ChallengeCoverage(category="null_inputs", covered=False, evidence={})],
         diagnostics=[
             {
                 "gap_description": "Challenge category 'null_inputs' was not addressed in stop coverage.",
@@ -1409,7 +1398,6 @@ def test_response_payload_derives_terminate_session_without_internal_field() -> 
             }
         ],
         config_warnings=[],
-        ok=False,
     )
     _evidence(outcome).requirement_audit = StopPathRequirementAuditEvidence(
         report={"ok": True, "item_count": 0, "diagnostics": []},
@@ -2309,10 +2297,7 @@ def test_response_payload_derives_challenge_diagnostics_from_report_without_inte
     _evidence(outcome).challenge_report = StopPathChallengeEvidence(
         active_categories=["null_inputs"],
         custom_paths=[],
-        results=[],
-        missing_categories=["null_inputs"],
-        unverified_categories=[],
-        uncheckable_categories=[],
+        results=[ChallengeCoverage(category="null_inputs", covered=False, evidence={})],
         diagnostics=[
             {
                 "gap_description": "Challenge category 'null_inputs' was not addressed in stop coverage.",
@@ -2320,7 +2305,6 @@ def test_response_payload_derives_challenge_diagnostics_from_report_without_inte
             }
         ],
         config_warnings=[],
-        ok=False,
     )
     _evidence(outcome).requirement_audit = StopPathRequirementAuditEvidence(
         report={"ok": True, "item_count": 0},
@@ -2362,6 +2346,10 @@ def test_response_payload_derives_challenge_diagnostics_from_report_without_inte
     )
 
     assert not hasattr(_evidence(outcome).challenge_report, "gap_entries")
+    assert not hasattr(_evidence(outcome).challenge_report, "missing_categories")
+    assert not hasattr(_evidence(outcome).challenge_report, "unverified_categories")
+    assert not hasattr(_evidence(outcome).challenge_report, "uncheckable_categories")
+    assert not hasattr(_evidence(outcome).challenge_report, "ok")
     assert response["challenge_diagnostics"] == [
         {
             "gap_description": "Challenge category 'null_inputs' was not addressed in stop coverage.",
@@ -2369,7 +2357,13 @@ def test_response_payload_derives_challenge_diagnostics_from_report_without_inte
         }
     ]
     assert response["challenge_report"]["gap_entries"] == ["null_inputs:missing"]
+    assert response["challenge_report"]["missing_categories"] == ["null_inputs"]
+    assert response["challenge_report"]["unverified_categories"] == []
+    assert response["challenge_report"]["uncheckable_categories"] == []
+    assert response["challenge_report"]["ok"] is False
     assert metadata["challenge_diagnostics"] == response["challenge_diagnostics"]
+    assert metadata["challenge_unverified_categories"] == []
+    assert metadata["challenge_uncheckable_categories"] == []
     assert response["repair_targets"] == [
         {
             "kind": "challenge_coverage",
@@ -2455,17 +2449,26 @@ def test_build_repair_targets_covers_current_kernel_gap_taxonomy() -> None:
     challenge_report = StopPathChallengeEvidence(
         active_categories=["null_inputs", "boundary_values", "error_handling", "graveyard_regression"],
         custom_paths=[],
-        results=[],
-        missing_categories=["null_inputs", "boundary_values", "error_handling"],
-        unverified_categories=["boundary_values"],
-        uncheckable_categories=["error_handling"],
+        results=[
+            ChallengeCoverage(category="null_inputs", covered=False, evidence={}),
+            ChallengeCoverage(
+                category="boundary_values",
+                covered=False,
+                evidence={"verification": {"status": "unverified"}},
+            ),
+            ChallengeCoverage(
+                category="error_handling",
+                covered=False,
+                evidence={"verification": {"status": "uncheckable"}},
+            ),
+            ChallengeCoverage(category="graveyard_regression", covered=True, evidence={}),
+        ],
         diagnostics=[
             {
                 "gap_description": "Challenge category 'null_inputs' was not addressed in stop coverage.",
             }
         ],
         config_warnings=[],
-        ok=False,
     )
     invariant_report = StopPathInvariantEvidence(
         results=[

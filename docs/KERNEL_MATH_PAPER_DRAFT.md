@@ -291,6 +291,11 @@ The live code is closer to this than it was:
   as a post-run evidence primitive; outward `challenge_report.gap_entries`
   compatibility is now serialized only from canonical challenge deficits at the
   response edge
+- returned challenge evidence no longer keeps derived summary fields
+  (`missing_categories`, `unverified_categories`, `uncheckable_categories`,
+  `ok`) as post-run evidence primitives; those now stay outward-only
+  compatibility projections from surviving challenge results plus explicit hard
+  facts
 - returned requirement/truth evidence no longer keeps the broader post-run
   `RequirementAuditEvaluation` / `TruthClaimsEvaluation` object scaffolding,
   and returned invariant evidence no longer keeps the broader post-run

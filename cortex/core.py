@@ -416,6 +416,7 @@ class CortexKernel:
                 challenge_report=_serialize_challenge_report(
                     challenge_report,
                     objective_gap_signature=stop_kernel_state.objective_gap_signature,
+                    hard_facts=stop_kernel_state.hard_facts,
                 ),
                 requirements_gate_gap=requirements_gate_gap,
                 requirement_audit_report=requirement_audit.report,

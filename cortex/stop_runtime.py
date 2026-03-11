@@ -84,8 +84,7 @@ class StopPathClaims:
 @dataclass(slots=True)
 class StopPathChallengeEvidence:
     active_categories: list[str]; custom_paths: list[str]; results: list[ChallengeCoverage]  # noqa: E702
-    missing_categories: list[str]; unverified_categories: list[str]; uncheckable_categories: list[str]  # noqa: E702
-    diagnostics: list[dict[str, Any]]; config_warnings: list[str]; ok: bool  # noqa: E702
+    diagnostics: list[dict[str, Any]]; config_warnings: list[str]  # noqa: E702
 
 
 @dataclass(slots=True)
@@ -325,12 +324,8 @@ class StopPathRunner:
             active_categories=list(challenge_report.active_categories),
             custom_paths=list(challenge_report.custom_paths),
             results=list(challenge_report.results),
-            missing_categories=list(challenge_report.missing_categories),
-            unverified_categories=list(challenge_report.unverified_categories),
-            uncheckable_categories=list(challenge_report.uncheckable_categories),
             diagnostics=[dict(item) for item in challenge_report.diagnostics],
             config_warnings=list(challenge_report.config_warnings),
-            ok=bool(challenge_report.ok),
         )
         post_run_requirement_audit = StopPathRequirementAuditEvidence(
             report=requirement_audit.report, warnings=requirement_audit.warnings
@@ -452,10 +447,10 @@ class StopPathRunner:
             "challenge_diagnostics": serialize_challenge_diagnostics(effective_challenge_diagnostics),
             "challenge_coverage_missing": challenge_coverage_missing,
             "challenge_unverified_categories": (
-                [] if challenge_report is None else challenge_report.unverified_categories
+                _derived_challenge_unverified_categories(challenge_report)
             ),
             "challenge_uncheckable_categories": (
-                [] if challenge_report is None else challenge_report.uncheckable_categories
+                _derived_challenge_uncheckable_categories(challenge_report)
             ),
             "invariant_ok": invariant_ok,
             "requirement_audit_ok": _derived_requirement_audit_ok(
@@ -543,6 +538,7 @@ class StopPathRunner:
             "challenge_report": _serialize_challenge_report(
                 challenge_report,
                 objective_gap_signature=kernel_state.objective_gap_signature,
+                hard_facts=kernel_state.hard_facts,
             ),
             "challenge_diagnostics": serialize_challenge_diagnostics(effective_challenge_diagnostics),
             "challenge_coverage_missing": challenge_coverage_missing,
@@ -774,10 +770,10 @@ def _derived_stop_warnings(
         )
 
     if challenge_report is not None:
-        if not challenge_report.ok:
+        if _derived_challenge_ok(challenge_report, hard_facts=kernel_state.hard_facts) is False:
             warnings.append(
                 "Missing challenge coverage for categories: "
-                + ", ".join(challenge_report.missing_categories)
+                + ", ".join(_derived_challenge_missing_categories(challenge_report))
             )
         warnings.extend(challenge_report.config_warnings)
     elif _has_challenge_gap(kernel_state.objective_gap_signature, gap_kind="invalid_shape"):
@@ -940,18 +936,76 @@ def _serialize_challenge_report(
     challenge_report: StopPathChallengeEvidence | None,
     *,
     objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]],
+    hard_facts: StopPathHardFacts,
 ) -> dict[str, Any] | None:
     if challenge_report is None:
         return None
     return {
         "active_categories": list(challenge_report.active_categories), "custom_paths": list(challenge_report.custom_paths),
         "results": [result.to_dict() for result in challenge_report.results],
-        "missing_categories": list(challenge_report.missing_categories), "unverified_categories": list(challenge_report.unverified_categories),
-        "uncheckable_categories": list(challenge_report.uncheckable_categories),
+        "missing_categories": _derived_challenge_missing_categories(challenge_report),
+        "unverified_categories": _derived_challenge_unverified_categories(challenge_report),
+        "uncheckable_categories": _derived_challenge_uncheckable_categories(challenge_report),
         "diagnostics": serialize_challenge_diagnostics(challenge_report.diagnostics),
-        "config_warnings": list(challenge_report.config_warnings), "ok": bool(challenge_report.ok),
+        "config_warnings": list(challenge_report.config_warnings),
+        "ok": bool(_derived_challenge_ok(challenge_report, hard_facts=hard_facts)),
         "gap_entries": serialize_gap_entries(objective_gap_signature.get("challenges", [])),
     }
+
+
+def _challenge_verification_status(result: ChallengeCoverage) -> str:
+    verification = result.evidence.get("verification")
+    return (
+        str(verification.get("status") or "")
+        if isinstance(verification, Mapping)
+        else ""
+    )
+
+
+def _derived_challenge_missing_categories(
+    challenge_report: StopPathChallengeEvidence | None,
+) -> list[str]:
+    if challenge_report is None:
+        return []
+    return [result.category for result in challenge_report.results if not result.covered]
+
+
+def _derived_challenge_unverified_categories(
+    challenge_report: StopPathChallengeEvidence | None,
+) -> list[str]:
+    if challenge_report is None:
+        return []
+    return sorted(
+        {
+            result.category
+            for result in challenge_report.results
+            if _challenge_verification_status(result) == "unverified"
+        }
+    )
+
+
+def _derived_challenge_uncheckable_categories(
+    challenge_report: StopPathChallengeEvidence | None,
+) -> list[str]:
+    if challenge_report is None:
+        return []
+    return sorted(
+        {
+            result.category
+            for result in challenge_report.results
+            if _challenge_verification_status(result) == "uncheckable"
+        }
+    )
+
+
+def _derived_challenge_ok(
+    challenge_report: StopPathChallengeEvidence | None,
+    *,
+    hard_facts: StopPathHardFacts,
+) -> bool | None:
+    if challenge_report is None:
+        return None
+    return hard_facts.challenge_ok
 
 
 def _derived_requirement_audit_ok(

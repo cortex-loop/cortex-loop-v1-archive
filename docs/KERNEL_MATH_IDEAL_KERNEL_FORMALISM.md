@@ -463,6 +463,10 @@ The late-phase implication is now sharper:
   category/result/diagnostic warning witness surface remains inside
   `StopPathEvidence` and outward `challenge_report.gap_entries` compatibility is
   derived from canonical challenge deficits only at the projection edge;
+- post-run returned challenge evidence should no longer transport derived
+  summary fields (`missing_categories`, `unverified_categories`,
+  `uncheckable_categories`, `ok`) once those can be projected from surviving
+  challenge results plus explicit hard facts only at the outward boundary;
 - report-present challenge category witnesses should no longer be allowed to
   erase canonical challenge deficits merely because typed challenge
   `gap_entries` are absent; the category-level missing/unverified/uncheckable
