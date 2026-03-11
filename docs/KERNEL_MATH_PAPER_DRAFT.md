@@ -283,6 +283,10 @@ The live code is closer to this than it was:
   completeness proof surface: requirement-audit gap, requirement-audit
   missing when required, and truth-claims gap each induce direct canonical
   deficits without post-`alpha_c(E)` repair
+- the strict `missing_challenge_coverage` family is now tighter as a bounded
+  completeness proof surface: missing challenge coverage and the current
+  invalid-shape sibling case each induce direct canonical challenge deficits
+  without post-`alpha_c(E)` repair
 - returned challenge evidence no longer keeps canonical challenge `gap_entries`
   as a post-run evidence primitive; outward `challenge_report.gap_entries`
   compatibility is now serialized only from canonical challenge deficits at the

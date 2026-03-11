@@ -1766,6 +1766,78 @@ def test_run_derives_missing_challenge_gap_entries_without_diagnostic_carrier(ke
     ]
 
 
+def test_run_missing_challenge_coverage_keeps_canonical_challenge_deficit_without_synthetic_unknown_failure(
+    kernel,
+) -> None:
+    kernel.ctx.genome.hooks.mode = "strict"
+    kernel.ctx.genome.hooks.fail_on_missing_challenge_coverage = True
+    kernel.ctx.genome.hooks.fail_on_requirement_audit_gap = False
+    kernel.ctx.genome.hooks.require_requirement_audit = False
+    kernel.on_session_start(
+        {
+            "session_id": "sess-stop-run-missing-challenge-coverage-complete",
+            "objective": "Check strict missing challenge coverage completeness",
+        }
+    )
+
+    outcome = kernel.stop_path.run(
+        session_id="sess-stop-run-missing-challenge-coverage-complete",
+        payload={},
+        stop_contract=replace(
+            _sample_stop_contract(),
+            challenge_coverage=None,
+            requirement_audit=None,
+            truth_claims=None,
+            required_requirement_ids=[],
+            failed_approach=None,
+            stuck_declaration=None,
+        ),
+    )
+
+    _assert_failed_run_keeps_canonical_deficits(
+        outcome,
+        expected_status="missing_challenge_coverage",
+        expected_namespace="challenges",
+        expected_entries=[ObjectiveGapEntry(namespace="__all__", gap_kind="missing")],
+    )
+
+
+def test_run_invalid_challenge_shape_keeps_canonical_deficit_without_synthetic_unknown_failure(
+    kernel,
+) -> None:
+    kernel.ctx.genome.hooks.mode = "strict"
+    kernel.ctx.genome.hooks.fail_on_missing_challenge_coverage = True
+    kernel.ctx.genome.hooks.fail_on_requirement_audit_gap = False
+    kernel.ctx.genome.hooks.require_requirement_audit = False
+    kernel.on_session_start(
+        {
+            "session_id": "sess-stop-run-invalid-challenge-shape-complete",
+            "objective": "Check invalid challenge coverage shape completeness",
+        }
+    )
+
+    outcome = kernel.stop_path.run(
+        session_id="sess-stop-run-invalid-challenge-shape-complete",
+        payload={},
+        stop_contract=replace(
+            _sample_stop_contract(),
+            challenge_coverage=["not", "a", "mapping"],  # type: ignore[arg-type]
+            requirement_audit=None,
+            truth_claims=None,
+            required_requirement_ids=[],
+            failed_approach=None,
+            stuck_declaration=None,
+        ),
+    )
+
+    _assert_failed_run_keeps_canonical_deficits(
+        outcome,
+        expected_status="missing_challenge_coverage",
+        expected_namespace="challenges",
+        expected_entries=[ObjectiveGapEntry(namespace="__all__", gap_kind="invalid_shape")],
+    )
+
+
 def test_run_failed_stop_contract_keeps_contract_deficit_without_synthetic_unknown_failure(kernel) -> None:
     kernel.on_session_start(
         {"session_id": "sess-stop-run-contract-gap-complete", "objective": "Check contract gap completeness"}

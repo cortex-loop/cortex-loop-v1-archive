@@ -84,6 +84,10 @@ Status note (2026-03-11):
   bounded completeness proof surface: requirement-audit gap,
   requirement-audit missing when required, and truth-claims gap each induce
   direct canonical deficits without post-`alpha_c(E)` repair.
+- `observed`: the strict `missing_challenge_coverage` family is now tighter as
+  a bounded completeness proof surface: missing challenge coverage and the
+  current invalid-shape sibling case each induce direct canonical challenge
+  deficits without post-`alpha_c(E)` repair.
 - `observed`: `kernel.claims` is now smaller again: `stop_stage` no longer
   crosses the returned kernel boundary as stored claim state and is instead
   projected from `session_status` plus explicit transition state.

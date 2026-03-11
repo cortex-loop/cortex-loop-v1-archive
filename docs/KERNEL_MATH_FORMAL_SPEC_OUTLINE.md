@@ -264,6 +264,10 @@ Current bounded proof surface:
   family is complete at the live boundary: requirement-audit gap,
   requirement-audit missing when required, and truth-claims gap each induce
   direct canonical deficits without post-`alpha_c(E)` repair.
+- focused runtime tests now also prove the strict
+  `missing_challenge_coverage` family is complete at the live boundary:
+  missing challenge coverage and the current invalid-shape sibling case each
+  induce direct canonical challenge deficits without post-`alpha_c(E)` repair.
 
 ### 5.3 Memory Sufficiency
 
