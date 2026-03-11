@@ -136,15 +136,16 @@ structured but still not yet the final semantic object.
 
 It currently returns:
 
-- `kernel_state` carrying canonical kernel residue such as
-  `objective_gap_signature`
+- `kernel_state` carrying explicit hard facts plus canonical deficit residue
+  through `hard_facts` and `objective_gap_signature`
 - `evidence` carrying broad report/result bundles such as
   `challenge_report`, `invariant_report`, `requirement_audit`, and
   `truth_claims`
 - `transition` carrying the current `stop_attempt_signature`
 
-So the draft is not claiming embodiment yet. It is defining the semantic target
-the code should increasingly match.
+So the draft is now claiming first bounded `H_t` embodiment, but not full
+semantic closure. `K_t`, `C_t`, and `O_t` are still not first-class code
+objects, and broad evidence bundles still survive beside kernel state.
 
 ## 5. Closed Factorization
 

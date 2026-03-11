@@ -155,10 +155,10 @@ The first bounded split is now already live:
 - `StopPathOutcome(kernel_state=..., evidence=...)`
 - `StopPathTransition(stop_attempt_signature=...)`
 
-The next structural pressure is no longer another peer transport removal.
-It is to make `kernel_state` closer to `K_t = (H_t, D_t, M_t)` by carrying
-explicit hard facts instead of leaving `H_t` implicit in loose verdict inputs
-and helper reconstruction.
+The first bounded hard-fact embodiment seam is now also live.
+`kernel_state` now carries explicit hard facts beside
+`objective_gap_signature`, so the stop kernel state is closer to
+`K_t = (H_t, D_t, M_t)` than it was at the post-`C-S-41` boundary.
 
 ## 6. Strategy Pivot
 
@@ -197,31 +197,26 @@ From each clean boundary:
 
 ### Step 2 — Final-Core Decision Pass
 
-Before more implementation, compare:
+This decision is now resolved:
 
-- closure;
-- local helper-only cleanup that keeps `H_t` out of kernel-owned state;
-- one bounded hard-fact embodiment seam that keeps the current
-  `kernel_state/evidence/transition` split intact.
-
-If the structural move does not clearly beat closure, stop slicing.
+- `C-S-42` implemented one bounded hard-fact embodiment seam while preserving
+  the current `kernel_state/evidence/transition` split.
 
 ### Step 3 — Next Bounded Structural Slice
 
-If the structural move wins:
+That slice is now landed:
 
-- implement one bounded hard-fact embodiment seam only;
-- preserve the current evidence and transition carriers;
-- preserve outward adapter and humane behavior;
-- prove that `nu(H_t)` and related claim/control projections now read from
-  explicit hard facts rather than indirect reconstruction.
+- `kernel_state` carries explicit hard facts plus deficits;
+- `compute_stop_outcome(...)` and the main downstream stop projections read
+  explicit hard facts rather than indirect reconstruction;
+- outward adapter and humane behavior remain preserved.
 
 ### Step 4 — Projection Normalization
 
-Only after the hard-fact seam lands:
+From the new boundary:
 
-- move more humane/adaptor-facing explanation onto explicit projection helpers
-  from kernel state plus evidence;
+- reopen the remaining strongest candidate honestly against closure;
+- do not assume another slice wins simply because hard-fact embodiment landed;
 - do not widen into adapter redesign.
 
 ### Step 5 — Adapter and Closure Audit
@@ -250,7 +245,7 @@ This plan succeeds when the repo can honestly say:
 - the kernel is now visibly explainable as canonical state plus evidence plus
   projections;
 - `kernel_state` is no longer just `D_t` residue and the hard verdict path is
-  explainable as `nu(H_t)` from explicit hard facts;
+  already explainable as `nu(H_t)` from explicit hard facts;
 - humane and adapter-facing stop behavior are increasingly outputs of that
   same canonical kernel reality;
 - remaining issues are weaker residue or later-cycle redesign pressure rather

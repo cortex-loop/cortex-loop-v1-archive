@@ -37,11 +37,9 @@ from .stop_runtime import StopPathRunner
 from .stop_runtime import (
     _derived_challenge_coverage_missing,
     _safe_int,
-    _derived_requirement_audit_gap,
     _derived_session_status,
     _serialize_invariant_report,
     _derived_structured_stop_violation,
-    _derived_truth_claims_gap,
 )
 from .store import SQLiteStore
 from .utils import _as_string_list
@@ -403,21 +401,17 @@ class CortexKernel:
         truth_claims = stop_evidence.truth_claims
         challenge_report = stop_evidence.challenge_report
         invariant_report = stop_evidence.invariant_report
-        requirement_audit_gap = _derived_requirement_audit_gap(requirement_audit)
-        truth_claims_gap = _derived_truth_claims_gap(truth_claims)
-        requirements_gate_gap = requirement_audit_gap or truth_claims_gap
+        requirements_gate_gap = stop_kernel_state.hard_facts.requirements_gate_gap
         executive_record, executive_signature = (None, None)
         if self.ctx.genome.executive.enabled:
             challenge_coverage_missing = _derived_challenge_coverage_missing(
-                objective_gap_signature=stop_kernel_state.objective_gap_signature,
-                challenge_report=challenge_report,
-                challenge_coverage_required=self.ctx.genome.challenges.require_coverage,
+                stop_kernel_state.hard_facts
             )
             executive_record, executive_signature = record_stop_failure_event(
                 self.ctx.store,
                 session_id=session_id,
                 structured_stop_violation=_derived_structured_stop_violation(
-                    stop_kernel_state.objective_gap_signature
+                    stop_kernel_state.hard_facts
                 ),
                 challenge_coverage_missing=challenge_coverage_missing,
                 challenge_report=None if challenge_report is None else challenge_report.to_dict(),
@@ -435,11 +429,10 @@ class CortexKernel:
             )
 
         derived_session_status = _derived_session_status(
-            outcome=stop_outcome, stop_contract=stop_contract, mode=self.ctx.genome.hooks.mode,
+            outcome=stop_outcome, mode=self.ctx.genome.hooks.mode,
             fail_on_missing_challenge_coverage=self.ctx.genome.hooks.fail_on_missing_challenge_coverage,
             fail_on_requirement_audit_gap=self.ctx.genome.hooks.fail_on_requirement_audit_gap,
             require_requirement_audit=self.ctx.genome.hooks.require_requirement_audit,
-            challenge_coverage_required=self.ctx.genome.challenges.require_coverage,
         )
 
         self.ctx.store.close_session(

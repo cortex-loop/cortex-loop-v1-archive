@@ -91,12 +91,12 @@ semantic-structural rather than naming-level:
   `StopPathOutcome(kernel_state=..., evidence=...)` plus
   `StopPathTransition(...)` in `cortex/stop_runtime.py:61-82` and
   `cortex/stop_runtime.py:320-325`;
-- `kernel_state` still mainly carries `D_t` residue through
-  `objective_gap_signature`, not an explicit `K_t`, in
-  `cortex/stop_runtime.py:62-77`;
-- `H_t` is still implicit in loose verdict inputs and helper-mediated
-  re-derivation paths across `cortex/stop_policy.py:13-79` and
-  `cortex/stop_runtime.py:338-628`;
+- `kernel_state` now carries explicit hard facts beside
+  `objective_gap_signature`, so the live stop state is closer to
+  `(H_t, D_t)` even though it is not yet a full explicit `K_t`;
+- `H_t` is now explicit in `StopPathHardFacts`, and `nu(H_t)` plus the main
+  downstream stop projections now read that carrier instead of reconstructing
+  hard facts from `D_t` plus evidence;
 - outward requirement/truth compatibility still relies on string-encoded gap
   entries in `cortex/requirements.py:246-256`, even though internal
   truth-claim deficit transport is now typed in
@@ -423,10 +423,12 @@ the current method and campaign docs:
 The late-phase implication is now sharper:
 
 - the first `kernel_state / evidence / transition` split is already live;
-- the next stronger remaining move is explicit `H_t` embodiment so `nu(H_t)`
-  and downstream claim formation stop reconstructing hard facts indirectly;
-- if a candidate cannot make `H_t` and therefore `K_t` more explicit without
-  widening scope, closure should become the default challenger.
+- the first bounded `H_t` embodiment is now also live;
+- future slices should reopen from the new boundary rather than pretending
+  hard-fact embodiment is still pending;
+- if a candidate cannot make the remaining `K_t` / `C_t` / `O_t` story more
+  explicit without widening scope, closure should become the default
+  challenger.
 
 ## 9. How To Use This Note
 

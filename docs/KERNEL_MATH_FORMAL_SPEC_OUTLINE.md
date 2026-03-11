@@ -122,8 +122,8 @@ It may not add claim-bearing meaning beyond `C`.
   via `build_stop_attempt_signature(...)`.
 - `nu(H_t)` is grounded in
   `cortex/stop_policy.py:9`
-  via `compute_stop_outcome(...)`, but the hard-fact extraction remains
-  implementation-shaped rather than explicitly named as `eta_c`.
+  via `compute_stop_outcome(...)`, which now consumes explicit
+  `StopPathHardFacts` carried in `StopPathKernelState`.
 - `rho(H_t, D_t, S_t, M_t)` is approximated by
   `cortex/stop_signals.py:102`
   together with the stop-runtime transition helper that derives outward
@@ -152,16 +152,17 @@ structured but still not yet the final semantic object.
 
 It currently returns:
 
-- `kernel_state` carrying canonical kernel residue such as
-  `objective_gap_signature`
+- `kernel_state` carrying explicit hard facts plus canonical deficit residue
+  through `hard_facts` and `objective_gap_signature`
 - `evidence` carrying broad report/result bundles such as
   `challenge_report`, `invariant_report`, `requirement_audit`, and
   `truth_claims`
 - `transition` carrying the current `stop_attempt_signature`
 
-So the implementation no longer mixes all of these as peer top-level fields.
-But it still returns broad evidence bundles beside kernel residue, and `H_t`,
-`K_t`, `C_t`, and `O_t` are still not first-class code objects.
+So the implementation no longer mixes all of these as peer top-level fields,
+and `H_t` is now explicit in the returned kernel-owned state.
+But `K_t`, `C_t`, and `O_t` are still not first-class code objects, and broad
+evidence bundles still survive beside kernel state.
 
 ## 4. Field Partition Table
 
@@ -172,15 +173,16 @@ But it still returns broad evidence bundles beside kernel residue, and `H_t`,
 | requirement report and diagnostics | `requirement_audit.report` | `E` / `W` | raw audit payload | no | grounded |
 | truth report and diagnostics | `truth_claims.report` | `E` / `W` | raw truth payload | no | grounded |
 | invariant results | `invariant_report.results` | `E` | invariant execution | no | grounded |
-| contract fail kind | contract diagnostic / contract gap signature | `H` | `eta_c(E)` | yes | partially explicit |
-| challenge gate status | challenge report + challenge requirement | `H` | `eta_c(E)` | yes | implicit in verdict inputs |
-| requirement gate status | requirement/truth report + config | `H` | `eta_c(E)` | yes | implicit in verdict inputs |
-| invariant gate status and revert advice | invariant results + config | `H` | `eta_c(E)` | yes | implicit in verdict inputs |
+| contract fail kind | `kernel_state.hard_facts.contract_gap_kind` | `H` | `eta_c(E)` | yes | explicit |
+| challenge gate status | `kernel_state.hard_facts.challenge_ok` and `kernel_state.hard_facts.missing_challenge_coverage` | `H` | `eta_c(E)` | yes | explicit |
+| requirement gate status | `kernel_state.hard_facts.requirements_gate_gap` and `kernel_state.hard_facts.requirement_audit_missing` | `H` | `eta_c(E)` | yes | explicit |
+| invariant gate status and revert advice | `kernel_state.hard_facts.invariant_ok` and `kernel_state.hard_facts.invariant_recommend_revert` | `H` | `eta_c(E)` | yes | explicit |
 | stuck declaration presence | stop contract | `H` | `eta_c(E)` | yes | grounded |
 | objective gap signature | `objective_gap_signature` | `D` | `alpha_c(E)` | yes | grounded |
 | current stop-attempt signature | `stop_attempt_signature` | `S` | `sigma_c(E)` | yes | transition carrier only |
 | previous stop signature, previous deficit, unchanged counter | session metadata | `M` | persisted memory | yes | grounded |
-| returned `kernel_state.objective_gap_signature` | `StopPathKernelState` | `D` | `alpha_c(E)` | yes | grounded but still wrapped in broad return object |
+| returned `kernel_state.hard_facts` | `StopPathKernelState` | `H` | `eta_c(E)` | yes | grounded and explicit |
+| returned `kernel_state.objective_gap_signature` | `StopPathKernelState` | `D` | `alpha_c(E)` | yes | grounded inside explicit kernel state |
 | returned `evidence.challenge_report`, `evidence.invariant_report`, `evidence.requirement_audit`, `evidence.truth_claims` | `StopPathEvidence` | `E` / `W` | raw evidence plus witness shaping | no | broad return packaging remains |
 | objective gap state | outward metadata / response claim | `R` | `rho(H, D, S, M)` | no | boundary projection |
 | objective gap unchanged attempts | outward metadata / response claim | `M` / `R` residue | `rho(H, D, S, M)` | no | boundary projection |

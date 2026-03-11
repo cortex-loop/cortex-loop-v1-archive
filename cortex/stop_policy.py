@@ -4,6 +4,24 @@ from dataclasses import dataclass
 
 
 @dataclass(slots=True)
+class StopPathHardFacts:
+    challenge_ok: bool | None
+    invariant_ok: bool | None
+    invariant_recommend_revert: bool
+    missing_challenge_coverage: bool
+    requirements_gate_gap: bool
+    requirement_audit_missing: bool
+    contract_gap_kind: str | None
+    stuck_declared: bool
+
+    @property
+    def structured_stop_violation(self) -> bool: return self.contract_gap_kind is not None
+
+    @property
+    def strict_message_fallback_violation(self) -> bool: return self.contract_gap_kind == "strict_message_fallback_rejected"
+
+
+@dataclass(slots=True)
 class StopVerdict:
     session_status: str
     recommend_revert: bool
@@ -16,45 +34,38 @@ def compute_stop_outcome(
     fail_on_missing_challenge_coverage: bool,
     fail_on_requirement_audit_gap: bool,
     require_requirement_audit: bool,
-    challenge_ok: bool | None,
-    invariant_ok: bool | None,
-    invariant_recommend_revert: bool,
-    missing_challenge_coverage: bool,
-    requirements_gate_gap: bool,
-    requirement_audit_missing: bool,
-    structured_stop_violation: bool,
+    hard_facts: StopPathHardFacts,
     reconsider_required: bool = False,
     terminate_session: bool = False,
-    stuck_declared: bool = False,
 ) -> StopVerdict:
     strict_mode = mode == "strict"
     strict_challenge_gate = strict_mode and fail_on_missing_challenge_coverage
     challenge_gate_violation = _challenge_gate_violation(
         strict_challenge_gate=strict_challenge_gate,
-        missing_challenge_coverage=missing_challenge_coverage,
-        challenge_ok=challenge_ok,
+        missing_challenge_coverage=hard_facts.missing_challenge_coverage,
+        challenge_ok=hard_facts.challenge_ok,
     )
     requirement_audit_violation = _requirement_audit_violation(
         strict_mode=strict_mode,
         fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
-        requirements_gate_gap=requirements_gate_gap,
-        requirement_audit_missing=requirement_audit_missing,
+        requirements_gate_gap=hard_facts.requirements_gate_gap,
+        requirement_audit_missing=hard_facts.requirement_audit_missing,
         require_requirement_audit=require_requirement_audit,
     )
 
     base_status = "completed"
-    if invariant_ok is False:
+    if hard_facts.invariant_ok is False:
         base_status = "failed_invariants"
-    elif structured_stop_violation:
+    elif hard_facts.structured_stop_violation:
         base_status = "failed_stop_contract"
     elif requirement_audit_violation:
         base_status = "failed_requirements"
-    elif challenge_ok is False:
+    elif hard_facts.challenge_ok is False:
         base_status = "failed_challenges"
-    elif missing_challenge_coverage and strict_challenge_gate:
+    elif hard_facts.missing_challenge_coverage and strict_challenge_gate:
         base_status = "missing_challenge_coverage"
 
-    if base_status != "completed" and stuck_declared:
+    if base_status != "completed" and hard_facts.stuck_declared:
         return StopVerdict(
             session_status="stuck",
             recommend_revert=False,
@@ -62,10 +73,10 @@ def compute_stop_outcome(
         )
 
     recommend_revert = bool(
-        invariant_recommend_revert
+        hard_facts.invariant_recommend_revert
         or challenge_gate_violation
         or requirement_audit_violation
-        or (strict_mode and structured_stop_violation)
+        or (strict_mode and hard_facts.structured_stop_violation)
     )
     stop_stage = _stop_stage(
         base_status=base_status,

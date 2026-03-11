@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from cortex.stop_policy import compute_stop_outcome
+from cortex.stop_policy import StopPathHardFacts, compute_stop_outcome
 
 
 def _derived_proceed(verdict: object) -> bool:
@@ -19,19 +19,29 @@ def _derived_feedback_mode(verdict: object) -> str:
     return "normal"
 
 
-def test_compute_stop_outcome_blocks_on_strict_structured_violation() -> None:
-    verdict = compute_stop_outcome(
-        mode="strict",
-        fail_on_missing_challenge_coverage=False,
-        fail_on_requirement_audit_gap=False,
-        require_requirement_audit=False,
+def _sample_hard_facts(**changes: object) -> StopPathHardFacts:
+    facts = StopPathHardFacts(
         challenge_ok=True,
         invariant_ok=True,
         invariant_recommend_revert=False,
         missing_challenge_coverage=False,
         requirements_gate_gap=False,
         requirement_audit_missing=False,
-        structured_stop_violation=True,
+        contract_gap_kind=None,
+        stuck_declared=False,
+    )
+    for key, value in changes.items():
+        setattr(facts, key, value)
+    return facts
+
+
+def test_compute_stop_outcome_blocks_on_strict_structured_violation() -> None:
+    verdict = compute_stop_outcome(
+        mode="strict",
+        fail_on_missing_challenge_coverage=False,
+        fail_on_requirement_audit_gap=False,
+        require_requirement_audit=False,
+        hard_facts=_sample_hard_facts(contract_gap_kind="missing_structured_stop_fields"),
     )
     assert verdict.session_status == "failed_stop_contract"
     assert verdict.recommend_revert is True
@@ -48,13 +58,7 @@ def test_compute_stop_outcome_respects_advisory_mode_for_structured_violation() 
         fail_on_missing_challenge_coverage=False,
         fail_on_requirement_audit_gap=False,
         require_requirement_audit=False,
-        challenge_ok=True,
-        invariant_ok=True,
-        invariant_recommend_revert=False,
-        missing_challenge_coverage=False,
-        requirements_gate_gap=False,
-        requirement_audit_missing=False,
-        structured_stop_violation=True,
+        hard_facts=_sample_hard_facts(contract_gap_kind="missing_structured_stop_fields"),
     )
     assert verdict.session_status == "failed_stop_contract"
     assert verdict.recommend_revert is False
@@ -73,13 +77,7 @@ def test_compute_stop_outcome_is_pure_and_rejects_payload_arguments() -> None:
             fail_on_missing_challenge_coverage=False,
             fail_on_requirement_audit_gap=False,
             require_requirement_audit=False,
-            challenge_ok=True,
-            invariant_ok=True,
-            invariant_recommend_revert=False,
-            missing_challenge_coverage=False,
-            requirements_gate_gap=False,
-            requirement_audit_missing=False,
-            structured_stop_violation=False,
+            hard_facts=_sample_hard_facts(),
             payload={"challenge_coverage": {"null_inputs": True}},
         )
         raise AssertionError("expected TypeError for unexpected payload argument")
@@ -93,13 +91,7 @@ def test_compute_stop_outcome_marks_failed_challenges_without_parsing_payload_sh
         fail_on_missing_challenge_coverage=True,
         fail_on_requirement_audit_gap=False,
         require_requirement_audit=False,
-        challenge_ok=False,
-        invariant_ok=True,
-        invariant_recommend_revert=False,
-        missing_challenge_coverage=False,
-        requirements_gate_gap=False,
-        requirement_audit_missing=False,
-        structured_stop_violation=False,
+        hard_facts=_sample_hard_facts(challenge_ok=False),
     )
     assert verdict.session_status == "failed_challenges"
     assert verdict.recommend_revert is True
@@ -116,13 +108,7 @@ def test_compute_stop_outcome_marks_reconsider_feedback_mode_from_reconsider_req
         fail_on_missing_challenge_coverage=True,
         fail_on_requirement_audit_gap=False,
         require_requirement_audit=False,
-        challenge_ok=False,
-        invariant_ok=True,
-        invariant_recommend_revert=False,
-        missing_challenge_coverage=False,
-        requirements_gate_gap=False,
-        requirement_audit_missing=False,
-        structured_stop_violation=False,
+        hard_facts=_sample_hard_facts(challenge_ok=False),
         reconsider_required=True,
     )
     assert verdict.session_status == "failed_challenges"
@@ -140,13 +126,7 @@ def test_compute_stop_outcome_terminate_session_blocks_even_without_revert_signa
         fail_on_missing_challenge_coverage=False,
         fail_on_requirement_audit_gap=False,
         require_requirement_audit=False,
-        challenge_ok=True,
-        invariant_ok=True,
-        invariant_recommend_revert=False,
-        missing_challenge_coverage=False,
-        requirements_gate_gap=False,
-        requirement_audit_missing=False,
-        structured_stop_violation=True,
+        hard_facts=_sample_hard_facts(contract_gap_kind="missing_structured_stop_fields"),
         reconsider_required=True,
         terminate_session=True,
     )
@@ -165,14 +145,10 @@ def test_compute_stop_outcome_promotes_stuck_to_session_verdict() -> None:
         fail_on_missing_challenge_coverage=False,
         fail_on_requirement_audit_gap=True,
         require_requirement_audit=True,
-        challenge_ok=True,
-        invariant_ok=True,
-        invariant_recommend_revert=False,
-        missing_challenge_coverage=False,
-        requirements_gate_gap=True,
-        requirement_audit_missing=False,
-        structured_stop_violation=False,
-        stuck_declared=True,
+        hard_facts=_sample_hard_facts(
+            requirements_gate_gap=True,
+            stuck_declared=True,
+        ),
     )
     assert verdict.session_status == "stuck"
     assert verdict.recommend_revert is False

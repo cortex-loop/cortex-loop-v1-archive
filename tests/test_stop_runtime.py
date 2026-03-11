@@ -11,6 +11,7 @@ from cortex.requirements import RequirementAuditEvaluation, TruthClaimsEvaluatio
 from cortex.stop_contract import StopContract
 from cortex.stop_runtime import (
     StopPathEvidence,
+    StopPathHardFacts,
     StopPathKernelState,
     StopPathOutcome,
     StopPathRunner,
@@ -76,6 +77,16 @@ def _sample_stop_outcome() -> StopPathOutcome:
     )
     return StopPathOutcome(
         kernel_state=StopPathKernelState(
+            hard_facts=StopPathHardFacts(
+                challenge_ok=True,
+                invariant_ok=True,
+                invariant_recommend_revert=False,
+                missing_challenge_coverage=False,
+                requirements_gate_gap=True,
+                requirement_audit_missing=False,
+                contract_gap_kind=None,
+                stuck_declared=True,
+            ),
             objective_gap_signature={
                 "contract": [],
                 "challenges": [],
@@ -141,12 +152,20 @@ def _evidence(outcome: StopPathOutcome) -> StopPathEvidence:
     return outcome.evidence
 
 
+def _hard_facts(outcome: StopPathOutcome) -> StopPathHardFacts:
+    return outcome.kernel_state.hard_facts
+
+
 def _with_evidence(outcome: StopPathOutcome, **changes: Any) -> StopPathOutcome:
     return replace(outcome, evidence=replace(outcome.evidence, **changes))
 
 
 def _with_kernel_state(outcome: StopPathOutcome, **changes: Any) -> StopPathOutcome:
     return replace(outcome, kernel_state=replace(outcome.kernel_state, **changes))
+
+
+def _with_hard_facts(outcome: StopPathOutcome, **changes: Any) -> StopPathOutcome:
+    return _with_kernel_state(outcome, hard_facts=replace(outcome.kernel_state.hard_facts, **changes))
 
 
 def _sample_previous_stop_attempt_signature() -> dict[str, object]:
@@ -481,6 +500,8 @@ def test_run_strips_post_run_invariant_ok_transport() -> None:
     )
 
     assert _evidence(outcome).invariant_report is not None
+    assert _hard_facts(outcome).invariant_ok is True
+    assert _hard_facts(outcome).invariant_recommend_revert is False
     assert _evidence(outcome).invariant_report.ok is False
     assert _evidence(outcome).invariant_report.to_dict()["ok"] is True
 
@@ -555,6 +576,8 @@ def test_run_strips_post_run_invariant_recommend_revert_transport() -> None:
     )
 
     assert _evidence(outcome).invariant_report is not None
+    assert _hard_facts(outcome).invariant_ok is False
+    assert _hard_facts(outcome).invariant_recommend_revert is True
     assert _evidence(outcome).invariant_report.recommend_revert is False
     assert (
         _serialize_invariant_report(
@@ -886,6 +909,8 @@ def test_response_payload_derives_proceed_without_internal_field() -> None:
         "truth_claims": [],
         "invariants": [],
     }
+    _hard_facts(outcome).contract_gap_kind = "strict_message_fallback_rejected"
+    _hard_facts(outcome).stuck_declared = False
     response = StopPathRunner.response_payload(
         outcome=outcome,
         transition=_sample_stop_transition(),
@@ -912,7 +937,7 @@ def test_response_payload_derives_proceed_without_internal_field() -> None:
 
 
 def test_response_payload_derives_recommend_revert_without_internal_field() -> None:
-    outcome = _sample_stop_outcome()
+    outcome = _with_hard_facts(_sample_stop_outcome(), stuck_declared=False)
     stop_contract = replace(_sample_stop_contract(), stuck_declaration=None)
 
     strict_response = StopPathRunner.response_payload(
@@ -948,7 +973,7 @@ def test_response_payload_derives_recommend_revert_without_internal_field() -> N
 
 
 def test_response_payload_derives_repair_targets_without_internal_field() -> None:
-    outcome = _sample_stop_outcome()
+    outcome = _with_hard_facts(_sample_stop_outcome(), stuck_declared=False)
     stop_contract = replace(_sample_stop_contract(), stuck_declaration=None)
     response = StopPathRunner.response_payload(
         outcome=outcome,
@@ -986,7 +1011,7 @@ def test_response_payload_derives_repair_targets_without_internal_field() -> Non
 
 
 def test_close_session_metadata_derives_repair_targets_without_internal_field() -> None:
-    outcome = _sample_stop_outcome()
+    outcome = _with_hard_facts(_sample_stop_outcome(), stuck_declared=False)
     stop_contract = replace(_sample_stop_contract(), stuck_declaration=None)
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
@@ -1053,6 +1078,8 @@ def test_response_payload_derives_enforcement_pass_without_internal_field() -> N
         "truth_claims": [],
         "invariants": [],
     }
+    _hard_facts(outcome).requirements_gate_gap = False
+    _hard_facts(outcome).stuck_declared = False
     response = StopPathRunner.response_payload(
         outcome=outcome,
         transition=_sample_stop_transition(),
@@ -1097,7 +1124,7 @@ def test_response_payload_derives_loop_detected_without_internal_field() -> None
 
 
 def test_response_payload_derives_objective_gap_reason_without_internal_field() -> None:
-    outcome = _sample_stop_outcome()
+    outcome = _with_hard_facts(_sample_stop_outcome(), stuck_declared=False)
     response = StopPathRunner.response_payload(
         outcome=outcome,
         transition=_sample_stop_transition(),
@@ -1127,6 +1154,7 @@ def test_response_payload_derives_structured_stop_violation_without_internal_fie
         "truth_claims": [],
         "invariants": [],
     }
+    _hard_facts(outcome).contract_gap_kind = "missing_structured_stop_fields"
     response = StopPathRunner.response_payload(
         outcome=outcome,
         transition=_sample_stop_transition(),
@@ -1189,6 +1217,9 @@ def test_response_payload_derives_terminate_session_without_internal_field() -> 
         "truth_claims": [],
         "invariants": [],
     }
+    _hard_facts(outcome).challenge_ok = False
+    _hard_facts(outcome).requirements_gate_gap = False
+    _hard_facts(outcome).stuck_declared = False
     response = StopPathRunner.response_payload(
         outcome=outcome,
         transition=_sample_stop_transition(),
@@ -1209,7 +1240,7 @@ def test_response_payload_derives_terminate_session_without_internal_field() -> 
 
 
 def test_close_session_metadata_derives_reorient_feedback_mode_without_internal_field() -> None:
-    outcome = _sample_stop_outcome()
+    outcome = _with_hard_facts(_sample_stop_outcome(), stuck_declared=False)
 
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
@@ -1245,6 +1276,7 @@ def test_close_session_metadata_derives_structured_stop_violation_without_intern
         "truth_claims": [],
         "invariants": [],
     }
+    _hard_facts(outcome).contract_gap_kind = "missing_structured_stop_fields"
 
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
@@ -1285,6 +1317,8 @@ def test_close_session_metadata_derives_strict_message_fallback_without_internal
         "truth_claims": [],
         "invariants": [],
     }
+    _hard_facts(outcome).contract_gap_kind = "strict_message_fallback_rejected"
+    _hard_facts(outcome).stuck_declared = False
 
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
@@ -1335,6 +1369,8 @@ def test_response_payload_derives_missing_challenge_coverage_without_internal_fi
         "truth_claims": [],
         "invariants": [],
     }
+    _hard_facts(outcome).challenge_ok = None
+    _hard_facts(outcome).missing_challenge_coverage = True
     response = StopPathRunner.response_payload(
         outcome=outcome,
         transition=_sample_stop_transition(),
@@ -1389,6 +1425,7 @@ def test_run_derives_missing_challenge_gap_entries_without_diagnostic_carrier(ke
 
     assert _evidence(outcome).challenge_report is None
     assert not hasattr(outcome, "challenge_diagnostics")
+    assert _hard_facts(outcome).missing_challenge_coverage is True
     assert _kernel_state(outcome).objective_gap_signature["challenges"] == [
         ObjectiveGapEntry(namespace="__all__", gap_kind="missing")
     ]
@@ -1501,6 +1538,7 @@ def test_run_omits_post_run_requirement_missing(kernel) -> None:
 
     assert _evidence(outcome).requirement_audit.report is None
     assert _evidence(outcome).requirement_audit.missing is False
+    assert _hard_facts(outcome).requirement_audit_missing is True
     assert _kernel_state(outcome).objective_gap_signature["requirements"] == [
         ObjectiveGapEntry(namespace="REQ-1", gap_kind="missing")
     ]
@@ -1618,6 +1656,9 @@ def test_response_payload_derives_challenge_diagnostics_from_report_without_inte
         "truth_claims": [],
         "invariants": [],
     }
+    _hard_facts(outcome).challenge_ok = False
+    _hard_facts(outcome).requirements_gate_gap = False
+    _hard_facts(outcome).stuck_declared = False
 
     response = StopPathRunner.response_payload(
         outcome=outcome,
@@ -1657,7 +1698,7 @@ def test_response_payload_derives_challenge_diagnostics_from_report_without_inte
     ]
 
 
-def test_response_payload_preserves_invalid_shape_missing_flag_when_coverage_required() -> None:
+def test_response_payload_reads_invalid_shape_missing_flag_from_hard_facts() -> None:
     outcome = _sample_stop_outcome()
     _evidence(outcome).challenge_report = None
     _kernel_state(outcome).objective_gap_signature = {
@@ -1667,6 +1708,8 @@ def test_response_payload_preserves_invalid_shape_missing_flag_when_coverage_req
         "truth_claims": [],
         "invariants": [],
     }
+    _hard_facts(outcome).challenge_ok = None
+    _hard_facts(outcome).missing_challenge_coverage = True
     stop_contract = replace(_sample_stop_contract(), challenge_coverage=["not", "a", "mapping"])  # type: ignore[arg-type]
 
     required_response = StopPathRunner.response_payload(
@@ -1687,7 +1730,7 @@ def test_response_payload_preserves_invalid_shape_missing_flag_when_coverage_req
     )
 
     assert required_response["challenge_coverage_missing"] is True
-    assert optional_response["challenge_coverage_missing"] is False
+    assert optional_response["challenge_coverage_missing"] is True
 
 
 def test_build_repair_targets_covers_current_kernel_gap_taxonomy() -> None:
@@ -1735,6 +1778,7 @@ def test_build_repair_targets_covers_current_kernel_gap_taxonomy() -> None:
     repair_targets = _build_repair_targets(
         stop_stage="repair",
         structured_stop_violation=True,
+        strict_message_fallback_violation=False,
         contract_diagnostic={"gap_description": "Completion was claimed without machine-readable stop evidence."},
         objective_gap_signature={
             "contract": [ObjectiveGapEntry(namespace="missing_structured_stop_fields", gap_kind="contract")],

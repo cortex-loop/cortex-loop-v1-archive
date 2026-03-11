@@ -9914,6 +9914,38 @@ selection rather than implementation.
 - the next exact slice is now locked as explicit `H_t` embodiment rather than a
   further residue-only transport cut.
 
+### Slice C-S-42 — embody explicit hard facts inside kernel-owned stop state
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- bounded `H_t` embodiment inside `StopPathKernelState`
+
+`what changed`
+
+- introduced explicit hard facts in `StopPathKernelState` beside
+  `objective_gap_signature`;
+- changed `compute_stop_outcome(...)` to consume one explicit hard-fact object
+  instead of a loose boolean bundle;
+- switched the main stop verdict/control/metadata projections to read explicit
+  hard facts rather than re-deriving them from deficits plus evidence;
+- preserved `StopPathEvidence`, `StopPathTransition`, outward response shape,
+  and adapter-facing meaning.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_policy.py tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py -k "stop or requirement_audit or truth_claims or stuck_declared or recommend_revert"`
+
+`verdict`
+
+- the live kernel now carries explicit `H_t` beside `D_t` in returned
+  kernel-owned state;
+- the primitive removed was loose hard-fact verdict transport and the main
+  downstream re-derivation path;
+- closure must now be reopened from the true post-`C-S-42` boundary rather than
+  from the pre-`H_t` embodiment story.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.
