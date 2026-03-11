@@ -10897,6 +10897,104 @@ selection rather than implementation.
     memory sufficiency, projection conservativity beyond the current seams, and
     adapter-preservation proof pressure remain open
 
+### Slice C-S-61 — Gap-2 blocker at claim-core reduction
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- exact decision artifact under the active kernel-first pre-critique program
+
+`repo/workflow state`
+
+- `observed`: current branch at slice start was
+  `codex/kernel-math-method-hardening`
+- `observed`: tree was clean at slice start
+- `observed`: `HEAD` at slice start was
+  `ba6d83cbee221cbb2ae6755f4ea1c9162dec59ff`
+- `observed`: this remained the explicit non-session manual branch, so
+  `finalize` was the correct closeout path and neither publish nor reconcile
+  was opened
+
+`authority surfaces read`
+
+- `AGENTS.md`
+- `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
+- `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`
+- `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+- `docs/KERNEL_MATH_PAPER_DRAFT.md`
+- `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+
+`first-principles framing`
+
+- problem being solved:
+  - `observed`: Gap 1 was now strong enough to move on from the true
+    post-`C-S-60` boundary
+  - `observed`: the strongest remaining semantic-compression pressure point was
+    the last stored claim-core field, `recommend_revert`
+- irreducible requirement:
+  - a Gap-2 move must make the returned kernel boundary smaller without
+    reintroducing dependence on external policy/config state
+- strongest alternatives that lost:
+  - transition/state-field reduction lost because the remaining state and
+    transition fields still read as explicit `H`, `D`, `S`, and bounded `rho`
+    residue rather than compatibility summaries
+  - whole-boundary or decomposition collapse lost because it would only rename
+    structure unless `recommend_revert` could disappear honestly
+
+`decision artifact`
+
+- chosen seam:
+  - exact blocker on claim-core reduction
+- target files:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_61.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- primitive expected to disappear:
+  - none in this slice; the session proved the next apparent primitive cannot
+    disappear honestly from the current boundary
+- invariants that must not move:
+  - no public payload shape change
+  - no evidence-carrier redesign
+  - no adapter redesign
+  - no external-policy-dependent re-derivation of canonical stop claims
+
+`implementation trace`
+
+- exact files changed:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_61.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact seam changed:
+  - recorded the blocker that prevents removing `recommend_revert` from
+    `kernel.claims` without widening the returned kernel or weakening
+    kernel-owned claim truth
+
+`commands and proof`
+
+- `git branch --show-current`
+- `git rev-parse HEAD`
+- `git status --short --branch`
+- `rg -n "Gap 2|semantic compression|StopPathKernelBoundary|kernel\\.claims|kernel\\.transition|kernel\\.state|K_t" ...`
+- `rg -n "class StopPath|StopPathKernelBoundary|StopPathClaims|stop_stage|recommend_revert|session_status|objective_gap_state|..." ...`
+- `nl -ba cortex/stop_policy.py | sed -n '1,170p'`
+- `nl -ba cortex/stop_runtime.py | sed -n '60,170p'`
+- `nl -ba cortex/stop_runtime.py | sed -n '330,760p'`
+- `nl -ba tests/test_stop_runtime.py | sed -n '180,260p'`
+- `nl -ba tests/test_stop_runtime.py | sed -n '2360,2425p'`
+
+`verdict`
+
+- strongest proof:
+  - `recommend_revert` is not a pure function of returned `kernel.state` plus
+    returned `kernel.transition`; it also depends on external stop-policy inputs
+    (`mode`, `fail_on_missing_challenge_coverage`,
+    `fail_on_requirement_audit_gap`, `require_requirement_audit`) in
+    `cortex/stop_policy.py`
+- residual defects:
+  - the returned kernel boundary is still not final minimal `K_t`
+  - further Gap-2 progress requires a new exact decision about policy-state
+    representation rather than another fake compression trim
+  - Gap 3 packaging debt remains separate and was not reopened here
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.
