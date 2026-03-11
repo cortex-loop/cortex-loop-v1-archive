@@ -10363,6 +10363,47 @@ selection rather than implementation.
   stop claims stay fixed when evidence and deficit bundles drift but the
   explicit kernel boundary inputs do not.
 
+### Slice C-S-51 — shrink returned stop evidence carriers
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- bounded implementation slice under the active kernel-first pre-critique
+  program
+
+`what changed`
+
+- replaced post-run returned `RequirementAuditEvaluation` /
+  `TruthClaimsEvaluation` carriers inside `StopPathEvidence` with smaller
+  explicit evidence carriers that keep only the surviving report/warning
+  witness surface;
+- stopped returning dead post-run evaluation scaffolding such as synthetic
+  `details`, `gap`, `missing`, `diagnostics`, `warnings`, and `gap_entries`
+  fields where those fields were no longer load-bearing in the returned
+  evidence boundary;
+- synced the active kernel docs to record that requirement/truth evidence now
+  crosses the returned boundary as smaller witness carriers rather than broader
+  sanitized evaluation objects.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py -k "requirement_details or requirement_diagnostics or requirement_missing or truth_claims_diagnostics or serializes_typed_requirement_and_truth_gap_entries or response_payload_derives_enforcement_pass_without_internal_field or response_payload_derives_terminate_session_without_internal_field or canonical_claims_ignore_evidence_and_deficit_when_hard_facts_and_transition_match"`
+- `python3 -m pytest -q tests/test_stop_runtime.py -k "objective_gap_signature or stop_attempt_signature or challenge_diagnostics or repair_targets"`
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py -k "stop or on_stop or objective_gap or recommend_revert or proceed or feedback_mode or terminate_session"`
+- `python3 -m pytest -q tests/test_requirements.py tests/test_gemini_hooks_bridge.py tests/test_openai_app_server_bridge.py tests/test_adapters.py tests/test_adapter_validation_contract.py tests/test_adapter_validation_fixture_hygiene.py tests/test_adapter_validation_fixture_provenance.py`
+- `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+
+`verdict`
+
+- the strongest active obligation at this boundary was evidence/output
+  packaging, not theorem/proof and not another returned-kernel compression
+  seam;
+- the primitive removed was sanitized post-run requirement/truth evaluation
+  scaffolding inside the returned evidence boundary;
+- the live kernel now has a sharper `K/E/C/O` partition while outward payloads
+  and adapter-facing meaning remain materially unchanged.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.

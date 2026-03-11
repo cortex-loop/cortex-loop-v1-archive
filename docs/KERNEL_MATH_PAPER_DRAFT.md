@@ -264,6 +264,10 @@ The live code is closer to this than it was:
   returned hard facts plus transition, and focused tests prove altered
   evidence/deficit bundles do not change canonical claims when those explicit
   kernel inputs stay fixed
+- returned requirement/truth evidence no longer keeps the broader post-run
+  `RequirementAuditEvaluation` / `TruthClaimsEvaluation` object scaffolding;
+  only the surviving report/warning witness surface remains in the returned
+  evidence boundary
 
 But the returned stop object is still not yet the explicit kernel object.
 

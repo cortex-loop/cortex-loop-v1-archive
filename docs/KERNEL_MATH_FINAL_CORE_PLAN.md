@@ -65,6 +65,10 @@ Status note (2026-03-11):
   post-transition verdict helper over returned hard facts plus transition, and
   focused tests prove canonical claims stay fixed when evidence and deficit
   bundles change while those explicit kernel inputs stay fixed.
+- `observed`: returned requirement/truth evidence no longer carries the broader
+  post-run `RequirementAuditEvaluation` / `TruthClaimsEvaluation` scaffolding;
+  the returned evidence boundary now keeps only the surviving report/warning
+  witness surface that still feeds outward repair and report projection.
 - `observed`: the old Phase C closure contest reached the point where
   residue-only slices no longer clearly beat closure.
 - `observed`: the active successor program now reopens the remaining `K_t` /
@@ -232,6 +236,9 @@ kernel move should justify itself by doing at least one of these:
 - makes the main claim-bearing outward stop fields come from one explicit shared
   projection over returned `kernel.claims` plus `kernel.transition` rather than
   being reassembled independently across response and close-session builders;
+- removes post-run evidence scaffolding that no longer changes kernel meaning,
+  instead of preserving sanitized evaluation objects inside the returned
+  evidence boundary;
 - materially tightens one real theorem/proof surface instead of only naming it
   again;
 - preserves adapter truth with direct proof.

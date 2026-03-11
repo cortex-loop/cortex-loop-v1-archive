@@ -448,6 +448,11 @@ The late-phase implication is now sharper:
   share one explicit verdict helper over returned hard facts plus transition and
   focused tests show altered evidence/deficit bundles leave claims fixed when
   those kernel inputs match;
+- post-run returned requirement/truth evidence should no longer be treated as a
+  live evaluation-object primitive once only the surviving report/warning
+  witness surface remains inside `StopPathEvidence` and the dead
+  `RequirementAuditEvaluation` / `TruthClaimsEvaluation` scaffolding no longer
+  crosses the returned boundary;
 - if a candidate cannot make the remaining `K_t` / `O_t` story more
   explicit without widening scope, it should lose to a stronger compression or
   proof obligation rather than win by default.

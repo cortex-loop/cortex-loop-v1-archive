@@ -192,7 +192,7 @@ broad evidence bundles still survive beside it.
 | returned `kernel.transition.objective_gap_state` | `StopPathTransition` | `R` | `rho(H, D, S, M)` | yes | grounded inside explicit transition |
 | returned `kernel.transition.objective_gap_unchanged_attempts` | `StopPathTransition` | `M_{t+1}` residue | `rho(H, D, S, M)` | yes | grounded inside explicit transition |
 | returned explicit canonical stop claims (`session_status`, `stop_stage`, `recommend_revert`) | `kernel.claims` | `C` | `Sigma(H, D, M, R, A)` | yes | returned bounded explicit claim carrier |
-| returned `evidence.challenge_report`, `evidence.invariant_report`, `evidence.requirement_audit`, `evidence.truth_claims` | `StopPathEvidence` | `E` / `W` | raw evidence plus witness shaping | no | broad return packaging remains, but requirement/truth gap entries are now typed internally |
+| returned `evidence.challenge_report`, `evidence.invariant_report`, `evidence.requirement_audit`, `evidence.truth_claims` | `StopPathEvidence` | `E` / `W` | raw evidence plus witness shaping | no | broad return packaging remains, but returned requirement/truth evidence now keeps only report/warning witnesses instead of sanitized evaluation-state scaffolding |
 | outward `objective_gap_state` | metadata / response claim | `C` via `R` | shared stop-claim projection over `StopPathTransition` | no | boundary projection from explicit transition |
 | outward `objective_gap_unchanged_attempts` | metadata / response claim | `C` via `R` | shared stop-claim projection over `StopPathTransition` | no | boundary projection from explicit transition |
 | outward `objective_gap_reason` | metadata / response claim | `W` via `R` | shared stop-claim projection over `StopPathTransition` | no | boundary projection from explicit transition |
@@ -238,6 +238,16 @@ and the bounded control output depends only on `(H, D, M, R)`.
 If `C = C'`, then the claim-bearing content of `Omega(C, E)` and
 `Omega(C', E')` is identical; differences may only be in witnesses, phrasing,
 or adapter formatting.
+
+The strongest currently landed bounded support for this theorem is:
+
+- the main outward claim-bearing stop fields now share one explicit projection
+  surface over returned `kernel.claims` plus `kernel.transition`;
+- returned requirement/truth evidence no longer carries post-run
+  `RequirementAuditEvaluation` / `TruthClaimsEvaluation` scaffolding fields
+  such as synthetic `gap`, `missing`, `diagnostics`, `warnings`, `details`, or
+  `gap_entries` transport beyond what still survives in the returned report or
+  warning witness surface.
 
 Current bounded proof surface:
 

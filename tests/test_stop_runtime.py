@@ -16,7 +16,9 @@ from cortex.stop_runtime import (
     StopPathKernelBoundary,
     StopPathKernelState,
     StopPathOutcome,
+    StopPathRequirementAuditEvidence,
     StopPathRunner,
+    StopPathTruthClaimsEvidence,
     StopPathTransition,
     _build_repair_targets,
     _serialize_invariant_report,
@@ -116,31 +118,17 @@ def _sample_stop_outcome() -> StopPathOutcome:
         evidence=StopPathEvidence(
             challenge_report=challenge_report,
             invariant_report=invariant_report,
-            requirement_audit=RequirementAuditEvaluation(
+            requirement_audit=StopPathRequirementAuditEvidence(
                 report={"ok": False, "item_count": 1, "diagnostics": [{"gap_description": "requirement"}]},
-                details=None,
-                gap=True,
-                missing=False,
-                diagnostics=[{"gap_description": "requirement"}],
                 warnings=["Requirement audit reported gaps: REQ-1 missing evidence"],
             ),
-            truth_claims=TruthClaimsEvaluation(
+            truth_claims=StopPathTruthClaimsEvidence(
                 report={
                     "ok": False,
                     "diagnostics": [{"gap_description": "truth"}],
                     "errors": ["src/app.py was not observed."],
                     "warnings": [],
                 },
-                gap=True,
-                diagnostics=[],
-                warnings=[],
-                gap_entries=[
-                    ObjectiveGapEntry(
-                        namespace="modified_files",
-                        detail="src/app.py",
-                        gap_kind="unverified",
-                    )
-                ],
             ),
         ),
     )
@@ -296,7 +284,7 @@ def test_canonical_claims_ignore_evidence_and_deficit_when_hard_facts_and_transi
             ok=False,
             gap_entries=[ObjectiveGapEntry(namespace="null_inputs", gap_kind="uncovered")],
         ),
-        requirement_audit=RequirementAuditEvaluation(
+        requirement_audit=StopPathRequirementAuditEvidence(
             report={
                 "ok": False,
                 "errors": ["different requirement evidence"],
@@ -307,13 +295,9 @@ def test_canonical_claims_ignore_evidence_and_deficit_when_hard_facts_and_transi
                 "fail_count": 0,
                 "diagnostics": [{"gap_description": "different requirement evidence"}],
             },
-            details=None,
-            gap=False,
-            missing=False,
-            diagnostics=[],
             warnings=[],
         ),
-        truth_claims=TruthClaimsEvaluation(
+        truth_claims=StopPathTruthClaimsEvidence(
             report={
                 "ok": False,
                 "modified_files_claimed": ["src/alt.py"],
@@ -335,10 +319,6 @@ def test_canonical_claims_ignore_evidence_and_deficit_when_hard_facts_and_transi
                 "errors": ["different truth evidence"],
                 "warnings": [],
             },
-            gap=False,
-            diagnostics=[],
-            warnings=[],
-            gap_entries=[],
         ),
         invariant_report=InvariantReport(
             configured_paths=["tests/invariants/test_alt.py"],
@@ -1302,20 +1282,12 @@ def test_close_session_metadata_derives_repair_targets_without_internal_field() 
 
 def test_response_payload_derives_enforcement_pass_without_internal_field() -> None:
     outcome = _sample_stop_outcome()
-    _evidence(outcome).requirement_audit = RequirementAuditEvaluation(
+    _evidence(outcome).requirement_audit = StopPathRequirementAuditEvidence(
         report={"ok": True, "item_count": 0, "diagnostics": []},
-        details=None,
-        gap=False,
-        missing=False,
-        diagnostics=[],
         warnings=[],
     )
-    _evidence(outcome).truth_claims = TruthClaimsEvaluation(
+    _evidence(outcome).truth_claims = StopPathTruthClaimsEvidence(
         report={"ok": True, "diagnostics": [], "errors": [], "warnings": []},
-        gap=False,
-        diagnostics=[],
-        warnings=[],
-        gap_entries=[],
     )
     _kernel_state(outcome).objective_gap_signature = {
         "contract": [],
@@ -1443,20 +1415,12 @@ def test_response_payload_derives_terminate_session_without_internal_field() -> 
         ok=False,
         gap_entries=[ObjectiveGapEntry(namespace="null_inputs", gap_kind="missing")],
     )
-    _evidence(outcome).requirement_audit = RequirementAuditEvaluation(
+    _evidence(outcome).requirement_audit = StopPathRequirementAuditEvidence(
         report={"ok": True, "item_count": 0, "diagnostics": []},
-        details=None,
-        gap=False,
-        missing=False,
-        diagnostics=[],
         warnings=[],
     )
-    _evidence(outcome).truth_claims = TruthClaimsEvaluation(
+    _evidence(outcome).truth_claims = StopPathTruthClaimsEvidence(
         report={"ok": True, "diagnostics": [], "errors": [], "warnings": []},
-        gap=False,
-        diagnostics=[],
-        warnings=[],
-        gap_entries=[],
     )
     _kernel_state(outcome).objective_gap_signature = {
         "contract": [],
@@ -1838,7 +1802,7 @@ def test_run_omits_post_run_requirement_details(kernel) -> None:
         "fail_count": 1,
         "diagnostics": [],
     }
-    assert _evidence(outcome).requirement_audit.details is None
+    assert not hasattr(_evidence(outcome).requirement_audit, "details")
     assert _kernel_state(outcome).objective_gap_signature["requirements"] == [
         ObjectiveGapEntry(namespace="REQ-1", gap_kind="fail_declared")
     ]
@@ -1893,8 +1857,8 @@ def test_run_omits_post_run_requirement_diagnostics(kernel) -> None:
             }
         ],
     }
-    assert _evidence(outcome).requirement_audit.gap is False
-    assert _evidence(outcome).requirement_audit.diagnostics == []
+    assert not hasattr(_evidence(outcome).requirement_audit, "gap")
+    assert not hasattr(_evidence(outcome).requirement_audit, "diagnostics")
     assert _kernel_state(outcome).objective_gap_signature["requirements"] == [
         ObjectiveGapEntry(namespace="REQ-1", gap_kind="evidence_missing"),
         ObjectiveGapEntry(namespace="__audit__", gap_kind="incomplete"),
@@ -1919,7 +1883,7 @@ def test_run_omits_post_run_requirement_missing(kernel) -> None:
     )
 
     assert _evidence(outcome).requirement_audit.report is None
-    assert _evidence(outcome).requirement_audit.missing is False
+    assert not hasattr(_evidence(outcome).requirement_audit, "missing")
     assert _hard_facts(outcome).requirement_audit_missing is True
     assert _kernel_state(outcome).objective_gap_signature["requirements"] == [
         ObjectiveGapEntry(namespace="REQ-1", gap_kind="missing")
@@ -2014,10 +1978,10 @@ def test_run_omits_post_run_truth_claims_diagnostics(kernel, monkeypatch) -> Non
         "errors": ["truth_claims.modified_files not observed in repository changes: src/app.py"],
         "warnings": [],
     }
-    assert _evidence(outcome).truth_claims.gap is False
-    assert _evidence(outcome).truth_claims.diagnostics == []
-    assert _evidence(outcome).truth_claims.warnings == []
-    assert _evidence(outcome).truth_claims.gap_entries == []
+    assert not hasattr(_evidence(outcome).truth_claims, "gap")
+    assert not hasattr(_evidence(outcome).truth_claims, "diagnostics")
+    assert not hasattr(_evidence(outcome).truth_claims, "warnings")
+    assert not hasattr(_evidence(outcome).truth_claims, "gap_entries")
     assert _kernel_state(outcome).objective_gap_signature["truth_claims"] == [
         ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified")
     ]
@@ -2025,7 +1989,7 @@ def test_run_omits_post_run_truth_claims_diagnostics(kernel, monkeypatch) -> Non
 
 def test_response_payload_serializes_typed_requirement_and_truth_gap_entries() -> None:
     outcome = _sample_stop_outcome()
-    _evidence(outcome).requirement_audit = RequirementAuditEvaluation(
+    _evidence(outcome).requirement_audit = StopPathRequirementAuditEvidence(
         report={
             "ok": False,
             "errors": [],
@@ -2036,13 +2000,9 @@ def test_response_payload_serializes_typed_requirement_and_truth_gap_entries() -
             "fail_count": 1,
             "diagnostics": [],
         },
-        details=None,
-        gap=False,
-        missing=False,
-        diagnostics=[],
         warnings=[],
     )
-    _evidence(outcome).truth_claims = TruthClaimsEvaluation(
+    _evidence(outcome).truth_claims = StopPathTruthClaimsEvidence(
         report={
             "ok": False,
             "modified_files_claimed": ["src/app.py"],
@@ -2060,10 +2020,6 @@ def test_response_payload_serializes_typed_requirement_and_truth_gap_entries() -
             "errors": ["truth_claims.modified_files not observed in repository changes: src/app.py"],
             "warnings": [],
         },
-        gap=False,
-        diagnostics=[],
-        warnings=[],
-        gap_entries=[],
     )
 
     response = StopPathRunner.response_payload(
@@ -2097,20 +2053,12 @@ def test_response_payload_derives_challenge_diagnostics_from_report_without_inte
         ok=False,
         gap_entries=[ObjectiveGapEntry(namespace="null_inputs", gap_kind="missing")],
     )
-    _evidence(outcome).requirement_audit = RequirementAuditEvaluation(
+    _evidence(outcome).requirement_audit = StopPathRequirementAuditEvidence(
         report={"ok": True, "item_count": 0},
-        details={"ok": True},
-        gap=False,
-        missing=False,
-        diagnostics=[],
         warnings=[],
     )
-    _evidence(outcome).truth_claims = TruthClaimsEvaluation(
+    _evidence(outcome).truth_claims = StopPathTruthClaimsEvidence(
         report={"ok": True},
-        gap=False,
-        diagnostics=[],
-        warnings=[],
-        gap_entries=[],
     )
     _kernel_state(outcome).objective_gap_signature = {
         "contract": [],

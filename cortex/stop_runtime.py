@@ -70,8 +70,8 @@ class StopPathKernelState:
 class StopPathEvidence:
     challenge_report: ChallengeReport | None
     invariant_report: InvariantReport | None
-    requirement_audit: RequirementAuditEvaluation
-    truth_claims: TruthClaimsEvaluation
+    requirement_audit: StopPathRequirementAuditEvidence
+    truth_claims: StopPathTruthClaimsEvidence
 
 
 @dataclass(slots=True)
@@ -86,6 +86,17 @@ class StopPathClaims:
     session_status: str
     stop_stage: str | None
     recommend_revert: bool
+
+
+@dataclass(slots=True)
+class StopPathRequirementAuditEvidence:
+    report: dict[str, Any] | None
+    warnings: list[str]
+
+
+@dataclass(slots=True)
+class StopPathTruthClaimsEvidence:
+    report: dict[str, Any] | None
 
 
 @dataclass(slots=True)
@@ -320,8 +331,13 @@ class StopPathRunner:
             require_requirement_audit=self.genome.hooks.require_requirement_audit,
         )
         claims = _build_stop_path_claims(verdict=verdict)
-        post_run_requirement_audit = RequirementAuditEvaluation(report=requirement_audit.report, details=None, gap=False, missing=False, diagnostics=[], warnings=requirement_audit.warnings)
-        post_run_truth_claims = TruthClaimsEvaluation(report=truth_claims.report, gap=False, diagnostics=[], warnings=[], gap_entries=[])
+        post_run_requirement_audit = StopPathRequirementAuditEvidence(
+            report=requirement_audit.report,
+            warnings=requirement_audit.warnings,
+        )
+        post_run_truth_claims = StopPathTruthClaimsEvidence(
+            report=truth_claims.report,
+        )
         post_run_invariant_report = (
             None
             if invariant_report is None
@@ -926,7 +942,7 @@ def _serialize_invariant_report(
 
 
 def _derived_requirement_audit_ok(
-    requirement_audit: RequirementAuditEvaluation,
+    requirement_audit: StopPathRequirementAuditEvidence,
     *,
     hard_facts: StopPathHardFacts,
 ) -> bool | None:
@@ -937,32 +953,32 @@ def _derived_requirement_audit_ok(
     return None
 
 
-def _derived_requirement_audit_gap(requirement_audit: RequirementAuditEvaluation) -> bool:
+def _derived_requirement_audit_gap(requirement_audit: StopPathRequirementAuditEvidence) -> bool:
     if requirement_audit.report is None:
         return False
     return not bool(requirement_audit.report.get("ok"))
 
 
-def _derived_requirement_audit_diagnostics(requirement_audit: RequirementAuditEvaluation) -> list[dict[str, Any]]:
+def _derived_requirement_audit_diagnostics(requirement_audit: StopPathRequirementAuditEvidence) -> list[dict[str, Any]]:
     if requirement_audit.report is None:
         return []
     return [dict(item) for item in requirement_audit.report.get("diagnostics", []) if isinstance(item, Mapping)]
 
 
-def _derived_truth_claims_diagnostics(truth_claims: TruthClaimsEvaluation) -> list[dict[str, Any]]:
+def _derived_truth_claims_diagnostics(truth_claims: StopPathTruthClaimsEvidence) -> list[dict[str, Any]]:
     if truth_claims.report is None:
         return []
     return [dict(item) for item in truth_claims.report.get("diagnostics", []) if isinstance(item, Mapping)]
 
 
-def _derived_truth_claims_gap(truth_claims: TruthClaimsEvaluation) -> bool:
+def _derived_truth_claims_gap(truth_claims: StopPathTruthClaimsEvidence) -> bool:
     if truth_claims.report is None:
         return False
     return not bool(truth_claims.report.get("ok"))
 
 
 def _derived_truth_claims_warnings(
-    truth_claims: TruthClaimsEvaluation,
+    truth_claims: StopPathTruthClaimsEvidence,
 ) -> list[str]:
     if truth_claims.report is None:
         return []
@@ -1030,8 +1046,8 @@ def _build_repair_targets(
     objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]],
     challenge_report: ChallengeReport | None,
     challenge_diagnostics: list[dict[str, Any]],
-    requirement_audit: RequirementAuditEvaluation,
-    truth_claims: TruthClaimsEvaluation,
+    requirement_audit: StopPathRequirementAuditEvidence,
+    truth_claims: StopPathTruthClaimsEvidence,
     invariant_report: InvariantReport | None,
 ) -> list[dict[str, Any]]:
     if stop_stage not in {"repair", "reorient"}:
