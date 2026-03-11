@@ -476,6 +476,10 @@ The late-phase implication is now sharper:
 - invariant canonical deficits should be fixed only by typed invariant result
   state (`fail -> failed`, `error -> execution_failed`, `missing ->
   missing_path`), and diagnostics prose alone should not induce them;
+- the live stop runtime should not need a synthetic `unknown_stop_failure`
+  branch once the current non-`completed`, non-`stuck` verdict producers each
+  already induce canonical deficits directly from typed kernel-owned
+  witnesses;
 - returned `stop_stage` should no longer be treated as irreducible claim-carrier
   state once it is derived only from returned `session_status` plus explicit
   transition state at the shared projection boundary;

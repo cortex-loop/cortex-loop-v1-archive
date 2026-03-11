@@ -77,6 +77,9 @@ Status note (2026-03-11):
   theorem-facing proof surface: canonical contract deficits are fixed only by
   typed structured-stop facts, and canonical invariant deficits are fixed only
   by typed invariant result state rather than warnings/diagnostics prose.
+- `observed`: the live stop runtime no longer needs a synthetic
+  `unknown_stop_failure` fallback: the current non-`completed`,
+  non-`stuck` verdict producers already induce canonical deficits directly.
 - `observed`: `kernel.claims` is now smaller again: `stop_stage` no longer
   crosses the returned kernel boundary as stored claim state and is instead
   projected from `session_status` plus explicit transition state.

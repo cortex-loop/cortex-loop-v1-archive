@@ -48,7 +48,6 @@ from .stop_signals import (
     build_objective_gap_signature,
     build_stop_attempt_signature,
     classify_objective_gap_state,
-    normalize_objective_gap_signature,
     objective_gap_reason_for_state,
     stop_attempt_similarity,
 )
@@ -303,17 +302,6 @@ class StopPathRunner:
             reconsider_required=False,
             terminate_session=False,
         )
-        if (
-            verdict.session_status != "completed"
-            and verdict.session_status != "stuck"
-            and not any(objective_gap_signature.values())
-        ):
-            objective_gap_signature = normalize_objective_gap_signature(
-                {
-                    **objective_gap_signature,
-                    "contract": [*objective_gap_signature.get("contract", []), "unknown_stop_failure"],
-                }
-            )
         previous_objective_gap_signature = session_meta.get("objective_gap_signature") if isinstance(session_meta.get("objective_gap_signature"), Mapping) else None
         previous_unchanged_attempts = _safe_int(
             session_meta.get("objective_gap_unchanged_attempts", session_meta.get("unchanged_objective_gap_attempts")), default=0

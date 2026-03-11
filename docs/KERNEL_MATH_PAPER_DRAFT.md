@@ -276,6 +276,9 @@ The live code is closer to this than it was:
   surface: contract deficits are fixed only by typed structured-stop facts, and
   invariant deficits are fixed only by typed invariant result statuses rather
   than warnings/diagnostics prose
+- the live non-`completed`, non-`stuck` verdict producers now have direct
+  canonical deficit support, so the runtime no longer needs a synthetic
+  `unknown_stop_failure` fallback after `alpha_c(E)`
 - returned challenge evidence no longer keeps canonical challenge `gap_entries`
   as a post-run evidence primitive; outward `challenge_report.gap_entries`
   compatibility is now serialized only from canonical challenge deficits at the

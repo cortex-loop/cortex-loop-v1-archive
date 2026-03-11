@@ -201,6 +201,21 @@ def _sample_previous_stop_attempt_signature() -> dict[str, object]:
     }
 
 
+def _assert_failed_run_keeps_canonical_deficits(
+    outcome: StopPathOutcome,
+    *,
+    expected_status: str,
+    expected_namespace: str,
+    expected_entries: list[ObjectiveGapEntry],
+) -> None:
+    assert _claims(outcome).session_status == expected_status
+    actual_entries = _kernel_state(outcome).objective_gap_signature[expected_namespace]
+    for entry in expected_entries:
+        assert entry in actual_entries
+    assert any(_kernel_state(outcome).objective_gap_signature.values())
+    assert all(entry.encode() != "unknown_stop_failure" for entry in _kernel_state(outcome).objective_gap_signature["contract"])
+
+
 def test_canonical_claims_embody_explicit_stop_claim_surface() -> None:
     outcome = _with_hard_facts(_sample_stop_outcome(), stuck_declared=False)
     transition = _with_transition(
@@ -1749,6 +1764,150 @@ def test_run_derives_missing_challenge_gap_entries_without_diagnostic_carrier(ke
     assert _kernel_state(outcome).objective_gap_signature["challenges"] == [
         ObjectiveGapEntry(namespace="__all__", gap_kind="missing")
     ]
+
+
+def test_run_failed_stop_contract_keeps_contract_deficit_without_synthetic_unknown_failure(kernel) -> None:
+    kernel.on_session_start(
+        {"session_id": "sess-stop-run-contract-gap-complete", "objective": "Check contract gap completeness"}
+    )
+
+    outcome = kernel.stop_path.run(
+        session_id="sess-stop-run-contract-gap-complete",
+        payload={},
+        stop_contract=replace(
+            _sample_stop_contract(),
+            challenge_coverage={"null_inputs": True},
+            requirement_audit=None,
+            truth_claims=None,
+            required_requirement_ids=[],
+            failed_approach=None,
+            stuck_declaration=None,
+            structured_stop_violation=True,
+        ),
+    )
+
+    _assert_failed_run_keeps_canonical_deficits(
+        outcome,
+        expected_status="failed_stop_contract",
+        expected_namespace="contract",
+        expected_entries=[
+            ObjectiveGapEntry(namespace="missing_structured_stop_fields", gap_kind="contract")
+        ],
+    )
+
+
+def test_run_failed_challenges_keeps_challenge_deficit_without_synthetic_unknown_failure(kernel) -> None:
+    kernel.on_session_start(
+        {"session_id": "sess-stop-run-challenge-gap-complete", "objective": "Check challenge gap completeness"}
+    )
+
+    outcome = kernel.stop_path.run(
+        session_id="sess-stop-run-challenge-gap-complete",
+        payload={},
+        stop_contract=replace(
+            _sample_stop_contract(),
+            challenge_coverage={"null_inputs": False},
+            requirement_audit=None,
+            truth_claims=None,
+            required_requirement_ids=[],
+            failed_approach=None,
+            stuck_declaration=None,
+        ),
+    )
+
+    _assert_failed_run_keeps_canonical_deficits(
+        outcome,
+        expected_status="failed_challenges",
+        expected_namespace="challenges",
+        expected_entries=[ObjectiveGapEntry(namespace="null_inputs", gap_kind="uncovered")],
+    )
+
+
+def test_run_failed_requirements_keeps_requirement_deficit_without_synthetic_unknown_failure(kernel) -> None:
+    kernel.ctx.genome.hooks.mode = "strict"
+    kernel.ctx.genome.hooks.fail_on_requirement_audit_gap = True
+    kernel.on_session_start(
+        {"session_id": "sess-stop-run-requirement-gap-complete", "objective": "Check requirement gap completeness"}
+    )
+
+    outcome = kernel.stop_path.run(
+        session_id="sess-stop-run-requirement-gap-complete",
+        payload={},
+        stop_contract=replace(
+            _sample_stop_contract(),
+            challenge_coverage={"null_inputs": True},
+            requirement_audit={
+                "items": [{"id": "REQ-1", "status": "fail", "gap": "missing evidence"}],
+                "completeness_verdict": "fail",
+            },
+            truth_claims=None,
+            required_requirement_ids=["REQ-1"],
+            failed_approach=None,
+            stuck_declaration=None,
+        ),
+    )
+
+    _assert_failed_run_keeps_canonical_deficits(
+        outcome,
+        expected_status="failed_requirements",
+        expected_namespace="requirements",
+        expected_entries=[ObjectiveGapEntry(namespace="REQ-1", gap_kind="fail_declared")],
+    )
+
+
+def test_run_failed_invariants_keeps_invariant_deficit_without_synthetic_unknown_failure(kernel) -> None:
+    kernel.ctx.genome.invariants.run_on_stop = True
+    kernel.on_session_start(
+        {"session_id": "sess-stop-run-invariant-gap-complete", "objective": "Check invariant gap completeness"}
+    )
+    kernel.stop_path.invariants = cast(
+        Any,
+        type(
+            "InvariantRunnerStub",
+            (),
+            {
+                "run": lambda *_args, **_kwargs: InvariantReport(
+                    configured_paths=["tests/invariants/test_gap.py"],
+                    results=[
+                        InvariantCaseResult(
+                            test_path="tests/invariants/test_gap.py",
+                            status="missing",
+                            duration_ms=0,
+                            stdout="",
+                            stderr="Invariant path not found: tests/invariants/test_gap.py",
+                        )
+                    ],
+                    diagnostics=[],
+                    ok=False,
+                    had_errors=False,
+                    recommend_revert=False,
+                )
+            },
+        )(),
+    )
+
+    outcome = kernel.stop_path.run(
+        session_id="sess-stop-run-invariant-gap-complete",
+        payload={},
+        stop_contract=replace(
+            _sample_stop_contract(),
+            challenge_coverage={"null_inputs": True},
+            requirement_audit=None,
+            truth_claims=None,
+            required_requirement_ids=[],
+            failed_approach=None,
+            stuck_declaration=None,
+        ),
+    )
+
+    _assert_failed_run_keeps_canonical_deficits(
+        outcome,
+        expected_status="failed_invariants",
+        expected_namespace="invariants",
+        expected_entries=[
+            ObjectiveGapEntry(namespace="tests/invariants/test_gap.py", gap_kind="missing_path")
+        ],
+    )
 
 
 def test_run_omits_post_run_requirement_details(kernel) -> None:

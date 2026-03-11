@@ -255,7 +255,11 @@ Current bounded proof surface:
 - focused tests now prove invariant-side canonical deficits are a function only
   of typed invariant result state, with `fail -> failed`,
   `error -> execution_failed`, and `missing -> missing_path`, while
-  diagnostics-only invariant prose induces no canonical invariant deficits.
+  diagnostics-only invariant prose induces no canonical invariant deficits;
+- focused runtime tests now prove the current live non-`completed`,
+  non-`stuck` verdict producers already induce at least one canonical deficit
+  entry directly, so the stop runtime no longer needs a synthetic
+  `unknown_stop_failure` fallback after `alpha_c(E)`.
 
 ### 5.3 Memory Sufficiency
 

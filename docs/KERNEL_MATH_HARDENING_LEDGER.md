@@ -10637,6 +10637,92 @@ selection rather than implementation.
   are fixed only by typed structured-stop facts and invariant deficits are fixed
   only by typed invariant witness state.
 
+### Slice C-S-58 — remove synthetic unknown-stop fallback after direct gap proof
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- bounded implementation slice under the active kernel-first pre-critique
+  program
+
+`repo/workflow state`
+
+- `observed`: current branch at slice start was
+  `codex/kernel-math-method-hardening`
+- `observed`: tree was clean at slice start
+- `observed`: `HEAD` at slice start was
+  `5de5df648096a4797f2c9741ac2cfe22a871575c`
+- `observed`: this remained the explicit non-session manual branch, so
+  `finalize` was the correct closeout path and neither publish nor reconcile
+  was opened
+
+`authority surfaces read`
+
+- `AGENTS.md`
+- `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
+- `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`
+- `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+- `docs/KERNEL_MATH_PAPER_DRAFT.md`
+- `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+
+`first-principles framing`
+
+- problem being solved:
+  - `observed`: stop runtime still carried a post-`alpha_c(E)` synthetic
+  `unknown_stop_failure` branch in `cortex/stop_runtime.py`
+  - `observed`: that branch was meant to backfill `D_t` when a failing verdict
+    produced no canonical deficits
+  - `observed`: the injected token was not even a parseable objective-gap entry,
+    so the branch was inert
+- irreducible requirement:
+  - a non-`completed`, non-`stuck` live verdict producer should already induce a
+    canonical deficit directly from typed witnesses, or the theorem surface for
+    `alpha_c(E)` is still incomplete
+- strongest alternative that lost:
+  - broader namespace-local canonicality tightening lost because the stronger
+    remaining theorem defect had moved to cross-namespace completeness /
+    composition rather than another local extractor rule
+
+`implementation trace`
+
+- exact files changed:
+  - `cortex/stop_runtime.py`
+  - `tests/test_stop_runtime.py`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_58_AUDIT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- exact seam changed:
+  - removed the inert `unknown_stop_failure` branch from
+    `cortex/stop_runtime.py`
+  - added focused runtime proofs that current live failing verdict producers for
+    contract, challenge, requirement, and invariant paths already induce
+    canonical deficits directly
+
+`commands and proof`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py -k "gap_complete or missing_challenge_gap_entries_without_diagnostic_carrier"`
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py -k "stop or on_stop or objective_gap or recommend_revert or proceed or feedback_mode or terminate_session or invariant_report"`
+- `python3 -m pytest -q tests/test_stop_signals.py tests/test_requirements.py tests/test_gemini_hooks_bridge.py tests/test_openai_app_server_bridge.py tests/test_adapters.py tests/test_adapter_validation_contract.py tests/test_adapter_validation_fixture_hygiene.py tests/test_adapter_validation_fixture_provenance.py`
+- `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+
+`verdict`
+
+- strongest proof:
+  - focused runtime tests now prove the current live non-`completed`,
+    non-`stuck` verdict producers already induce non-empty canonical deficits
+    directly, so `unknown_stop_failure` is not needed
+- primitive removed:
+  - inert synthetic `unknown_stop_failure` fallback after `alpha_c(E)`
+- residual defects:
+  - broader deficit soundness/canonicality, memory sufficiency, projection
+    conservativity beyond the current seams, and adapter-preservation proof
+    pressure remain open
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.
