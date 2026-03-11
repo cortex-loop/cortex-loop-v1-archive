@@ -471,6 +471,11 @@ The late-phase implication is now sharper:
   allowed to disappear from `alpha_c(E)` merely because the parallel
   `details`/`gap_entries` helper transport is absent when the typed internal
   report still carries the surviving deficit witness surface;
+- contract canonical deficits should be fixed only by typed structured-stop
+  facts, and warnings/diagnostic prose should not create or erase them;
+- invariant canonical deficits should be fixed only by typed invariant result
+  state (`fail -> failed`, `error -> execution_failed`, `missing ->
+  missing_path`), and diagnostics prose alone should not induce them;
 - returned `stop_stage` should no longer be treated as irreducible claim-carrier
   state once it is derived only from returned `session_status` plus explicit
   transition state at the shared projection boundary;

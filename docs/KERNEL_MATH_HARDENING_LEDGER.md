@@ -10594,6 +10594,49 @@ selection rather than implementation.
   `stop_stage`, `feedback_mode`, `terminate_session`, and `proceed` remain
   boundary projections from returned claims plus transition.
 
+### Slice C-S-57 — prove contract and invariant deficit canonicality
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- bounded theorem/proof slice under the active kernel-first pre-critique
+  program
+
+`what changed`
+
+- added focused proof tests showing `_contract_gap_entries(...)` is determined
+  only by typed structured-stop facts and is unchanged by unrelated
+  warning/diagnostic prose;
+- added focused proof tests showing `_invariant_gap_entries(...)` is determined
+  only by typed invariant result state, with `fail -> failed`,
+  `error -> execution_failed`, and `missing -> missing_path`, while
+  diagnostics-only invariant prose induces no canonical entries;
+- synced the active kernel docs to record that bounded deficit
+  soundness/canonicality support now explicitly includes contract and invariant
+  extraction.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_signals.py -k "contract or invariant"`
+- `python3 -m pytest -q tests/test_stop_signals.py`
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py -k "stop or on_stop or objective_gap or recommend_revert or proceed or feedback_mode or terminate_session or invariant_report"`
+- `python3 -m pytest -q tests/test_requirements.py tests/test_gemini_hooks_bridge.py tests/test_openai_app_server_bridge.py tests/test_adapters.py tests/test_adapter_validation_contract.py tests/test_adapter_validation_fixture_hygiene.py tests/test_adapter_validation_fixture_provenance.py`
+- `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+
+`verdict`
+
+- the strongest active obligation at this boundary was theorem/proof pressure,
+  not another returned-kernel compression seam and not another packaging trim;
+- the strongest theorem surface was the remaining contract/invariant portion of
+  deficit soundness / canonicality;
+- the theorem surface tightened without runtime mutation because the live
+  extraction logic already satisfied the target boundary and only lacked
+  audit-grade proof support;
+- the live kernel now has stronger bounded proof support that contract deficits
+  are fixed only by typed structured-stop facts and invariant deficits are fixed
+  only by typed invariant witness state.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.

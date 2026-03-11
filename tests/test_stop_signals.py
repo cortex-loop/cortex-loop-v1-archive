@@ -5,6 +5,8 @@ from cortex.invariants import InvariantCaseResult, InvariantReport
 from cortex.objective_gap_entries import ObjectiveGapEntry
 from cortex.requirements import RequirementAuditEvaluation, TruthClaimsEvaluation
 from cortex.stop_signals import (
+    _contract_gap_entries,
+    _invariant_gap_entries,
     _requirement_gap_entries,
     build_objective_gap_signature,
     build_stop_attempt_signature,
@@ -394,6 +396,161 @@ def test_build_objective_gap_signature_always_includes_all_top_level_keys() -> N
         "truth_claims": [],
         "invariants": [],
     }
+
+
+def test_contract_gap_entries_follow_typed_structured_stop_facts() -> None:
+    assert _contract_gap_entries(
+        stop_source="native",
+        stop_fields_fallback_used=False,
+        structured_stop_violation=False,
+        strict_message_fallback_violation=False,
+    ) == []
+    assert _contract_gap_entries(
+        stop_source="native",
+        stop_fields_fallback_used=False,
+        structured_stop_violation=True,
+        strict_message_fallback_violation=True,
+    ) == [
+        ObjectiveGapEntry(namespace="strict_message_fallback_rejected", gap_kind="contract")
+    ]
+    assert _contract_gap_entries(
+        stop_source="native",
+        stop_fields_fallback_used=True,
+        structured_stop_violation=True,
+        strict_message_fallback_violation=False,
+    ) == [ObjectiveGapEntry(namespace="trailer_fallback_rejected", gap_kind="contract")]
+    assert _contract_gap_entries(
+        stop_source="message_fallback",
+        stop_fields_fallback_used=False,
+        structured_stop_violation=True,
+        strict_message_fallback_violation=False,
+    ) == [ObjectiveGapEntry(namespace="trailer_fallback_rejected", gap_kind="contract")]
+    assert _contract_gap_entries(
+        stop_source="native",
+        stop_fields_fallback_used=False,
+        structured_stop_violation=True,
+        strict_message_fallback_violation=False,
+    ) == [ObjectiveGapEntry(namespace="missing_structured_stop_fields", gap_kind="contract")]
+
+
+def test_build_objective_gap_signature_contract_entries_ignore_prose_only_noise() -> None:
+    noisy = build_objective_gap_signature(
+        stop_source="native",
+        stop_fields_fallback_used=False,
+        structured_stop_violation=True,
+        strict_message_fallback_violation=False,
+        challenge_report=ChallengeReport(
+            active_categories=["boundary_values"],
+            custom_paths=[],
+            results=[ChallengeCoverage(category="boundary_values", covered=False, evidence={})],
+            missing_categories=[],
+            unverified_categories=[],
+            uncheckable_categories=[],
+            diagnostics=[
+                {
+                    "gap_description": "Noisy prose should not affect contract canonicality.",
+                    "distance_signal": "far",
+                }
+            ],
+            config_warnings=["presentation-only"],
+            ok=False,
+            gap_entries=[],
+        ),
+        challenge_gap_entries=[],
+        requirement_audit=RequirementAuditEvaluation(
+            report={"ok": False},
+            details={"gap_entries": [], "errors": ["noisy requirement prose"]},
+            gap=True,
+            missing=False,
+            diagnostics=[],
+            warnings=["warning one"],
+        ),
+        truth_claims=_truth_claims_evaluation(
+            report={"ok": False, "gap_entries": [], "errors": ["noisy truth prose"]},
+            gap=True,
+            gap_entries=[],
+        ),
+        invariant_report=InvariantReport(
+            configured_paths=["tests/invariants/test_noise.py"],
+            results=[],
+            diagnostics=[{"message": "diagnostics-only invariant prose"}],
+            ok=False,
+        ),
+    )
+    quiet = build_objective_gap_signature(
+        stop_source="native",
+        stop_fields_fallback_used=False,
+        structured_stop_violation=True,
+        strict_message_fallback_violation=False,
+        challenge_report=ChallengeReport(
+            active_categories=[],
+            custom_paths=[],
+            results=[],
+            missing_categories=[],
+            unverified_categories=[],
+            uncheckable_categories=[],
+            diagnostics=[],
+            config_warnings=[],
+            ok=True,
+            gap_entries=[],
+        ),
+        challenge_gap_entries=[],
+        requirement_audit=RequirementAuditEvaluation(
+            report=None,
+            details=None,
+            gap=False,
+            missing=False,
+            diagnostics=[],
+            warnings=[],
+        ),
+        truth_claims=_truth_claims_evaluation(),
+        invariant_report=InvariantReport(configured_paths=[], results=[], diagnostics=[], ok=True),
+    )
+
+    assert noisy["contract"] == quiet["contract"] == [
+        ObjectiveGapEntry(namespace="missing_structured_stop_fields", gap_kind="contract")
+    ]
+
+
+def test_invariant_gap_entries_follow_typed_result_statuses_and_dedupe() -> None:
+    entries = _invariant_gap_entries(
+        invariant_report=InvariantReport(
+            configured_paths=["tests/invariants/test_alpha.py", "tests/invariants/test_beta.py"],
+            results=[
+                InvariantCaseResult("tests/invariants/test_beta.py", "error", 1, "", ""),
+                InvariantCaseResult("tests/invariants/test_alpha.py", "fail", 1, "", ""),
+                InvariantCaseResult("tests/invariants/test_alpha.py", "fail", 1, "", ""),
+                InvariantCaseResult("tests/invariants/test_gamma.py", "missing", 1, "", ""),
+                InvariantCaseResult("tests/invariants/test_pass.py", "pass", 1, "", ""),
+            ],
+            diagnostics=[{"message": "diagnostics prose should not matter once typed results exist"}],
+            ok=False,
+        )
+    )
+
+    assert entries == [
+        ObjectiveGapEntry(namespace="tests/invariants/test_alpha.py", gap_kind="failed"),
+        ObjectiveGapEntry(namespace="tests/invariants/test_beta.py", gap_kind="execution_failed"),
+        ObjectiveGapEntry(namespace="tests/invariants/test_gamma.py", gap_kind="missing_path"),
+    ]
+
+
+def test_invariant_gap_entries_ignore_diagnostics_without_typed_result_witnesses() -> None:
+    entries = _invariant_gap_entries(
+        invariant_report=InvariantReport(
+            configured_paths=["tests/invariants/test_noise.py"],
+            results=[],
+            diagnostics=[
+                {
+                    "message": "invariant diagnostics prose alone should not induce canonical deficits",
+                    "severity": "error",
+                }
+            ],
+            ok=False,
+        )
+    )
+
+    assert entries == []
 
 
 def test_requirement_gap_entries_use_typed_internal_details_without_reparsing_strings() -> None:

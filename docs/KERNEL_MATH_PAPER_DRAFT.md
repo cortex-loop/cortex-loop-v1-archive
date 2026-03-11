@@ -272,6 +272,10 @@ The live code is closer to this than it was:
 - requirement/truth deficit canonicality is now tighter: report-present typed
   requirement/truth deficit witnesses no longer disappear merely because a
   parallel helper field is absent
+- contract/invariant deficit canonicality is now tighter as a bounded proof
+  surface: contract deficits are fixed only by typed structured-stop facts, and
+  invariant deficits are fixed only by typed invariant result statuses rather
+  than warnings/diagnostics prose
 - returned challenge evidence no longer keeps canonical challenge `gap_entries`
   as a post-run evidence primitive; outward `challenge_report.gap_entries`
   compatibility is now serialized only from canonical challenge deficits at the

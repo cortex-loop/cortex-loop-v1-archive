@@ -73,6 +73,10 @@ Status note (2026-03-11):
   requirement and truth deficits no longer disappear merely because a parallel
   helper field is absent when typed internal report entries already carry the
   surviving deficit witness surface.
+- `observed`: contract/invariant deficit canonicality is now tighter as a
+  theorem-facing proof surface: canonical contract deficits are fixed only by
+  typed structured-stop facts, and canonical invariant deficits are fixed only
+  by typed invariant result state rather than warnings/diagnostics prose.
 - `observed`: `kernel.claims` is now smaller again: `stop_stage` no longer
   crosses the returned kernel boundary as stored claim state and is instead
   projected from `session_status` plus explicit transition state.

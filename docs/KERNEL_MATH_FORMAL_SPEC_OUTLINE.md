@@ -246,7 +246,16 @@ Current bounded proof surface:
 - focused tests now prove report-present requirement/truth surfaces cannot erase
   canonical deficits merely because `details` or `gap_entries` helper transport
   is absent when the typed internal report still carries the surviving deficit
-  witness surface.
+  witness surface;
+- focused tests now prove contract-side canonical deficits are a function only
+  of typed structured-stop facts (`structured_stop_violation`,
+  `strict_message_fallback_violation`, `stop_fields_fallback_used`, and
+  `stop_source`), and that changing warning/diagnostic prose elsewhere in the
+  stop evidence does not change the canonical contract slice;
+- focused tests now prove invariant-side canonical deficits are a function only
+  of typed invariant result state, with `fail -> failed`,
+  `error -> execution_failed`, and `missing -> missing_path`, while
+  diagnostics-only invariant prose induces no canonical invariant deficits.
 
 ### 5.3 Memory Sufficiency
 
