@@ -131,13 +131,17 @@ The crucial shift is that the kernel object is no longer modeled as
 
 ### 4.2 Live Implementation Mismatch
 
-The live returned stop object is still broad in `cortex/stop_runtime.py:55`.
+The live stop-boundary return shape in `cortex/stop_runtime.py:55` is now more
+structured but still not yet the final semantic object.
 
-It still carries:
+It currently returns:
 
-- evidence bundles such as `challenge_report`, `invariant_report`,
-  `requirement_audit`, and `truth_claims`
-- semantic/control residues such as `objective_gap_signature`
+- `kernel_state` carrying canonical kernel residue such as
+  `objective_gap_signature`
+- `evidence` carrying broad report/result bundles such as
+  `challenge_report`, `invariant_report`, `requirement_audit`, and
+  `truth_claims`
+- `transition` carrying the current `stop_attempt_signature`
 
 So the draft is not claiming embodiment yet. It is defining the semantic target
 the code should increasingly match.

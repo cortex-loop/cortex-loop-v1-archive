@@ -9844,6 +9844,44 @@ selection rather than implementation.
   semantics is now gone;
 - the branch returned to a clean slice boundary after the slice landed.
 
+### Slice C-S-41 — first bounded split of stop kernel state from stop evidence
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- implementation slice after `C-S-40`
+
+`what changed`
+
+- split the returned stop object into explicit `kernel_state` and `evidence`
+  carriers, while retaining the existing transition carrier for `S_t`;
+- moved canonical kernel residue (`objective_gap_signature`) into
+  `StopPathKernelState`;
+- moved `challenge_report`, `invariant_report`, `requirement_audit`, and
+  `truth_claims` into `StopPathEvidence`;
+- updated `core`, boundary projections, and focused runtime proofs to read from
+  the new split shape rather than one broad top-level object;
+- synced the formal spec and paper draft so the live implementation mismatch is
+  now described as `kernel_state + evidence + transition`, not a single mixed
+  return object.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py -k "objective_gap or stop_runtime_context or requirement_audit or truth_claims or session_status or stop_attempt_signature"`
+- `python3 -m pytest -q tests/test_openai_app_server_bridge.py tests/test_gemini_hooks_bridge.py tests/test_adapters.py tests/test_adapter_validation_contract.py tests/test_adapter_validation_fixture_hygiene.py tests/test_adapter_validation_fixture_provenance.py tests/test_gemini_fixture_hygiene.py tests/test_gemini_fixture_provenance.py`
+- `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+- `python3 scripts/repo_workflow.py finalize --message "kernel: split stop state from stop evidence"`
+
+`verdict`
+
+- the broad returned stop object has been reduced to a bounded
+  `kernel_state/evidence/transition` shape that is more honest to the locked
+  semantics;
+- closure still does not win yet, because the live code still lacks explicit
+  first-class `H_t`, `K_t`, `C_t`, and `O_t` objects and still returns broad
+  evidence bundles beside kernel residue.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.

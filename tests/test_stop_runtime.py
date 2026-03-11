@@ -10,6 +10,8 @@ from cortex.objective_gap_entries import ObjectiveGapEntry
 from cortex.requirements import RequirementAuditEvaluation, TruthClaimsEvaluation
 from cortex.stop_contract import StopContract
 from cortex.stop_runtime import (
+    StopPathEvidence,
+    StopPathKernelState,
     StopPathOutcome,
     StopPathRunner,
     StopPathTransition,
@@ -73,39 +75,51 @@ def _sample_stop_outcome() -> StopPathOutcome:
         recommend_revert=False,
     )
     return StopPathOutcome(
-        challenge_report=challenge_report,
-        invariant_report=invariant_report,
-        requirement_audit=RequirementAuditEvaluation(
-            report={"ok": False, "item_count": 1, "diagnostics": [{"gap_description": "requirement"}]},
-            details=None,
-            gap=True,
-            missing=False,
-            diagnostics=[{"gap_description": "requirement"}],
-            warnings=["Requirement audit reported gaps: REQ-1 missing evidence"],
+        kernel_state=StopPathKernelState(
+            objective_gap_signature={
+                "contract": [],
+                "challenges": [],
+                "requirements": [ObjectiveGapEntry(namespace="REQ-1", gap_kind="fail_declared")],
+                "truth_claims": [
+                    ObjectiveGapEntry(
+                        namespace="modified_files",
+                        detail="src/app.py",
+                        gap_kind="unverified",
+                    )
+                ],
+                "invariants": [],
+            }
         ),
-        truth_claims=TruthClaimsEvaluation(
-            report={
-                "ok": False,
-                "diagnostics": [{"gap_description": "truth"}],
-                "errors": ["src/app.py was not observed."],
-                "warnings": [],
-            },
-            gap=True,
-            diagnostics=[],
-            warnings=[],
-            gap_entries=[
-                ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified")
-            ],
+        evidence=StopPathEvidence(
+            challenge_report=challenge_report,
+            invariant_report=invariant_report,
+            requirement_audit=RequirementAuditEvaluation(
+                report={"ok": False, "item_count": 1, "diagnostics": [{"gap_description": "requirement"}]},
+                details=None,
+                gap=True,
+                missing=False,
+                diagnostics=[{"gap_description": "requirement"}],
+                warnings=["Requirement audit reported gaps: REQ-1 missing evidence"],
+            ),
+            truth_claims=TruthClaimsEvaluation(
+                report={
+                    "ok": False,
+                    "diagnostics": [{"gap_description": "truth"}],
+                    "errors": ["src/app.py was not observed."],
+                    "warnings": [],
+                },
+                gap=True,
+                diagnostics=[],
+                warnings=[],
+                gap_entries=[
+                    ObjectiveGapEntry(
+                        namespace="modified_files",
+                        detail="src/app.py",
+                        gap_kind="unverified",
+                    )
+                ],
+            ),
         ),
-        objective_gap_signature={
-            "contract": [],
-            "challenges": [],
-            "requirements": [ObjectiveGapEntry(namespace="REQ-1", gap_kind="fail_declared")],
-            "truth_claims": [
-                ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified")
-            ],
-            "invariants": [],
-        },
     )
 
 
@@ -119,6 +133,22 @@ def _sample_stop_transition() -> StopPathTransition:
     )
 
 
+def _kernel_state(outcome: StopPathOutcome) -> StopPathKernelState:
+    return outcome.kernel_state
+
+
+def _evidence(outcome: StopPathOutcome) -> StopPathEvidence:
+    return outcome.evidence
+
+
+def _with_evidence(outcome: StopPathOutcome, **changes: Any) -> StopPathOutcome:
+    return replace(outcome, evidence=replace(outcome.evidence, **changes))
+
+
+def _with_kernel_state(outcome: StopPathOutcome, **changes: Any) -> StopPathOutcome:
+    return replace(outcome, kernel_state=replace(outcome.kernel_state, **changes))
+
+
 def _sample_previous_stop_attempt_signature() -> dict[str, object]:
     return {
         "challenge_shape": ["null_inputs:covered=True"],
@@ -129,8 +159,8 @@ def _sample_previous_stop_attempt_signature() -> dict[str, object]:
 
 def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     outcome = _sample_stop_outcome()
-    assert outcome.challenge_report is not None
-    outcome.challenge_report.diagnostics = [
+    assert _evidence(outcome).challenge_report is not None
+    _evidence(outcome).challenge_report.diagnostics = [
         {
             "gap_description": "challenge",
             "gap_entries": [ObjectiveGapEntry(namespace="null_inputs", gap_kind="uncovered")],
@@ -170,7 +200,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert not hasattr(outcome, "missing_challenge_coverage")
     assert not hasattr(outcome, "loop_similarity")
     assert not hasattr(outcome, "warnings")
-    assert outcome.challenge_report.diagnostics[0]["gap_entries"] == [
+    assert _evidence(outcome).challenge_report.diagnostics[0]["gap_entries"] == [
         ObjectiveGapEntry(namespace="null_inputs", gap_kind="uncovered")
     ]
     assert metadata["hook"] == "Stop"
@@ -288,11 +318,11 @@ def test_run_strips_post_run_invariant_had_errors_transport() -> None:
         ),
     )
 
-    assert outcome.invariant_report is not None
-    assert outcome.invariant_report.configured_paths == []
-    assert outcome.invariant_report.diagnostics == []
-    assert outcome.invariant_report.had_errors is False
-    assert outcome.invariant_report.to_dict()["had_errors"] is True
+    assert _evidence(outcome).invariant_report is not None
+    assert _evidence(outcome).invariant_report.configured_paths == []
+    assert _evidence(outcome).invariant_report.diagnostics == []
+    assert _evidence(outcome).invariant_report.had_errors is False
+    assert _evidence(outcome).invariant_report.to_dict()["had_errors"] is True
 
 
 def test_run_strips_post_run_invariant_diagnostics_transport() -> None:
@@ -364,10 +394,10 @@ def test_run_strips_post_run_invariant_diagnostics_transport() -> None:
         ),
     )
 
-    assert outcome.invariant_report is not None
-    assert outcome.invariant_report.diagnostics == []
+    assert _evidence(outcome).invariant_report is not None
+    assert _evidence(outcome).invariant_report.diagnostics == []
     assert _serialize_invariant_report(
-        invariant_report=outcome.invariant_report,
+        invariant_report=_evidence(outcome).invariant_report,
         recommend_revert_on_invariant_failure=False,
         invariant_configured_paths=["tests/invariants/test_fail.py"],
     )["diagnostics"] == [
@@ -450,9 +480,9 @@ def test_run_strips_post_run_invariant_ok_transport() -> None:
         ),
     )
 
-    assert outcome.invariant_report is not None
-    assert outcome.invariant_report.ok is False
-    assert outcome.invariant_report.to_dict()["ok"] is True
+    assert _evidence(outcome).invariant_report is not None
+    assert _evidence(outcome).invariant_report.ok is False
+    assert _evidence(outcome).invariant_report.to_dict()["ok"] is True
 
 
 def test_run_strips_post_run_invariant_recommend_revert_transport() -> None:
@@ -524,11 +554,11 @@ def test_run_strips_post_run_invariant_recommend_revert_transport() -> None:
         ),
     )
 
-    assert outcome.invariant_report is not None
-    assert outcome.invariant_report.recommend_revert is False
+    assert _evidence(outcome).invariant_report is not None
+    assert _evidence(outcome).invariant_report.recommend_revert is False
     assert (
         _serialize_invariant_report(
-            invariant_report=outcome.invariant_report,
+            invariant_report=_evidence(outcome).invariant_report,
             recommend_revert_on_invariant_failure=True,
             invariant_configured_paths=["tests/invariants/test_fail.py"],
         )["recommend_revert"]
@@ -605,17 +635,17 @@ def test_run_strips_post_run_invariant_configured_paths_transport() -> None:
         ),
     )
 
-    assert outcome.invariant_report is not None
-    assert outcome.invariant_report.configured_paths == []
+    assert _evidence(outcome).invariant_report is not None
+    assert _evidence(outcome).invariant_report.configured_paths == []
     assert _serialize_invariant_report(
-        invariant_report=outcome.invariant_report,
+        invariant_report=_evidence(outcome).invariant_report,
         recommend_revert_on_invariant_failure=False,
         invariant_configured_paths=["tests/invariants/test_fail.py"],
     )["configured_paths"] == ["tests/invariants/test_fail.py"]
 
 
 def test_response_payload_preserves_invariant_ok_without_internal_transport() -> None:
-    outcome = replace(
+    outcome = _with_evidence(
         _sample_stop_outcome(),
         invariant_report=InvariantReport(
             configured_paths=["tests/invariants/test_fail.py"],
@@ -649,7 +679,7 @@ def test_response_payload_preserves_invariant_ok_without_internal_transport() ->
 
 
 def test_response_payload_preserves_invariant_diagnostics_without_internal_transport() -> None:
-    outcome = replace(
+    outcome = _with_evidence(
         _sample_stop_outcome(),
         invariant_report=InvariantReport(
             configured_paths=["tests/invariants/test_fail.py"],
@@ -691,7 +721,7 @@ def test_response_payload_preserves_invariant_diagnostics_without_internal_trans
 
 
 def test_response_payload_preserves_invariant_configured_paths_without_internal_transport() -> None:
-    outcome = replace(
+    outcome = _with_evidence(
         _sample_stop_outcome(),
         invariant_report=InvariantReport(
             configured_paths=[],
@@ -726,7 +756,7 @@ def test_response_payload_preserves_invariant_configured_paths_without_internal_
 
 
 def test_response_payload_preserves_invariant_recommend_revert_without_internal_transport() -> None:
-    outcome = replace(
+    outcome = _with_evidence(
         _sample_stop_outcome(),
         invariant_report=InvariantReport(
             configured_paths=["tests/invariants/test_fail.py"],
@@ -847,7 +877,7 @@ def test_response_warnings_derives_stop_warnings_without_internal_field() -> Non
 def test_response_payload_derives_proceed_without_internal_field() -> None:
     outcome = _sample_stop_outcome()
     stop_contract = replace(_sample_stop_contract(), stuck_declaration=None)
-    outcome.objective_gap_signature = {
+    _kernel_state(outcome).objective_gap_signature = {
         "contract": [
             ObjectiveGapEntry(namespace="strict_message_fallback_rejected", gap_kind="contract")
         ],
@@ -1001,7 +1031,7 @@ def test_close_session_metadata_derives_repair_targets_without_internal_field() 
 
 def test_response_payload_derives_enforcement_pass_without_internal_field() -> None:
     outcome = _sample_stop_outcome()
-    outcome.requirement_audit = RequirementAuditEvaluation(
+    _evidence(outcome).requirement_audit = RequirementAuditEvaluation(
         report={"ok": True, "item_count": 0, "diagnostics": []},
         details=None,
         gap=False,
@@ -1009,14 +1039,14 @@ def test_response_payload_derives_enforcement_pass_without_internal_field() -> N
         diagnostics=[],
         warnings=[],
     )
-    outcome.truth_claims = TruthClaimsEvaluation(
+    _evidence(outcome).truth_claims = TruthClaimsEvaluation(
         report={"ok": True, "diagnostics": [], "errors": [], "warnings": []},
         gap=False,
         diagnostics=[],
         warnings=[],
         gap_entries=[],
     )
-    outcome.objective_gap_signature = {
+    _kernel_state(outcome).objective_gap_signature = {
         "contract": [],
         "challenges": [],
         "requirements": [],
@@ -1073,7 +1103,7 @@ def test_response_payload_derives_objective_gap_reason_without_internal_field() 
         transition=_sample_stop_transition(),
         stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
-        previous_objective_gap_signature=outcome.objective_gap_signature,
+        previous_objective_gap_signature=_kernel_state(outcome).objective_gap_signature,
         previous_objective_gap_unchanged_attempts=1,
         mode="strict",
         fail_on_requirement_audit_gap=True,
@@ -1090,7 +1120,7 @@ def test_response_payload_derives_objective_gap_reason_without_internal_field() 
 
 def test_response_payload_derives_structured_stop_violation_without_internal_field() -> None:
     outcome = _sample_stop_outcome()
-    outcome.objective_gap_signature = {
+    _kernel_state(outcome).objective_gap_signature = {
         "contract": [ObjectiveGapEntry(namespace="missing_structured_stop_fields", gap_kind="contract")],
         "challenges": [],
         "requirements": [],
@@ -1120,7 +1150,7 @@ def test_response_payload_derives_structured_stop_violation_without_internal_fie
 
 def test_response_payload_derives_terminate_session_without_internal_field() -> None:
     outcome = _sample_stop_outcome()
-    outcome.challenge_report = ChallengeReport(
+    _evidence(outcome).challenge_report = ChallengeReport(
         active_categories=["null_inputs"],
         custom_paths=[],
         results=[],
@@ -1137,7 +1167,7 @@ def test_response_payload_derives_terminate_session_without_internal_field() -> 
         ok=False,
         gap_entries=[ObjectiveGapEntry(namespace="null_inputs", gap_kind="missing")],
     )
-    outcome.requirement_audit = RequirementAuditEvaluation(
+    _evidence(outcome).requirement_audit = RequirementAuditEvaluation(
         report={"ok": True, "item_count": 0, "diagnostics": []},
         details=None,
         gap=False,
@@ -1145,14 +1175,14 @@ def test_response_payload_derives_terminate_session_without_internal_field() -> 
         diagnostics=[],
         warnings=[],
     )
-    outcome.truth_claims = TruthClaimsEvaluation(
+    _evidence(outcome).truth_claims = TruthClaimsEvaluation(
         report={"ok": True, "diagnostics": [], "errors": [], "warnings": []},
         gap=False,
         diagnostics=[],
         warnings=[],
         gap_entries=[],
     )
-    outcome.objective_gap_signature = {
+    _kernel_state(outcome).objective_gap_signature = {
         "contract": [],
         "challenges": [ObjectiveGapEntry(namespace="null_inputs", gap_kind="missing")],
         "requirements": [],
@@ -1164,7 +1194,7 @@ def test_response_payload_derives_terminate_session_without_internal_field() -> 
         transition=_sample_stop_transition(),
         stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
-        previous_objective_gap_signature=outcome.objective_gap_signature,
+        previous_objective_gap_signature=_kernel_state(outcome).objective_gap_signature,
         previous_objective_gap_unchanged_attempts=2,
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
@@ -1186,7 +1216,7 @@ def test_close_session_metadata_derives_reorient_feedback_mode_without_internal_
         transition=_sample_stop_transition(),
         stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
-        previous_objective_gap_signature=outcome.objective_gap_signature,
+        previous_objective_gap_signature=_kernel_state(outcome).objective_gap_signature,
         previous_objective_gap_unchanged_attempts=1,
         mode="strict",
         fail_on_requirement_audit_gap=True,
@@ -1208,7 +1238,7 @@ def test_close_session_metadata_derives_reorient_feedback_mode_without_internal_
 
 def test_close_session_metadata_derives_structured_stop_violation_without_internal_field() -> None:
     outcome = _sample_stop_outcome()
-    outcome.objective_gap_signature = {
+    _kernel_state(outcome).objective_gap_signature = {
         "contract": [ObjectiveGapEntry(namespace="missing_structured_stop_fields", gap_kind="contract")],
         "challenges": [],
         "requirements": [],
@@ -1246,7 +1276,7 @@ def test_close_session_metadata_derives_structured_stop_violation_without_intern
 def test_close_session_metadata_derives_strict_message_fallback_without_internal_field() -> None:
     outcome = _sample_stop_outcome()
     stop_contract = replace(_sample_stop_contract(), stuck_declaration=None)
-    outcome.objective_gap_signature = {
+    _kernel_state(outcome).objective_gap_signature = {
         "contract": [
             ObjectiveGapEntry(namespace="strict_message_fallback_rejected", gap_kind="contract")
         ],
@@ -1297,8 +1327,8 @@ def test_close_session_metadata_derives_strict_message_fallback_without_internal
 
 def test_response_payload_derives_missing_challenge_coverage_without_internal_field() -> None:
     outcome = _sample_stop_outcome()
-    outcome.challenge_report = None
-    outcome.objective_gap_signature = {
+    _evidence(outcome).challenge_report = None
+    _kernel_state(outcome).objective_gap_signature = {
         "contract": [],
         "challenges": [ObjectiveGapEntry(namespace="__all__", gap_kind="missing")],
         "requirements": [],
@@ -1341,8 +1371,8 @@ def test_run_omits_parallel_challenge_diagnostics_when_report_exists(kernel) -> 
         stop_contract=_sample_stop_contract(),
     )
 
-    assert outcome.challenge_report is not None
-    assert outcome.challenge_report.diagnostics
+    assert _evidence(outcome).challenge_report is not None
+    assert _evidence(outcome).challenge_report.diagnostics
     assert not hasattr(outcome, "challenge_diagnostics")
 
 
@@ -1357,9 +1387,9 @@ def test_run_derives_missing_challenge_gap_entries_without_diagnostic_carrier(ke
         stop_contract=replace(_sample_stop_contract(), challenge_coverage=None),
     )
 
-    assert outcome.challenge_report is None
+    assert _evidence(outcome).challenge_report is None
     assert not hasattr(outcome, "challenge_diagnostics")
-    assert outcome.objective_gap_signature["challenges"] == [
+    assert _kernel_state(outcome).objective_gap_signature["challenges"] == [
         ObjectiveGapEntry(namespace="__all__", gap_kind="missing")
     ]
 
@@ -1382,7 +1412,7 @@ def test_run_omits_post_run_requirement_details(kernel) -> None:
         ),
     )
 
-    assert outcome.requirement_audit.report == {
+    assert _evidence(outcome).requirement_audit.report == {
         "ok": False,
         "errors": [],
         "gap_entries": ["REQ-1:fail_declared"],
@@ -1392,8 +1422,8 @@ def test_run_omits_post_run_requirement_details(kernel) -> None:
         "fail_count": 1,
         "diagnostics": [],
     }
-    assert outcome.requirement_audit.details is None
-    assert outcome.objective_gap_signature["requirements"] == [
+    assert _evidence(outcome).requirement_audit.details is None
+    assert _kernel_state(outcome).objective_gap_signature["requirements"] == [
         ObjectiveGapEntry(namespace="REQ-1", gap_kind="fail_declared")
     ]
 
@@ -1416,7 +1446,7 @@ def test_run_omits_post_run_requirement_diagnostics(kernel) -> None:
         ),
     )
 
-    assert outcome.requirement_audit.report == {
+    assert _evidence(outcome).requirement_audit.report == {
         "ok": False,
         "errors": [
             "requirement 'REQ-1' is pass but has no evidence.",
@@ -1444,9 +1474,9 @@ def test_run_omits_post_run_requirement_diagnostics(kernel) -> None:
             }
         ],
     }
-    assert outcome.requirement_audit.gap is False
-    assert outcome.requirement_audit.diagnostics == []
-    assert outcome.objective_gap_signature["requirements"] == [
+    assert _evidence(outcome).requirement_audit.gap is False
+    assert _evidence(outcome).requirement_audit.diagnostics == []
+    assert _kernel_state(outcome).objective_gap_signature["requirements"] == [
         ObjectiveGapEntry(namespace="REQ-1", gap_kind="evidence_missing"),
         ObjectiveGapEntry(namespace="__audit__", gap_kind="incomplete"),
     ]
@@ -1469,9 +1499,9 @@ def test_run_omits_post_run_requirement_missing(kernel) -> None:
         ),
     )
 
-    assert outcome.requirement_audit.report is None
-    assert outcome.requirement_audit.missing is False
-    assert outcome.objective_gap_signature["requirements"] == [
+    assert _evidence(outcome).requirement_audit.report is None
+    assert _evidence(outcome).requirement_audit.missing is False
+    assert _kernel_state(outcome).objective_gap_signature["requirements"] == [
         ObjectiveGapEntry(namespace="REQ-1", gap_kind="missing")
     ]
 
@@ -1515,7 +1545,7 @@ def test_run_omits_post_run_truth_claims_diagnostics(kernel, monkeypatch) -> Non
         ),
     )
 
-    assert outcome.truth_claims.report == {
+    assert _evidence(outcome).truth_claims.report == {
         "ok": False,
         "modified_files_claimed": ["src/app.py"],
         "modified_files_verified": [],
@@ -1538,18 +1568,18 @@ def test_run_omits_post_run_truth_claims_diagnostics(kernel, monkeypatch) -> Non
         "errors": ["truth_claims.modified_files not observed in repository changes: src/app.py"],
         "warnings": [],
     }
-    assert outcome.truth_claims.gap is False
-    assert outcome.truth_claims.diagnostics == []
-    assert outcome.truth_claims.warnings == []
-    assert outcome.truth_claims.gap_entries == []
-    assert outcome.objective_gap_signature["truth_claims"] == [
+    assert _evidence(outcome).truth_claims.gap is False
+    assert _evidence(outcome).truth_claims.diagnostics == []
+    assert _evidence(outcome).truth_claims.warnings == []
+    assert _evidence(outcome).truth_claims.gap_entries == []
+    assert _kernel_state(outcome).objective_gap_signature["truth_claims"] == [
         ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified")
     ]
 
 
 def test_response_payload_derives_challenge_diagnostics_from_report_without_internal_duplication() -> None:
     outcome = _sample_stop_outcome()
-    outcome.challenge_report = ChallengeReport(
+    _evidence(outcome).challenge_report = ChallengeReport(
         active_categories=["null_inputs"],
         custom_paths=[],
         results=[],
@@ -1566,7 +1596,7 @@ def test_response_payload_derives_challenge_diagnostics_from_report_without_inte
         ok=False,
         gap_entries=[ObjectiveGapEntry(namespace="null_inputs", gap_kind="missing")],
     )
-    outcome.requirement_audit = RequirementAuditEvaluation(
+    _evidence(outcome).requirement_audit = RequirementAuditEvaluation(
         report={"ok": True, "item_count": 0},
         details={"ok": True},
         gap=False,
@@ -1574,14 +1604,14 @@ def test_response_payload_derives_challenge_diagnostics_from_report_without_inte
         diagnostics=[],
         warnings=[],
     )
-    outcome.truth_claims = TruthClaimsEvaluation(
+    _evidence(outcome).truth_claims = TruthClaimsEvaluation(
         report={"ok": True},
         gap=False,
         diagnostics=[],
         warnings=[],
         gap_entries=[],
     )
-    outcome.objective_gap_signature = {
+    _kernel_state(outcome).objective_gap_signature = {
         "contract": [],
         "challenges": [ObjectiveGapEntry(namespace="null_inputs", gap_kind="missing")],
         "requirements": [],
@@ -1629,8 +1659,8 @@ def test_response_payload_derives_challenge_diagnostics_from_report_without_inte
 
 def test_response_payload_preserves_invalid_shape_missing_flag_when_coverage_required() -> None:
     outcome = _sample_stop_outcome()
-    outcome.challenge_report = None
-    outcome.objective_gap_signature = {
+    _evidence(outcome).challenge_report = None
+    _kernel_state(outcome).objective_gap_signature = {
         "contract": [],
         "challenges": [ObjectiveGapEntry(namespace="__all__", gap_kind="invalid_shape")],
         "requirements": [],

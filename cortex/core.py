@@ -397,17 +397,19 @@ class CortexKernel:
             _as_string_list(stop_session_metadata.get("required_requirement_ids")),
             list(stop_contract.required_requirement_ids),
         )
-        requirement_audit = stop_outcome.requirement_audit
-        truth_claims = stop_outcome.truth_claims
-        challenge_report = stop_outcome.challenge_report
-        invariant_report = stop_outcome.invariant_report
+        stop_kernel_state = stop_outcome.kernel_state
+        stop_evidence = stop_outcome.evidence
+        requirement_audit = stop_evidence.requirement_audit
+        truth_claims = stop_evidence.truth_claims
+        challenge_report = stop_evidence.challenge_report
+        invariant_report = stop_evidence.invariant_report
         requirement_audit_gap = _derived_requirement_audit_gap(requirement_audit)
         truth_claims_gap = _derived_truth_claims_gap(truth_claims)
         requirements_gate_gap = requirement_audit_gap or truth_claims_gap
         executive_record, executive_signature = (None, None)
         if self.ctx.genome.executive.enabled:
             challenge_coverage_missing = _derived_challenge_coverage_missing(
-                objective_gap_signature=stop_outcome.objective_gap_signature,
+                objective_gap_signature=stop_kernel_state.objective_gap_signature,
                 challenge_report=challenge_report,
                 challenge_coverage_required=self.ctx.genome.challenges.require_coverage,
             )
@@ -415,7 +417,7 @@ class CortexKernel:
                 self.ctx.store,
                 session_id=session_id,
                 structured_stop_violation=_derived_structured_stop_violation(
-                    stop_outcome.objective_gap_signature
+                    stop_kernel_state.objective_gap_signature
                 ),
                 challenge_coverage_missing=challenge_coverage_missing,
                 challenge_report=None if challenge_report is None else challenge_report.to_dict(),

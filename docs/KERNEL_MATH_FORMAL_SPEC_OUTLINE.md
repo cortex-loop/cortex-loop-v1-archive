@@ -147,17 +147,21 @@ These are still theorem-shaped goals, not implementation claims:
 
 ### 3.3 Implementation Mismatch Still Open
 
-The returned stop object in
-`cortex/stop_runtime.py:55`
-still mixes:
+The live stop-boundary return shape in `cortex/stop_runtime.py:55` is now more
+structured but still not yet the final semantic object.
 
-- surviving evidence carriers
-- canonical deficit state
-- bounded memory residue
-- claim-bearing derived fields
+It currently returns:
 
-That mixed shape is the main remaining implementation mismatch against the
-working semantics above.
+- `kernel_state` carrying canonical kernel residue such as
+  `objective_gap_signature`
+- `evidence` carrying broad report/result bundles such as
+  `challenge_report`, `invariant_report`, `requirement_audit`, and
+  `truth_claims`
+- `transition` carrying the current `stop_attempt_signature`
+
+So the implementation no longer mixes all of these as peer top-level fields.
+But it still returns broad evidence bundles beside kernel residue, and `H_t`,
+`K_t`, `C_t`, and `O_t` are still not first-class code objects.
 
 ## 4. Field Partition Table
 
@@ -176,6 +180,8 @@ working semantics above.
 | objective gap signature | `objective_gap_signature` | `D` | `alpha_c(E)` | yes | grounded |
 | current stop-attempt signature | `stop_attempt_signature` | `S` | `sigma_c(E)` | yes | transition carrier only |
 | previous stop signature, previous deficit, unchanged counter | session metadata | `M` | persisted memory | yes | grounded |
+| returned `kernel_state.objective_gap_signature` | `StopPathKernelState` | `D` | `alpha_c(E)` | yes | grounded but still wrapped in broad return object |
+| returned `evidence.challenge_report`, `evidence.invariant_report`, `evidence.requirement_audit`, `evidence.truth_claims` | `StopPathEvidence` | `E` / `W` | raw evidence plus witness shaping | no | broad return packaging remains |
 | objective gap state | outward metadata / response claim | `R` | `rho(H, D, S, M)` | no | boundary projection |
 | objective gap unchanged attempts | outward metadata / response claim | `M` / `R` residue | `rho(H, D, S, M)` | no | boundary projection |
 | stop stage / recommend_revert / proceed / terminate_session | response/metadata projections | `A` / `C` | `pi` and `Sigma` | no | implementation mismatch |
