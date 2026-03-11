@@ -57,7 +57,6 @@ def _sample_stop_outcome() -> StopPathOutcome:
     transition = _sample_stop_transition()
     claims = StopPathClaims(
         session_status="stuck",
-        stop_stage=None,
         recommend_revert=False,
     )
     challenge_report = StopPathChallengeEvidence(
@@ -221,8 +220,8 @@ def test_canonical_claims_embody_explicit_stop_claim_surface() -> None:
     assert not hasattr(claims, "terminate_session")
     assert not hasattr(claims, "proceed")
     assert not hasattr(claims, "enforcement_pass")
+    assert not hasattr(claims, "stop_stage")
     assert claims.session_status == "failed_requirements"
-    assert claims.stop_stage == "reorient"
     assert claims.recommend_revert is True
 
 
@@ -328,7 +327,6 @@ def test_canonical_claims_ignore_evidence_and_deficit_when_hard_facts_and_transi
 
     assert claims == alternate_claims == StopPathClaims(
         session_status="failed_challenges",
-        stop_stage="reorient",
         recommend_revert=False,
     )
 
@@ -366,7 +364,6 @@ def test_final_verdict_reads_only_hard_facts_and_transition() -> None:
 def test_response_warnings_reads_explicit_canonical_claims_without_local_rederivation() -> None:
     claims = StopPathClaims(
         session_status="failed_requirements",
-        stop_stage="reorient",
         recommend_revert=True,
     )
     transition = _with_transition(
@@ -1440,7 +1437,6 @@ def test_response_payload_derives_terminate_session_without_internal_field() -> 
 def test_response_payload_reads_stored_claim_surface_even_when_runtime_flags_would_disagree() -> None:
     claims = StopPathClaims(
         session_status="completed",
-        stop_stage=None,
         recommend_revert=False,
     )
     transition = _with_transition(
@@ -1509,8 +1505,7 @@ def test_close_session_metadata_derives_reorient_feedback_mode_without_internal_
 
 def test_close_session_metadata_reads_explicit_canonical_claims_without_local_rederivation() -> None:
     claims = StopPathClaims(
-        session_status="completed",
-        stop_stage="halt",
+        session_status="failed_requirements",
         recommend_revert=True,
     )
     transition = _with_transition(
@@ -1533,7 +1528,7 @@ def test_close_session_metadata_reads_explicit_canonical_claims_without_local_re
         claims=claims,
     )
 
-    assert metadata["enforcement_pass"] is True
+    assert metadata["enforcement_pass"] is False
     assert metadata["feedback_mode"] == "reconsider_approach"
     assert metadata["terminate_session"] is True
     assert metadata["stop_stage"] == "halt"
@@ -1548,7 +1543,6 @@ def test_close_session_metadata_reads_explicit_canonical_claims_without_local_re
 def test_response_payload_and_close_session_metadata_share_claim_projection_surface() -> None:
     claims = StopPathClaims(
         session_status="failed_requirements",
-        stop_stage="reorient",
         recommend_revert=True,
     )
     transition = _with_transition(
@@ -1915,7 +1909,7 @@ def test_run_returns_explicit_objective_gap_transition(kernel) -> None:
     assert transition.objective_gap_state == "observed"
     assert transition.objective_gap_unchanged_attempts == 1
     assert not hasattr(_claims(outcome), "objective_gap_state")
-    assert _claims(outcome).stop_stage == "repair"
+    assert not hasattr(_claims(outcome), "stop_stage")
 
 
 def test_run_omits_post_run_truth_claims_diagnostics(kernel, monkeypatch) -> None:
@@ -2097,8 +2091,7 @@ def test_response_payload_derives_challenge_diagnostics_from_report_without_inte
 
 def test_response_payload_reads_explicit_canonical_claims_without_local_rederivation() -> None:
     claims = StopPathClaims(
-        session_status="completed",
-        stop_stage="halt",
+        session_status="failed_requirements",
         recommend_revert=True,
     )
     transition = _with_transition(
@@ -2117,8 +2110,8 @@ def test_response_payload_reads_explicit_canonical_claims_without_local_rederiva
         claims=claims,
     )
 
-    assert response["session_status"] == "completed"
-    assert response["enforcement_pass"] is True
+    assert response["session_status"] == "failed_requirements"
+    assert response["enforcement_pass"] is False
     assert response["feedback_mode"] == "reconsider_approach"
     assert response["terminate_session"] is True
     assert response["stop_stage"] == "halt"

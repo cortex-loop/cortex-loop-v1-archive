@@ -471,6 +471,9 @@ The late-phase implication is now sharper:
   allowed to disappear from `alpha_c(E)` merely because the parallel
   `details`/`gap_entries` helper transport is absent when the typed internal
   report still carries the surviving deficit witness surface;
+- returned `stop_stage` should no longer be treated as irreducible claim-carrier
+  state once it is derived only from returned `session_status` plus explicit
+  transition state at the shared projection boundary;
 - if a candidate cannot make the remaining `K_t` / `O_t` story more
   explicit without widening scope, it should lose to a stronger compression or
   proof obligation rather than win by default.

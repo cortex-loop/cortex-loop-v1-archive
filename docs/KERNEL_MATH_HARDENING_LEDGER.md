@@ -10558,6 +10558,42 @@ selection rather than implementation.
   requirement/truth witness surfaces still induce canonical entries in
   `alpha_c(E)`.
 
+### Slice C-S-56 — derive stop stage from returned claims plus transition
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- bounded implementation slice under the active kernel-first pre-critique
+  program
+
+`what changed`
+
+- reduced returned `kernel.claims` to `session_status` and `recommend_revert`;
+- removed stored `stop_stage` from the returned claim carrier;
+- derived outward `stop_stage` only from returned `session_status` plus explicit
+  `kernel.transition.objective_gap_state` inside the shared stop-claim
+  projection helper;
+- synced the active kernel docs to record that smaller claim core.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py -k "canonical_claims or response_payload_reads_stored_claim_surface_even_when_runtime_flags_would_disagree or close_session_metadata_reads_explicit_canonical_claims_without_local_rederivation or response_payload_reads_explicit_canonical_claims_without_local_rederivation or response_payload_and_close_session_metadata_share_claim_projection_surface or response_warnings_reads_explicit_canonical_claims_without_local_rederivation"`
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py -k "stop or on_stop or objective_gap or recommend_revert or proceed or feedback_mode or terminate_session or invariant_report"`
+- `python3 -m pytest -q tests/test_stop_signals.py tests/test_requirements.py tests/test_gemini_hooks_bridge.py tests/test_openai_app_server_bridge.py tests/test_adapters.py tests/test_adapter_validation_contract.py tests/test_adapter_validation_fixture_hygiene.py tests/test_adapter_validation_fixture_provenance.py`
+- `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+
+`verdict`
+
+- the strongest active obligation at this boundary was semantic-compression
+  pressure, not the next theorem-facing seam and not another returned-evidence
+  trim;
+- the primitive removed was stored `stop_stage` transport inside
+  `kernel.claims`;
+- the live kernel now has a smaller returned claim core, while outward
+  `stop_stage`, `feedback_mode`, `terminate_session`, and `proceed` remain
+  boundary projections from returned claims plus transition.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.

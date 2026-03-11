@@ -73,6 +73,9 @@ Status note (2026-03-11):
   requirement and truth deficits no longer disappear merely because a parallel
   helper field is absent when typed internal report entries already carry the
   surviving deficit witness surface.
+- `observed`: `kernel.claims` is now smaller again: `stop_stage` no longer
+  crosses the returned kernel boundary as stored claim state and is instead
+  projected from `session_status` plus explicit transition state.
 - `observed`: returned requirement/truth evidence no longer carries the broader
   post-run `RequirementAuditEvaluation` / `TruthClaimsEvaluation` scaffolding,
   and returned invariant evidence no longer carries the broader post-run
@@ -221,15 +224,16 @@ The first bounded canonical-claim embodiment seam is now also live.
 `kernel.claims` now concentrates the irreducible bounded verdict/control core:
 
 - `session_status`
-- `stop_stage`
 - `recommend_revert`
 
 `kernel.transition` remains the explicit carrier for
 `objective_gap_state` and `objective_gap_unchanged_attempts`, and outward
 `objective_gap_reason` is projected from that transition rather than stored as a
-second claim copy. The terminal/control compatibility summaries
-`feedback_mode`, `terminate_session`, `proceed`, and `enforcement_pass` are now
-projected from the smaller returned claim core rather than stored inside
+second claim copy. `stop_stage` is now also projected from
+`session_status + objective_gap_state` rather than stored inside
+`kernel.claims`. The terminal/control compatibility summaries
+`feedback_mode`, `terminate_session`, `proceed`, and `enforcement_pass` are
+projected from that smaller returned claim core rather than stored inside
 `kernel.claims` as overlapping summaries.
 
 ## 6. Current Program Standard

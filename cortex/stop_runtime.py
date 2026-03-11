@@ -79,7 +79,7 @@ class StopPathTransition:
 
 @dataclass(slots=True)
 class StopPathClaims:
-    session_status: str; stop_stage: str | None; recommend_revert: bool  # noqa: E702
+    session_status: str; recommend_revert: bool  # noqa: E702
 
 
 @dataclass(slots=True)
@@ -450,13 +450,13 @@ class StopPathRunner:
             challenge_coverage=stop_contract.challenge_coverage,
             active_challenge_categories=active_challenge_categories,
         )
+        claim_projection = _project_stop_claim_surface(claims=claims, transition=transition)
         repair_targets = _derived_repair_targets(
             outcome,
-            stop_stage=claims.stop_stage,
+            stop_stage=claim_projection["stop_stage"],
             challenge_diagnostics=effective_challenge_diagnostics,
         )
         challenge_coverage_missing = _derived_challenge_coverage_missing(kernel_state.hard_facts)
-        claim_projection = _project_stop_claim_surface(claims=claims, transition=transition)
         return {
             "hook": "Stop",
             "enforcement_pass": claim_projection["enforcement_pass"],
@@ -543,13 +543,13 @@ class StopPathRunner:
             challenge_coverage=stop_contract.challenge_coverage,
             active_challenge_categories=active_challenge_categories,
         )
+        claim_projection = _project_stop_claim_surface(claims=claims, transition=transition)
         repair_targets = _derived_repair_targets(
             outcome,
-            stop_stage=claims.stop_stage,
+            stop_stage=claim_projection["stop_stage"],
             challenge_diagnostics=effective_challenge_diagnostics,
         )
         challenge_coverage_missing = _derived_challenge_coverage_missing(kernel_state.hard_facts)
-        claim_projection = _project_stop_claim_surface(claims=claims, transition=transition)
         return {
             "session_status": claim_projection["session_status"],
             "challenge_report": _serialize_challenge_report(
@@ -650,16 +650,20 @@ def _project_stop_claim_surface(
     claims: StopPathClaims,
     transition: StopPathTransition,
 ) -> dict[str, Any]:
-    terminate_session = _derived_terminate_session(claims.stop_stage)
+    stop_stage = _derived_stop_stage(
+        session_status=claims.session_status,
+        objective_gap_state=transition.objective_gap_state,
+    )
+    terminate_session = _derived_terminate_session(stop_stage)
     return {
         "session_status": claims.session_status,
         "enforcement_pass": _derived_enforcement_pass(claims.session_status),
         "feedback_mode": _derived_feedback_mode(
             session_status=claims.session_status,
-            stop_stage=claims.stop_stage,
+            stop_stage=stop_stage,
         ),
         "terminate_session": terminate_session,
-        "stop_stage": claims.stop_stage,
+        "stop_stage": stop_stage,
         "objective_gap_state": transition.objective_gap_state,
         "objective_gap_unchanged_attempts": transition.objective_gap_unchanged_attempts,
         "objective_gap_reason": objective_gap_reason_for_state(transition.objective_gap_state),
@@ -667,7 +671,7 @@ def _project_stop_claim_surface(
         "proceed": _derived_stop_response_proceed(
             session_status=claims.session_status,
             recommend_revert=claims.recommend_revert,
-            stop_stage=claims.stop_stage,
+            stop_stage=stop_stage,
         ),
     }
 
@@ -697,7 +701,6 @@ def _build_stop_path_claims(
 ) -> StopPathClaims:
     return StopPathClaims(
         session_status=verdict.session_status,
-        stop_stage=verdict.stop_stage,
         recommend_revert=verdict.recommend_revert,
     )
 
@@ -743,6 +746,16 @@ def _derived_feedback_mode(*, session_status: str, stop_stage: str | None) -> st
         else "reconsider_approach" if stop_stage in {"reorient", "halt"}
         else "normal"
     )
+
+
+def _derived_stop_stage(*, session_status: str, objective_gap_state: str | None) -> str | None:
+    if session_status in {"completed", "stuck"}:
+        return None
+    if objective_gap_state == "terminal_identical_gap":
+        return "halt"
+    if objective_gap_state == "stagnant":
+        return "reorient"
+    return "repair"
 
 
 def _derived_terminate_session(stop_stage: str | None) -> bool:
