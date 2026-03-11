@@ -450,9 +450,10 @@ class StopPathRunner:
             challenge_diagnostics=effective_challenge_diagnostics,
         )
         challenge_coverage_missing = _derived_challenge_coverage_missing(kernel_state.hard_facts)
+        claim_projection = _project_stop_claim_surface(claims=claims, transition=transition)
         return {
             "hook": "Stop",
-            "enforcement_pass": claims.enforcement_pass,
+            "enforcement_pass": claim_projection["enforcement_pass"],
             "challenge_ok": challenge_ok,
             "challenge_diagnostics": serialize_challenge_diagnostics(effective_challenge_diagnostics),
             "challenge_coverage_missing": challenge_coverage_missing,
@@ -481,14 +482,15 @@ class StopPathRunner:
             "stop_fields_fallback_used": stop_contract.stop_fields_fallback_used,
             "stop_key_normalization_count": stop_contract.stop_key_normalization_count,
             "strict_message_fallback_violation": _derived_strict_message_fallback_violation(kernel_state.hard_facts),
-            "feedback_mode": claims.feedback_mode,
-            "terminate_session": claims.terminate_session, "stop_stage": claims.stop_stage,
+            "feedback_mode": claim_projection["feedback_mode"],
+            "terminate_session": claim_projection["terminate_session"],
+            "stop_stage": claim_projection["stop_stage"],
             "stop_attempt_signature": transition.stop_attempt_signature, "loop_detected": _derived_loop_detected(loop_similarity),
             "loop_similarity": loop_similarity,
-            "objective_gap_state": transition.objective_gap_state,
-            "objective_gap_unchanged_attempts": transition.objective_gap_unchanged_attempts,
+            "objective_gap_state": claim_projection["objective_gap_state"],
+            "objective_gap_unchanged_attempts": claim_projection["objective_gap_unchanged_attempts"],
             "objective_gap_signature": serialize_objective_gap_signature(kernel_state.objective_gap_signature),
-            "objective_gap_reason": objective_gap_reason_for_state(transition.objective_gap_state),
+            "objective_gap_reason": claim_projection["objective_gap_reason"],
             "repair_targets": repair_targets,
             "executive_last_stop_signature": executive_signature, "executive_memory_recorded": bool(executive_record),
             "executive_memory_record_id": None if executive_record is None else executive_record["id"],
@@ -541,8 +543,9 @@ class StopPathRunner:
             challenge_diagnostics=effective_challenge_diagnostics,
         )
         challenge_coverage_missing = _derived_challenge_coverage_missing(kernel_state.hard_facts)
+        claim_projection = _project_stop_claim_surface(claims=claims, transition=transition)
         return {
-            "session_status": claims.session_status,
+            "session_status": claim_projection["session_status"],
             "challenge_report": None if challenge_report is None else challenge_report.to_dict(),
             "challenge_diagnostics": serialize_challenge_diagnostics(effective_challenge_diagnostics),
             "challenge_coverage_missing": challenge_coverage_missing,
@@ -556,22 +559,24 @@ class StopPathRunner:
             "required_requirement_ids": required_requirement_ids, "requirement_audit_missing": requirement_audit_missing,
             "requirement_audit_gap": _derived_requirement_audit_gap(requirement_audit), "truth_claims_gap": _derived_truth_claims_gap(truth_claims),
             "requirements_gate_gap": kernel_state.hard_facts.requirements_gate_gap,
-            "enforcement_pass": claims.enforcement_pass, "contract_diagnostic": contract_diagnostic,
+            "enforcement_pass": claim_projection["enforcement_pass"], "contract_diagnostic": contract_diagnostic,
             "stuck_declared": kernel_state.hard_facts.stuck_declared, "stuck_declaration": stuck_declaration,
             "structured_stop_violation": _derived_structured_stop_violation(kernel_state.hard_facts),
             "stop_source": stop_contract.stop_source, "stop_fields_source": stop_contract.stop_fields_source,
             "stop_fields_fallback_used": stop_contract.stop_fields_fallback_used,
             "stop_key_normalization_count": stop_contract.stop_key_normalization_count,
-            "feedback_mode": claims.feedback_mode,
-            "terminate_session": claims.terminate_session, "stop_stage": claims.stop_stage,
+            "feedback_mode": claim_projection["feedback_mode"],
+            "terminate_session": claim_projection["terminate_session"],
+            "stop_stage": claim_projection["stop_stage"],
             "stop_attempt_signature": transition.stop_attempt_signature, "loop_detected": _derived_loop_detected(loop_similarity),
             "loop_similarity": loop_similarity,
-            "objective_gap_state": transition.objective_gap_state,
-            "objective_gap_unchanged_attempts": transition.objective_gap_unchanged_attempts,
+            "objective_gap_state": claim_projection["objective_gap_state"],
+            "objective_gap_unchanged_attempts": claim_projection["objective_gap_unchanged_attempts"],
             "objective_gap_signature": serialize_objective_gap_signature(kernel_state.objective_gap_signature),
-            "objective_gap_reason": objective_gap_reason_for_state(transition.objective_gap_state),
-            "repair_targets": repair_targets, "recommend_revert": claims.recommend_revert,
-            "proceed": claims.proceed,
+            "objective_gap_reason": claim_projection["objective_gap_reason"],
+            "repair_targets": repair_targets,
+            "recommend_revert": claim_projection["recommend_revert"],
+            "proceed": claim_projection["proceed"],
         }
 
     @staticmethod
@@ -610,6 +615,25 @@ def _derived_stop_response_proceed(*, session_status: str, recommend_revert: boo
 
 def _derived_enforcement_pass(session_status: str) -> bool:
     return session_status == "completed"
+
+
+def _project_stop_claim_surface(
+    *,
+    claims: StopPathClaims,
+    transition: StopPathTransition,
+) -> dict[str, Any]:
+    return {
+        "session_status": claims.session_status,
+        "enforcement_pass": claims.enforcement_pass,
+        "feedback_mode": claims.feedback_mode,
+        "terminate_session": claims.terminate_session,
+        "stop_stage": claims.stop_stage,
+        "objective_gap_state": transition.objective_gap_state,
+        "objective_gap_unchanged_attempts": transition.objective_gap_unchanged_attempts,
+        "objective_gap_reason": objective_gap_reason_for_state(transition.objective_gap_state),
+        "recommend_revert": claims.recommend_revert,
+        "proceed": claims.proceed,
+    }
 
 
 def _build_stop_path_transition(

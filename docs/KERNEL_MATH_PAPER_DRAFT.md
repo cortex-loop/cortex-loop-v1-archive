@@ -254,6 +254,9 @@ The live code is closer to this than it was:
 - requirement/truth evidence now preserves typed internal `gap_entries`, while
   the outward response surface serializes those entries only at the projection
   edge for compatibility
+- the main outward claim-bearing stop fields are now projected through one
+  shared helper over returned `kernel.claims` plus `kernel.transition`, giving a
+  first bounded implementation-backed projection-conservativity surface
 
 But the returned stop object is still not yet the explicit kernel object.
 

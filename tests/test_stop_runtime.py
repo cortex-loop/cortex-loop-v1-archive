@@ -1347,6 +1347,50 @@ def test_response_payload_derives_terminate_session_without_internal_field() -> 
     assert response["feedback_mode"] == "reconsider_approach"
 
 
+def test_response_payload_reads_stored_claim_surface_even_when_runtime_flags_would_disagree() -> None:
+    claims = StopPathClaims(
+        session_status="completed",
+        stop_stage=None,
+        feedback_mode="normal",
+        terminate_session=False,
+        recommend_revert=False,
+        proceed=True,
+        enforcement_pass=True,
+    )
+    transition = _with_transition(
+        _sample_stop_transition(),
+        objective_gap_state="reduced",
+        objective_gap_unchanged_attempts=1,
+    )
+
+    response = StopPathRunner.response_payload(
+        outcome=_sample_stop_outcome(),
+        transition=transition,
+        stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        mode="strict",
+        fail_on_missing_challenge_coverage=True,
+        fail_on_requirement_audit_gap=True,
+        require_requirement_audit=True,
+        challenge_coverage_required=True,
+        required_requirement_ids=["REQ-1"],
+        claims=claims,
+    )
+
+    assert response["session_status"] == "completed"
+    assert response["enforcement_pass"] is True
+    assert response["feedback_mode"] == "normal"
+    assert response["terminate_session"] is False
+    assert response["stop_stage"] is None
+    assert response["objective_gap_state"] == "reduced"
+    assert response["objective_gap_unchanged_attempts"] == 1
+    assert response["objective_gap_reason"] == (
+        "Unresolved objective gap strictly shrank; continue only if the remaining gap is now the real blocker."
+    )
+    assert response["recommend_revert"] is False
+    assert response["proceed"] is True
+
+
 def test_close_session_metadata_derives_reorient_feedback_mode_without_internal_field() -> None:
     outcome = _with_hard_facts(_sample_stop_outcome(), stuck_declared=False)
 
@@ -1417,6 +1461,57 @@ def test_close_session_metadata_reads_explicit_canonical_claims_without_local_re
         "Unresolved objective gap is identical across 3+ failed stops; bounded terminal control is triggered because the same gap remains unresolved."
     )
     assert metadata["repair_targets"] == []
+
+
+def test_response_payload_and_close_session_metadata_share_claim_projection_surface() -> None:
+    claims = StopPathClaims(
+        session_status="failed_requirements",
+        stop_stage="reorient",
+        feedback_mode="reconsider_approach",
+        terminate_session=False,
+        recommend_revert=True,
+        proceed=False,
+        enforcement_pass=False,
+    )
+    transition = _with_transition(
+        _sample_stop_transition(),
+        objective_gap_state="stagnant",
+        objective_gap_unchanged_attempts=2,
+    )
+
+    response = StopPathRunner.response_payload(
+        outcome=_sample_stop_outcome(),
+        transition=transition,
+        stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        challenge_coverage_required=True,
+        required_requirement_ids=["REQ-1"],
+        claims=claims,
+    )
+    metadata = StopPathRunner.close_session_metadata(
+        outcome=_sample_stop_outcome(),
+        transition=transition,
+        stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        challenge_coverage_required=True,
+        required_requirement_ids=["REQ-1"],
+        required_requirement_ids_source="session",
+        git_snapshot=None,
+        executive_signature=None,
+        executive_record=None,
+        claims=claims,
+    )
+
+    for field in (
+        "enforcement_pass",
+        "feedback_mode",
+        "terminate_session",
+        "stop_stage",
+        "objective_gap_state",
+        "objective_gap_unchanged_attempts",
+        "objective_gap_reason",
+    ):
+        assert response[field] == metadata[field]
 
 
 def test_close_session_metadata_derives_structured_stop_violation_without_internal_field() -> None:

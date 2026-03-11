@@ -10252,6 +10252,45 @@ selection rather than implementation.
 - outward payload and adapter-facing meaning remain materially unchanged because
   serialization now happens only at the outward response edge.
 
+### Slice C-S-48 — share outward claim projection from the returned kernel boundary
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- bounded implementation slice under the active kernel-first pre-critique
+  program
+
+`what changed`
+
+- added one shared outward claim-projection helper over returned
+  `kernel.claims` plus `kernel.transition`;
+- made `response_payload(...)` and `close_session_metadata(...)` read their main
+  claim-bearing stop fields from that shared helper instead of assembling those
+  fields independently;
+- added focused proof tests showing stored returned claims/transition govern the
+  outward claim-bearing stop surface even when strict runtime settings would
+  otherwise make recomputation tempting;
+- synced the active kernel docs to describe this as a bounded
+  projection-conservativity tightening rather than a new kernel object.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py -k "response_payload_reads_explicit_canonical_claims_without_local_rederivation or response_payload_and_close_session_metadata_share_claim_projection_surface or close_session_metadata_reads_explicit_canonical_claims_without_local_rederivation"`
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py -k "stop or on_stop or objective_gap or recommend_revert or proceed or feedback_mode or terminate_session"`
+- `python3 -m pytest -q tests/test_gemini_hooks_bridge.py tests/test_openai_app_server_bridge.py tests/test_adapters.py tests/test_adapter_validation_contract.py tests/test_adapter_validation_fixture_hygiene.py tests/test_adapter_validation_fixture_provenance.py`
+- `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+
+`verdict`
+
+- the strongest active obligation at this boundary was theorem/proof pressure,
+  with projection conservativity beating further compression or packaging work;
+- the primitive removed was duplicated local assembly of the outward
+  claim-bearing stop fields across response payload and close-session metadata;
+- the main outward `Omega(C, E)` claim surface is now more explicit and more
+  directly tied to the returned kernel boundary while outward behavior and
+  adapter-facing meaning remain materially unchanged.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.

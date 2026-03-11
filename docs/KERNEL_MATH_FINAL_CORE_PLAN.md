@@ -226,6 +226,9 @@ kernel move should justify itself by doing at least one of these:
   multiple payload/metadata helpers;
 - makes humane/adaptor-facing explanation more clearly a projection from
   canonical kernel state and evidence;
+- makes the main claim-bearing outward stop fields come from one explicit shared
+  projection over returned `kernel.claims` plus `kernel.transition` rather than
+  being reassembled independently across response and close-session builders;
 - materially tightens one real theorem/proof surface instead of only naming it
   again;
 - preserves adapter truth with direct proof.
