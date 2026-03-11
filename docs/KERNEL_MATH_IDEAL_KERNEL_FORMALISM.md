@@ -453,6 +453,11 @@ The late-phase implication is now sharper:
   witness surface remains inside `StopPathEvidence` and the dead
   `RequirementAuditEvaluation` / `TruthClaimsEvaluation` scaffolding no longer
   crosses the returned boundary;
+- post-run returned invariant evidence should no longer be treated as a live
+  compatibility-object primitive once only the surviving invariant
+  result/diagnostic witness surface remains inside `StopPathEvidence` and the
+  dead `configured_paths`, `ok`, `had_errors`, and `recommend_revert`
+  compatibility scaffold no longer crosses the returned boundary;
 - if a candidate cannot make the remaining `K_t` / `O_t` story more
   explicit without widening scope, it should lose to a stronger compression or
   proof obligation rather than win by default.

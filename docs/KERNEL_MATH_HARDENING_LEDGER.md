@@ -10404,6 +10404,44 @@ selection rather than implementation.
 - the live kernel now has a sharper `K/E/C/O` partition while outward payloads
   and adapter-facing meaning remain materially unchanged.
 
+### Slice C-S-52 — shrink returned invariant evidence carrier
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- bounded implementation slice under the active kernel-first pre-critique
+  program
+
+`what changed`
+
+- replaced post-run returned `InvariantReport` transport inside
+  `StopPathEvidence` with a smaller `StopPathInvariantEvidence` carrier that
+  keeps only surviving invariant results and diagnostics;
+- stopped returning dead post-run compatibility fields such as
+  `configured_paths`, `ok`, `had_errors`, and `recommend_revert` where those
+  fields no longer drive kernel meaning after evaluation;
+- synced the active kernel docs to record that invariant evidence now crosses
+  the returned boundary only with the surviving result/diagnostic witness
+  surface.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py -k "invariant"`
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py -k "stop or on_stop or objective_gap or recommend_revert or proceed or feedback_mode or terminate_session or invariant_report"`
+- `python3 -m pytest -q tests/test_requirements.py tests/test_gemini_hooks_bridge.py tests/test_openai_app_server_bridge.py tests/test_adapters.py tests/test_adapter_validation_contract.py tests/test_adapter_validation_fixture_hygiene.py tests/test_adapter_validation_fixture_provenance.py`
+- `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+
+`verdict`
+
+- the strongest active obligation at this boundary was evidence/output
+  packaging, not theorem/proof and not another returned-kernel compression
+  seam;
+- the primitive removed was sanitized post-run `InvariantReport` compatibility
+  scaffolding inside the returned evidence boundary;
+- the live kernel now has a sharper `K/E/C/O` partition while outward payloads
+  and adapter-facing meaning remain materially unchanged.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.

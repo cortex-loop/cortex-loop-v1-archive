@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -22,7 +22,7 @@ from .core_helpers import (
 from .genome import CortexGenome
 from .graveyard import Graveyard
 from .invariants import (
-    InvariantReport,
+    InvariantCaseResult,
     InvariantRunner,
     _derived_invariant_had_errors,
     _derived_invariant_ok,
@@ -69,7 +69,7 @@ class StopPathKernelState:
 @dataclass(slots=True)
 class StopPathEvidence:
     challenge_report: ChallengeReport | None
-    invariant_report: InvariantReport | None
+    invariant_report: StopPathInvariantEvidence | None
     requirement_audit: StopPathRequirementAuditEvidence
     truth_claims: StopPathTruthClaimsEvidence
 
@@ -97,6 +97,12 @@ class StopPathRequirementAuditEvidence:
 @dataclass(slots=True)
 class StopPathTruthClaimsEvidence:
     report: dict[str, Any] | None
+
+
+@dataclass(slots=True)
+class StopPathInvariantEvidence:
+    results: list[InvariantCaseResult]
+    diagnostics: list[dict[str, Any]]
 
 
 @dataclass(slots=True)
@@ -331,24 +337,12 @@ class StopPathRunner:
             require_requirement_audit=self.genome.hooks.require_requirement_audit,
         )
         claims = _build_stop_path_claims(verdict=verdict)
-        post_run_requirement_audit = StopPathRequirementAuditEvidence(
-            report=requirement_audit.report,
-            warnings=requirement_audit.warnings,
-        )
-        post_run_truth_claims = StopPathTruthClaimsEvidence(
-            report=truth_claims.report,
-        )
+        post_run_requirement_audit = StopPathRequirementAuditEvidence(report=requirement_audit.report, warnings=requirement_audit.warnings)
+        post_run_truth_claims = StopPathTruthClaimsEvidence(report=truth_claims.report)
         post_run_invariant_report = (
             None
             if invariant_report is None
-            else replace(
-                invariant_report,
-                configured_paths=[],
-                diagnostics=[] if invariant_report.results else invariant_report.diagnostics,
-                ok=False,
-                had_errors=False,
-                recommend_revert=False,
-            )
+            else StopPathInvariantEvidence(results=list(invariant_report.results), diagnostics=[] if invariant_report.results else [dict(item) for item in invariant_report.diagnostics])
         )
         return StopPathOutcome(
             kernel=StopPathKernelBoundary(
@@ -880,7 +874,7 @@ def _derived_requirement_audit_missing(
 
 
 def _derived_invariant_report_diagnostics(
-    invariant_report: InvariantReport | None,
+    invariant_report: StopPathInvariantEvidence | None,
 ) -> list[dict[str, Any]]:
     if invariant_report is None:
         return []
@@ -889,18 +883,22 @@ def _derived_invariant_report_diagnostics(
     return [_invariant_diagnostic(result) for result in invariant_report.results if result.status in {"fail", "error", "missing"}]
 
 
-def _derived_invariant_report_configured_paths(invariant_report: InvariantReport | None, *, invariant_configured_paths: list[str] | None = None) -> list[str]:
-    return list(invariant_configured_paths) if invariant_configured_paths is not None else ([] if invariant_report is None else list(invariant_report.configured_paths))
+def _derived_invariant_report_configured_paths(
+    invariant_report: StopPathInvariantEvidence | None,
+    *,
+    invariant_configured_paths: list[str] | None = None,
+) -> list[str]:
+    return list(invariant_configured_paths) if invariant_configured_paths is not None else []
 
 
-def _derived_invariant_report_ok(invariant_report: InvariantReport | None) -> bool | None:
+def _derived_invariant_report_ok(invariant_report: StopPathInvariantEvidence | None) -> bool | None:
     if invariant_report is None:
         return None
     return _derived_invariant_ok(invariant_report.results, diagnostics=_derived_invariant_report_diagnostics(invariant_report))
 
 
 def _derived_invariant_report_recommend_revert(
-    invariant_report: InvariantReport | None,
+    invariant_report: StopPathInvariantEvidence | None,
     *,
     recommend_revert_on_invariant_failure: bool,
 ) -> bool | None:
@@ -915,7 +913,7 @@ def _derived_invariant_report_recommend_revert(
 
 
 def _serialize_invariant_report(
-    invariant_report: InvariantReport | None,
+    invariant_report: StopPathInvariantEvidence | None,
     *,
     recommend_revert_on_invariant_failure: bool,
     invariant_configured_paths: list[str] | None = None,
@@ -924,10 +922,7 @@ def _serialize_invariant_report(
         return None
     diagnostics = _derived_invariant_report_diagnostics(invariant_report)
     return {
-        "configured_paths": _derived_invariant_report_configured_paths(
-            invariant_report,
-            invariant_configured_paths=invariant_configured_paths,
-        ),
+        "configured_paths": _derived_invariant_report_configured_paths(invariant_report, invariant_configured_paths=invariant_configured_paths),
         "results": [result.to_dict() for result in invariant_report.results],
         "diagnostics": diagnostics,
         "ok": _derived_invariant_ok(invariant_report.results, diagnostics=diagnostics),
@@ -1048,7 +1043,7 @@ def _build_repair_targets(
     challenge_diagnostics: list[dict[str, Any]],
     requirement_audit: StopPathRequirementAuditEvidence,
     truth_claims: StopPathTruthClaimsEvidence,
-    invariant_report: InvariantReport | None,
+    invariant_report: StopPathInvariantEvidence | None,
 ) -> list[dict[str, Any]]:
     if stop_stage not in {"repair", "reorient"}:
         return []
@@ -1326,7 +1321,7 @@ def _truth_claim_repair_targets(
 def _invariant_repair_targets(
     entries: list[ObjectiveGapEntry],
     *,
-    invariant_report: InvariantReport | None,
+    invariant_report: StopPathInvariantEvidence | None,
 ) -> list[dict[str, Any]]:
     if not entries and _derived_invariant_report_ok(invariant_report) is not False:
         return []

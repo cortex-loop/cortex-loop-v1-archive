@@ -13,6 +13,7 @@ from cortex.stop_runtime import (
     StopPathClaims,
     StopPathEvidence,
     StopPathHardFacts,
+    StopPathInvariantEvidence,
     StopPathKernelBoundary,
     StopPathKernelState,
     StopPathOutcome,
@@ -69,8 +70,7 @@ def _sample_stop_outcome() -> StopPathOutcome:
         config_warnings=[],
         ok=True,
     )
-    invariant_report = InvariantReport(
-        configured_paths=["tests/invariants/test_example.py"],
+    invariant_report = StopPathInvariantEvidence(
         results=[
             InvariantCaseResult(
                 test_path="tests/invariants/test_example.py",
@@ -81,9 +81,6 @@ def _sample_stop_outcome() -> StopPathOutcome:
             )
         ],
         diagnostics=[],
-        ok=True,
-        had_errors=False,
-        recommend_revert=False,
     )
     return StopPathOutcome(
         kernel=StopPathKernelBoundary(
@@ -320,13 +317,9 @@ def test_canonical_claims_ignore_evidence_and_deficit_when_hard_facts_and_transi
                 "warnings": [],
             },
         ),
-        invariant_report=InvariantReport(
-            configured_paths=["tests/invariants/test_alt.py"],
+        invariant_report=StopPathInvariantEvidence(
             results=[],
             diagnostics=[{"gap_description": "different invariant evidence"}],
-            ok=False,
-            had_errors=True,
-            recommend_revert=True,
         ),
     )
 
@@ -564,10 +557,14 @@ def test_run_strips_post_run_invariant_had_errors_transport() -> None:
     )
 
     assert _evidence(outcome).invariant_report is not None
-    assert _evidence(outcome).invariant_report.configured_paths == []
+    assert not hasattr(_evidence(outcome).invariant_report, "configured_paths")
     assert _evidence(outcome).invariant_report.diagnostics == []
-    assert _evidence(outcome).invariant_report.had_errors is False
-    assert _evidence(outcome).invariant_report.to_dict()["had_errors"] is True
+    assert not hasattr(_evidence(outcome).invariant_report, "had_errors")
+    assert _serialize_invariant_report(
+        invariant_report=_evidence(outcome).invariant_report,
+        recommend_revert_on_invariant_failure=True,
+        invariant_configured_paths=["tests/invariants/test_error.py"],
+    )["had_errors"] is True
 
 
 def test_run_strips_post_run_invariant_diagnostics_transport() -> None:
@@ -728,8 +725,12 @@ def test_run_strips_post_run_invariant_ok_transport() -> None:
     assert _evidence(outcome).invariant_report is not None
     assert _hard_facts(outcome).invariant_ok is True
     assert _hard_facts(outcome).invariant_recommend_revert is False
-    assert _evidence(outcome).invariant_report.ok is False
-    assert _evidence(outcome).invariant_report.to_dict()["ok"] is True
+    assert not hasattr(_evidence(outcome).invariant_report, "ok")
+    assert _serialize_invariant_report(
+        invariant_report=_evidence(outcome).invariant_report,
+        recommend_revert_on_invariant_failure=False,
+        invariant_configured_paths=["tests/invariants/test_pass.py"],
+    )["ok"] is True
 
 
 def test_run_strips_post_run_invariant_recommend_revert_transport() -> None:
@@ -804,7 +805,7 @@ def test_run_strips_post_run_invariant_recommend_revert_transport() -> None:
     assert _evidence(outcome).invariant_report is not None
     assert _hard_facts(outcome).invariant_ok is False
     assert _hard_facts(outcome).invariant_recommend_revert is True
-    assert _evidence(outcome).invariant_report.recommend_revert is False
+    assert not hasattr(_evidence(outcome).invariant_report, "recommend_revert")
     assert (
         _serialize_invariant_report(
             invariant_report=_evidence(outcome).invariant_report,
@@ -885,7 +886,7 @@ def test_run_strips_post_run_invariant_configured_paths_transport() -> None:
     )
 
     assert _evidence(outcome).invariant_report is not None
-    assert _evidence(outcome).invariant_report.configured_paths == []
+    assert not hasattr(_evidence(outcome).invariant_report, "configured_paths")
     assert _serialize_invariant_report(
         invariant_report=_evidence(outcome).invariant_report,
         recommend_revert_on_invariant_failure=False,
@@ -896,8 +897,7 @@ def test_run_strips_post_run_invariant_configured_paths_transport() -> None:
 def test_response_payload_preserves_invariant_ok_without_internal_transport() -> None:
     outcome = _with_evidence(
         _sample_stop_outcome(),
-        invariant_report=InvariantReport(
-            configured_paths=["tests/invariants/test_fail.py"],
+        invariant_report=StopPathInvariantEvidence(
             results=[
                 InvariantCaseResult(
                     test_path="tests/invariants/test_fail.py",
@@ -908,9 +908,6 @@ def test_response_payload_preserves_invariant_ok_without_internal_transport() ->
                 )
             ],
             diagnostics=[],
-            ok=False,
-            had_errors=False,
-            recommend_revert=True,
         ),
     )
     stop_contract = _sample_stop_contract()
@@ -930,8 +927,7 @@ def test_response_payload_preserves_invariant_ok_without_internal_transport() ->
 def test_response_payload_preserves_invariant_diagnostics_without_internal_transport() -> None:
     outcome = _with_evidence(
         _sample_stop_outcome(),
-        invariant_report=InvariantReport(
-            configured_paths=["tests/invariants/test_fail.py"],
+        invariant_report=StopPathInvariantEvidence(
             results=[
                 InvariantCaseResult(
                     test_path="tests/invariants/test_fail.py",
@@ -942,9 +938,6 @@ def test_response_payload_preserves_invariant_diagnostics_without_internal_trans
                 )
             ],
             diagnostics=[],
-            ok=False,
-            had_errors=False,
-            recommend_revert=False,
         ),
     )
     stop_contract = _sample_stop_contract()
@@ -972,8 +965,7 @@ def test_response_payload_preserves_invariant_diagnostics_without_internal_trans
 def test_response_payload_preserves_invariant_configured_paths_without_internal_transport() -> None:
     outcome = _with_evidence(
         _sample_stop_outcome(),
-        invariant_report=InvariantReport(
-            configured_paths=[],
+        invariant_report=StopPathInvariantEvidence(
             results=[
                 InvariantCaseResult(
                     test_path="tests/invariants/test_fail.py",
@@ -984,9 +976,6 @@ def test_response_payload_preserves_invariant_configured_paths_without_internal_
                 )
             ],
             diagnostics=[],
-            ok=False,
-            had_errors=False,
-            recommend_revert=False,
         ),
     )
     stop_contract = _sample_stop_contract()
@@ -1007,8 +996,7 @@ def test_response_payload_preserves_invariant_configured_paths_without_internal_
 def test_response_payload_preserves_invariant_recommend_revert_without_internal_transport() -> None:
     outcome = _with_evidence(
         _sample_stop_outcome(),
-        invariant_report=InvariantReport(
-            configured_paths=["tests/invariants/test_fail.py"],
+        invariant_report=StopPathInvariantEvidence(
             results=[
                 InvariantCaseResult(
                     test_path="tests/invariants/test_fail.py",
@@ -1019,9 +1007,6 @@ def test_response_payload_preserves_invariant_recommend_revert_without_internal_
                 )
             ],
             diagnostics=[],
-            ok=False,
-            had_errors=False,
-            recommend_revert=False,
         ),
     )
     stop_contract = _sample_stop_contract()
@@ -2203,8 +2188,7 @@ def test_build_repair_targets_covers_current_kernel_gap_taxonomy() -> None:
             ObjectiveGapEntry(namespace="__all__", gap_kind="invalid_shape"),
         ],
     )
-    invariant_report = InvariantReport(
-        configured_paths=["tests/invariants/test_example.py"],
+    invariant_report = StopPathInvariantEvidence(
         results=[
             InvariantCaseResult(
                 test_path="tests/invariants/test_example.py",
@@ -2219,9 +2203,6 @@ def test_build_repair_targets_covers_current_kernel_gap_taxonomy() -> None:
                 "gap_description": "Invariant 'tests/invariants/test_example.py' failed.",
             }
         ],
-        ok=False,
-        had_errors=False,
-        recommend_revert=True,
     )
     repair_targets = _build_repair_targets(
         stop_stage="repair",

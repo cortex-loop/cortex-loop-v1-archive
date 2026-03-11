@@ -66,9 +66,11 @@ Status note (2026-03-11):
   focused tests prove canonical claims stay fixed when evidence and deficit
   bundles change while those explicit kernel inputs stay fixed.
 - `observed`: returned requirement/truth evidence no longer carries the broader
-  post-run `RequirementAuditEvaluation` / `TruthClaimsEvaluation` scaffolding;
-  the returned evidence boundary now keeps only the surviving report/warning
-  witness surface that still feeds outward repair and report projection.
+  post-run `RequirementAuditEvaluation` / `TruthClaimsEvaluation` scaffolding,
+  and returned invariant evidence no longer carries the broader post-run
+  `InvariantReport` compatibility scaffold; the returned evidence boundary now
+  keeps only the surviving report/warning/result witness surface that still
+  feeds outward repair and report projection.
 - `observed`: the old Phase C closure contest reached the point where
   residue-only slices no longer clearly beat closure.
 - `observed`: the active successor program now reopens the remaining `K_t` /
