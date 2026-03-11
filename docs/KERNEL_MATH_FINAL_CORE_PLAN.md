@@ -75,6 +75,11 @@ Status note (2026-03-11):
   `InvariantReport` compatibility scaffold; the returned evidence boundary now
   keeps only the surviving report/warning/result witness surface that still
   feeds outward repair and report projection.
+- `observed`: returned challenge evidence no longer carries canonical
+  `challenge_report.gap_entries` transport; the returned evidence boundary now
+  keeps only the surviving challenge witness surface, while outward
+  `challenge_report.gap_entries` compatibility is derived from canonical
+  challenge deficits at the projection edge.
 - `observed`: the old Phase C closure contest reached the point where
   residue-only slices no longer clearly beat closure.
 - `observed`: the active successor program now reopens the remaining `K_t` /

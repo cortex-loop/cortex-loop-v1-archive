@@ -458,6 +458,11 @@ The late-phase implication is now sharper:
   result/diagnostic witness surface remains inside `StopPathEvidence` and the
   dead `configured_paths`, `ok`, `had_errors`, and `recommend_revert`
   compatibility scaffold no longer crosses the returned boundary;
+- post-run returned challenge evidence should no longer be treated as a live
+  canonical-deficit transport primitive once only the surviving
+  category/result/diagnostic warning witness surface remains inside
+  `StopPathEvidence` and outward `challenge_report.gap_entries` compatibility is
+  derived from canonical challenge deficits only at the projection edge;
 - report-present challenge category witnesses should no longer be allowed to
   erase canonical challenge deficits merely because typed challenge
   `gap_entries` are absent; the category-level missing/unverified/uncheckable

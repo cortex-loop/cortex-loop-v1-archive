@@ -10482,6 +10482,40 @@ selection rather than implementation.
   category-level challenge deficit witnesses still induce canonical entries in
   `alpha_c(E)`.
 
+### Slice C-S-54 — remove returned challenge gap-entry transport
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- bounded implementation slice under the active kernel-first pre-critique
+  program
+
+`what changed`
+
+- replaced post-run returned `ChallengeReport` transport in `StopPathEvidence`
+  with a narrower `StopPathChallengeEvidence` carrier that keeps only the
+  surviving challenge witness surface;
+- removed returned challenge `gap_entries` transport from the evidence boundary;
+- derived outward `challenge_report.gap_entries` compatibility only from
+  canonical challenge deficits at the response projection edge.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py -k "stop or on_stop or challenge_report or objective_gap or recommend_revert or proceed or feedback_mode or terminate_session or invariant_report"`
+- `python3 -m pytest -q tests/test_gemini_hooks_bridge.py tests/test_openai_app_server_bridge.py tests/test_adapters.py tests/test_adapter_validation_contract.py tests/test_adapter_validation_fixture_hygiene.py tests/test_adapter_validation_fixture_provenance.py`
+- `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+
+`verdict`
+
+- the strongest active obligation at this boundary was packaging pressure, not
+  the next theorem-facing seam and not another returned-kernel compression trim;
+- the primitive removed was post-run challenge `gap_entries` duplication across
+  both `kernel.state.objective_gap_signature` and returned `evidence.challenge_report`;
+- the live kernel now has a sharper `K/E` split: canonical challenge deficits
+  stay only in `D_t`, while outward `challenge_report.gap_entries` compatibility
+  is projected from that canonical state.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.

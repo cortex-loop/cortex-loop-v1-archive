@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from .challenges import (
+    ChallengeCoverage,
     ChallengeEnforcer,
     ChallengeReport,
     build_invalid_coverage_diagnostics,
@@ -28,7 +29,7 @@ from .invariants import (
     _derived_invariant_ok,
     _invariant_diagnostic,
 )
-from .objective_gap_entries import ObjectiveGapEntry, serialize_objective_gap_signature
+from .objective_gap_entries import ObjectiveGapEntry, serialize_gap_entries, serialize_objective_gap_signature
 from .requirements import (
     RequirementAuditEvaluation,
     TruthClaimsEvaluation,
@@ -59,39 +60,38 @@ LOOP_WARNING = (
     "instead of refining the same attempt."
 )
 
-
 @dataclass(slots=True)
 class StopPathKernelState:
-    hard_facts: StopPathHardFacts
-    objective_gap_signature: dict[str, list[ObjectiveGapEntry]]
+    hard_facts: StopPathHardFacts; objective_gap_signature: dict[str, list[ObjectiveGapEntry]]  # noqa: E702
 
 
 @dataclass(slots=True)
 class StopPathEvidence:
-    challenge_report: ChallengeReport | None
-    invariant_report: StopPathInvariantEvidence | None
-    requirement_audit: StopPathRequirementAuditEvidence
-    truth_claims: StopPathTruthClaimsEvidence
+    challenge_report: StopPathChallengeEvidence | None; invariant_report: StopPathInvariantEvidence | None  # noqa: E702
+    requirement_audit: StopPathRequirementAuditEvidence; truth_claims: StopPathTruthClaimsEvidence  # noqa: E702
 
 
 @dataclass(slots=True)
 class StopPathTransition:
-    stop_attempt_signature: dict[str, Any]
-    objective_gap_state: str | None
+    stop_attempt_signature: dict[str, Any]; objective_gap_state: str | None  # noqa: E702
     objective_gap_unchanged_attempts: int
 
 
 @dataclass(slots=True)
 class StopPathClaims:
-    session_status: str
-    stop_stage: str | None
-    recommend_revert: bool
+    session_status: str; stop_stage: str | None; recommend_revert: bool  # noqa: E702
+
+
+@dataclass(slots=True)
+class StopPathChallengeEvidence:
+    active_categories: list[str]; custom_paths: list[str]; results: list[ChallengeCoverage]  # noqa: E702
+    missing_categories: list[str]; unverified_categories: list[str]; uncheckable_categories: list[str]  # noqa: E702
+    diagnostics: list[dict[str, Any]]; config_warnings: list[str]; ok: bool  # noqa: E702
 
 
 @dataclass(slots=True)
 class StopPathRequirementAuditEvidence:
-    report: dict[str, Any] | None
-    warnings: list[str]
+    report: dict[str, Any] | None; warnings: list[str]  # noqa: E702
 
 
 @dataclass(slots=True)
@@ -101,21 +101,17 @@ class StopPathTruthClaimsEvidence:
 
 @dataclass(slots=True)
 class StopPathInvariantEvidence:
-    results: list[InvariantCaseResult]
-    diagnostics: list[dict[str, Any]]
+    results: list[InvariantCaseResult]; diagnostics: list[dict[str, Any]]  # noqa: E702
 
 
 @dataclass(slots=True)
 class StopPathKernelBoundary:
-    state: StopPathKernelState
-    transition: StopPathTransition
-    claims: StopPathClaims
+    state: StopPathKernelState; transition: StopPathTransition; claims: StopPathClaims  # noqa: E702
 
 
 @dataclass(slots=True)
 class StopPathOutcome:
-    kernel: StopPathKernelBoundary
-    evidence: StopPathEvidence
+    kernel: StopPathKernelBoundary; evidence: StopPathEvidence  # noqa: E702
 
 
 class StopPathRunner:
@@ -337,27 +333,34 @@ class StopPathRunner:
             require_requirement_audit=self.genome.hooks.require_requirement_audit,
         )
         claims = _build_stop_path_claims(verdict=verdict)
-        post_run_requirement_audit = StopPathRequirementAuditEvidence(report=requirement_audit.report, warnings=requirement_audit.warnings)
+        post_run_challenge_report = None if challenge_report is None else StopPathChallengeEvidence(
+            active_categories=list(challenge_report.active_categories),
+            custom_paths=list(challenge_report.custom_paths),
+            results=list(challenge_report.results),
+            missing_categories=list(challenge_report.missing_categories),
+            unverified_categories=list(challenge_report.unverified_categories),
+            uncheckable_categories=list(challenge_report.uncheckable_categories),
+            diagnostics=[dict(item) for item in challenge_report.diagnostics],
+            config_warnings=list(challenge_report.config_warnings),
+            ok=bool(challenge_report.ok),
+        )
+        post_run_requirement_audit = StopPathRequirementAuditEvidence(
+            report=requirement_audit.report, warnings=requirement_audit.warnings
+        )
         post_run_truth_claims = StopPathTruthClaimsEvidence(report=truth_claims.report)
-        post_run_invariant_report = (
-            None
-            if invariant_report is None
-            else StopPathInvariantEvidence(results=list(invariant_report.results), diagnostics=[] if invariant_report.results else [dict(item) for item in invariant_report.diagnostics])
+        post_run_invariant_report = None if invariant_report is None else StopPathInvariantEvidence(
+            results=list(invariant_report.results),
+            diagnostics=[] if invariant_report.results else [dict(item) for item in invariant_report.diagnostics],
         )
         return StopPathOutcome(
             kernel=StopPathKernelBoundary(
-                state=StopPathKernelState(
-                    hard_facts=hard_facts,
-                    objective_gap_signature=objective_gap_signature,
-                ),
+                state=StopPathKernelState(hard_facts=hard_facts, objective_gap_signature=objective_gap_signature),
                 transition=transition,
                 claims=claims,
             ),
             evidence=StopPathEvidence(
-                challenge_report=challenge_report,
-                invariant_report=post_run_invariant_report,
-                requirement_audit=post_run_requirement_audit,
-                truth_claims=post_run_truth_claims,
+                challenge_report=post_run_challenge_report, invariant_report=post_run_invariant_report,
+                requirement_audit=post_run_requirement_audit, truth_claims=post_run_truth_claims,
             ),
         )
 
@@ -549,7 +552,10 @@ class StopPathRunner:
         claim_projection = _project_stop_claim_surface(claims=claims, transition=transition)
         return {
             "session_status": claim_projection["session_status"],
-            "challenge_report": None if challenge_report is None else challenge_report.to_dict(),
+            "challenge_report": _serialize_challenge_report(
+                challenge_report,
+                objective_gap_signature=kernel_state.objective_gap_signature,
+            ),
             "challenge_diagnostics": serialize_challenge_diagnostics(effective_challenge_diagnostics),
             "challenge_coverage_missing": challenge_coverage_missing,
             "invariant_report": _serialize_invariant_report(
@@ -847,17 +853,14 @@ def _has_challenge_gap(
 
 def _derived_challenge_diagnostics(
     *,
-    challenge_report: ChallengeReport | None,
+    challenge_report: StopPathChallengeEvidence | None,
     objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]],
     challenge_coverage: Any,
     active_challenge_categories: list[str] | None,
 ) -> list[dict[str, Any]]:
-    if challenge_report is not None:
-        return list(challenge_report.diagnostics)
-    if _has_challenge_gap(objective_gap_signature, gap_kind="invalid_shape"):
-        return build_invalid_coverage_diagnostics(challenge_coverage)
-    if _has_challenge_gap(objective_gap_signature, gap_kind="missing"):
-        return build_missing_coverage_diagnostics(active_challenge_categories or [])
+    if challenge_report is not None: return list(challenge_report.diagnostics)  # noqa: E701
+    if _has_challenge_gap(objective_gap_signature, gap_kind="invalid_shape"): return build_invalid_coverage_diagnostics(challenge_coverage)  # noqa: E701
+    if _has_challenge_gap(objective_gap_signature, gap_kind="missing"): return build_missing_coverage_diagnostics(active_challenge_categories or [])  # noqa: E701
     return []
 
 
@@ -876,10 +879,8 @@ def _derived_requirement_audit_missing(
 def _derived_invariant_report_diagnostics(
     invariant_report: StopPathInvariantEvidence | None,
 ) -> list[dict[str, Any]]:
-    if invariant_report is None:
-        return []
-    if not invariant_report.results:
-        return [dict(item) for item in invariant_report.diagnostics if isinstance(item, Mapping)]
+    if invariant_report is None: return []  # noqa: E701
+    if not invariant_report.results: return [dict(item) for item in invariant_report.diagnostics if isinstance(item, Mapping)]  # noqa: E701
     return [_invariant_diagnostic(result) for result in invariant_report.results if result.status in {"fail", "error", "missing"}]
 
 
@@ -923,16 +924,32 @@ def _serialize_invariant_report(
     diagnostics = _derived_invariant_report_diagnostics(invariant_report)
     return {
         "configured_paths": _derived_invariant_report_configured_paths(invariant_report, invariant_configured_paths=invariant_configured_paths),
-        "results": [result.to_dict() for result in invariant_report.results],
-        "diagnostics": diagnostics,
-        "ok": _derived_invariant_ok(invariant_report.results, diagnostics=diagnostics),
-        "had_errors": _derived_invariant_had_errors(invariant_report.results),
+        "results": [result.to_dict() for result in invariant_report.results], "diagnostics": diagnostics,
+        "ok": _derived_invariant_ok(invariant_report.results, diagnostics=diagnostics), "had_errors": _derived_invariant_had_errors(invariant_report.results),
         "recommend_revert": bool(
             _derived_invariant_report_recommend_revert(
                 invariant_report,
                 recommend_revert_on_invariant_failure=recommend_revert_on_invariant_failure,
             )
         ),
+    }
+
+
+def _serialize_challenge_report(
+    challenge_report: StopPathChallengeEvidence | None,
+    *,
+    objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]],
+) -> dict[str, Any] | None:
+    if challenge_report is None:
+        return None
+    return {
+        "active_categories": list(challenge_report.active_categories), "custom_paths": list(challenge_report.custom_paths),
+        "results": [result.to_dict() for result in challenge_report.results],
+        "missing_categories": list(challenge_report.missing_categories), "unverified_categories": list(challenge_report.unverified_categories),
+        "uncheckable_categories": list(challenge_report.uncheckable_categories),
+        "diagnostics": serialize_challenge_diagnostics(challenge_report.diagnostics),
+        "config_warnings": list(challenge_report.config_warnings), "ok": bool(challenge_report.ok),
+        "gap_entries": serialize_gap_entries(objective_gap_signature.get("challenges", [])),
     }
 
 
@@ -1039,7 +1056,7 @@ def _build_repair_targets(
     strict_message_fallback_violation: bool,
     contract_diagnostic: Mapping[str, Any] | None,
     objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]],
-    challenge_report: ChallengeReport | None,
+    challenge_report: StopPathChallengeEvidence | None,
     challenge_diagnostics: list[dict[str, Any]],
     requirement_audit: StopPathRequirementAuditEvidence,
     truth_claims: StopPathTruthClaimsEvidence,
@@ -1103,7 +1120,7 @@ def _build_repair_targets(
 def _challenge_repair_targets(
     entries: list[ObjectiveGapEntry],
     *,
-    challenge_report: ChallengeReport | None,
+    challenge_report: StopPathChallengeEvidence | None,
     challenge_diagnostics: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
     if not entries:

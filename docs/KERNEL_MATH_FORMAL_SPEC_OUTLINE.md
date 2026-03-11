@@ -192,13 +192,14 @@ broad evidence bundles still survive beside it.
 | returned `kernel.transition.objective_gap_state` | `StopPathTransition` | `R` | `rho(H, D, S, M)` | yes | grounded inside explicit transition |
 | returned `kernel.transition.objective_gap_unchanged_attempts` | `StopPathTransition` | `M_{t+1}` residue | `rho(H, D, S, M)` | yes | grounded inside explicit transition |
 | returned explicit canonical stop claims (`session_status`, `stop_stage`, `recommend_revert`) | `kernel.claims` | `C` | `Sigma(H, D, M, R, A)` | yes | returned bounded explicit claim carrier |
-| returned `evidence.challenge_report`, `evidence.invariant_report`, `evidence.requirement_audit`, `evidence.truth_claims` | `StopPathEvidence` | `E` / `W` | raw evidence plus witness shaping | no | broad return packaging remains, but returned invariant/requirement/truth evidence now keeps only the surviving result/report/warning witness surface instead of sanitized evaluation-state scaffolding |
+| returned `evidence.challenge_report`, `evidence.invariant_report`, `evidence.requirement_audit`, `evidence.truth_claims` | `StopPathEvidence` | `E` / `W` | raw evidence plus witness shaping | no | broad return packaging remains, but returned challenge/invariant/requirement/truth evidence now keeps only the surviving witness surface instead of transporting canonical challenge deficits or sanitized evaluation-state scaffolding |
 | outward `objective_gap_state` | metadata / response claim | `C` via `R` | shared stop-claim projection over `StopPathTransition` | no | boundary projection from explicit transition |
 | outward `objective_gap_unchanged_attempts` | metadata / response claim | `C` via `R` | shared stop-claim projection over `StopPathTransition` | no | boundary projection from explicit transition |
 | outward `objective_gap_reason` | metadata / response claim | `W` via `R` | shared stop-claim projection over `StopPathTransition` | no | boundary projection from explicit transition |
 | session status / stop stage / recommend_revert | response/metadata projections | `C` | shared stop-claim projection over `StopPathClaims` | no | boundary projection from explicit claims |
 | outward `feedback_mode` / `terminate_session` / `proceed` / `enforcement_pass` | response/metadata projection | `A` / `C` | shared stop-claim projection over the smaller returned `StopPathClaims` core | no | boundary projection from explicit claims |
 | diagnostics, warnings, repair targets | stop runtime projections | `W` | `Omega(C, E)` | no | boundary projection from explicit claims plus evidence |
+| outward `challenge_report.gap_entries` | response payload compatibility | `W` via `D` | serialization from canonical challenge deficits in `objective_gap_signature` | no | outward compatibility only |
 | outward `requirement_audit_report.gap_entries` / `truth_claims_report.gap_entries` | response payload compatibility | `W` | serialization from typed internal evidence gap entries | no | outward compatibility only |
 | adapter-facing bridge payloads | Gemini/OpenAI bridge layers | `W` | `Omega_a(C, E)` | no | grounded |
 
@@ -270,6 +271,9 @@ Current bounded proof surface:
   verdict/control core, while `feedback_mode`, `terminate_session`, `proceed`,
   and `enforcement_pass` are derived inside that shared projection rather than
   carried as overlapping claim state;
+- returned challenge evidence no longer carries canonical challenge
+  `gap_entries`; outward `challenge_report.gap_entries` is now serialized only
+  from `objective_gap_signature["challenges"]` at the response projection edge;
 - focused tests prove those fields stay fixed by the stored returned boundary
   even when mode/strictness settings or other evidence would otherwise make
   local recomputation tempting.

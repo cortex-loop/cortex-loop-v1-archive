@@ -268,6 +268,10 @@ The live code is closer to this than it was:
   surfaces can no longer erase canonical challenge deficits merely by omitting
   typed `gap_entries` while still declaring missing, unverified, or
   uncheckable categories
+- returned challenge evidence no longer keeps canonical challenge `gap_entries`
+  as a post-run evidence primitive; outward `challenge_report.gap_entries`
+  compatibility is now serialized only from canonical challenge deficits at the
+  response edge
 - returned requirement/truth evidence no longer keeps the broader post-run
   `RequirementAuditEvaluation` / `TruthClaimsEvaluation` object scaffolding,
   and returned invariant evidence no longer keeps the broader post-run

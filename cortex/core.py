@@ -36,6 +36,7 @@ from .stop_contract import reconcile_required_requirement_ids, resolve_stop_cont
 from .stop_runtime import StopPathRunner
 from .stop_runtime import (
     _derived_challenge_coverage_missing,
+    _serialize_challenge_report,
     _serialize_invariant_report,
     _derived_structured_stop_violation,
 )
@@ -412,7 +413,10 @@ class CortexKernel:
                     stop_kernel_state.hard_facts
                 ),
                 challenge_coverage_missing=challenge_coverage_missing,
-                challenge_report=None if challenge_report is None else challenge_report.to_dict(),
+                challenge_report=_serialize_challenge_report(
+                    challenge_report,
+                    objective_gap_signature=stop_kernel_state.objective_gap_signature,
+                ),
                 requirements_gate_gap=requirements_gate_gap,
                 requirement_audit_report=requirement_audit.report,
                 truth_claims_report=truth_claims.report,
