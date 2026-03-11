@@ -426,7 +426,7 @@ The late-phase implication is now sharper:
 - the first bounded `H_t` embodiment is now also live;
 - the first bounded `rho` embodiment is now also live;
 - the first bounded canonical-claim embodiment is now also live;
-- future work should start from the true post-`C-S-49` boundary rather than
+- future work should start from the true post-`C-S-50` boundary rather than
   pretending hard-fact, transition, bounded claim embodiment, or returned
   kernel-boundary compression is still
   pending;
@@ -443,6 +443,11 @@ The late-phase implication is now sharper:
 - outward claim-bearing stop fields should no longer be treated as independently
   assembled response/metadata semantics once they share one explicit projection
   from returned `kernel.claims` plus `kernel.transition`;
+- post-transition canonical-claim derivation should no longer be treated as an
+  evidence-sensitive primitive once `run(...)` and `canonical_claims(...)`
+  share one explicit verdict helper over returned hard facts plus transition and
+  focused tests show altered evidence/deficit bundles leave claims fixed when
+  those kernel inputs match;
 - if a candidate cannot make the remaining `K_t` / `O_t` story more
   explicit without widening scope, it should lose to a stronger compression or
   proof obligation rather than win by default.

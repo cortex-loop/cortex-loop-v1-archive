@@ -10323,6 +10323,46 @@ selection rather than implementation.
 - the returned kernel boundary is smaller and more explicit while outward stop
   fields and adapter-facing meaning remain materially unchanged.
 
+### Slice C-S-50 — share post-transition verdict derivation
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- bounded implementation slice under the active kernel-first pre-critique
+  program
+
+`what changed`
+
+- introduced `StopPathRunner.final_verdict(...)` as the shared post-transition
+  verdict helper over explicit `StopPathHardFacts`, explicit
+  `StopPathTransition`, and bounded mode/gate flags;
+- routed both `run(...)` and `canonical_claims(...)` through that helper so the
+  final verdict/core-claim path no longer uses duplicated local derivation;
+- added focused tests proving changed evidence and changed deficit bundles do
+  not perturb canonical stop claims when hard facts and transition match;
+- synced the active kernel docs to record that bounded hard-fact/transition
+  proof surface.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py -k "canonical_claims_ignore_evidence_and_deficit_when_hard_facts_and_transition_match or final_verdict_reads_only_hard_facts_and_transition or canonical_claims_embody_explicit_stop_claim_surface or response_payload_reads_stored_claim_surface_even_when_runtime_flags_would_disagree or response_payload_and_close_session_metadata_share_claim_projection_surface"`
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py -k "stop or on_stop or objective_gap or recommend_revert or proceed or feedback_mode or terminate_session"`
+- `python3 -m pytest -q tests/test_gemini_hooks_bridge.py tests/test_openai_app_server_bridge.py tests/test_adapters.py tests/test_adapter_validation_contract.py tests/test_adapter_validation_fixture_hygiene.py tests/test_adapter_validation_fixture_provenance.py`
+- `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+
+`verdict`
+
+- the strongest active obligation at this boundary was theorem/proof pressure;
+- the strongest theorem surface was hard-fact sufficiency in the strongest
+  bounded form the live code currently supports: post-transition verdict/claim
+  determinacy from explicit hard facts plus explicit transition residue;
+- the primitive removed was duplicated post-transition stop-verdict derivation
+  across `run(...)` and `canonical_claims(...)`;
+- the live kernel now has a stronger bounded proof surface showing canonical
+  stop claims stay fixed when evidence and deficit bundles drift but the
+  explicit kernel boundary inputs do not.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.

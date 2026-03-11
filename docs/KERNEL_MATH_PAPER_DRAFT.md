@@ -260,6 +260,10 @@ The live code is closer to this than it was:
 - the main outward claim-bearing stop fields are now projected through one
   shared helper over returned `kernel.claims` plus `kernel.transition`, giving a
   first bounded implementation-backed projection-conservativity surface
+- post-transition verdict/claim derivation now shares one explicit helper over
+  returned hard facts plus transition, and focused tests prove altered
+  evidence/deficit bundles do not change canonical claims when those explicit
+  kernel inputs stay fixed
 
 But the returned stop object is still not yet the explicit kernel object.
 
@@ -267,7 +271,8 @@ But the returned stop object is still not yet the explicit kernel object.
 
 This draft is now structurally honest, but it is still missing:
 
-- explicit proof of hard-fact sufficiency
+- explicit proof of hard-fact sufficiency beyond the currently landed
+  hard-fact/transition proof surface
 - explicit proof of deficit soundness
 - explicit proof of memory sufficiency
 - explicit proof of projection conservativity

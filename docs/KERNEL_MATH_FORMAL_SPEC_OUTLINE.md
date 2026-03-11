@@ -208,6 +208,20 @@ broad evidence bundles still survive beside it.
 
 If `eta_c(e) = eta_c(e')`, then `nu(eta_c(e)) = nu(eta_c(e'))`.
 
+Current bounded proof surface:
+
+- `StopPathRunner.final_verdict(...)` is now the shared post-transition verdict
+  helper used by both `run(...)` and `canonical_claims(...)`;
+- that helper reads only explicit `StopPathHardFacts`, explicit
+  `StopPathTransition`, and the bounded mode/gate flags;
+- focused tests now prove that when hard facts and transition match, changing
+  requirement, truth, challenge, invariant, and deficit bundles does not change
+  the returned canonical stop claims.
+
+This is still weaker than a full proof that the whole live stop verdict path is
+fixed by `H` alone, because the current claim surface still depends on bounded
+transition residue.
+
 ### 5.2 Deficit Soundness / Canonicality
 
 Every tracked unsatisfied obligation in `e` induces a canonical gap entry in

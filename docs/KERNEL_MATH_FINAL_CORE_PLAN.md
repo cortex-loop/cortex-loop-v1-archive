@@ -61,6 +61,10 @@ Status note (2026-03-11):
   `gap_entries` continuity inside the returned evidence boundary, while outward
   report compatibility stays string-encoded only at the response projection
   edge.
+- `observed`: `run(...)` and `canonical_claims(...)` now share one explicit
+  post-transition verdict helper over returned hard facts plus transition, and
+  focused tests prove canonical claims stay fixed when evidence and deficit
+  bundles change while those explicit kernel inputs stay fixed.
 - `observed`: the old Phase C closure contest reached the point where
   residue-only slices no longer clearly beat closure.
 - `observed`: the active successor program now reopens the remaining `K_t` /

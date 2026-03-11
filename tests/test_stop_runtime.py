@@ -240,6 +240,156 @@ def test_canonical_claims_embody_explicit_stop_claim_surface() -> None:
     assert claims.recommend_revert is True
 
 
+def test_canonical_claims_ignore_evidence_and_deficit_when_hard_facts_and_transition_match() -> None:
+    outcome = _with_hard_facts(
+        _sample_stop_outcome(),
+        challenge_ok=False,
+        invariant_ok=True,
+        invariant_recommend_revert=False,
+        missing_challenge_coverage=False,
+        requirements_gate_gap=False,
+        requirement_audit_missing=False,
+        contract_gap_kind=None,
+        stuck_declared=False,
+    )
+    outcome = _with_kernel_state(
+        outcome,
+        objective_gap_signature={
+            "contract": [ObjectiveGapEntry(namespace="missing_structured_stop_fields", gap_kind="contract")],
+            "challenges": [],
+            "requirements": [],
+            "truth_claims": [],
+            "invariants": [],
+        },
+    )
+    transition = _with_transition(
+        _sample_stop_transition(),
+        objective_gap_state="stagnant",
+        objective_gap_unchanged_attempts=2,
+    )
+    alternate_outcome = _with_evidence(
+        _with_kernel_state(
+            outcome,
+            objective_gap_signature={
+                "contract": [],
+                "challenges": [ObjectiveGapEntry(namespace="null_inputs", gap_kind="uncovered")],
+                "requirements": [ObjectiveGapEntry(namespace="REQ-9", gap_kind="missing")],
+                "truth_claims": [
+                    ObjectiveGapEntry(
+                        namespace="modified_files",
+                        detail="src/alt.py",
+                        gap_kind="unverified",
+                    )
+                ],
+                "invariants": [ObjectiveGapEntry(namespace="tests/invariants/test_alt.py", gap_kind="failed")],
+            },
+        ),
+        challenge_report=ChallengeReport(
+            active_categories=["null_inputs"],
+            custom_paths=[],
+            results=[],
+            missing_categories=["null_inputs"],
+            unverified_categories=[],
+            uncheckable_categories=[],
+            diagnostics=[{"gap_description": "different challenge evidence"}],
+            config_warnings=["different warning"],
+            ok=False,
+            gap_entries=[ObjectiveGapEntry(namespace="null_inputs", gap_kind="uncovered")],
+        ),
+        requirement_audit=RequirementAuditEvaluation(
+            report={
+                "ok": False,
+                "errors": ["different requirement evidence"],
+                "gap_entries": [ObjectiveGapEntry(namespace="REQ-9", gap_kind="missing")],
+                "missing_required_ids": ["REQ-9"],
+                "item_count": 0,
+                "pass_count": 0,
+                "fail_count": 0,
+                "diagnostics": [{"gap_description": "different requirement evidence"}],
+            },
+            details=None,
+            gap=False,
+            missing=False,
+            diagnostics=[],
+            warnings=[],
+        ),
+        truth_claims=TruthClaimsEvaluation(
+            report={
+                "ok": False,
+                "modified_files_claimed": ["src/alt.py"],
+                "modified_files_verified": [],
+                "modified_files_unverified": ["src/alt.py"],
+                "modified_files_uncheckable": [],
+                "tests_ran_claimed": [],
+                "tests_ran_verified": [],
+                "tests_ran_unverified": [],
+                "tests_ran_uncheckable": [],
+                "gap_entries": [
+                    ObjectiveGapEntry(
+                        namespace="modified_files",
+                        detail="src/alt.py",
+                        gap_kind="unverified",
+                    )
+                ],
+                "diagnostics": [{"gap_description": "different truth evidence"}],
+                "errors": ["different truth evidence"],
+                "warnings": [],
+            },
+            gap=False,
+            diagnostics=[],
+            warnings=[],
+            gap_entries=[],
+        ),
+        invariant_report=InvariantReport(
+            configured_paths=["tests/invariants/test_alt.py"],
+            results=[],
+            diagnostics=[{"gap_description": "different invariant evidence"}],
+            ok=False,
+            had_errors=True,
+            recommend_revert=True,
+        ),
+    )
+
+    claims = _sample_stop_claims(outcome=outcome, transition=transition)
+    alternate_claims = _sample_stop_claims(outcome=alternate_outcome, transition=transition)
+
+    assert claims == alternate_claims == StopPathClaims(
+        session_status="failed_challenges",
+        stop_stage="reorient",
+        recommend_revert=False,
+    )
+
+
+def test_final_verdict_reads_only_hard_facts_and_transition() -> None:
+    transition = _with_transition(
+        _sample_stop_transition(),
+        objective_gap_state="terminal_identical_gap",
+        objective_gap_unchanged_attempts=3,
+    )
+
+    verdict = StopPathRunner.final_verdict(
+        hard_facts=StopPathHardFacts(
+            challenge_ok=True,
+            invariant_ok=True,
+            invariant_recommend_revert=False,
+            missing_challenge_coverage=False,
+            requirements_gate_gap=False,
+            requirement_audit_missing=False,
+            contract_gap_kind="missing_structured_stop_fields",
+            stuck_declared=False,
+        ),
+        transition=transition,
+        mode="advisory",
+        fail_on_missing_challenge_coverage=True,
+        fail_on_requirement_audit_gap=True,
+        require_requirement_audit=True,
+    )
+
+    assert verdict.session_status == "failed_stop_contract"
+    assert verdict.stop_stage == "halt"
+    assert verdict.recommend_revert is False
+
+
 def test_response_warnings_reads_explicit_canonical_claims_without_local_rederivation() -> None:
     claims = StopPathClaims(
         session_status="failed_requirements",

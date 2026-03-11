@@ -311,16 +311,13 @@ class StopPathRunner:
             current_objective_gap_signature=objective_gap_signature, session_status=verdict.session_status,
             stuck_declared=hard_facts.stuck_declared,
         )
-        reconsider_required = transition.objective_gap_state in {"stagnant", "terminal_identical_gap"}
-        terminate_session = transition.objective_gap_state == "terminal_identical_gap"
-        verdict = compute_stop_outcome(
+        verdict = StopPathRunner.final_verdict(
+            hard_facts=hard_facts,
+            transition=transition,
             mode=self.genome.hooks.mode,
             fail_on_missing_challenge_coverage=self.genome.hooks.fail_on_missing_challenge_coverage,
             fail_on_requirement_audit_gap=self.genome.hooks.fail_on_requirement_audit_gap,
             require_requirement_audit=self.genome.hooks.require_requirement_audit,
-            hard_facts=hard_facts,
-            reconsider_required=reconsider_required,
-            terminate_session=terminate_session,
         )
         claims = _build_stop_path_claims(verdict=verdict)
         post_run_requirement_audit = RequirementAuditEvaluation(report=requirement_audit.report, details=None, gap=False, missing=False, diagnostics=[], warnings=requirement_audit.warnings)
@@ -587,16 +584,35 @@ class StopPathRunner:
     ) -> StopPathClaims:
         kernel = outcome.kernel
         transition = transition or kernel.transition
-        verdict = compute_stop_outcome(
+        verdict = StopPathRunner.final_verdict(
+            hard_facts=kernel.state.hard_facts,
+            transition=transition,
             mode=mode,
             fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
             fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
             require_requirement_audit=require_requirement_audit,
-            hard_facts=kernel.state.hard_facts,
+        )
+        return _build_stop_path_claims(verdict=verdict)
+
+    @staticmethod
+    def final_verdict(
+        *,
+        hard_facts: StopPathHardFacts,
+        transition: StopPathTransition,
+        mode: str = "advisory",
+        fail_on_missing_challenge_coverage: bool = False,
+        fail_on_requirement_audit_gap: bool = False,
+        require_requirement_audit: bool = False,
+    ) -> StopVerdict:
+        return compute_stop_outcome(
+            mode=mode,
+            fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
+            fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
+            require_requirement_audit=require_requirement_audit,
+            hard_facts=hard_facts,
             reconsider_required=transition.objective_gap_state in {"stagnant", "terminal_identical_gap"},
             terminate_session=transition.objective_gap_state == "terminal_identical_gap",
         )
-        return _build_stop_path_claims(verdict=verdict)
 
 def _safe_int(value: Any, *, default: int) -> int:
     try:
