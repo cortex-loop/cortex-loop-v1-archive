@@ -1,6 +1,6 @@
 # Kernel Math Ideal Formalism
 
-Date: 2026-03-10
+Date: 2026-03-11
 
 Status note:
 
@@ -85,20 +85,25 @@ The current code supports that reading:
   control action in `cortex/stop_policy.py:106-118`.
 
 The branch is still not yet elegant because the main remaining gaps are now
-structural rather than naming-level:
+semantic-structural rather than naming-level:
 
-- `StopPathOutcome` is still a broad mixed bundle in
-  `cortex/stop_runtime.py:49-72`;
+- the stop path already returns
+  `StopPathOutcome(kernel_state=..., evidence=...)` plus
+  `StopPathTransition(...)` in `cortex/stop_runtime.py:61-82` and
+  `cortex/stop_runtime.py:320-325`;
+- `kernel_state` still mainly carries `D_t` residue through
+  `objective_gap_signature`, not an explicit `K_t`, in
+  `cortex/stop_runtime.py:62-77`;
+- `H_t` is still implicit in loose verdict inputs and helper-mediated
+  re-derivation paths across `cortex/stop_policy.py:13-79` and
+  `cortex/stop_runtime.py:338-628`;
 - outward requirement/truth compatibility still relies on string-encoded gap
-  entries in `cortex/requirements.py:234-243`, even though internal
+  entries in `cortex/requirements.py:246-256`, even though internal
   truth-claim deficit transport is now typed in
-  `cortex/requirements.py:28-33` and `cortex/stop_signals.py:272-282`;
+  `cortex/requirements.py:28-33` and `cortex/stop_signals.py:57-89`;
 - retry limits, graveyard weights, and loop threshold remain transparent but
   hand-set in `cortex/retry.py:15-21`, `cortex/graveyard.py:121-133`, and
-  `cortex/stop_runtime.py:259-263`;
-- the current campaign still identifies evidence/deficit representation,
-  state/object-model structure, and heuristic/policy rationalization as the
-  remaining big areas (`docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md:266-301`).
+  `cortex/stop_runtime.py:1013-1022`.
 
 ## 4. The Ideal Mathematical Object
 
@@ -292,8 +297,8 @@ It is:
 
 - keep the control outputs finite;
 - make the state explicit and smaller;
-- derive as much terminal/control meaning as possible from `B_t`, `D_t`, and
-  `M_t` instead of storing many overlapping projections.
+- derive as much terminal/control meaning as possible from `H_t`, `D_t`, and
+  `M_t`, with `B_t = nu(H_t)`, instead of storing many overlapping projections.
 
 That is why the right end state is closer to an extended finite-state
 controller than to a plain finite-state machine.
@@ -386,17 +391,19 @@ primitive-disappearance pressure should now land.
 If this formalism is right, later slices should pressure-test and remove from
 the live kernel:
 
-- broad mixed outcome transport that is not part of `B_t`, `D_t`, or `M_t`
-  from `cortex/stop_runtime.py:49-72`;
+- loose hard-fact transport and re-derivation paths that still force
+  `nu(H_t)` and related projections to reconstruct `H_t` indirectly from
+  evidence and deficits rather than carrying one explicit hard-fact object;
 - overlapping terminal/control summaries that are only compatibility
   projections rather than irreducible state;
 - humane executive explanation and adapter-facing stop summaries that are still
-  carried as extra kernel-owned transport rather than derived from `B_t`, `D_t`,
-  `M_t`, and the surviving evidence boundary;
+  carried as extra kernel-owned transport rather than derived from `C_t` and the
+  surviving evidence boundary;
 - remaining encoded outward gap-entry compatibility where typed deficit state is
-  already canonical internally, especially `cortex/requirements.py:234-243`;
-- reparsing or duplicated derivation paths that exist only because the explicit
-  deficit state is not yet the kernel's primary object.
+  already canonical internally, especially `cortex/requirements.py:246-256`;
+- reparsing or duplicated derivation paths that exist only because explicit
+  kernel state is still distributed across local helpers instead of being
+  carried honestly.
 
 Operational-envelope evidence sits outside this object unless it changes it.
 Subprocess startup, SQLite connection churn, git probing, bridge shelling, and
@@ -415,10 +422,11 @@ the current method and campaign docs:
 
 The late-phase implication is now sharper:
 
-- top-level kernel-object shape reduction and full projection-path collapse are
-  stronger remaining moves than residue-only cleanup;
-- if a candidate cannot make the kernel-state / evidence / projection split
-  more explicit, closure should become the default challenger.
+- the first `kernel_state / evidence / transition` split is already live;
+- the next stronger remaining move is explicit `H_t` embodiment so `nu(H_t)`
+  and downstream claim formation stop reconstructing hard facts indirectly;
+- if a candidate cannot make `H_t` and therefore `K_t` more explicit without
+  widening scope, closure should become the default challenger.
 
 ## 9. How To Use This Note
 
@@ -429,7 +437,7 @@ A future slice wins only if:
 - it preserves the hard boundary law;
 - it preserves the bounded action set;
 - it makes one live primitive disappear;
-- it moves the code toward explicit `B_t`, `D_t`, or `M_t` rather than adding a
+- it moves the code toward explicit `H_t`, `D_t`, or `M_t` rather than adding a
   parallel abstraction;
 - it makes humane/external explanation more visibly project from canonical
   kernel state rather than adding another hidden state carrier;
@@ -441,7 +449,7 @@ A future slice loses if:
 - it widens Cortex into a planner or supervisor;
 - it claims more elegance than the code has earned;
 - it treats host-envelope noise as kernel-math truth without showing a change
-  in `B_t`, `D_t`, `M_t`, or the bounded transition law;
+  in `H_t`, `D_t`, `M_t`, or the bounded transition law;
 - it leaves all the current live primitives in place and only adds terminology.
 
 That is the bounded target state for the next round of Phase C work.

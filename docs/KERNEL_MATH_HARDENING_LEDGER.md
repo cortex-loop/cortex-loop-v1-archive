@@ -9882,6 +9882,38 @@ selection rather than implementation.
   first-class `H_t`, `K_t`, `C_t`, and `O_t` objects and still returns broad
   evidence bundles beside kernel residue.
 
+### Slice C-F-73 — sync post-C-S-41 authority and choose explicit hard-fact seam
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- docs-only authority-sync plus exact next-slice decision pass after `C-S-41`
+
+`what changed`
+
+- synced active authority so it now reflects the live post-`C-S-41` stop-path
+  split into `kernel_state`, `evidence`, and `transition`;
+- removed stale active-authority language that still described the main live
+  defect as the pre-split broad returned object;
+- made the remaining mismatch explicit as semantic embodiment:
+  `kernel_state` is still mostly `D_t` residue, `H_t` is still implicit, and
+  `H_t`, `K_t`, `C_t`, and `O_t` are still not first-class code objects;
+- selected `C-S-42` as the next exact implementation seam:
+  explicit hard-fact embodiment inside kernel-owned state.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+- `python3 scripts/repo_workflow.py finalize --message "docs: sync post-c-s-41 authority and select hard-fact seam"`
+
+`verdict`
+
+- stale active authority no longer lags the post-`C-S-41` live boundary;
+- closure still does not win because one bounded semantic-object embodiment seam
+  still clearly beats it;
+- the next exact slice is now locked as explicit `H_t` embodiment rather than a
+  further residue-only transport cut.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.
