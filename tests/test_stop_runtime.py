@@ -54,11 +54,7 @@ def _sample_stop_outcome() -> StopPathOutcome:
     claims = StopPathClaims(
         session_status="stuck",
         stop_stage=None,
-        feedback_mode="stuck",
-        terminate_session=False,
         recommend_revert=False,
-        proceed=False,
-        enforcement_pass=False,
     )
     challenge_report = ChallengeReport(
         active_categories=["null_inputs"],
@@ -235,24 +231,20 @@ def test_canonical_claims_embody_explicit_stop_claim_surface() -> None:
     assert not hasattr(claims, "objective_gap_state")
     assert not hasattr(claims, "objective_gap_unchanged_attempts")
     assert not hasattr(claims, "objective_gap_reason")
+    assert not hasattr(claims, "feedback_mode")
+    assert not hasattr(claims, "terminate_session")
+    assert not hasattr(claims, "proceed")
+    assert not hasattr(claims, "enforcement_pass")
     assert claims.session_status == "failed_requirements"
     assert claims.stop_stage == "reorient"
-    assert claims.feedback_mode == "reconsider_approach"
-    assert claims.terminate_session is False
     assert claims.recommend_revert is True
-    assert claims.proceed is False
-    assert claims.enforcement_pass is False
 
 
 def test_response_warnings_reads_explicit_canonical_claims_without_local_rederivation() -> None:
     claims = StopPathClaims(
         session_status="failed_requirements",
         stop_stage="reorient",
-        feedback_mode="reconsider_approach",
-        terminate_session=False,
         recommend_revert=True,
-        proceed=False,
-        enforcement_pass=False,
     )
     transition = _with_transition(
         _sample_stop_transition(),
@@ -1351,11 +1343,7 @@ def test_response_payload_reads_stored_claim_surface_even_when_runtime_flags_wou
     claims = StopPathClaims(
         session_status="completed",
         stop_stage=None,
-        feedback_mode="normal",
-        terminate_session=False,
         recommend_revert=False,
-        proceed=True,
-        enforcement_pass=True,
     )
     transition = _with_transition(
         _sample_stop_transition(),
@@ -1425,11 +1413,7 @@ def test_close_session_metadata_reads_explicit_canonical_claims_without_local_re
     claims = StopPathClaims(
         session_status="completed",
         stop_stage="halt",
-        feedback_mode="reconsider_approach",
-        terminate_session=True,
         recommend_revert=True,
-        proceed=False,
-        enforcement_pass=True,
     )
     transition = _with_transition(
         _sample_stop_transition(),
@@ -1467,11 +1451,7 @@ def test_response_payload_and_close_session_metadata_share_claim_projection_surf
     claims = StopPathClaims(
         session_status="failed_requirements",
         stop_stage="reorient",
-        feedback_mode="reconsider_approach",
-        terminate_session=False,
         recommend_revert=True,
-        proceed=False,
-        enforcement_pass=False,
     )
     transition = _with_transition(
         _sample_stop_transition(),
@@ -2035,11 +2015,7 @@ def test_response_payload_reads_explicit_canonical_claims_without_local_rederiva
     claims = StopPathClaims(
         session_status="completed",
         stop_stage="halt",
-        feedback_mode="reconsider_approach",
-        terminate_session=True,
         recommend_revert=True,
-        proceed=False,
-        enforcement_pass=True,
     )
     transition = _with_transition(
         _sample_stop_transition(),

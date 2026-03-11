@@ -85,11 +85,7 @@ class StopPathTransition:
 class StopPathClaims:
     session_status: str
     stop_stage: str | None
-    feedback_mode: str
-    terminate_session: bool
     recommend_revert: bool
-    proceed: bool
-    enforcement_pass: bool
 
 
 @dataclass(slots=True)
@@ -622,17 +618,25 @@ def _project_stop_claim_surface(
     claims: StopPathClaims,
     transition: StopPathTransition,
 ) -> dict[str, Any]:
+    terminate_session = _derived_terminate_session(claims.stop_stage)
     return {
         "session_status": claims.session_status,
-        "enforcement_pass": claims.enforcement_pass,
-        "feedback_mode": claims.feedback_mode,
-        "terminate_session": claims.terminate_session,
+        "enforcement_pass": _derived_enforcement_pass(claims.session_status),
+        "feedback_mode": _derived_feedback_mode(
+            session_status=claims.session_status,
+            stop_stage=claims.stop_stage,
+        ),
+        "terminate_session": terminate_session,
         "stop_stage": claims.stop_stage,
         "objective_gap_state": transition.objective_gap_state,
         "objective_gap_unchanged_attempts": transition.objective_gap_unchanged_attempts,
         "objective_gap_reason": objective_gap_reason_for_state(transition.objective_gap_state),
         "recommend_revert": claims.recommend_revert,
-        "proceed": claims.proceed,
+        "proceed": _derived_stop_response_proceed(
+            session_status=claims.session_status,
+            recommend_revert=claims.recommend_revert,
+            stop_stage=claims.stop_stage,
+        ),
     }
 
 
@@ -659,22 +663,10 @@ def _build_stop_path_claims(
     *,
     verdict: StopVerdict,
 ) -> StopPathClaims:
-    terminate_session = _derived_terminate_session(verdict.stop_stage)
     return StopPathClaims(
         session_status=verdict.session_status,
         stop_stage=verdict.stop_stage,
-        feedback_mode=_derived_feedback_mode(
-            session_status=verdict.session_status,
-            stop_stage=verdict.stop_stage,
-        ),
-        terminate_session=terminate_session,
         recommend_revert=verdict.recommend_revert,
-        proceed=_derived_stop_response_proceed(
-            session_status=verdict.session_status,
-            recommend_revert=verdict.recommend_revert,
-            stop_stage=verdict.stop_stage,
-        ),
-        enforcement_pass=_derived_enforcement_pass(verdict.session_status),
     )
 
 

@@ -244,13 +244,16 @@ The live code is closer to this than it was:
   transported
 - the returned transition now carries explicit progress/memory-update residue
   rather than forcing payload and metadata builders to re-derive that relation
-- the main claim-bearing stop semantics are now concentrated in
-  returned `kernel.claims` rather than being spread across payload, metadata,
-  and close-session builders
+- the returned claim carrier now concentrates the irreducible bounded
+  verdict/control core (`session_status`, `stop_stage`, `recommend_revert`)
+  rather than storing overlapping terminal/control compatibility summaries
 - the returned claim carrier no longer duplicates transition residue;
   `objective_gap_state` / `objective_gap_unchanged_attempts` stay in
   `kernel.transition`, and outward `objective_gap_reason` is projected from that
   explicit transition rather than stored as a second claim copy
+- outward `feedback_mode`, `terminate_session`, `proceed`, and
+  `enforcement_pass` are now projected from that smaller returned claim core
+  rather than stored as separate returned claim fields
 - requirement/truth evidence now preserves typed internal `gap_entries`, while
   the outward response surface serializes those entries only at the projection
   edge for compatibility

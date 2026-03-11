@@ -195,20 +195,19 @@ The first bounded transition embodiment seam is now also live.
 progress/memory-update residue from `rho(H_t, D_t, S_t, M_t)`.
 
 The first bounded canonical-claim embodiment seam is now also live.
-`kernel.claims` concentrates the main claim-bearing stop semantics:
+`kernel.claims` now concentrates the irreducible bounded verdict/control core:
 
 - `session_status`
 - `stop_stage`
-- `feedback_mode`
-- `terminate_session`
 - `recommend_revert`
-- `proceed`
-- `enforcement_pass`
 
 `kernel.transition` remains the explicit carrier for
 `objective_gap_state` and `objective_gap_unchanged_attempts`, and outward
 `objective_gap_reason` is projected from that transition rather than stored as a
-second claim copy.
+second claim copy. The terminal/control compatibility summaries
+`feedback_mode`, `terminate_session`, `proceed`, and `enforcement_pass` are now
+projected from the smaller returned claim core rather than stored inside
+`kernel.claims` as overlapping summaries.
 
 ## 6. Current Program Standard
 

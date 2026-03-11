@@ -10291,6 +10291,38 @@ selection rather than implementation.
   directly tied to the returned kernel boundary while outward behavior and
   adapter-facing meaning remain materially unchanged.
 
+### Slice C-S-49 — reduce returned stop claims to the verdict core
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- bounded implementation slice under the active kernel-first pre-critique
+  program
+
+`what changed`
+
+- reduced returned `kernel.claims` to the irreducible verdict/control core:
+  `session_status`, `stop_stage`, and `recommend_revert`;
+- moved `feedback_mode`, `terminate_session`, `proceed`, and
+  `enforcement_pass` fully into the shared outward claim-projection helper so
+  they are no longer stored as overlapping claim-carrier summaries;
+- synced the active kernel docs to describe the smaller returned claim carrier
+  and the boundary-derived compatibility summaries.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py -k "stop or on_stop or objective_gap or recommend_revert or proceed or feedback_mode or terminate_session"`
+
+`verdict`
+
+- the strongest active obligation at this boundary was semantic compression, not
+  theorem/proof and not packaging;
+- the primitive removed was overlapping terminal/control compatibility summaries
+  inside the returned claim carrier;
+- the returned kernel boundary is smaller and more explicit while outward stop
+  fields and adapter-facing meaning remain materially unchanged.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.

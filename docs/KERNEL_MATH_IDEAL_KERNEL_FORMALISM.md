@@ -426,13 +426,17 @@ The late-phase implication is now sharper:
 - the first bounded `H_t` embodiment is now also live;
 - the first bounded `rho` embodiment is now also live;
 - the first bounded canonical-claim embodiment is now also live;
-- future work should start from the true post-`C-S-48` boundary rather than
+- future work should start from the true post-`C-S-49` boundary rather than
   pretending hard-fact, transition, bounded claim embodiment, or returned
   kernel-boundary compression is still
   pending;
 - overlapping `R`/`C` summaries inside the returned claim carrier should no
   longer be treated as an open late-phase primitive once they are removed from
   `kernel.claims`;
+- overlapping terminal/control summaries that are only compatibility
+  projections should no longer be treated as an open claim-carrier primitive
+  once `feedback_mode`, `terminate_session`, `proceed`, and `enforcement_pass`
+  are derived from the smaller returned claim core instead of stored inside it;
 - requirement/truth `gap_entries` stored as outward compatibility strings should
   no longer be treated as an internal evidence primitive once they are confined
   to response serialization;
