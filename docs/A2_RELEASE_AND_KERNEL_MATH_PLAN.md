@@ -428,6 +428,16 @@ Phase B is done when:
 
 ## Part 4: Phase C - Kernel-Math Hardening For External Review
 
+Status note (2026-03-11):
+
+- the explicit Phase C closure audit landed in
+  `docs/KERNEL_MATH_SLICE_C-F-74_AUDIT.md`;
+- the Phase C method, gates, and deliverables below remain active provenance for
+  how the branch closed;
+- they are no longer standing permission to reopen Phase C by momentum;
+- current deferred residuals and post-closure lifecycle disposition now live in
+  `docs/KERNEL_MATH_POST_CLOSURE_DISPOSITION.md`.
+
 ### Phase C Thesis
 
 Phase C makes the kernel math explicit, coherent, criticizable, and solid
@@ -477,7 +487,7 @@ Phase C should explicitly pressure-test at least these abstraction hypotheses:
 Those are not adopted architecture. They are the main compression candidates
 Phase C should examine before polishing the existing object graph.
 
-### Current Phase C Status After Candidate A
+### Historical Phase C Status After Candidate A
 
 Candidate A is now complete as the first implementation slice:
 
@@ -486,10 +496,11 @@ Candidate A is now complete as the first implementation slice:
 - that slice proved the Phase C method can produce a real honesty gain without
   widening the controller
 
-Candidate A is not, by itself, evidence that Phase C is done.
+At that earlier boundary, Candidate A was not by itself evidence that Phase C
+was done.
 
-Phase C remains open until the remaining main mathematical and structural
-weaknesses are either:
+At that earlier boundary, Phase C remained open until the remaining main
+mathematical and structural weaknesses were either:
 
 - fixed by additional small justified slices,
 - bounded tightly enough that outside reviewers and alpha users will not
@@ -782,6 +793,15 @@ Phase C is done when:
   trustworthy
 - the kernel is on a solid enough foundation that outside alpha readers are not
   being asked to overlook an obvious brittle seam for schedule reasons
+
+Status update:
+
+- `C-F-74` now records that this Phase C threshold is satisfied on the current
+  manual branch;
+- the consciously deferred residuals from that closure result are now recorded
+  in `docs/KERNEL_MATH_POST_CLOSURE_DISPOSITION.md`;
+- the next broader lifecycle question is release-plan re-entry, not another
+  default kernel-math slice.
 
 ## Part 5: Phase D - Post-A2 Deferred Work
 

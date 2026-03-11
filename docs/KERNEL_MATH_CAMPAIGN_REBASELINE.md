@@ -20,6 +20,15 @@ This is not:
 - a license to keep implementing by momentum;
 - a claim that Phase C is complete.
 
+Historical status note (2026-03-11):
+
+- this rebaseline captured the branch before the late `C-S-42` through `C-S-44`
+  embodiment work and before the landed closure audit in
+  `docs/KERNEL_MATH_SLICE_C-F-74_AUDIT.md`;
+- the open-Phase-C judgments below are historical to that pre-closure boundary;
+- current post-closure status and deferred residual classification now live in
+  `docs/KERNEL_MATH_POST_CLOSURE_DISPOSITION.md`.
+
 ## 2. Repo / Workflow State
 
 - `observed`: review branch is `codex/kernel-math-method-hardening`.

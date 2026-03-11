@@ -18,6 +18,14 @@ The purpose of this plan is to make the remaining direction explicit:
 - keep adapter-preservation inside the closure standard;
 - prefer object-shape reduction over residue-only cleanup.
 
+Status note (2026-03-11):
+
+- `docs/KERNEL_MATH_SLICE_C-F-74_AUDIT.md` now records a passing Phase C closure
+  audit from the true post-`C-S-44` boundary;
+- this note remains active as the target/bar that Phase C satisfied;
+- use `docs/KERNEL_MATH_POST_CLOSURE_DISPOSITION.md` for post-closure lifecycle
+  truth rather than reopening slices from this note alone.
+
 ## 2. Grounded Current Reality
 
 - `observed`: the bounded control law is already explicit in
@@ -238,22 +246,21 @@ That slice is now landed:
 
 ### Step 4 — Reopen From The New Boundary
 
-From the new boundary:
+This step is now complete:
 
-- treat the first bounded `H_t`, `rho`, and canonical-claim embodiments as
-  already landed;
-- reopen the remaining strongest candidate honestly against closure;
-- do not assume another slice wins simply because hard-fact, transition, or
-  claim embodiment landed;
-- do not widen into adapter redesign.
+- the first bounded `H_t`, `rho`, and canonical-claim embodiments were treated
+  as already landed;
+- the remaining strongest candidate was reopened honestly against closure;
+- no bounded post-`C-S-44` candidate still clearly beat closure.
 
 ### Step 5 — Adapter and Closure Audit
 
-Before final closure:
+This step is now also complete:
 
-- re-run adapter-preservation proof;
-- run the explicit closure gate;
-- close only if no stronger bounded next slice still beats closure.
+- `C-F-74` reran the adapter-preservation proof and the explicit closure gate;
+- closure won honestly from the true post-`C-S-44` boundary;
+- remaining `K_t` / `O_t` and theorem pressure is now later-cycle rather than a
+  standing instruction for another Phase C slice.
 
 ## 8. Non-Goals
 

@@ -44,6 +44,13 @@ Current-cycle authority for kernel-math work:
 - `docs/KERNEL_MATH_NOTE.md`
 - `docs/KERNEL_MATH_IMPLEMENTATION_DECISION.md`
 - `docs/KERNEL_MATH_FIRST_PRINCIPLES_METHOD.md`
+- `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`
+- `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+- `docs/KERNEL_MATH_PAPER_DRAFT.md`
+- `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+- `docs/KERNEL_MATH_PHASE_C_CLOSURE_CRITERIA.md`
+- `docs/KERNEL_MATH_SLICE_C-F-74_AUDIT.md`
+- `docs/KERNEL_MATH_POST_CLOSURE_DISPOSITION.md`
 
 ## 4. Current Phase C Status Snapshot
 
@@ -52,23 +59,23 @@ Status:
 - `Phase A`: complete and landed.
 - `Phase B`: complete as a release gate; publish remains parked behind the known
   version/tag/changelog blocker and broader Phase C completion.
-- `Phase C`: open.
+- `Phase C`: closed as a hardening campaign.
 
 Current reading:
 
-- `observed`: Candidate A is completed first-slice work and landed on `main`.
-  The live relation seam is now `cortex/stop_signals.py:110-192`, with runtime
-  consumption in `cortex/stop_runtime.py:322-355`.
-- `observed`: the active plan still requires broader kernel hardening before
-  outside-alpha release in `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:151-159`,
-  `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:191-194`, and
-  `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:669-684`.
-- `inferred`: the current cycle is ready for further implementation slices, but
-  only one seam at a time and only after a fresh decision artifact wins.
-- `observed`: the current campaign-level whole-branch judgment now lives in
-  `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md`. Use that document before opening
-  the next implementation slice so candidate selection starts from the whole
-  branch state rather than the most recent local seam.
+- `observed`: the explicit closure audit landed in
+  `docs/KERNEL_MATH_SLICE_C-F-74_AUDIT.md`.
+- `observed`: the closure result is that no bounded next slice still clearly
+  beats closure from the true post-`C-S-44` boundary.
+- `observed`: remaining theorem pressure, `K_t` / `O_t` compression pressure, and
+  evidence/output packaging pressure are now classified as later-cycle or
+  non-blocking in `docs/KERNEL_MATH_POST_CLOSURE_DISPOSITION.md`.
+- `inferred`: the immediate next lifecycle question is no longer another Phase C
+  slice; it is post-closure governance sync followed by release-plan re-entry
+  when that broader lifecycle pass is actually opened.
+- `observed`: `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md` remains useful as the
+  pre-closure campaign snapshot, but it is no longer the current status authority
+  for whether Phase C is open.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_12.md` selected
   Slice C-S-12 and is now consumed decision provenance.
 - `observed`: `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_13.md` selected
@@ -10056,6 +10063,38 @@ selection rather than implementation.
 - Phase C closes now as a hardening campaign, with remaining first-class `K_t` /
   `O_t` compression pressure and theorem-proof pressure explicitly deferred as
   later-cycle work rather than reopened as a speculative `C-S-45`.
+
+### Slice C-F-75 — post-closure disposition and authority sync
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- docs-only post-closure governance sync after `C-F-74`
+
+`what changed`
+
+- added `docs/KERNEL_MATH_POST_CLOSURE_DISPOSITION.md` to classify the
+  consciously deferred residuals after Phase C closure into formal-proof debt,
+  semantic-compression debt, evidence/output packaging debt, and
+  release/publish integration debt;
+- updated the top-level hardening-ledger status snapshot so it no longer claims
+  `Phase C: open`;
+- synced the active `a2` plan, final-core plan, and campaign rebaseline so they
+  no longer read as if Phase C still awaits another slice or another closure
+  decision.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+
+`verdict`
+
+- active post-closure authority now points to the landed closure audit rather
+  than stale open-phase wording;
+- the immediate next lifecycle move is docs-only post-closure sync, not
+  speculative slice selection, reconcile-prep, or release work by momentum;
+- the next broader lifecycle question after this sync is release-plan re-entry,
+  not another Phase C implementation pass.
 
 ## 8. Standard Slice Entry Template
 
