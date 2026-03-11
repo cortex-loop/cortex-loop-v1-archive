@@ -9946,6 +9946,42 @@ selection rather than implementation.
 - closure must now be reopened from the true post-`C-S-42` boundary rather than
   from the pre-`H_t` embodiment story.
 
+### Slice C-S-43 — embody explicit transition state for `rho`
+
+`status`
+
+- landed on `codex/kernel-math-method-hardening`
+- bounded `rho` embodiment inside `StopPathTransition`
+
+`what changed`
+
+- extended `StopPathTransition` so it now carries
+  `objective_gap_state/objective_gap_unchanged_attempts` beside
+  `stop_attempt_signature`;
+- built the explicit transition once inside `run(...)` from previous
+  objective-gap memory, current deficit state, and current hard-gate facts;
+- removed repeated objective-gap transition re-derivation from stop warnings,
+  close-session metadata, response payload generation, and the `core.on_stop(...)`
+  threading path;
+- synced the active formal-spec, paper, ideal-formalism, and final-core-plan
+  surfaces to the landed post-`C-S-43` boundary.
+
+`verification`
+
+- `python3 -m pytest -q tests/test_stop_runtime.py`
+- `python3 -m pytest -q tests/test_core.py -k "objective_gap or stop_runtime_context or stop_attempt_signature or stop_observability"`
+
+`verdict`
+
+- the live stop path now carries explicit first bounded `rho` outputs in the
+  returned transition carrier rather than forcing repeated helper-mediated
+  re-derivation;
+- the primitive removed was repeated objective-gap transition re-derivation and
+  the internal threading of prior objective-gap memory into outward projection
+  builders;
+- closure must now be reopened from the true post-`C-S-43` boundary rather than
+  from the pre-transition-embodiment story.
+
 ## 8. Standard Slice Entry Template
 
 Copy this section for each later kernel-math slice.

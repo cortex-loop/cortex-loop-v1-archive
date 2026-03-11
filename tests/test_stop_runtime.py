@@ -140,7 +140,9 @@ def _sample_stop_transition() -> StopPathTransition:
             "challenge_shape": ["null_inputs:covered=True"],
             "witnessed_commands": ["pytest -q"],
             "file_signal": ["src/app.py"],
-        }
+        },
+        objective_gap_state=None,
+        objective_gap_unchanged_attempts=0,
     )
 
 
@@ -166,6 +168,10 @@ def _with_kernel_state(outcome: StopPathOutcome, **changes: Any) -> StopPathOutc
 
 def _with_hard_facts(outcome: StopPathOutcome, **changes: Any) -> StopPathOutcome:
     return _with_kernel_state(outcome, hard_facts=replace(outcome.kernel_state.hard_facts, **changes))
+
+
+def _with_transition(transition: StopPathTransition, **changes: Any) -> StopPathTransition:
+    return replace(transition, **changes)
 
 
 def _sample_previous_stop_attempt_signature() -> dict[str, object]:
@@ -1127,11 +1133,13 @@ def test_response_payload_derives_objective_gap_reason_without_internal_field() 
     outcome = _with_hard_facts(_sample_stop_outcome(), stuck_declared=False)
     response = StopPathRunner.response_payload(
         outcome=outcome,
-        transition=_sample_stop_transition(),
+        transition=_with_transition(
+            _sample_stop_transition(),
+            objective_gap_state="stagnant",
+            objective_gap_unchanged_attempts=2,
+        ),
         stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
-        previous_objective_gap_signature=_kernel_state(outcome).objective_gap_signature,
-        previous_objective_gap_unchanged_attempts=1,
         mode="strict",
         fail_on_requirement_audit_gap=True,
         require_requirement_audit=True,
@@ -1222,11 +1230,13 @@ def test_response_payload_derives_terminate_session_without_internal_field() -> 
     _hard_facts(outcome).stuck_declared = False
     response = StopPathRunner.response_payload(
         outcome=outcome,
-        transition=_sample_stop_transition(),
+        transition=_with_transition(
+            _sample_stop_transition(),
+            objective_gap_state="terminal_identical_gap",
+            objective_gap_unchanged_attempts=3,
+        ),
         stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
-        previous_objective_gap_signature=_kernel_state(outcome).objective_gap_signature,
-        previous_objective_gap_unchanged_attempts=2,
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
@@ -1244,11 +1254,13 @@ def test_close_session_metadata_derives_reorient_feedback_mode_without_internal_
 
     metadata = StopPathRunner.close_session_metadata(
         outcome=outcome,
-        transition=_sample_stop_transition(),
+        transition=_with_transition(
+            _sample_stop_transition(),
+            objective_gap_state="stagnant",
+            objective_gap_unchanged_attempts=2,
+        ),
         stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
         previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
-        previous_objective_gap_signature=_kernel_state(outcome).objective_gap_signature,
-        previous_objective_gap_unchanged_attempts=1,
         mode="strict",
         fail_on_requirement_audit_gap=True,
         require_requirement_audit=True,
@@ -1561,6 +1573,25 @@ def test_run_omits_post_run_stop_attempt_signature_transport(kernel) -> None:
         "witnessed_commands": [],
         "file_signal": ["src/app.py"],
     }
+    assert transition.objective_gap_state is None
+    assert transition.objective_gap_unchanged_attempts == 0
+
+
+def test_run_returns_explicit_objective_gap_transition(kernel) -> None:
+    kernel.on_session_start(
+        {"session_id": "sess-stop-run-transition", "objective": "Check objective gap transition embodiment"}
+    )
+
+    outcome, transition = kernel.stop_path.run(
+        session_id="sess-stop-run-transition",
+        payload={},
+        stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
+    )
+
+    assert not hasattr(outcome, "objective_gap_state")
+    assert not hasattr(outcome, "objective_gap_unchanged_attempts")
+    assert transition.objective_gap_state == "observed"
+    assert transition.objective_gap_unchanged_attempts == 1
 
 
 def test_run_omits_post_run_truth_claims_diagnostics(kernel, monkeypatch) -> None:

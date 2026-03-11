@@ -126,10 +126,10 @@ It may not add claim-bearing meaning beyond `C`.
   `StopPathHardFacts` carried in `StopPathKernelState`.
 - `rho(H_t, D_t, S_t, M_t)` is approximated by
   `cortex/stop_signals.py:102`
-  together with the stop-runtime transition helper that derives outward
-  progress claims from surviving previous gap signature, previous unchanged
-  count, current gap signature, and hard-gate termination facts, rather than
-  storing `objective_gap_state` post-run.
+  together with the explicit `StopPathTransition` built in
+  `cortex/stop_runtime.py`, which now carries the current
+  `stop_attempt_signature` plus the derived `objective_gap_state` and
+  `objective_gap_unchanged_attempts`.
 - `Omega(C_t, E_t)` is approximated by the projection helpers in
   `cortex/stop_runtime.py:349`, `cortex/stop_runtime.py:616`,
   `cortex/core.py:394`, `cortex_ops_cli/gemini_hooks.py:81`, and
@@ -157,12 +157,14 @@ It currently returns:
 - `evidence` carrying broad report/result bundles such as
   `challenge_report`, `invariant_report`, `requirement_audit`, and
   `truth_claims`
-- `transition` carrying the current `stop_attempt_signature`
+- `transition` carrying the current `stop_attempt_signature` plus explicit
+  progress/memory-update residue through `objective_gap_state` and
+  `objective_gap_unchanged_attempts`
 
 So the implementation no longer mixes all of these as peer top-level fields,
-and `H_t` is now explicit in the returned kernel-owned state.
-But `K_t`, `C_t`, and `O_t` are still not first-class code objects, and broad
-evidence bundles still survive beside kernel state.
+and both `H_t` and the first bounded `rho` embodiment are now explicit in the
+returned stop path. But `K_t`, `C_t`, and `O_t` are still not first-class code
+objects, and broad evidence bundles still survive beside kernel state.
 
 ## 4. Field Partition Table
 
@@ -183,9 +185,11 @@ evidence bundles still survive beside kernel state.
 | previous stop signature, previous deficit, unchanged counter | session metadata | `M` | persisted memory | yes | grounded |
 | returned `kernel_state.hard_facts` | `StopPathKernelState` | `H` | `eta_c(E)` | yes | grounded and explicit |
 | returned `kernel_state.objective_gap_signature` | `StopPathKernelState` | `D` | `alpha_c(E)` | yes | grounded inside explicit kernel state |
+| returned `transition.objective_gap_state` | `StopPathTransition` | `R` | `rho(H, D, S, M)` | yes | grounded inside explicit transition |
+| returned `transition.objective_gap_unchanged_attempts` | `StopPathTransition` | `M_{t+1}` residue | `rho(H, D, S, M)` | yes | grounded inside explicit transition |
 | returned `evidence.challenge_report`, `evidence.invariant_report`, `evidence.requirement_audit`, `evidence.truth_claims` | `StopPathEvidence` | `E` / `W` | raw evidence plus witness shaping | no | broad return packaging remains |
-| objective gap state | outward metadata / response claim | `R` | `rho(H, D, S, M)` | no | boundary projection |
-| objective gap unchanged attempts | outward metadata / response claim | `M` / `R` residue | `rho(H, D, S, M)` | no | boundary projection |
+| outward `objective_gap_state` | metadata / response claim | `R` | returned transition | no | boundary projection from explicit transition |
+| outward `objective_gap_unchanged_attempts` | metadata / response claim | `M_{t+1}` residue | returned transition | no | boundary projection from explicit transition |
 | stop stage / recommend_revert / proceed / terminate_session | response/metadata projections | `A` / `C` | `pi` and `Sigma` | no | implementation mismatch |
 | session status | outward payload and close-session metadata | `C` via `B` | `nu(H)` / `Sigma` | no | boundary projection |
 | diagnostics, warnings, repair targets | stop runtime projections | `W` | `Omega(C, E)` | no | implementation mismatch |

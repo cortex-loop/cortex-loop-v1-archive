@@ -391,11 +391,11 @@ primitive-disappearance pressure should now land.
 If this formalism is right, later slices should pressure-test and remove from
 the live kernel:
 
-- loose hard-fact transport and re-derivation paths that still force
-  `nu(H_t)` and related projections to reconstruct `H_t` indirectly from
-  evidence and deficits rather than carrying one explicit hard-fact object;
 - overlapping terminal/control summaries that are only compatibility
   projections rather than irreducible state;
+- helper-mediated transition re-derivation paths that still force outward
+  projection helpers to reconstruct `rho(H_t, D_t, S_t, M_t)` outputs from prior
+  memory and current state instead of reading one explicit transition carrier;
 - humane executive explanation and adapter-facing stop summaries that are still
   carried as extra kernel-owned transport rather than derived from `C_t` and the
   surviving evidence boundary;
@@ -424,8 +424,9 @@ The late-phase implication is now sharper:
 
 - the first `kernel_state / evidence / transition` split is already live;
 - the first bounded `H_t` embodiment is now also live;
+- the first bounded `rho` embodiment is now also live;
 - future slices should reopen from the new boundary rather than pretending
-  hard-fact embodiment is still pending;
+  hard-fact or transition embodiment is still pending;
 - if a candidate cannot make the remaining `K_t` / `C_t` / `O_t` story more
   explicit without widening scope, closure should become the default
   challenger.

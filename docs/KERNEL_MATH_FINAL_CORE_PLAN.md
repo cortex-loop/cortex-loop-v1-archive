@@ -27,17 +27,19 @@ The purpose of this plan is to make the remaining direction explicit:
 - `observed`: the returned stop path is already split into `kernel_state`,
   `evidence`, and `transition` in `cortex/stop_runtime.py:61-82` and
   `cortex/stop_runtime.py:320-325`.
-- `observed`: `kernel_state` still mainly carries `D_t` residue via
-  `objective_gap_signature`, not an explicit `K_t`, in
-  `cortex/stop_runtime.py:62-77`.
-- `observed`: `H_t` is still implicit in loose verdict inputs and helper
-  re-derivation paths across `cortex/stop_policy.py:13-79` and
-  `cortex/stop_runtime.py:338-628`.
+- `observed`: `kernel_state` now carries explicit hard facts beside
+  `objective_gap_signature`, so the returned kernel-owned state is closer to
+  `(H_t, D_t)` than it was at the post-`C-S-41` boundary.
+- `observed`: `transition` now carries the current `stop_attempt_signature`
+  plus explicit `objective_gap_state` and
+  `objective_gap_unchanged_attempts`, so the first bounded `rho` embodiment is
+  also live.
 - `observed`: many humane and adapter-facing stop outputs are already derived
   at the boundary in `cortex/stop_runtime.py:349-561`.
 - `observed`: the branch has reached the point where residue-only slices no
-  longer clearly beat closure, but one bounded semantic-object embodiment seam
-  still does.
+  longer clearly beat closure, and future slices must now beat closure by
+  making the remaining `K_t` / `C_t` / `O_t` story more explicit without
+  widening scope.
 
 That means the late-phase question is no longer "what nested field can
 disappear next?"
@@ -46,8 +48,8 @@ It is now:
 
 - what remaining move most clearly turns the kernel into a smaller explicit
   object while preserving humane and adapter-facing truth?
-- and specifically, whether one bounded `H_t` embodiment seam still beats
-  closure from the current split-state boundary.
+- and specifically, whether any bounded post-`H_t` / post-`rho` semantic move
+  still beats closure from the current split-state boundary.
 
 ## 3. Research Basis
 
@@ -153,12 +155,16 @@ What matters is that the repo becomes able to point to:
 The first bounded split is now already live:
 
 - `StopPathOutcome(kernel_state=..., evidence=...)`
-- `StopPathTransition(stop_attempt_signature=...)`
+- `StopPathTransition(stop_attempt_signature=..., objective_gap_state=..., objective_gap_unchanged_attempts=...)`
 
 The first bounded hard-fact embodiment seam is now also live.
 `kernel_state` now carries explicit hard facts beside
 `objective_gap_signature`, so the stop kernel state is closer to
 `K_t = (H_t, D_t, M_t)` than it was at the post-`C-S-41` boundary.
+
+The first bounded transition embodiment seam is now also live.
+`transition` now carries the current `S_t` carrier plus explicit
+progress/memory-update residue from `rho(H_t, D_t, S_t, M_t)`.
 
 ## 6. Strategy Pivot
 
@@ -211,12 +217,14 @@ That slice is now landed:
   explicit hard facts rather than indirect reconstruction;
 - outward adapter and humane behavior remain preserved.
 
-### Step 4 — Projection Normalization
+### Step 4 — Reopen From The New Boundary
 
 From the new boundary:
 
+- treat the first bounded `H_t` and `rho` embodiments as already landed;
 - reopen the remaining strongest candidate honestly against closure;
-- do not assume another slice wins simply because hard-fact embodiment landed;
+- do not assume another slice wins simply because hard-fact or transition
+  embodiment landed;
 - do not widen into adapter redesign.
 
 ### Step 5 — Adapter and Closure Audit
@@ -246,6 +254,8 @@ This plan succeeds when the repo can honestly say:
   projections;
 - `kernel_state` is no longer just `D_t` residue and the hard verdict path is
   already explainable as `nu(H_t)` from explicit hard facts;
+- the bounded transition law is no longer only helper-mediated; the returned
+  transition now carries explicit progress/memory-update residue from `rho`;
 - humane and adapter-facing stop behavior are increasingly outputs of that
   same canonical kernel reality;
 - remaining issues are weaker residue or later-cycle redesign pressure rather
