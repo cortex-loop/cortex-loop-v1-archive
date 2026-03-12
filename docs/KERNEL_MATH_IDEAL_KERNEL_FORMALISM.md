@@ -502,6 +502,9 @@ The late-phase implication is now sharper:
   prior stop signature should affect outward loop diagnostics only, not
   transition residue or bounded control posture, including reduced-gap and
   completed/stuck reset branches of the bounded memory update;
+- that same bounded invariance should also already cover the `expanded` and
+  `substituted` branches of the embodied memory update rather than stopping at
+  reduced/reset only;
 - returned `stop_stage` should no longer be treated as irreducible claim-carrier
   state once it is derived only from returned `session_status` plus explicit
   transition state at the shared projection boundary;

@@ -11294,3 +11294,39 @@ well enough.
     proof that every future producer shape satisfies memory sufficiency;
   - the `recommend_revert` policy-state ownership issue remains a cross-category
     blocker rather than a local Gap-2 theorem seam.
+
+## 2026-03-12 - Slice C-S-66: prove expanded and substituted memory sufficiency
+
+- branch: `codex/kernel-math-method-hardening`
+- previous landed commit: `1c88521d159c2437057b138714f4dea08e8e8658`
+- intent: finish the final bounded Gap-2 seam by proving that the `expanded`
+  and `substituted` branches of the embodied memory update are fixed by
+  bounded prior gap memory plus current gap state rather than broader prior
+  stop history.
+- observed:
+  - `classify_objective_gap_state(...)` already embodied `expanded` and
+    `substituted` as non-identical non-terminal relation branches that reset
+    unchanged-attempt count to `1`;
+  - after `C-S-65`, those branches were still only unit-proved at the pure
+    classifier layer, not at the runtime/control boundary where the rest of
+    Gap-2 had been tightened.
+- exact files changed:
+  - `tests/test_stop_runtime.py`
+  - `tests/test_core.py`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_66_AUDIT.md`
+- strongest proof:
+  - focused transition tests now prove that changing only prior
+    `stop_attempt_signature` does not perturb the `expanded` or `substituted`
+    branches when bounded inputs match;
+  - focused `core.on_stop(...)` tests now prove the same bounded invariance at
+    the runtime/control surface for those two branches.
+- residual defect:
+  - this still stops short of a universal proof that every future producer
+    shape satisfies next-memory sufficiency;
+  - the `recommend_revert` policy-state ownership issue remains a principled
+    cross-category blocker rather than a local Gap-2 theorem seam.

@@ -290,6 +290,11 @@ Current bounded proof surface:
   (`objective_gap_state="reduced"`, unchanged attempts reset to `1`) or the
   completed/stuck reset branch (`objective_gap_state=None`, unchanged attempts
   reset to `0`) when the relevant bounded inputs match;
+- focused transition/runtime tests now also prove the same bounded invariance
+  for the `expanded` and `substituted` branches: when bounded prior gap memory
+  and current gap state match, changed prior stop-attempt signature does not
+  perturb `objective_gap_state`, unchanged-attempt count, or downstream
+  bounded control posture on those branches;
 - focused metadata tests now prove the bounded control surface stays fixed by
   explicit claims plus explicit transition even when prior stop-attempt
   signature changes.

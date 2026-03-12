@@ -312,6 +312,10 @@ The live code is closer to this than it was:
   bounded control posture
 - that bounded `rho / pi` support now explicitly covers reduced and reset
   memory-update branches as well, not only the identical-gap escalation branch
+- that bounded `rho / pi` support now also explicitly covers the `expanded`
+  and `substituted` memory-update branches, so the currently embodied
+  non-identical non-terminal transition branches share the same bounded
+  determinacy proof surface
 
 But the returned stop object is still not yet the explicit kernel object.
 

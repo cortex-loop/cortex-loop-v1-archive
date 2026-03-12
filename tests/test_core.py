@@ -1269,6 +1269,204 @@ def test_on_stop_reduced_gap_transition_ignores_previous_stop_signature_when_bou
     assert second_a["feedback_mode"] == second_b["feedback_mode"] == "normal"
 
 
+def test_on_stop_expanded_gap_transition_ignores_previous_stop_signature_when_bounded_gap_memory_matches(
+    kernel: CortexKernel,
+) -> None:
+    kernel.ctx.genome.hooks.mode = "strict"
+    kernel.ctx.genome.hooks.fail_on_missing_challenge_coverage = True
+    kernel.ctx.genome.hooks.require_requirement_audit = True
+    kernel.ctx.genome.hooks.fail_on_requirement_audit_gap = True
+
+    payload_a = {
+        "session_id": "sess-stop-gap-expanded-a",
+        "run_invariants": False,
+        "challenge_coverage": {
+            "null_inputs": {"covered": True, "evidence": ["tests/invariants"]},
+            "boundary_values": {"covered": True, "evidence": ["tests/invariants"]},
+            "error_handling": {"covered": True, "evidence": ["tests/invariants"]},
+            "graveyard_regression": {"covered": True, "evidence": ["tests/invariants"]},
+        },
+        "requirement_audit": {
+            "items": [{"id": "R1", "status": "fail", "gap": "Requirement still fails validation"}],
+            "completeness_verdict": "fail",
+        },
+    }
+    payload_b = {
+        "session_id": "sess-stop-gap-expanded-b",
+        "run_invariants": False,
+        "challenge_coverage": {
+            "null_inputs": {"covered": True, "evidence": ["tests/invariants"]},
+            "boundary_values": {"covered": True, "evidence": ["tests/invariants"]},
+            "error_handling": {"covered": True, "evidence": ["tests/invariants"]},
+            "graveyard_regression": {"covered": True, "evidence": ["tests/invariants"]},
+        },
+        "requirement_audit": {
+            "items": [{"id": "R1", "status": "fail", "gap": "Requirement still fails validation"}],
+            "completeness_verdict": "fail",
+        },
+    }
+    kernel.on_session_start(
+        {
+            "session_id": payload_a["session_id"],
+            "objective": "Expanded gap memory check A",
+            "required_requirement_ids": ["R1"],
+        }
+    )
+    kernel.on_session_start(
+        {
+            "session_id": payload_b["session_id"],
+            "objective": "Expanded gap memory check B",
+            "required_requirement_ids": ["R1"],
+        }
+    )
+
+    first_a = kernel.on_stop(payload_a)
+    first_b = kernel.on_stop(payload_b)
+    assert first_a["objective_gap_signature"] == first_b["objective_gap_signature"]
+    assert first_a["objective_gap_unchanged_attempts"] == first_b["objective_gap_unchanged_attempts"] == 1
+
+    with kernel.ctx.store.connection() as conn:
+        row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            (payload_b["session_id"],),
+        ).fetchone()
+        metadata = json.loads(row["metadata_json"])
+        metadata["stop_attempt_signature"] = {
+            "challenge_shape": ["other:covered=False"],
+            "witnessed_commands": ["python -m pytest"],
+            "file_signal": ["src/other.py"],
+        }
+        conn.execute(
+            "UPDATE sessions SET metadata_json = ? WHERE session_id = ?",
+            (json.dumps(metadata), payload_b["session_id"]),
+        )
+
+    expanded_payload = {
+        "run_invariants": False,
+        "challenge_coverage": {
+            "null_inputs": {"covered": True, "evidence": ["tests/invariants"]},
+            "boundary_values": {"covered": True, "evidence": ["tests/invariants"]},
+            "error_handling": {"covered": True, "evidence": ["tests/invariants"]},
+            "graveyard_regression": {"covered": True, "evidence": ["tests/invariants"]},
+        },
+        "requirement_audit": {
+            "items": [{"id": "R1", "status": "fail"}],
+            "completeness_verdict": "fail",
+        },
+    }
+    second_a = kernel.on_stop({"session_id": payload_a["session_id"], **expanded_payload})
+    second_b = kernel.on_stop({"session_id": payload_b["session_id"], **expanded_payload})
+
+    assert second_a["session_status"] == second_b["session_status"] == "failed_requirements"
+    assert second_a["loop_detected"] is True
+    assert second_b["loop_detected"] is False
+    assert second_a["loop_similarity"] == 1.0
+    assert second_b["loop_similarity"] == 0.0
+    assert second_a["objective_gap_signature"] == second_b["objective_gap_signature"]
+    assert second_a["objective_gap_state"] == second_b["objective_gap_state"] == "expanded"
+    assert second_a["objective_gap_unchanged_attempts"] == second_b["objective_gap_unchanged_attempts"] == 1
+    assert second_a["stop_stage"] == second_b["stop_stage"] == "repair"
+    assert second_a["terminate_session"] is False
+    assert second_b["terminate_session"] is False
+    assert second_a["feedback_mode"] == second_b["feedback_mode"] == "normal"
+
+
+def test_on_stop_substituted_gap_transition_ignores_previous_stop_signature_when_bounded_gap_memory_matches(
+    kernel: CortexKernel,
+) -> None:
+    kernel.ctx.genome.hooks.mode = "strict"
+    kernel.ctx.genome.hooks.fail_on_missing_challenge_coverage = True
+    kernel.ctx.genome.hooks.require_requirement_audit = True
+    kernel.ctx.genome.hooks.fail_on_requirement_audit_gap = True
+
+    payload_a = {
+        "session_id": "sess-stop-gap-substituted-a",
+        "run_invariants": False,
+        "challenge_coverage": {
+            "null_inputs": {"covered": True, "evidence": ["tests/invariants"]},
+            "boundary_values": {"covered": True, "evidence": ["tests/invariants"]},
+            "error_handling": {"covered": True, "evidence": ["tests/invariants"]},
+            "graveyard_regression": {"covered": True, "evidence": ["tests/invariants"]},
+        },
+        "requirement_audit": {"items": [], "completeness_verdict": "pass"},
+    }
+    payload_b = {
+        "session_id": "sess-stop-gap-substituted-b",
+        "run_invariants": False,
+        "challenge_coverage": {
+            "null_inputs": {"covered": True, "evidence": ["tests/invariants"]},
+            "boundary_values": {"covered": True, "evidence": ["tests/invariants"]},
+            "error_handling": {"covered": True, "evidence": ["tests/invariants"]},
+            "graveyard_regression": {"covered": True, "evidence": ["tests/invariants"]},
+        },
+        "requirement_audit": {"items": [], "completeness_verdict": "pass"},
+    }
+    kernel.on_session_start(
+        {
+            "session_id": payload_a["session_id"],
+            "objective": "Substituted gap memory check A",
+            "required_requirement_ids": ["R1"],
+        }
+    )
+    kernel.on_session_start(
+        {
+            "session_id": payload_b["session_id"],
+            "objective": "Substituted gap memory check B",
+            "required_requirement_ids": ["R1"],
+        }
+    )
+
+    first_a = kernel.on_stop(payload_a)
+    first_b = kernel.on_stop(payload_b)
+    assert first_a["objective_gap_signature"] == first_b["objective_gap_signature"]
+    assert first_a["objective_gap_unchanged_attempts"] == first_b["objective_gap_unchanged_attempts"] == 1
+
+    with kernel.ctx.store.connection() as conn:
+        row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            (payload_b["session_id"],),
+        ).fetchone()
+        metadata = json.loads(row["metadata_json"])
+        metadata["stop_attempt_signature"] = {
+            "challenge_shape": ["other:covered=False"],
+            "witnessed_commands": ["python -m pytest"],
+            "file_signal": ["src/other.py"],
+        }
+        conn.execute(
+            "UPDATE sessions SET metadata_json = ? WHERE session_id = ?",
+            (json.dumps(metadata), payload_b["session_id"]),
+        )
+
+    substituted_payload = {
+        "run_invariants": False,
+        "challenge_coverage": {
+            "null_inputs": {"covered": True, "evidence": ["tests/invariants"]},
+            "boundary_values": {"covered": True, "evidence": ["tests/invariants"]},
+            "error_handling": {"covered": True, "evidence": ["tests/invariants"]},
+            "graveyard_regression": {"covered": True, "evidence": ["tests/invariants"]},
+        },
+        "requirement_audit": {
+            "items": [{"id": "R1", "status": "fail", "gap": "Requirement still fails validation"}],
+            "completeness_verdict": "fail",
+        },
+    }
+    second_a = kernel.on_stop({"session_id": payload_a["session_id"], **substituted_payload})
+    second_b = kernel.on_stop({"session_id": payload_b["session_id"], **substituted_payload})
+
+    assert second_a["session_status"] == second_b["session_status"] == "failed_requirements"
+    assert second_a["loop_detected"] is True
+    assert second_b["loop_detected"] is False
+    assert second_a["loop_similarity"] == 1.0
+    assert second_b["loop_similarity"] == 0.0
+    assert second_a["objective_gap_signature"] == second_b["objective_gap_signature"]
+    assert second_a["objective_gap_state"] == second_b["objective_gap_state"] == "substituted"
+    assert second_a["objective_gap_unchanged_attempts"] == second_b["objective_gap_unchanged_attempts"] == 1
+    assert second_a["stop_stage"] == second_b["stop_stage"] == "repair"
+    assert second_a["terminate_session"] is False
+    assert second_b["terminate_session"] is False
+    assert second_a["feedback_mode"] == second_b["feedback_mode"] == "normal"
+
+
 def test_on_stop_escalates_to_terminal_identical_gap_after_third_unchanged_objective_gap(
     kernel: CortexKernel,
 ) -> None:
