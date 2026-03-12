@@ -198,12 +198,13 @@ It is:
 
 Where:
 
-- `kernel` is a `StopPathKernelBoundary(state, transition, action, claims)`
+- `kernel` is a `StopPathKernelBoundary(state, signature, transition, action, claims)`
 - `evidence` is optional `StopPathEvidence(...)`
 
 The current kernel carrier is therefore already split into:
 
 - `kernel.state`
+- `kernel.signature`
 - `kernel.transition`
 - `kernel.action`
 - `kernel.claims`
@@ -231,25 +232,36 @@ Interpretation:
 - `objective_gap_signature` is the closest live embodiment of canonical deficit
   state
 
-### 5.2 `StopPathTransition`
+### 5.2 `StopSignature`
 
-Defined in `cortex/stop_runtime.py:71-75`.
+Defined in `cortex/stop_runtime.py`.
 
 Current fields:
 
 - `stop_attempt_signature`
+
+Interpretation:
+
+- current returned `S_t` carrier
+- current stop signature is no longer mixed into transition residue
+
+### 5.3 `StopPathTransition`
+
+Defined in `cortex/stop_runtime.py`.
+
+Current fields:
+
 - `objective_gap_state`
 - `objective_gap_unchanged_attempts`
 
 Interpretation:
 
-- current stop signature for bounded dynamics support
 - current progress relation / residue
 - bounded unchanged-gap memory update output
 
-### 5.3 `StopPathClaims`
+### 5.4 `StopPathClaims`
 
-Defined in `cortex/stop_runtime.py:77-80`.
+Defined in `cortex/stop_runtime.py`.
 
 Current fields:
 
@@ -261,7 +273,7 @@ Interpretation:
 - bounded revert posture no longer lives here; it moved into the returned
   control carrier
 
-### 5.4 `ControlAction`
+### 5.5 `ControlAction`
 
 Defined in `cortex/stop_policy.py`.
 
@@ -276,7 +288,7 @@ Interpretation:
 - bounded revert posture and bounded stop stage now live on the returned kernel
   boundary rather than inside claim-core transport or transition-only
   projection logic
-### 5.5 `StopPathEvidence`
+### 5.6 `StopPathEvidence`
 
 Defined in `cortex/stop_runtime.py:65-68`.
 
@@ -304,13 +316,14 @@ kernel path is:
 3. Evaluate truth claims payload
 4. Run invariants if configured
 5. Build `stop_attempt_signature`
-6. Build canonical `objective_gap_signature`
-7. Build `StopPathHardFacts`
-8. Compute stop verdict from policy plus hard facts
-9. Build transition state
-10. Recompute final verdict against explicit transition
-11. Build returned claim core
-12. Build returned evidence bundle
+6. Store current signature on `StopSignature`
+7. Build canonical `objective_gap_signature`
+8. Build `StopPathHardFacts`
+9. Compute stop verdict from policy plus hard facts
+10. Build transition state
+11. Recompute final verdict against explicit transition
+12. Build returned claim core
+13. Build returned evidence bundle
 
 This means the live kernel is not merely the response payload. The response
 payload is projected from this returned kernel/evidence boundary.
@@ -470,7 +483,7 @@ Control transport:
 
 Transition residue / bounded dynamics support:
 
-- `kernel.transition.stop_attempt_signature`
+- `kernel.signature.stop_attempt_signature`
 - `kernel.transition.objective_gap_state`
 - `kernel.transition.objective_gap_unchanged_attempts`
 

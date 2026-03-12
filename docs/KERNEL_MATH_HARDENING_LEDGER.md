@@ -12829,3 +12829,57 @@ well enough.
 - final verdict:
   - `C-S-84` lands the exact Phase 2 carrier-boundary blocker artifact from the true post-`A2` branch state
   - Phase 2 is now `active` because the remaining ownership ambiguity is resolved and the first disappearing mixed primitive is explicit
+
+## 2026-03-13 - Slice M1: separate stop signature from transition
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `c44f1205fb3524662f92ea6fc8db59813549dcca`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_84.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - `observed`: `C-S-84` fixed the exact first Phase 2 runtime seam: introduce `kernel.signature`, remove `StopPathTransition.stop_attempt_signature`, delete `_build_stop_path_transition(..., stop_attempt_signature=...)`, and rewire current-signature readers to the returned signature carrier before starting any memory refactor (`docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_84.md:159-182`)
+  - `observed`: the live stop boundary could earn that seam without widening into `M2` because `run(...)` already built the current stop signature before transition construction, while `_build_stop_path_transition(...)` already computed progress residue only from prior gap memory, current gap signature, session status, and stuck state (`cortex/stop_runtime.py:319-324`, `cortex/stop_runtime.py:770-784`)
+  - `observed`: outward `stop_attempt_signature`, `loop_similarity`, and loop warnings still needed the current signature, but only as boundary projection inputs; they did not need the current signature to survive as transition-owned residue (`cortex/stop_runtime.py:406-420`, `cortex/stop_runtime.py:463-517`, `cortex/stop_runtime.py:565-617`, `cortex/stop_runtime.py:948-960`)
+- decision artifact:
+  - introduced `StopSignature` and rewired the returned kernel boundary to `StopPathKernelBoundary(state, signature, transition, action, claims)`, with `StopPathTransition` reduced to `objective_gap_state` plus `objective_gap_unchanged_attempts` (`cortex/stop_runtime.py:78-120`)
+  - rewired `run(...)` so the current `stop_attempt_signature` is stored on `kernel.signature`, while `_build_stop_path_transition(...)` no longer accepts or transports current signature (`cortex/stop_runtime.py:319-367`, `cortex/stop_runtime.py:770-784`)
+  - rewired `response_warnings(...)`, `close_session_metadata(...)`, and `response_payload(...)` so loop similarity and outward `stop_attempt_signature` compatibility projection now read the current signature only from `kernel.signature` (`cortex/stop_runtime.py:406-420`, `cortex/stop_runtime.py:432-517`, `cortex/stop_runtime.py:537-617`, `cortex/stop_runtime.py:948-960`)
+  - updated focused runtime tests plus the formal/dossier summary surfaces so the live correspondence now states `S_t` on `kernel.signature` rather than on `transition` (`tests/test_stop_runtime.py:59-165`, `tests/test_stop_runtime.py:2782-2901`, `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:131-205`, `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:352-361`, `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:201-260`, `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:314-318`, `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:473-488`)
+- exact seam:
+  - land Phase 2 / `M1` by making current `S_t` first-class on the returned boundary and deleting the mixed current-signature field from `transition`, without introducing `MemoryState`, `next_memory`, or broader `TransitionResult` redesign
+- primitives expected to disappear:
+  - `StopPathTransition.stop_attempt_signature`
+  - `_build_stop_path_transition(..., stop_attempt_signature=...)`
+  - direct current-signature reads from `transition.stop_attempt_signature`
+- commands/tests run:
+  - `git status --short --branch`
+  - `rg -n ... cortex/stop_runtime.py tests/test_stop_runtime.py tests/test_core.py docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `sed -n ... cortex/stop_runtime.py tests/test_stop_runtime.py docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `nl -ba ... cortex/stop_runtime.py tests/test_stop_runtime.py docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `python3 -m pytest -q tests/test_stop_runtime.py`
+  - `python3 -m pytest -q tests/test_core.py -k "stop_attempt_signature or loop_similarity or objective_gap or on_stop or stop"`
+  - `python3 -m pytest -q tests/test_kernel_density_targets.py tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - the returned kernel boundary now explicitly carries `signature: StopSignature`, `transition` no longer owns a current signature field, and `run(...)` stores the built stop signature on `kernel.signature` before constructing the reduced transition (`cortex/stop_runtime.py:78-120`, `cortex/stop_runtime.py:319-367`)
+  - the transition builder now embodies only bounded progress residue: its signature parameter is gone and it returns only `objective_gap_state` plus `objective_gap_unchanged_attempts` (`cortex/stop_runtime.py:770-784`)
+  - the projection surfaces now prove outward compatibility is a projection from returned `S_t`: `response_warnings(...)`, `close_session_metadata(...)`, and `response_payload(...)` all compute loop similarity from `kernel.signature.stop_attempt_signature`, while metadata and response still expose the outward `stop_attempt_signature` field unchanged (`cortex/stop_runtime.py:406-420`, `cortex/stop_runtime.py:463-517`, `cortex/stop_runtime.py:565-617`, `cortex/stop_runtime.py:948-960`)
+  - focused runtime tests now prove the returned signature ownership boundary directly: `run(...)` stores the signature on `kernel.signature` while `transition` no longer exposes it, outward payload projection reads `stop_attempt_signature` from `kernel.signature`, and the transition builder tests now operate only on objective-gap history inputs (`tests/test_stop_runtime.py:139-165`, `tests/test_stop_runtime.py:2782-2901`)
+- residual defect:
+  - current/previous memory is still split across session metadata and explicit `previous_stop_attempt_signature` threading in `cortex/core.py`; `MemoryState` and `next_memory` are not yet live
+  - `kernel.transition.objective_gap_unchanged_attempts` is still the surviving `M_{t+1}` residue until `M2`
+  - outward `stop_attempt_signature`, `loop_similarity`, and `loop_detected` still survive as compatibility projection fields even though current `S_t` ownership is now explicit
+- later-phase concern:
+  - do not slide current signature back into `transition`, whether under the old name or a renamed field
+  - `M2` should move current/prior memory into an explicit `MemoryState` and then relocate `objective_gap_unchanged_attempts` into next-memory rather than reopening the `M1` seam
+  - do not treat this slice as permission to start `TransitionResult` redesign, `C_t` work, or adapter-facing reshaping in the same phase step
+- final verdict:
+  - Phase 2 / `M1` is landed on the explicit campaign branch as a real returned `StopSignature` carrier
+  - Phase 2 remains `active` because current memory and next-memory ownership are still not first-class
