@@ -11453,3 +11453,70 @@ well enough.
     every future `Omega(C, E)` producer;
   - broader adapter/output preservation pressure remains later Gap-3 / Gap-4
     work unless a narrower contradiction appears first.
+
+## 2026-03-12 - Governance pass: sync master plan authority
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `7814d9a44d3239894789b14667e6dd5a3a7a647c`
+- tree at session start: dirty
+- dirty diff at session start: exactly untracked `docs/KERNEL_MATH_MASTER_PLAN.md`
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+- first-principles framing:
+  - this was not another theorem slice;
+  - the only honest task was to resolve whether `docs/KERNEL_MATH_MASTER_PLAN.md`
+    should become a real active authority artifact or be rejected;
+  - the smallest truthful landing path was to keep the file, fill its live-gap
+    tracking section from the true post-`C-S-69` boundary, and align the active
+    authority lists so the repo no longer split on whether the master plan was
+    active.
+- decision artifact:
+  - landed `docs/KERNEL_MATH_MASTER_PLAN.md` as an active kernel-math technical
+    authority artifact
+- exact seam:
+  - Section 9 still contained `_fill from live boundary_` placeholders
+  - active authority lists did not mention the master plan even though the file
+    declared itself active master authority
+- primitives expected to disappear:
+  - placeholder Gap-1/2/3/4 status text in `docs/KERNEL_MATH_MASTER_PLAN.md`
+  - silent disagreement about whether `docs/KERNEL_MATH_MASTER_PLAN.md` is an
+    active authority surface
+- exact files changed:
+  - `AGENTS.md`
+  - `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
+  - `docs/KERNEL_MATH_MASTER_PLAN.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- strongest proof:
+  - the master plan now records the true live boundary status:
+    - Gap 1 strong enough at the bounded/local level from the true
+      post-`C-S-60` boundary
+    - Gap 2 strong enough at the bounded/local level through `C-S-67`
+    - Gap 3 strong enough locally but not universally solved through `C-S-69`
+    - Gap 4 active now with no successor-program bounded result yet
+  - `AGENTS.md` and `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md` now agree that
+    `docs/KERNEL_MATH_MASTER_PLAN.md` is active technical authority rather than
+    leaving the repo split on that question
+- commands/tests run:
+  - `git branch --show-current`
+  - `git status --short --branch`
+  - `git rev-parse HEAD`
+  - `sed -n ... AGENTS.md docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md docs/KERNEL_MATH_HARDENING_LEDGER.md docs/KERNEL_MATH_FINAL_CORE_PLAN.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_PAPER_DRAFT.md docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md docs/KERNEL_MATH_MASTER_PLAN.md`
+  - `rg -n "MASTER_PLAN|Gap 1|Gap 2|Gap 3|Gap 4|C-S-60|C-S-67|C-S-69|adapter-preservation" ...`
+- residual defect:
+  - this is a governance/truth-sync artifact only; it does not advance Gap 4
+    implementation or proof pressure by itself
+  - Gap 4 still has no bounded successor-program theorem slice landed yet
+- later-phase concern:
+  - do not let historical closure-era adapter audits be misread as current Gap-4
+    completion under the successor pre-critique program
+- final verdict:
+  - the dirty master-plan seam was real and should land
+  - active authority surfaces are now aligned with live repo truth rather than
+    split by omission

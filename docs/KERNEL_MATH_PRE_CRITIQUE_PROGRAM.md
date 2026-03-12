@@ -70,6 +70,7 @@ Active governing authority for this program:
 
 - `AGENTS.md`
 - `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
+- `docs/KERNEL_MATH_MASTER_PLAN.md`
 - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
 - `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`
 - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
