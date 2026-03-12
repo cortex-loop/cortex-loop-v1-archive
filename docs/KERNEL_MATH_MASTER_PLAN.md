@@ -203,6 +203,14 @@ For every shipped adapter `a`, the claim-bearing meaning of `a(\Omega(C,E))` pre
 
 This is not generic bridge testing; it is proof pressure that adapters do not invent or erase kernel-owned meaning.
 
+Current bounded progress should be recorded against:
+
+- bounded single-adapter control quotients where bridge-authored control is
+  explicit;
+- blocker if Gemini `AfterAgent` and OpenAI assisted do not yet share a
+  nontrivial claim-bearing control quotient without a sharper shared adapter
+  subset definition.
+
 ---
 
 ## 5. Structural Compression Program
@@ -330,6 +338,7 @@ Latest bounded result: `C-S-69 — prove bounded optional-evidence conservativit
 ### Gap 4
 Status: active now  
 Latest bounded result: `C-S-71 — prove bounded OpenAI assisted adapter preservation`
+Current blocker note: `C-S-72 — shared adapter control blocker`
 
 ---
 

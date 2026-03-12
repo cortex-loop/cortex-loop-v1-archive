@@ -339,6 +339,11 @@ The live code is closer to this than it was:
   objective-gap prose, diagnostic detail, or stuck narrative detail does not
   change whether the bridge triggers one bounded correction pass or which
   assisted terminal state it emits; only prompt/warning/detail wording may move
+- those two local adapter theorems still do not compose into one nontrivial
+  shared adapter control quotient, because the repo has not yet made explicit
+  which Gemini `pass / deny / stop` distinctions are the same kernel-owned
+  control meaning as OpenAI assisted
+  `correction_triggered / turn_attempt_count / assisted_terminal_state`
 
 But the returned stop object is still not yet the explicit kernel object.
 

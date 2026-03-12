@@ -375,6 +375,11 @@ Current bounded proof surface:
   remain witness-bearing output;
 - those tests also do not freeze the assisted prompt phrasing itself; prompt
   detail remains witness-bearing output shaped from kernel-owned stop data.
+- those two bounded adapter theorems do not yet compose into a nontrivial
+  shared adapter control quotient, because the repo still lacks an explicit
+  shared claim-bearing subset relating Gemini `pass / deny / stop` to OpenAI
+  assisted `correction_triggered / turn_attempt_count / assisted_terminal_state`
+  without trivializing or erasing live product distinctions.
 
 ## 6. Immediate Revision Rule
 

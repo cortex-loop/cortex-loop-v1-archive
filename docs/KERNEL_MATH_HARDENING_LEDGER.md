@@ -11682,3 +11682,88 @@ well enough.
     runtime code
   - the strongest remaining OpenAI ambiguity is now narrower: assisted control
     state is proved kernel-owned even when bridge prompt/detail surfaces move
+
+## 2026-03-12 - Decision C-S-72: shared adapter control blocker
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `e52c05a8cb36902e420fb2850f3840603940e887`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
+  - `docs/KERNEL_MATH_MASTER_PLAN.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/ADAPTERS.md`
+  - `docs/ADAPTER_VALIDATION.md`
+  - `docs/CORTEX_REALIZATION_MODEL.md`
+- first-principles framing:
+  - after `C-S-70` and `C-S-71`, the strategic question was no longer another
+    local adapter theorem by default
+  - the next honest move had to be either one nontrivial shared adapter control
+    quotient or a blocker if the shared claim-bearing subset was still missing
+  - native OpenAI remained the strongest losing alternative only if its
+    forwarding seam beat that shared-quotient decision, which it did not
+- decision artifact:
+  - landed `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_72.md` as a Gap-4 blocker
+    artifact
+- exact seam:
+  - shared adapter control quotient across Gemini `AfterAgent` and OpenAI
+    assisted
+- primitives expected to disappear:
+  - any assumption that the existing Gemini pass / deny / stop theorem and the
+    OpenAI assisted correction / terminal theorem already compose into one
+    common kernel-owned adapter control layer
+- exact files changed:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_72.md`
+  - `docs/KERNEL_MATH_MASTER_PLAN.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- strongest proof:
+  - Gemini's bounded control quotient is explicit in
+    `cortex_ops_cli/gemini_hooks.py:81-127` and its theorem surface is proved in
+    `tests/test_gemini_hooks_bridge.py:50-55` and
+    `tests/test_gemini_hooks_bridge.py:591-793`
+  - OpenAI assisted's bounded control quotient is explicit in
+    `cortex_ops_cli/openai_app_server_bridge.py:567-591` and
+    `cortex_ops_cli/openai_app_server_bridge.py:744-768`, and its theorem
+    surface is proved in `tests/test_openai_app_server_bridge.py:25-30` and
+    `tests/test_openai_app_server_bridge.py:1380-1657`
+  - native OpenAI remains mostly forwarding in
+    `cortex_ops_cli/openai_app_server_bridge.py:75-85` and
+    `cortex_ops_cli/openai_app_server_bridge.py:366-397`, so it does not beat
+    the shared-quotient-or-blocker decision
+  - shared adapter normalization tests stop at canonical stop-event shape in
+    `tests/test_adapters.py:92-121`; they do not define a shared bridge control
+    quotient
+  - therefore no nontrivial shared quotient is explicit enough to prove without
+    a sharper shared claim-bearing adapter subset
+- commands/tests run:
+  - `git branch --show-current`
+  - `git status --short --branch`
+  - `git rev-parse HEAD`
+  - `sed -n ... AGENTS.md docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md docs/KERNEL_MATH_MASTER_PLAN.md docs/KERNEL_MATH_HARDENING_LEDGER.md docs/KERNEL_MATH_FINAL_CORE_PLAN.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_PAPER_DRAFT.md docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md docs/ADAPTERS.md docs/ADAPTER_VALIDATION.md docs/CORTEX_REALIZATION_MODEL.md`
+  - `sed -n ... cortex_ops_cli/gemini_hooks.py tests/test_gemini_hooks_bridge.py cortex_ops_cli/openai_app_server_bridge.py tests/test_openai_app_server_bridge.py tests/test_adapters.py`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+- residual defect:
+  - Gap 4 still lacks either one explicit shared claim-bearing adapter subset
+    or a principled decision to keep these bridge control quotients
+    runtime-specific
+  - native OpenAI preservation remains open but weaker than this blocker from
+    the current boundary
+- later-phase concern:
+  - do not answer this blocker with a trivial quotient such as "some control
+    happened"
+  - do not answer it by inventing a new shared adapter object without earning
+    it from the live product
+- final verdict:
+  - `C-S-72` records the exact blocker that now dominates further Gap-4
+    movement
+  - more local adapter theorems would be weaker than resolving or explicitly
+    accepting this shared-subset gap
