@@ -12511,3 +12511,59 @@ well enough.
 - final verdict:
   - `C-S-81` is the honest clean-boundary decision from the post-`C-S-80` state
   - state / object-model structure is now the winning major area, but the exact move from this boundary is a broader explicit kernel-object boundary decision rather than a new runtime compression slice
+
+## 2026-03-12 - Decision C-S-82: scope recommend_revert as policy-owned claim-core transport
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `31e4b846a8c8244bd01731278af78f97a316207e`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
+  - `docs/KERNEL_MATH_MASTER_PLAN.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/KERNEL_MATH_NOTE.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_74_AUDIT.md`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_81.md`
+- first-principles framing:
+  - `observed`: the live runtime still returns an explicit but non-final split between `kernel.state`, `kernel.transition`, `kernel.claims`, and optional surviving `evidence`
+  - `observed`: no whole top-level returned transport now disappears honestly; the surviving state/transition/claim carriers still carry explicit canonical or externally consumed meaning
+  - `observed`: `recommend_revert` remains the one surviving returned claim-core field whose value still depends on external policy/config inputs plus hard facts
+  - `observed`: the formal surfaces already define `A_t = pi(c, H_t, D_t, M_t, R_t)` and `C_t = Sigma(H_t, D_t, M_t, R_t, A_t)`, which makes the remaining ambiguity one of ownership boundary rather than simple local redundancy
+- decision artifact:
+  - landed `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_82.md` as the exact state/object-model blocker/decision note from the post-`C-S-81` boundary
+- exact comparison:
+  - `observed`: stronger top-level transport reduction loses because no whole returned kernel/evidence transport now qualifies as dead or merely compatibility-only
+  - `observed`: real `recommend_revert` ownership move wins, but as a tighter blocker/decision rather than a runtime slice
+  - `observed`: stop-and-judge loses because the branch now supports a narrower ownership clarification about the surviving claim core
+- exact decision target:
+  - scope `recommend_revert` as policy-owned surviving claim-core transport under the current `C_t = Sigma(H, D, M, R, A)` reading
+  - record that future compression of this seam requires either explicit `A_t` / policy-boundary representation or an explicit scope-out decision that demotes `recommend_revert` to compatibility residue
+- strongest proof:
+  - `recommend_revert` still depends on `mode`, challenge-gate policy, and requirement-audit policy inputs in `cortex/stop_policy.py`
+  - the same terminal status can still legitimately produce different `recommend_revert` values under different policy contexts
+  - the formal surfaces already make `A_t` the control input to `Sigma`, so the remaining seam is best read as ownership debt rather than local field clutter
+- commands/tests run:
+  - `git branch --show-current`
+  - `git status --short --branch`
+  - `git rev-parse HEAD`
+  - `sed -n ... AGENTS.md docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md docs/KERNEL_MATH_MASTER_PLAN.md docs/KERNEL_MATH_HARDENING_LEDGER.md docs/KERNEL_MATH_FINAL_CORE_PLAN.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_PAPER_DRAFT.md docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md docs/KERNEL_MATH_NOTE.md docs/KERNEL_MATH_SLICE_C_S_74_AUDIT.md docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_81.md`
+  - `sed -n ... cortex/stop_policy.py cortex/stop_runtime.py cortex/core.py tests/test_stop_runtime.py tests/test_core.py tests/test_stop_policy.py`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+  - `git diff --check`
+- residual defect:
+  - the returned stop object is still not the final explicit kernel object
+  - no stronger top-level transport reduction is yet earned
+  - `recommend_revert` compression still requires a stronger ownership move than the current branch state supports
+- later-phase concern:
+  - do not replay the generic `recommend_revert` blocker again without tightening the ownership boundary further
+  - do not treat this decision as permission to compress `kernel.claims` by narration alone
+  - do not use this blocker to skip re-earning the next state/object-model move from a later clean boundary
+- final verdict:
+  - `C-S-82` is the honest exact state/object-model decision from the post-`C-S-81` boundary
+  - `recommend_revert` is now scoped as policy-owned surviving claim-core transport rather than as the next local compression trim
