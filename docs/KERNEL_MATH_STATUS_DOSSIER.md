@@ -2,6 +2,12 @@
 
 Status: critique-support synthesis for the live kernel snapshot on `codex/kernel-math-method-hardening` at `3eee93b1d9f643382bfa997c26f179ef7bc2b14e`
 
+Documentation packaging note:
+
+- the mathematical status summarized here is still based on the unchanged live
+  kernel boundary from `3eee93b1d9f643382bfa997c26f179ef7bc2b14e`
+- later docs-only commits improved critique packaging, not kernel semantics
+
 This document is for external critique.
 It is not new governing authority.
 
@@ -20,6 +26,18 @@ Active authority remains:
 This dossier exists to let another agent critique the math program, theorem
 status, structural goals, and current stop state without having to reconstruct
 the whole campaign from the ledger and decision notes.
+
+## 0. How To Use This Dossier
+
+Use this document in this order:
+
+1. Read Sections 1-8 to understand the formal program and current status.
+2. Read Sections 9-12 to understand the current stop state, open questions, and
+   critique targets.
+3. Cross-read with `docs/KERNEL_IMPLEMENTATION_DOSSIER.md` when you need the
+   exact live implementation behind a mathematical claim.
+4. Treat any mismatch between this synthesis and active authority as critique
+   material rather than as license to prefer this document over authority.
 
 ## 1. Governing Mathematical Goal
 
@@ -128,6 +146,40 @@ So theorem status is not "done." It is:
 - not globally closed
 - especially not globally closed on adapter preservation
 
+## 5.5 Theorem And Proof Evidence Matrix
+
+This is the shortest audit-grade picture of what is actually proved strongly
+enough to matter.
+
+- Gap 1: deficit soundness / canonicality
+  - strongest live support: typed objective-gap entries, canonical signature
+    extraction, requirement/truth explicit-field ownership
+  - main evidence: `tests/test_requirements.py`, `tests/test_stop_signals.py`,
+    `C-S-76`, `C-S-77`, `C-S-78`
+  - status: strong enough locally
+- Gap 2: memory sufficiency / `rho` sufficiency
+  - strongest live support: unchanged-gap counting, transition/state reasoning,
+    verdict/transition bounded compatibility
+  - main evidence: `tests/test_stop_policy.py`, `tests/test_stop_runtime.py`,
+    `tests/test_core.py`
+  - status: strong enough locally
+- Gap 3: projection conservativity
+  - strongest live support: shared claim projection, optional evidence-envelope
+    omission without outward meaning change, response/metadata projection tests
+  - main evidence: `tests/test_stop_runtime.py:1296-1329`,
+    `tests/test_stop_runtime.py:1574-1580`,
+    `tests/test_stop_runtime.py:1644-1647`,
+    `tests/test_stop_runtime.py:1941-2000`,
+    `tests/test_stop_runtime.py:2611-2650`
+  - status: strong enough locally, not universal
+- Gap 4: adapter preservation
+  - strongest live support: bounded Gemini `AfterAgent` theorem and bounded
+    OpenAI assisted theorem
+  - main evidence: `tests/test_gemini_hooks_bridge.py:591-793`,
+    `tests/test_openai_app_server_bridge.py:1380-1657`,
+    `C-S-70`, `C-S-71`
+  - status: active, not globally closed
+
 ## 6. Structural Compression Program And Current Status
 
 The structural compression pressure points are currently:
@@ -184,6 +236,26 @@ Why "not fully aligned" is still true:
   than as the final smallest object
 - global theorem closure is not complete
 
+## 7.5 What Is Still Outside Or Only Partly Inside The Math
+
+Still outside the final integrated object:
+
+- a first-class returned `A_t` carrier
+- a final minimal returned `K_t`
+- a globally closed adapter-preservation story
+- a mathematically compressed account of retry/graveyard/executive support
+
+Still inside the repo but only as bounded phase discipline rather than final
+integration:
+
+- current treatment of `recommend_revert` as surviving policy-shaped claim-core
+  transport
+- current treatment of outward requirement/truth string `gap_entries` as public
+  compatibility residue
+
+That distinction matters. These are no longer ambiguous accidents; they are
+explicitly scoped current-phase boundaries.
+
 ## 8. Elegance Judgment
 
 Is the kernel math elegant?
@@ -232,6 +304,21 @@ This means:
   unchanged boundary
 
 That is not failure. It is the current true boundary condition.
+
+## 9.5 What Is Missing From This Critique Packet
+
+These two docs plus the inlined kernel source are enough for a strong critique
+of the kernel and its math boundary.
+
+They are not yet enough for a full critique of shipped runtime realization
+because they do not inline:
+
+- adapter bridge source
+- bridge-local theorem tests
+- runtime realization evidence tables
+
+The next most useful support artifact, if you want a full product-level critique,
+is an adapter dossier rather than another kernel or math restatement.
 
 ## 10. Current Open Questions
 

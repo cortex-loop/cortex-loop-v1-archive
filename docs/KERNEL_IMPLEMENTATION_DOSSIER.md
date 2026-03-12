@@ -2,6 +2,12 @@
 
 Status: critique-support synthesis for the live kernel snapshot on `codex/kernel-math-method-hardening` at `3eee93b1d9f643382bfa997c26f179ef7bc2b14e`
 
+Documentation packaging note:
+
+- the kernel source snapshot in this dossier is the live runtime boundary from
+  `3eee93b1d9f643382bfa997c26f179ef7bc2b14e`
+- the dossier itself was later expanded without changing kernel semantics
+
 This document is for external critique.
 It is not new governing authority.
 
@@ -19,6 +25,21 @@ Active authority remains:
 
 This dossier exists to let another agent critique the kernel as it currently is,
 without having to reconstruct the live boundary from many scattered files.
+
+## 0. How To Use This Dossier
+
+Use this document in this order:
+
+1. Read Sections 1-15 first. They explain the current kernel boundary,
+   terminology, ownership, and open debt.
+2. Treat Section 16 as the exact live source appendix for the scoped kernel
+   files.
+3. Pair this document with `docs/KERNEL_MATH_STATUS_DOSSIER.md`. This file says
+   what the kernel is in code; the math dossier says how far that code has been
+   integrated into the formal program.
+4. Do not treat this dossier as authority. If you think it disagrees with active
+   authority, the authority docs win and the disagreement itself is critique
+   material.
 
 ## 1. Product Mission
 
@@ -66,6 +87,15 @@ The active formal docs treat the current returned stop boundary in
 `cortex/stop_runtime.py` as the closest live embodiment of the kernel, but not
 yet the final minimal kernel object (`docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:155-171`,
 `docs/KERNEL_MATH_PAPER_DRAFT.md:132-150`, `docs/KERNEL_MATH_PAPER_DRAFT.md:364-380`).
+
+Kernel scope for this dossier:
+
+- included: the stop kernel and the kernel-adjacent support layers that still
+  shape kernel-owned truth or bounded control
+- excluded: adapter realization source snapshots
+
+That exclusion is intentional. The next missing critique packet after these two
+docs is an adapter realization dossier, not another kernel restatement.
 
 ## 3. End-To-End Runtime Flow
 
@@ -231,6 +261,52 @@ kernel path is:
 This means the live kernel is not merely the response payload. The response
 payload is projected from this returned kernel/evidence boundary.
 
+## 6.5 Kernel-To-Math Integration Matrix
+
+This is the shortest bridge between the live code and the formal program.
+
+- `eta_c(E_t) -> H_t`
+  - live embodiment: hard-fact extraction inside `StopPathRunner.run(...)` and
+    `StopPathHardFacts`
+  - main surfaces: `cortex/stop_runtime.py:287-306`, `cortex/stop_policy.py:6-22`
+  - status: explicit and materially integrated
+- `alpha_c(E_t) -> D_t`
+  - live embodiment: typed objective-gap entries and objective-gap signature
+  - main surfaces: `cortex/objective_gap_entries.py`, `cortex/stop_signals.py:57-89`,
+    `cortex/stop_runtime.py:271-286`
+  - status: explicit and materially integrated
+- `sigma_c(E_t) -> S_t`
+  - live embodiment: stop-attempt signature
+  - main surfaces: `cortex/stop_signals.py:15-54`, `cortex/stop_runtime.py:264-269`
+  - status: explicit and materially integrated
+- `nu(H_t) -> B_t`
+  - live embodiment: hard-fact verdict law inside `compute_stop_outcome(...)`
+  - main surfaces: `cortex/stop_policy.py:31-90`
+  - status: explicit, but intertwined with current policy/control boundary
+- `rho(H_t, D_t, S_t, M_t) -> (R_t, M_{t+1})`
+  - live embodiment: objective-gap relation, gap-state classification, unchanged
+    attempt counting, and transition building
+  - main surfaces: `cortex/stop_signals.py:92-172`, `cortex/stop_runtime.py:685-702`
+  - status: explicit and materially integrated
+- `pi(c, H_t, D_t, M_t, R_t) -> A_t`
+  - live embodiment: bounded policy/control logic used by `compute_stop_outcome(...)`
+  - main surfaces: `cortex/stop_policy.py:31-90`
+  - status: only partly explicit; the repo still lacks a first-class returned
+    `A_t` carrier
+- `Sigma(H_t, D_t, M_t, R_t, A_t) -> C_t`
+  - live embodiment: returned claim core plus claim projection helper
+  - main surfaces: `cortex/stop_runtime.py:704-712`, `cortex/stop_runtime.py:654-682`
+  - status: explicit but not final-minimal
+- `Omega(C_t, E_t) -> O_t`
+  - live embodiment: response payload, warnings, close-session metadata, report
+    serializers, and humane explanation surfaces
+  - main surfaces: `cortex/stop_runtime.py:439-594`, `cortex/requirements.py:262-299`,
+    `cortex/core.py:414-475`
+  - status: explicit and increasingly projection-only
+
+The most important current mismatch is not around `H_t`, `D_t`, or `S_t`.
+It is around `A_t` and the final minimal shape of `C_t` and `K_t`.
+
 ## 7. The Main Semantic Modules
 
 ### 7.1 Hard Facts And Verdict Law
@@ -355,6 +431,33 @@ This is exactly why recent decisions scoped:
 - outward requirement/truth string `gap_entries` as compatibility residue
 - `recommend_revert` as the surviving policy-shaped claim-core control bit
 
+## 8.5 What Is Fully Integrated, Partly Integrated, Or Still External
+
+Fully or strongly integrated at the current bounded boundary:
+
+- hard facts
+- typed deficits
+- stop signature
+- objective-gap relation and bounded unchanged-gap counting
+- explicit returned kernel/evidence split
+- projection ownership for most outward stop/control summaries
+
+Partly integrated:
+
+- policy/control as a first-class mathematical object
+- final minimal claim-core surface
+- final minimal returned kernel object
+- global adapter-preservation story
+
+Explicitly scoped as residue rather than active first-order debt:
+
+- outward requirement/truth string `gap_entries` compatibility wire
+
+Still outside this dossier and better handled by a separate packet:
+
+- full adapter realization source and host-specific bridge logic
+- full test corpus source
+
 ## 9. Where Policy Enters
 
 The live kernel is not policy-free.
@@ -457,6 +560,20 @@ It is:
 In short: the repo is no longer confused about where the debt is. But the debt
 still exists.
 
+## 13.5 What Another Agent Should Not Miss
+
+If another agent only skims one thing in this dossier, it should be this:
+
+- the kernel is already explicit enough that critique should attack ownership and
+  residual transport, not rediscover the existence of the boundary
+- the next missing packet after this one is adapter realization, not another
+  restatement of the stop kernel
+- the most likely place to over-criticize incorrectly is the outward
+  requirement/truth string wire, which is now intentionally scoped as
+  compatibility residue under the current program
+- the most likely place to under-criticize incorrectly is the surviving
+  policy-shaped control transport around `recommend_revert`
+
 ## 14. Questions For An External Critic
 
 If another agent is critiquing this kernel, the most useful questions are:
@@ -501,6 +618,13 @@ Scope of this appendix:
 
 - included: the kernel files and kernel-adjacent support files named in Section 2
 - excluded: adapter realization files, because they are downstream of kernel truth
+
+The exclusion is intentional. If the next critique should cover the full product
+realization boundary, the next document to add is an adapter dossier with:
+
+- `cortex_ops_cli/gemini_hooks.py`
+- `cortex_ops_cli/openai_app_server_bridge.py`
+- the bounded bridge-theorem test surfaces
 
 ### `cortex/core.py`
 
