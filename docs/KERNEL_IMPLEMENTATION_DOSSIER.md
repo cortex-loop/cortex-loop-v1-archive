@@ -94,8 +94,9 @@ Kernel scope for this dossier:
   shape kernel-owned truth or bounded control
 - excluded: adapter realization source snapshots
 
-That exclusion is intentional. The next missing critique packet after these two
-docs is an adapter realization dossier, not another kernel restatement.
+That exclusion is intentional. The companion adapter packet now lives in
+`docs/ADAPTER_IMPLEMENTATION_DOSSIER.md`; this kernel dossier still excludes
+adapter source snapshots so the kernel packet stays legible.
 
 ## 3. End-To-End Runtime Flow
 

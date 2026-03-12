@@ -35,8 +35,10 @@ Use this document in this order:
 2. Read Sections 9-12 to understand the current stop state, open questions, and
    critique targets.
 3. Cross-read with `docs/KERNEL_IMPLEMENTATION_DOSSIER.md` when you need the
-   exact live implementation behind a mathematical claim.
-4. Treat any mismatch between this synthesis and active authority as critique
+   exact live kernel implementation behind a mathematical claim.
+4. Cross-read with `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md` when you need the
+   shipped adapter and bridge layer that realizes kernel meaning on each host.
+5. Treat any mismatch between this synthesis and active authority as critique
    material rather than as license to prefer this document over authority.
 
 ## 1. Governing Mathematical Goal
