@@ -26,6 +26,35 @@ Active authority remains:
 This dossier exists to let another agent critique the kernel as it currently is,
 without having to reconstruct the live boundary from many scattered files.
 
+## Quick Navigation For Models
+
+If you are another model reading under token pressure, use this routing first.
+
+- Need the shortest current-state read:
+  read Sections 1, 4, 8.5, 13, and 15.
+- Need the code-to-math mapping:
+  read Sections 4, 5, 6, and 6.5, then cross-read
+  `docs/KERNEL_MATH_STATUS_DOSSIER.md`.
+- Need only unresolved debt:
+  read Sections 9, 12, 13, 13.5, and 14.
+- Need exact live code:
+  skip to Section 16 and use the appendix map below instead of scanning.
+
+Appendix file map for Section 16:
+
+- `cortex/core.py`
+- `cortex/stop_runtime.py`
+- `cortex/stop_policy.py`
+- `cortex/stop_signals.py`
+- `cortex/requirements.py`
+- `cortex/objective_gap_entries.py`
+- `cortex/executive.py`
+- `cortex/graveyard.py`
+- `cortex/retry.py`
+
+The appendix is intentionally last. Do not read it first unless you need exact
+implementation text.
+
 ## 0. How To Use This Dossier
 
 Use this document in this order:
@@ -40,6 +69,14 @@ Use this document in this order:
 4. Do not treat this dossier as authority. If you think it disagrees with active
    authority, the authority docs win and the disagreement itself is critique
    material.
+
+Section map:
+
+- 1-3: mission, scope, runtime flow
+- 4-8: returned boundary, live data model, semantics, and ownership
+- 9-11: policy entry, executive layer, and adapter downstreamness
+- 12-15: strengths, unresolved debt, critique questions, and summary
+- 16: full source snapshot
 
 ## 1. Product Mission
 

@@ -35,6 +35,36 @@ currently is, without having to reconstruct:
 - what the official vendor docs suggest is coming next
 - what the hard limits still are
 
+## Quick Navigation For Models
+
+If you are another model reading under token pressure, use this routing first.
+
+- Need the shortest runtime-reality read:
+  read Sections 3, 5, 10, 11, and 12.
+- Need vendor-specific critique:
+  read Section 6 for Claude, Section 7 for Gemini, or Section 8 for OpenAI.
+- Need the kernel-to-adapter ownership split:
+  read Sections 2, 9, 10, and 11.
+- Need exact bridge or profile code:
+  skip to Section 14 and use the appendix map below instead of scanning.
+
+Appendix file map for Section 14:
+
+- `cortex/adapters.py`
+- `cortex/hooks/_shared.py`
+- `cortex/hooks/session_start.py`
+- `cortex/hooks/pre_tool_use.py`
+- `cortex/hooks/post_tool_use.py`
+- `cortex/hooks/stop.py`
+- `cortex_ops_cli/gemini_hooks.py`
+- `cortex_ops_cli/_openai_bridge_protocol.py`
+- `cortex_ops_cli/_runtime_profiles.py`
+- `cortex_ops_cli/_runtime_profile_templates.py`
+- `cortex_ops_cli/openai_app_server_bridge.py`
+
+Only those file headings are real appendix entries. Heading-like text inside the
+inlined template source is code content, not a new dossier section.
+
 ## 0. How To Use This Dossier
 
 Use this document in this order:
@@ -51,6 +81,13 @@ Use this document in this order:
      kernel debt
    - `docs/CORTEX_REALIZATION_MODEL.md` for the public runtime-realization
      ledger
+
+Section map:
+
+- 1-5: scope, ownership, runtime roster, core files, and cross-runtime matrix
+- 6-8: vendor-by-vendor current surface, current implementation, roadmap, and limits
+- 9-13: host-vs-Cortex hook comparison, integration status, critique targets, and checklist
+- 14: full adapter source snapshot
 
 ## 1. Scope
 

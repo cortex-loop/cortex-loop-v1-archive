@@ -27,6 +27,24 @@ This dossier exists to let another agent critique the math program, theorem
 status, structural goals, and current stop state without having to reconstruct
 the whole campaign from the ledger and decision notes.
 
+## Quick Navigation For Models
+
+If you are another model reading under token pressure, use this routing first.
+
+- Need the shortest program-status read:
+  read Sections 1, 3, 5, 7, 9, and 12.
+- Need theorem status only:
+  read Sections 5 and 5.5.
+- Need unresolved mathematical debt:
+  read Sections 4, 6, 9, 10, and 11.
+- Need code behind a mathematical claim:
+  jump to `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`.
+- Need host-realization critique:
+  jump to `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md`.
+
+This dossier has no code appendix. It is the status-and-critique packet, not the
+source packet.
+
 ## 0. How To Use This Dossier
 
 Use this document in this order:
@@ -40,6 +58,13 @@ Use this document in this order:
    shipped adapter and bridge layer that realizes kernel meaning on each host.
 5. Treat any mismatch between this synthesis and active authority as critique
    material rather than as license to prefer this document over authority.
+
+Section map:
+
+- 1-4: governing goal, canonical math, what is integrated, what is not
+- 5-6: theorem status, proof evidence, and structural compression status
+- 7-9: alignment, elegance, and current stop state
+- 10-12: open questions, critique targets, and bottom-line status
 
 ## 1. Governing Mathematical Goal
 
