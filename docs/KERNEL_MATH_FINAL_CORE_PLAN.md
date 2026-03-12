@@ -97,6 +97,9 @@ Status note (2026-03-11):
   non-identical non-terminal memory-update branch is runtime-proved
   insensitive to changed prior stop-attempt signature when its bounded inputs
   match.
+- `observed`: the current embodied `compute_stop_outcome(...)` law is now also
+  explicitly test-proved over its declared policy inputs, hard facts, and
+  bounded stage flags across the currently embodied verdict/control family.
 - `observed`: returned challenge evidence is now tighter as a packaging
   surface: post-run `missing_categories`, `unverified_categories`,
   `uncheckable_categories`, and `ok` no longer cross the returned evidence

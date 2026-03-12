@@ -316,6 +316,9 @@ The live code is closer to this than it was:
   and `substituted` memory-update branches, so the currently embodied
   non-identical non-terminal transition branches share the same bounded
   determinacy proof surface
+- the current embodied control law is now also explicit over declared policy
+  inputs, hard facts, and bounded stage flags across the current verdict family
+  table rather than being justified only indirectly from branch-local seams
 
 But the returned stop object is still not yet the explicit kernel object.
 

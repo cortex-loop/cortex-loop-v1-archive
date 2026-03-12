@@ -505,6 +505,10 @@ The late-phase implication is now sharper:
 - that same bounded invariance should also already cover the `expanded` and
   `substituted` branches of the embodied memory update rather than stopping at
   reduced/reset only;
+- the current embodied `pi` law in `cortex/stop_policy.py` should also already
+  be explicit over declared policy inputs `c`, hard facts `H`, and bounded
+  stage flags across the current verdict/control family, without depending on
+  hidden history;
 - returned `stop_stage` should no longer be treated as irreducible claim-carrier
   state once it is derived only from returned `session_status` plus explicit
   transition state at the shared projection boundary;

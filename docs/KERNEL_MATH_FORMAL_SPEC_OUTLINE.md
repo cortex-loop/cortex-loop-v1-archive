@@ -298,6 +298,10 @@ Current bounded proof surface:
 - focused metadata tests now prove the bounded control surface stays fixed by
   explicit claims plus explicit transition even when prior stop-attempt
   signature changes.
+- focused `stop_policy` tests now also prove the embodied `compute_stop_outcome(...)`
+  law is explicit over declared policy inputs `c`, hard facts `H`, and bounded
+  stage flags across the current verdict/control family, and returns identical
+  verdicts for identical explicit inputs.
 
 This is still weaker than a full proof that all live `rho` / `pi` behavior is
 fixed by the final intended bounded state tuple, because the repo still does not
