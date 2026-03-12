@@ -290,6 +290,16 @@ def _projection_conservativity_outcomes() -> tuple[StopPathOutcome, StopPathOutc
     return base, shifted
 
 
+def _optional_evidence_conservativity_outcomes() -> tuple[StopPathOutcome, StopPathOutcome]:
+    present, _shifted = _projection_conservativity_outcomes()
+    omitted = _with_evidence(
+        present,
+        requirement_audit=None,
+        truth_claims=None,
+    )
+    return present, omitted
+
+
 def _sample_stop_claims(
     *,
     outcome: StopPathOutcome | None = None,
@@ -1831,6 +1841,84 @@ def test_close_session_metadata_keeps_claim_surface_when_witness_evidence_change
     assert metadata["challenge_diagnostics"] != shifted_metadata["challenge_diagnostics"]
     assert metadata["requirement_audit_diagnostics"] != shifted_metadata["requirement_audit_diagnostics"]
     assert metadata["truth_claims_diagnostics"] != shifted_metadata["truth_claims_diagnostics"]
+
+
+def test_response_payload_keeps_claim_surface_when_optional_evidence_is_omitted() -> None:
+    present, omitted = _optional_evidence_conservativity_outcomes()
+    stop_contract = replace(_sample_stop_contract(), stuck_declaration=None)
+
+    present_response = StopPathRunner.response_payload(
+        outcome=present,
+        stop_contract=stop_contract,
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        mode="strict",
+        fail_on_requirement_audit_gap=True,
+        require_requirement_audit=True,
+        challenge_coverage_required=True,
+        required_requirement_ids=["REQ-1"],
+    )
+    omitted_response = StopPathRunner.response_payload(
+        outcome=omitted,
+        stop_contract=stop_contract,
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        mode="strict",
+        fail_on_requirement_audit_gap=True,
+        require_requirement_audit=True,
+        challenge_coverage_required=True,
+        required_requirement_ids=["REQ-1"],
+    )
+
+    assert _response_claim_surface(present_response) == _response_claim_surface(omitted_response)
+    assert present_response["requirement_audit_report"] is not None
+    assert omitted_response["requirement_audit_report"] is None
+    assert present_response["truth_claims_report"] is not None
+    assert omitted_response["truth_claims_report"] is None
+    assert present_response["requirement_audit_gap"] is True
+    assert omitted_response["requirement_audit_gap"] is False
+    assert present_response["truth_claims_gap"] is True
+    assert omitted_response["truth_claims_gap"] is False
+
+
+def test_close_session_metadata_keeps_claim_surface_when_optional_evidence_is_omitted() -> None:
+    present, omitted = _optional_evidence_conservativity_outcomes()
+    stop_contract = replace(_sample_stop_contract(), stuck_declaration=None)
+
+    present_metadata = StopPathRunner.close_session_metadata(
+        outcome=present,
+        stop_contract=stop_contract,
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        mode="strict",
+        fail_on_requirement_audit_gap=True,
+        require_requirement_audit=True,
+        challenge_coverage_required=True,
+        required_requirement_ids=["REQ-1"],
+        required_requirement_ids_source="session",
+        git_snapshot=None,
+        executive_signature=None,
+        executive_record=None,
+    )
+    omitted_metadata = StopPathRunner.close_session_metadata(
+        outcome=omitted,
+        stop_contract=stop_contract,
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        mode="strict",
+        fail_on_requirement_audit_gap=True,
+        require_requirement_audit=True,
+        challenge_coverage_required=True,
+        required_requirement_ids=["REQ-1"],
+        required_requirement_ids_source="session",
+        git_snapshot=None,
+        executive_signature=None,
+        executive_record=None,
+    )
+
+    assert _metadata_claim_surface(present_metadata) == _metadata_claim_surface(omitted_metadata)
+    assert present_metadata["requirement_audit_gap"] is True
+    assert omitted_metadata["requirement_audit_gap"] is False
+    assert present_metadata["truth_claims_gap"] is True
+    assert omitted_metadata["truth_claims_gap"] is False
+    assert present_metadata["requirement_audit_diagnostics"] != omitted_metadata["requirement_audit_diagnostics"]
+    assert present_metadata["truth_claims_diagnostics"] != omitted_metadata["truth_claims_diagnostics"]
 
 
 def test_close_session_metadata_derives_structured_stop_violation_without_internal_field() -> None:

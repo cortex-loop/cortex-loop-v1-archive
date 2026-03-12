@@ -343,8 +343,10 @@ Current bounded proof surface:
   from `objective_gap_signature["challenges"]` at the response projection edge;
 - focused tests prove those fields stay fixed by the stored returned boundary
   even when the surviving challenge, requirement, truth, and invariant witness
-  surfaces change materially, and when mode/strictness settings or other
-  evidence would otherwise make local recomputation tempting.
+  surfaces change materially, when returned `requirement_audit` /
+  `truth_claims` carriers are omitted entirely, and when mode/strictness
+  settings or other evidence would otherwise make local recomputation
+  tempting.
 
 ### 5.5 Adapter Preservation
 

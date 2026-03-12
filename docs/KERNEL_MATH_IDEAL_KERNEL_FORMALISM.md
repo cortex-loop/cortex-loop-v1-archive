@@ -447,6 +447,10 @@ The late-phase implication is now sharper:
   `kernel.transition`, changing only the surviving witness/report surfaces
   should no longer change the claim-bearing outward stop fields; only witness
   diagnostics, detail, or formatting should move;
+- omission of returned optional `requirement_audit` / `truth_claims` carriers
+  should also no longer change those claim-bearing outward stop fields when the
+  returned `kernel.claims` and `kernel.transition` already match; only
+  report/diagnostic witness compatibility should move;
 - post-transition canonical-claim derivation should no longer be treated as an
   evidence-sensitive primitive once `run(...)` and `canonical_claims(...)`
   share one explicit verdict helper over returned hard facts plus transition and

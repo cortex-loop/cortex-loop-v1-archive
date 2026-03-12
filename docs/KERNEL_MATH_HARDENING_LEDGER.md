@@ -11413,3 +11413,43 @@ well enough.
     adapter surface;
   - optional-evidence conservativity and full adapter-preservation pressure are
     still later theorem work unless a narrower contradiction appears first.
+
+## 2026-03-12 - Slice C-S-69: prove bounded optional-evidence conservativity
+
+- branch: `codex/kernel-math-method-hardening`
+- previous landed commit: `32179eddc13c50af0ff4d4454d31421f8f27715a`
+- intent: tighten the strongest remaining bounded Gap-3 seam by proving that
+  omission of already-optional returned requirement/truth evidence carriers
+  does not change the main outward claim-bearing stop surface when returned
+  `kernel.claims` plus `kernel.transition` are fixed.
+- observed:
+  - `run(...)` already omitted returned `requirement_audit` /
+    `truth_claims` carriers when no surviving report or warning witness
+    remained, and outward compatibility already projected those as `None`;
+  - the remaining honest theorem gap was the lack of focused proof that
+    present-vs-omitted optional carriers could not perturb the shared outward
+    claim-bearing stop subset.
+- exact files changed:
+  - `tests/test_stop_runtime.py`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_69_AUDIT.md`
+- strongest proof:
+  - focused `stop_runtime` tests now hold returned `kernel.claims` plus
+    `kernel.transition` fixed while omitting returned
+    `requirement_audit` / `truth_claims` carriers entirely;
+  - those tests prove `response_payload(...)` keeps the same outward
+    claim-bearing stop subset while `requirement_audit_report`,
+    `truth_claims_report`, `requirement_audit_gap`, and `truth_claims_gap`
+    move with the optional carriers;
+  - those tests also prove `close_session_metadata(...)` keeps the same outward
+    claim-bearing stop subset while requirement/truth diagnostics and gap flags
+    move with the optional carriers.
+- residual defect:
+  - this still proves optional-evidence conservativity only for the
+    requirement/truth optional-carrier seam, not every optional carrier or
+    every future `Omega(C, E)` producer;
+  - broader adapter/output preservation pressure remains later Gap-3 / Gap-4
+    work unless a narrower contradiction appears first.
