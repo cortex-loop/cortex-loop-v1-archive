@@ -353,6 +353,18 @@ Current bounded proof surface:
 For every shipped adapter `a`, the claim-bearing interpretation of
 `a(Omega(C, E))` is `C`.
 
+Current bounded proof surface:
+
+- the Gemini `AfterAgent` bridge in `cortex_ops_cli/gemini_hooks.py` now has a
+  first explicit bounded adapter-preservation seam at its control-class
+  surface: clean pass, repair/reorient deny, and terminal halt/stuck stop;
+- focused tests now prove that when the Gemini-relevant stop/control surface
+  and bridge-local retry context are fixed, changing only witness-bearing
+  warnings, repair targets, requirement/truth report detail, or stuck
+  narrative detail does not change that Gemini control class;
+- those tests do not freeze reason strings or `systemMessage` detail; those
+  remain witness-bearing output.
+
 ## 6. Immediate Revision Rule
 
 From this point forward:

@@ -327,6 +327,12 @@ The live code is closer to this than it was:
 - the current embodied control law is now also explicit over declared policy
   inputs, hard facts, and bounded stage flags across the current verdict family
   table rather than being justified only indirectly from branch-local seams
+- the Gemini `AfterAgent` bridge now has a first bounded adapter-preservation
+  theorem surface: when the bridge-local retry context and Gemini-relevant
+  stop/control fields are fixed, changing only warnings, repair targets,
+  requirement/truth report detail, or stuck narrative detail does not change
+  whether Gemini emits pass, deny, or `continue = false`; only reason and
+  advisory wording may move
 
 But the returned stop object is still not yet the explicit kernel object.
 
@@ -341,7 +347,8 @@ This draft is now structurally honest, but it is still missing:
   transition/control proof surface
 - explicit proof of projection conservativity beyond the currently landed
   bounded witness-surface and requirement/truth optional-carrier theorems
-- explicit proof of adapter preservation
+- explicit proof of adapter preservation beyond the currently landed bounded
+  Gemini `AfterAgent` control-class theorem
 - a smaller live returned stop object that more visibly matches `K_t` plus
   `E_t` and `Omega`
 

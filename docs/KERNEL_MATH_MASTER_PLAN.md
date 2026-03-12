@@ -329,7 +329,7 @@ Latest bounded result: `C-S-69 — prove bounded optional-evidence conservativit
 
 ### Gap 4
 Status: active now  
-Latest bounded result: none yet under the successor pre-critique program; historical closure-era adapter audits remain provenance, not current-gap completion
+Latest bounded result: `C-S-70 — prove bounded Gemini adapter preservation`
 
 ---
 

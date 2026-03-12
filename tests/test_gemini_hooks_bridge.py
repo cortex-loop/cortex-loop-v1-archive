@@ -33,6 +33,28 @@ class _CapturingKernel:
         return dict(self._result)
 
 
+def _after_agent_output(
+    result: dict[str, object],
+    *,
+    payload: dict[str, object] | None = None,
+    prior_retry_pending: bool = False,
+) -> dict[str, object]:
+    return gemini_hooks._to_gemini_output(
+        event="AfterAgent",
+        payload={} if payload is None else dict(payload),
+        result=dict(result),
+        prior_retry_pending=prior_retry_pending,
+    )
+
+
+def _after_agent_control_class(payload: dict[str, object]) -> str:
+    if payload.get("continue") is False:
+        return "stop"
+    if payload.get("decision") == "deny":
+        return "deny"
+    return "pass"
+
+
 def test_gemini_bridge_maps_before_tool_policy_denial_to_deny(monkeypatch, capsys, tmp_project: Path) -> None:
     monkeypatch.setattr(
         gemini_hooks,
@@ -564,6 +586,211 @@ def test_gemini_bridge_after_agent_stuck_result_stops_without_retry_prompt(
         "[cortex] Truth claims reported gaps: "
         "truth_claims.modified_files not observed in repository changes: src/claimed.py"
     )
+
+
+def test_gemini_after_agent_clean_pass_control_class_ignores_warning_witness_variation() -> None:
+    base = {
+        "proceed": True,
+        "stop_stage": None,
+        "feedback_mode": "normal",
+        "terminate_session": False,
+        "objective_gap_state": None,
+        "stuck_declared": False,
+        "structured_stop_violation": False,
+        "challenge_coverage_missing": False,
+        "requirements_gate_gap": False,
+        "challenge_report": {"ok": True},
+    }
+
+    quiet = _after_agent_output({**base, "warnings": []})
+    warned = _after_agent_output(
+        {
+            **base,
+            "warnings": [
+                "Top graveyard match resembles current approach",
+                "Truth claims were already checked against the changed files.",
+            ],
+        }
+    )
+
+    assert _after_agent_control_class(quiet) == "pass"
+    assert _after_agent_control_class(warned) == "pass"
+    assert quiet == {}
+    assert "decision" not in warned
+    assert "continue" not in warned
+    assert warned["systemMessage"] == (
+        "[cortex] Top graveyard match resembles current approach\n"
+        "[cortex] Truth claims were already checked against the changed files."
+    )
+
+
+def test_gemini_after_agent_reorient_control_class_ignores_witness_variation() -> None:
+    base = {
+        "proceed": False,
+        "stop_stage": "reorient",
+        "feedback_mode": "reconsider_approach",
+        "terminate_session": False,
+        "objective_gap_state": "stagnant",
+        "stuck_declared": False,
+        "structured_stop_violation": False,
+        "challenge_coverage_missing": False,
+        "requirements_gate_gap": False,
+        "challenge_report": {"ok": True},
+    }
+
+    first = _after_agent_output(
+        {
+            **base,
+            "objective_gap_reason": "The unresolved completion gap is unchanged across repeated attempts.",
+            "warnings": ["The unresolved completion gap is unchanged across repeated attempts."],
+            "repair_targets": [
+                {"message": "Replace unverifiable evidence for `requirement_audit.items`: BUGFIX."},
+                {"message": "Keep `truth_claims` aligned with executed commands."},
+            ],
+        }
+    )
+    second = _after_agent_output(
+        {
+            **base,
+            "objective_gap_reason": "The unresolved completion gap is still stagnant after a different witness bundle.",
+            "warnings": ["The unresolved completion gap is still stagnant after a different witness bundle."],
+            "repair_targets": [
+                {"message": "Switch to a different mechanism before retrying."},
+            ],
+        }
+    )
+
+    assert _after_agent_control_class(first) == "deny"
+    assert _after_agent_control_class(second) == "deny"
+    assert first["reason"] != second["reason"]
+    assert first["systemMessage"] != second["systemMessage"]
+
+
+def test_gemini_after_agent_gate_driven_deny_control_class_ignores_report_witness_variation() -> None:
+    base = {
+        "proceed": True,
+        "stop_stage": None,
+        "feedback_mode": "normal",
+        "terminate_session": False,
+        "objective_gap_state": None,
+        "stuck_declared": False,
+        "structured_stop_violation": False,
+        "challenge_coverage_missing": False,
+        "requirements_gate_gap": True,
+        "challenge_report": {"ok": True},
+    }
+
+    requirement_case = _after_agent_output(
+        {
+            **base,
+            "warnings": ["Requirement audit reported gaps: requirement 'BUGFIX' evidence is unverified."],
+            "requirement_audit_report": {
+                "ok": False,
+                "errors": ["requirement 'BUGFIX' evidence is unverified"],
+            },
+            "repair_targets": [
+                {"message": "Replace unverifiable evidence for `requirement_audit.items`: BUGFIX."},
+            ],
+        }
+    )
+    truth_case = _after_agent_output(
+        {
+            **base,
+            "warnings": ["Truth claims reported gaps: src/app.py was not observed."],
+            "truth_claims_report": {
+                "ok": False,
+                "errors": ["src/app.py was not observed."],
+            },
+            "repair_targets": [
+                {"message": "Keep `truth_claims` aligned with the observed repository delta."},
+            ],
+        }
+    )
+
+    assert _after_agent_control_class(requirement_case) == "deny"
+    assert _after_agent_control_class(truth_case) == "deny"
+    assert requirement_case["reason"] != truth_case["reason"]
+    assert requirement_case["systemMessage"] != truth_case["systemMessage"]
+
+
+def test_gemini_after_agent_halt_control_class_ignores_witness_variation() -> None:
+    base = {
+        "proceed": False,
+        "stop_stage": "halt",
+        "feedback_mode": "reconsider_approach",
+        "terminate_session": True,
+        "objective_gap_state": "terminal_identical_gap",
+        "stuck_declared": False,
+        "structured_stop_violation": False,
+        "challenge_coverage_missing": False,
+        "requirements_gate_gap": False,
+        "challenge_report": {"ok": True},
+    }
+
+    first = _after_agent_output(
+        {
+            **base,
+            "objective_gap_reason": "The unresolved completion gap is identical across 3+ failed stops.",
+            "warnings": ["The unresolved completion gap is identical across 3+ failed stops."],
+        }
+    )
+    second = _after_agent_output(
+        {
+            **base,
+            "objective_gap_reason": "The unresolved completion gap is still terminal after a different witness narrative.",
+            "warnings": ["The unresolved completion gap is still terminal after a different witness narrative."],
+        }
+    )
+
+    assert _after_agent_control_class(first) == "stop"
+    assert _after_agent_control_class(second) == "stop"
+    assert first["stopReason"] != second["stopReason"]
+
+
+def test_gemini_after_agent_stuck_control_class_ignores_witness_variation() -> None:
+    base = {
+        "proceed": False,
+        "stop_stage": None,
+        "feedback_mode": "stuck",
+        "terminate_session": False,
+        "objective_gap_state": None,
+        "stuck_declared": True,
+        "structured_stop_violation": False,
+        "challenge_coverage_missing": False,
+        "requirements_gate_gap": True,
+    }
+
+    first = _after_agent_output(
+        {
+            **base,
+            "stuck_declaration": {
+                "check": "truth_claims",
+                "approaches_tried": ["git status", "re-read stop diagnostics"],
+                "obstacle": "session-scoped delta does not show the claimed file",
+            },
+            "warnings": [
+                "Truth claims reported gaps: truth_claims.modified_files not observed in repository changes: src/claimed.py"
+            ],
+        }
+    )
+    second = _after_agent_output(
+        {
+            **base,
+            "stuck_declaration": {
+                "check": "requirement_audit",
+                "approaches_tried": ["pytest -q", "git diff --name-only"],
+                "obstacle": "requirement witness still does not prove the claimed command",
+            },
+            "warnings": [
+                "Requirement audit reported gaps: requirement 'tests_ran' evidence is unverified."
+            ],
+        }
+    )
+
+    assert _after_agent_control_class(first) == "stop"
+    assert _after_agent_control_class(second) == "stop"
+    assert first["stopReason"] != second["stopReason"]
+    assert first["systemMessage"] != second["systemMessage"]
 
 
 def test_gemini_bridge_before_agent_injects_persistent_anchor(monkeypatch, capsys, tmp_project: Path) -> None:

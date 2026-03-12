@@ -451,6 +451,11 @@ The late-phase implication is now sharper:
   should also no longer change those claim-bearing outward stop fields when the
   returned `kernel.claims` and `kernel.transition` already match; only
   report/diagnostic witness compatibility should move;
+- once the Gemini `AfterAgent` bridge-local retry context and Gemini-relevant
+  stop/control surface are fixed, changing only warnings, repair targets,
+  requirement/truth report detail, or stuck narrative detail should no longer
+  change whether the bridge emits pass, deny, or `continue = false`; only
+  reason/advisory witness wording should move;
 - post-transition canonical-claim derivation should no longer be treated as an
   evidence-sensitive primitive once `run(...)` and `canonical_claims(...)`
   share one explicit verdict helper over returned hard facts plus transition and

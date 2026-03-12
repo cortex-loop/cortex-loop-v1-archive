@@ -11520,3 +11520,77 @@ well enough.
   - the dirty master-plan seam was real and should land
   - active authority surfaces are now aligned with live repo truth rather than
     split by omission
+
+## 2026-03-12 - Slice C-S-70: prove bounded Gemini adapter preservation
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `ba72c9b1d8957b34bf8871d3c276cec5df3dff8f`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
+  - `docs/KERNEL_MATH_MASTER_PLAN.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+- first-principles framing:
+  - Gap 4 was active from the true post-`C-S-69` boundary.
+  - The strongest honest bounded seam was the shipped Gemini `AfterAgent`
+    bridge, not a broader adapter-family rewrite.
+  - The live bridge already embodied the control-class theorem in
+    `cortex_ops_cli/gemini_hooks.py:81-127` and
+    `cortex_ops_cli/gemini_hooks.py:172-252`; the missing seam was proof that
+    witness-only detail could not change Gemini control class when the
+    bridge-relevant stop/control surface was fixed.
+- decision artifact:
+  - landed `C-S-70` as a bounded Gemini adapter-preservation theorem slice
+- exact seam:
+  - Gemini `AfterAgent` control class under fixed bridge-local retry context and
+    fixed bridge-relevant stop/control fields
+- primitives expected to disappear:
+  - any assumption that Gemini deny/stop behavior still depends on warning,
+    repair-target, requirement/truth report, or stuck narrative witness detail
+    once the underlying stop/control surface is already fixed
+- exact files changed:
+  - `tests/test_gemini_hooks_bridge.py`
+  - `docs/KERNEL_MATH_MASTER_PLAN.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_70_AUDIT.md`
+- strongest proof:
+  - helper tests in `tests/test_gemini_hooks_bridge.py:36-55` define the bounded
+    control-class projection under direct `_to_gemini_output(...)` calls.
+  - focused cases in `tests/test_gemini_hooks_bridge.py:591-793` hold fixed the
+    Gemini-relevant stop/control surface while varying only warning witness,
+    repair-target witness, requirement/truth report error text, and
+    stuck-declaration narrative detail.
+  - those tests prove Gemini `AfterAgent` keeps the same control class across
+    the clean pass, reorient deny, gate-driven deny, halt stop, and stuck stop
+    families; only `reason`, `stopReason`, and `systemMessage` detail moves.
+- commands/tests run:
+  - `git branch --show-current`
+  - `git status --short --branch`
+  - `git rev-parse HEAD`
+  - `sed -n ... docs/KERNEL_MATH_MASTER_PLAN.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_PAPER_DRAFT.md docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `sed -n ... cortex_ops_cli/gemini_hooks.py tests/test_gemini_hooks_bridge.py`
+  - `python3 -m pytest -q tests/test_gemini_hooks_bridge.py`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+- residual defect:
+  - this is still only one bounded Gemini `AfterAgent` theorem seam, not a
+    universal proof for every Gemini path or every shipped adapter
+  - bridge-local retry context remains part of the bounded theorem hypothesis
+  - broader adapter-family preservation pressure remains open Gap-4 work
+- later-phase concern:
+  - do not mistake this bounded Gemini control-class theorem for full
+    adapter-preservation closure
+- final verdict:
+  - `C-S-70` lands one real bounded Gap-4 theorem slice without changing runtime
+    code
+  - the Gemini bridge now has direct proof that witness-only variation does not
+    rewrite its control-class output when the underlying stop/control surface is
+    fixed
