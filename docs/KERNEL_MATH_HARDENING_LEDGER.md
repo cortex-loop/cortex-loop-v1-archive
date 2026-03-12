@@ -12332,3 +12332,62 @@ well enough.
   - outward requirement/truth `gap_entries` compatibility is now an explicit
     projection from typed post-run evidence fields rather than duplicated nested
     report transport
+
+## 2026-03-12 - Decision C-S-79: record deficit compatibility blocker
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `66d0f9a1ddee0045df6225df746e51dddb653ab8`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
+  - `docs/KERNEL_MATH_MASTER_PLAN.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/KERNEL_MATH_NOTE.md`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_75.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_76_AUDIT.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_77_AUDIT.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_78_AUDIT.md`
+- first-principles framing:
+  - `observed`: canonical requirement/truth deficit extraction is now explicit-field owned in `cortex/stop_signals.py`
+  - `observed`: nested requirement/truth report `gap_entries` duplication is now gone in `cortex/requirements.py`
+  - `observed`: the remaining evidence / deficit seam is outward requirement/truth `gap_entries` string compatibility at the public edge in `cortex/requirements.py` and `cortex/stop_runtime.py`
+  - `observed`: state / object-model structure remains open but still blocked at its strongest known seams, especially the policy-sensitive `recommend_revert` ownership issue in `cortex/stop_policy.py`
+- decision artifact:
+  - landed `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_79.md` as the clean-boundary blocker note from the post-`C-S-78` boundary
+- major-area comparison:
+  - `observed`: evidence / deficit representation still wins from this boundary because the remaining public-edge deficit compatibility seam is more explicit than the blocked object-model family and the still-premature heuristic family
+  - `observed`: state / object-model structure is the strongest loser because no broader object-model seam now beats the remaining evidence boundary and `recommend_revert` ownership still blocks honest control-core compression
+  - `observed`: heuristic / policy rationalization still loses because the active note still treats policy/profile compression as premature
+  - `observed`: stop-and-judge loses because the area-level winner is still determined from the live repo
+- exact blocker target:
+  - outward `requirement_audit_report["gap_entries"]` / `truth_claims_report["gap_entries"]` string compatibility at the public boundary
+  - the ambiguity whether that remaining seam still deserves another implementation slice under current wire-compatibility guardrails
+- strongest proof:
+  - requirement/truth canonical extraction now reads only explicit typed evaluation fields in `cortex/stop_signals.py`
+  - outward requirement/truth string compatibility is projected only from explicit typed post-run evidence in `cortex/stop_runtime.py`
+  - the remaining seam is therefore compatibility-only rather than canonical deficit ownership
+- commands/tests run:
+  - `git branch --show-current`
+  - `git status --short --branch`
+  - `git rev-parse HEAD`
+  - `sed -n ... AGENTS.md docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md docs/KERNEL_MATH_MASTER_PLAN.md docs/KERNEL_MATH_HARDENING_LEDGER.md docs/KERNEL_MATH_FINAL_CORE_PLAN.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_PAPER_DRAFT.md docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md docs/KERNEL_MATH_NOTE.md docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_75.md docs/KERNEL_MATH_SLICE_C_S_76_AUDIT.md docs/KERNEL_MATH_SLICE_C_S_77_AUDIT.md docs/KERNEL_MATH_SLICE_C_S_78_AUDIT.md`
+  - `sed -n ... cortex/requirements.py cortex/stop_signals.py cortex/stop_runtime.py cortex/stop_policy.py cortex/core.py cortex/graveyard.py cortex/retry.py cortex/executive.py tests/test_requirements.py tests/test_stop_signals.py tests/test_stop_runtime.py tests/test_core.py`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+  - `git diff --check`
+- residual defect:
+  - outward requirement/truth `gap_entries` compatibility still uses string-encoded transport at the public edge
+  - the returned stop object is still not the final explicit kernel object
+  - state / object-model and heuristic / policy rationalization remain open major areas
+- later-phase concern:
+  - do not force another canonical-deficit-algebra implementation slice unless a stronger primitive than the public compatibility wire is isolated
+  - do not change the public `requirement_audit_report["gap_entries"]` or `truth_claims_report["gap_entries"]` wire shape by momentum
+  - do not use this blocker note as permission to invent a broad shared requirement/truth wrapper
+- final verdict:
+  - `C-S-79` is the honest blocker/decision from the clean post-`C-S-78` boundary
+  - evidence / deficit representation still wins the major-area comparison, but its strongest remaining exact seam is now a public-edge compatibility blocker rather than a clean implementation slice
