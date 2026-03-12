@@ -223,8 +223,9 @@ Current pressure points are:
 - the returned kernel boundary is still not the final minimal `K_t`
 - the evidence/output boundary is still broader than an ultimate minimal witness/output boundary
 - some compression seams may be blocked by policy-state ownership issues rather than by local redundancy
-- current major-area decision note: `C-S-81 — choose explicit kernel-object boundary next`
+- current major-area decision note: `C-S-83 — define policy boundary for claim-core control`
 - current object-model blocker note: `C-S-82 — scope recommend_revert as policy-owned claim-core transport`
+- current policy-boundary decision note: `C-S-83 — define policy boundary for claim-core control`
 - current public-boundary decision note: `C-S-80 — scope outward deficit compatibility as residue`
 
 ### Compression rule

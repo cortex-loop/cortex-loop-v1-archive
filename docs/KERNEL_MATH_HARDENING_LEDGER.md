@@ -12567,3 +12567,60 @@ well enough.
 - final verdict:
   - `C-S-82` is the honest exact state/object-model decision from the post-`C-S-81` boundary
   - `recommend_revert` is now scoped as policy-owned surviving claim-core transport rather than as the next local compression trim
+
+## 2026-03-12 - Decision C-S-83: define policy boundary for claim-core control
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `a6e53e3a884571870a90430e69199eecdb6a2a45`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
+  - `docs/KERNEL_MATH_MASTER_PLAN.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/KERNEL_MATH_NOTE.md`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_80.md`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_81.md`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_82.md`
+- first-principles framing:
+  - `observed`: the strongest evidence / deficit ambiguity was already consumed by `C-S-80`, so that family no longer leads by default from this boundary
+  - `observed`: the returned stop object is still not the final explicit kernel object, and the current returned split between `kernel.state`, `kernel.transition`, `kernel.claims`, and optional `evidence` remains explicit but not final-minimal
+  - `observed`: `recommend_revert` is already scoped as policy-owned surviving claim-core transport, but the current returned boundary still lacked an explicit decision about how the live claim core relates to `A_t = pi(c, H, D, M, R)`
+  - `observed`: the live runtime keeps `recommend_revert` in returned `kernel.claims` while projecting `stop_stage`, `feedback_mode`, `terminate_session`, `proceed`, and `enforcement_pass` from returned claims plus transition rather than returning a first-class `A_t` carrier
+- decision artifact:
+  - landed `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_83.md` as the clean-boundary major-area and exact state/object-model policy-boundary decision note from the post-`C-S-82` boundary
+- exact comparison:
+  - `observed`: state / object-model structure still wins the major-area comparison because evidence / deficit representation no longer has a stronger exact seam after `C-S-80`, and heuristic / policy rationalization still remains premature
+  - `observed`: inside state / object-model, explicit `A_t` / policy-boundary representation decision wins over stronger top-level transport reduction and stop-and-judge
+  - `observed`: stronger top-level transport reduction loses because no whole returned transport now disappears honestly
+- exact decision target:
+  - define the current policy boundary for claim-core control by treating `kernel.claims.recommend_revert` as the surviving policy-shaped control bit of the current returned claim core
+  - define `stop_stage` as a derived control projection over returned `session_status + objective_gap_state`, with `feedback_mode`, `terminate_session`, `proceed`, and `enforcement_pass` remaining outward compatibility projections rather than returned claim-core transport
+- strongest proof:
+  - `compute_stop_outcome(...)` still computes both `recommend_revert` and `stop_stage` from policy inputs plus hard facts in `cortex/stop_policy.py`
+  - the returned runtime boundary only keeps `session_status` and `recommend_revert` in `kernel.claims`, then projects `stop_stage` and the other control summaries through `_project_stop_claim_surface(...)`
+  - focused runtime tests already prove those outward control fields are read as projections rather than hidden stored transport
+- commands/tests run:
+  - `git branch --show-current`
+  - `git status --short --branch`
+  - `git rev-parse HEAD`
+  - `sed -n ... AGENTS.md docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md docs/KERNEL_MATH_MASTER_PLAN.md docs/KERNEL_MATH_HARDENING_LEDGER.md docs/KERNEL_MATH_FINAL_CORE_PLAN.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_PAPER_DRAFT.md docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md docs/KERNEL_MATH_NOTE.md docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_80.md docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_81.md docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_82.md`
+  - `sed -n ... cortex/stop_policy.py cortex/stop_runtime.py cortex/core.py cortex/graveyard.py cortex/retry.py cortex/executive.py tests/test_stop_runtime.py tests/test_core.py tests/test_stop_policy.py`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+  - `git diff --check`
+- residual defect:
+  - the returned stop object is still not the final explicit kernel object
+  - no stronger top-level transport reduction is yet earned
+  - the branch still lacks an explicit returned `A_t` / policy-boundary representation beyond this decision note
+- later-phase concern:
+  - do not treat this decision as permission to add a returned `A_t` wrapper by narration alone
+  - do not replay the generic `recommend_revert` blocker again without a stronger ownership move than this note
+  - do not promote `stop_stage` or the derived compatibility summaries into returned claim-core transport without a real top-level reduction or explicit boundary redesign
+- final verdict:
+  - `C-S-83` is the honest clean-boundary decision from the post-`C-S-82` state
+  - state / object-model structure still wins, and its exact current move is to define the policy boundary for claim-core control rather than force a runtime slice
