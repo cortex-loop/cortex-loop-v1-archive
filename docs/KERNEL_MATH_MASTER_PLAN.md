@@ -329,7 +329,7 @@ Latest bounded result: `C-S-69 — prove bounded optional-evidence conservativit
 
 ### Gap 4
 Status: active now  
-Latest bounded result: `C-S-70 — prove bounded Gemini adapter preservation`
+Latest bounded result: `C-S-71 — prove bounded OpenAI assisted adapter preservation`
 
 ---
 

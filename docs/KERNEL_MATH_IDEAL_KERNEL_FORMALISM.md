@@ -456,6 +456,12 @@ The late-phase implication is now sharper:
   requirement/truth report detail, or stuck narrative detail should no longer
   change whether the bridge emits pass, deny, or `continue = false`; only
   reason/advisory witness wording should move;
+- once the OpenAI assisted bridge's first-stop correction subset or final
+  assisted terminal subset is fixed, changing only warnings, repair targets,
+  objective-gap prose, diagnostic detail, or stuck narrative detail should no
+  longer change whether the bridge triggers one bounded correction pass or
+  which assisted terminal state it emits; only prompt/warning/detail witness
+  wording should move;
 - post-transition canonical-claim derivation should no longer be treated as an
   evidence-sensitive primitive once `run(...)` and `canonical_claims(...)`
   share one explicit verdict helper over returned hard facts plus transition and

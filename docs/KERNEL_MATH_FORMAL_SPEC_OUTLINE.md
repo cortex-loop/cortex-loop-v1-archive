@@ -362,8 +362,19 @@ Current bounded proof surface:
   and bridge-local retry context are fixed, changing only witness-bearing
   warnings, repair targets, requirement/truth report detail, or stuck
   narrative detail does not change that Gemini control class;
+- the OpenAI assisted bridge in `cortex_ops_cli/openai_app_server_bridge.py`
+  now also has a bounded adapter-preservation seam at its assisted control
+  quotient: `correction_triggered`, `turn_attempt_count`, and
+  `assisted_terminal_state`;
+- focused tests now prove that when the assisted first-stop correction subset
+  or final assisted terminal subset is fixed, changing only witness-bearing
+  warnings, repair targets, objective-gap prose, diagnostic detail, or stuck
+  narrative detail does not change whether one bounded correction pass is
+  attempted or which assisted terminal state is emitted;
 - those tests do not freeze reason strings or `systemMessage` detail; those
-  remain witness-bearing output.
+  remain witness-bearing output;
+- those tests also do not freeze the assisted prompt phrasing itself; prompt
+  detail remains witness-bearing output shaped from kernel-owned stop data.
 
 ## 6. Immediate Revision Rule
 

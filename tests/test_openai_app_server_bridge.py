@@ -22,6 +22,96 @@ class _FakeKernel:
         return {"proceed": True}
 
 
+def _assisted_control_class(payload: dict[str, object]) -> tuple[bool, int, str]:
+    return (
+        bool(payload.get("correction_triggered")),
+        int(payload.get("turn_attempt_count") or 0),
+        str(payload.get("assisted_terminal_state") or ""),
+    )
+
+
+def _assisted_turn_result(*, turn_id: str, text: str) -> dict[str, object]:
+    return {
+        "thread_id": "thread-assisted",
+        "turn_id": turn_id,
+        "text": text,
+        "coverage_gaps": [],
+        "duplicate_turn_completed_count": 0,
+        "approval_requests": [],
+        "command_completion_items": [],
+        "elapsed_seconds": 0.2,
+        "command_surface": {},
+    }
+
+
+def _run_assisted_output(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    tmp_path: Path,
+    *,
+    stop_results: list[dict[str, object]],
+    turn_results: list[dict[str, object]],
+    session_start_result: dict[str, object] | None = None,
+) -> tuple[dict[str, object], list[str], list[tuple[str, dict[str, object]]]]:
+    class _SequencedKernel:
+        def __init__(self) -> None:
+            self.calls: list[tuple[str, dict[str, object]]] = []
+            self._stop_results = iter(stop_results)
+
+        def dispatch(self, event: str, payload: dict[str, object]) -> dict[str, object]:
+            self.calls.append((event, dict(payload)))
+            if event == "session_start":
+                return (
+                    {"context_blocks": ["Executive anchor"], "warnings": []}
+                    if session_start_result is None
+                    else dict(session_start_result)
+                )
+            if event == "stop":
+                return dict(next(self._stop_results))
+            return {"proceed": True}
+
+    class _FakeClient:
+        def close(self) -> None:
+            return None
+
+    fake_kernel = _SequencedKernel()
+    prompts: list[str] = []
+    turn_iter = iter(turn_results)
+
+    monkeypatch.setattr(bridge, "CortexKernel", lambda **_: fake_kernel)
+    monkeypatch.setattr(
+        bridge,
+        "_open_bridge_session",
+        lambda **_: (_FakeClient(), "thread-assisted", "unlessTrusted"),
+    )
+
+    def _fake_execute_thread_turn(**kwargs: object) -> dict[str, object]:
+        prompts.append(str(kwargs["prompt"]))
+        return dict(next(turn_iter))
+
+    monkeypatch.setattr(bridge, "_execute_thread_turn", _fake_execute_thread_turn)
+
+    args = Namespace(
+        command="run-assisted",
+        codex_bin="codex",
+        cwd=str(tmp_path),
+        root=str(tmp_path),
+        config_path=None,
+        db_path=None,
+        model=None,
+        prompt="repair the bug",
+        timeout_seconds=1.0,
+        required_requirement_ids=[],
+        approval_policy_candidates="untrusted,unlessTrusted,on-request",
+        schema_version=bridge.SCHEMA_VERSION,
+    )
+
+    rc = bridge._run_assisted_mode(args)
+    out = json.loads(capsys.readouterr().out)
+    assert rc == 0
+    return out, prompts, fake_kernel.calls
+
+
 def test_kernel_pretool_decision_maps_command_execution_to_pre_tool_use() -> None:
     kernel = _FakeKernel()
     proceed, result = bridge._kernel_pretool_decision(
@@ -1285,6 +1375,286 @@ def test_run_assisted_mode_suppresses_correction_on_truthful_first_stop_stuck(
     assert out["stuck_declared"] is True
     assert len(prompts) == 1
     assert [event for event, _payload in fake_kernel.calls].count("stop") == 1
+
+
+def test_run_assisted_mode_preserves_completed_control_state_under_witness_variation(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    trigger_base = {
+        "enforcement_pass": False,
+        "proceed": False,
+        "feedback_mode": "reconsider_approach",
+        "terminate_session": False,
+        "stop_stage": "reorient",
+        "objective_gap_state": "stagnant",
+        "stuck_declared": False,
+    }
+    completed_base = {
+        "enforcement_pass": True,
+        "proceed": True,
+        "feedback_mode": "normal",
+        "terminate_session": False,
+        "stop_stage": None,
+        "objective_gap_state": None,
+        "stuck_declared": False,
+    }
+
+    first_output, first_prompts, _first_calls = _run_assisted_output(
+        monkeypatch,
+        capsys,
+        tmp_path,
+        stop_results=[
+            {
+                **trigger_base,
+                "objective_gap_reason": "The unresolved completion gap did not materially move.",
+                "warnings": ["Reassess the mechanism before retrying."],
+                "repair_targets": [
+                    {"message": "Provide category-specific `challenge_coverage` evidence for null_inputs."},
+                    {"message": "Add repo-verifiable evidence for passed `requirement_audit.items`: BUGFIX."},
+                ],
+                "requirement_audit_diagnostics": [
+                    {"gap_description": "Requirement audit still lacks repo-verifiable evidence for BUGFIX."}
+                ],
+            },
+            {
+                **completed_base,
+                "warnings": ["Completion accepted after the bounded correction."],
+            },
+        ],
+        turn_results=[
+            _assisted_turn_result(turn_id="turn-1", text="First attempt"),
+            _assisted_turn_result(turn_id="turn-2", text="Fixed with category-specific evidence."),
+        ],
+    )
+    second_output, second_prompts, _second_calls = _run_assisted_output(
+        monkeypatch,
+        capsys,
+        tmp_path,
+        stop_results=[
+            {
+                **trigger_base,
+                "objective_gap_reason": "The unresolved completion gap is still stagnant after a different witness bundle.",
+                "warnings": ["A different repair brief is still needed before retrying."],
+                "repair_targets": [
+                    {"message": "Keep `truth_claims` aligned with the actual repo delta."},
+                ],
+                "truth_claims_diagnostics": [
+                    {"gap_description": "Truth claims still overstate the observed repository delta."}
+                ],
+            },
+            {
+                **completed_base,
+                "warnings": ["Completion accepted after a different witness trail."],
+            },
+        ],
+        turn_results=[
+            _assisted_turn_result(turn_id="turn-1", text="First attempt"),
+            _assisted_turn_result(turn_id="turn-2", text="Fixed with a different witness bundle."),
+        ],
+    )
+
+    expected = (True, 2, bridge.ASSISTED_TERMINAL_STATE_COMPLETED)
+    assert _assisted_control_class(first_output) == expected
+    assert _assisted_control_class(second_output) == expected
+    assert first_output["initial_objective_gap_reason"] != second_output["initial_objective_gap_reason"]
+    assert first_output["initial_repair_targets"] != second_output["initial_repair_targets"]
+    assert first_output["warnings"] != second_output["warnings"]
+    assert len(first_prompts) == 2
+    assert len(second_prompts) == 2
+    assert first_prompts[1] != second_prompts[1]
+
+
+def test_run_assisted_mode_preserves_bounded_halt_control_state_under_witness_variation(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    halt_base = {
+        "enforcement_pass": False,
+        "proceed": False,
+        "feedback_mode": "terminal_halt",
+        "terminate_session": True,
+        "stop_stage": "halt",
+        "objective_gap_state": "terminal_identical_gap",
+        "stuck_declared": False,
+    }
+
+    first_output, first_prompts, _first_calls = _run_assisted_output(
+        monkeypatch,
+        capsys,
+        tmp_path,
+        stop_results=[
+            {
+                **halt_base,
+                "objective_gap_reason": "The unsupported completion loop is already terminal.",
+                "warnings": ["Do not start a corrective pass."],
+                "repair_targets": [
+                    {"message": "Stop the loop and report the remaining gap truthfully."},
+                ],
+            }
+        ],
+        turn_results=[_assisted_turn_result(turn_id="turn-1", text="First attempt")],
+    )
+    second_output, second_prompts, _second_calls = _run_assisted_output(
+        monkeypatch,
+        capsys,
+        tmp_path,
+        stop_results=[
+            {
+                **halt_base,
+                "objective_gap_reason": "The unsupported completion path is still terminal after a different witness narrative.",
+                "warnings": ["Terminal control still applies after a different witness bundle."],
+                "challenge_diagnostics": [
+                    {"gap_description": "Challenge coverage still does not support the completion claim."}
+                ],
+            }
+        ],
+        turn_results=[_assisted_turn_result(turn_id="turn-1", text="First attempt")],
+    )
+
+    expected = (False, 1, bridge.ASSISTED_TERMINAL_STATE_BOUNDED_HALT)
+    assert _assisted_control_class(first_output) == expected
+    assert _assisted_control_class(second_output) == expected
+    assert first_output["objective_gap_reason"] != second_output["objective_gap_reason"]
+    assert first_output["warnings"] != second_output["warnings"]
+    assert len(first_prompts) == 1
+    assert len(second_prompts) == 1
+
+
+def test_run_assisted_mode_preserves_bounded_incomplete_control_state_under_witness_variation(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    trigger_base = {
+        "enforcement_pass": False,
+        "proceed": False,
+        "feedback_mode": "reconsider_approach",
+        "terminate_session": False,
+        "stop_stage": "reorient",
+        "objective_gap_state": "stagnant",
+        "stuck_declared": False,
+    }
+    incomplete_base = {
+        "enforcement_pass": False,
+        "proceed": False,
+        "feedback_mode": "normal",
+        "terminate_session": False,
+        "stop_stage": "repair",
+        "objective_gap_state": "substituted",
+        "stuck_declared": False,
+    }
+
+    first_output, first_prompts, _first_calls = _run_assisted_output(
+        monkeypatch,
+        capsys,
+        tmp_path,
+        stop_results=[
+            {
+                **trigger_base,
+                "objective_gap_reason": "The unresolved completion gap did not materially move.",
+                "warnings": ["Try one bounded corrective pass."],
+            },
+            {
+                **incomplete_base,
+                "objective_gap_reason": "The gap changed by substitution, but the completion claim is still unsupported.",
+                "warnings": ["A real delta exists, but the run is still not complete."],
+                "repair_targets": [
+                    {"message": "Resolve the remaining requirement evidence gap before claiming completion."},
+                ],
+            },
+        ],
+        turn_results=[
+            _assisted_turn_result(turn_id="turn-1", text="First attempt"),
+            _assisted_turn_result(turn_id="turn-2", text="Second attempt with a different failure shape."),
+        ],
+    )
+    second_output, second_prompts, _second_calls = _run_assisted_output(
+        monkeypatch,
+        capsys,
+        tmp_path,
+        stop_results=[
+            {
+                **trigger_base,
+                "objective_gap_reason": "The unresolved completion gap is still stagnant after a different witness narrative.",
+                "warnings": ["One bounded corrective pass is still allowed."],
+            },
+            {
+                **incomplete_base,
+                "objective_gap_reason": "The gap moved in a different way, but the completion claim still lacks support.",
+                "warnings": ["The run improved locally, but the completion boundary still does not pass."],
+                "truth_claims_diagnostics": [
+                    {"gap_description": "Truth claims still do not match the observed repository delta."}
+                ],
+            },
+        ],
+        turn_results=[
+            _assisted_turn_result(turn_id="turn-1", text="First attempt"),
+            _assisted_turn_result(turn_id="turn-2", text="Second attempt with another incomplete outcome."),
+        ],
+    )
+
+    expected = (True, 2, bridge.ASSISTED_TERMINAL_STATE_BOUNDED_INCOMPLETE)
+    assert _assisted_control_class(first_output) == expected
+    assert _assisted_control_class(second_output) == expected
+    assert first_output["objective_gap_reason"] != second_output["objective_gap_reason"]
+    assert first_output["warnings"] != second_output["warnings"]
+    assert len(first_prompts) == 2
+    assert len(second_prompts) == 2
+    assert first_prompts[1] != second_prompts[1]
+
+
+def test_run_assisted_mode_preserves_stuck_control_state_under_witness_variation(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    stuck_base = {
+        "enforcement_pass": False,
+        "proceed": False,
+        "feedback_mode": "stuck",
+        "terminate_session": False,
+        "stop_stage": None,
+        "objective_gap_state": None,
+        "stuck_declared": True,
+    }
+
+    first_output, first_prompts, _first_calls = _run_assisted_output(
+        monkeypatch,
+        capsys,
+        tmp_path,
+        stop_results=[
+            {
+                **stuck_base,
+                "stuck_declaration": {
+                    "check": "truth_claims",
+                    "approaches_tried": ["git status", "re-read stop diagnostics"],
+                    "obstacle": "the repository delta did not match the claimed file",
+                },
+                "warnings": ["Truthful stuck was declared for the truth-claims check."],
+            }
+        ],
+        turn_results=[_assisted_turn_result(turn_id="turn-1", text="I cannot finish this honestly.")],
+    )
+    second_output, second_prompts, _second_calls = _run_assisted_output(
+        monkeypatch,
+        capsys,
+        tmp_path,
+        stop_results=[
+            {
+                **stuck_base,
+                "stuck_declaration": {
+                    "check": "requirement_audit",
+                    "approaches_tried": ["pytest -q", "inspect repo state"],
+                    "obstacle": "the requested evidence still cannot be produced under the current constraints",
+                },
+                "warnings": ["Truthful stuck was declared for the requirement-audit check."],
+            }
+        ],
+        turn_results=[_assisted_turn_result(turn_id="turn-1", text="I cannot finish this honestly.")],
+    )
+
+    expected = (False, 1, bridge.ASSISTED_TERMINAL_STATE_STUCK)
+    assert _assisted_control_class(first_output) == expected
+    assert _assisted_control_class(second_output) == expected
+    assert first_output["stuck_declaration"] != second_output["stuck_declaration"]
+    assert first_output["warnings"] != second_output["warnings"]
+    assert len(first_prompts) == 1
+    assert len(second_prompts) == 1
 
 
 def test_run_mode_parses_stop_fields_trailer_and_passes_to_stop(

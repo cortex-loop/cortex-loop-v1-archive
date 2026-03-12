@@ -333,6 +333,12 @@ The live code is closer to this than it was:
   requirement/truth report detail, or stuck narrative detail does not change
   whether Gemini emits pass, deny, or `continue = false`; only reason and
   advisory wording may move
+- the OpenAI assisted bridge now also has a bounded adapter-preservation
+  theorem surface: when the assisted first-stop correction subset or final
+  assisted terminal subset is fixed, changing only warnings, repair targets,
+  objective-gap prose, diagnostic detail, or stuck narrative detail does not
+  change whether the bridge triggers one bounded correction pass or which
+  assisted terminal state it emits; only prompt/warning/detail wording may move
 
 But the returned stop object is still not yet the explicit kernel object.
 
@@ -348,7 +354,7 @@ This draft is now structurally honest, but it is still missing:
 - explicit proof of projection conservativity beyond the currently landed
   bounded witness-surface and requirement/truth optional-carrier theorems
 - explicit proof of adapter preservation beyond the currently landed bounded
-  Gemini `AfterAgent` control-class theorem
+  Gemini `AfterAgent` and OpenAI assisted control-state theorems
 - a smaller live returned stop object that more visibly matches `K_t` plus
   `E_t` and `Omega`
 

@@ -11594,3 +11594,91 @@ well enough.
   - the Gemini bridge now has direct proof that witness-only variation does not
     rewrite its control-class output when the underlying stop/control surface is
     fixed
+
+## 2026-03-12 - Slice C-S-71: prove bounded OpenAI assisted adapter preservation
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `8da11502a83455338edfd6422a02202ef5830eb1`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
+  - `docs/KERNEL_MATH_MASTER_PLAN.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/ADAPTERS.md`
+  - `docs/ADAPTER_VALIDATION.md`
+  - `docs/CORTEX_REALIZATION_MODEL.md`
+- first-principles framing:
+  - Gap 4 remained active from the true post-`C-S-70` boundary.
+  - The strongest honest next move was not OpenAI native forwarding, a
+    cross-adapter quotient, or a blocker artifact.
+  - The OpenAI assisted bridge already embodies one bounded correction pass and
+    one bounded terminal classification in
+    `cortex_ops_cli/openai_app_server_bridge.py:567-591` and
+    `cortex_ops_cli/openai_app_server_bridge.py:694-768`; the missing seam was
+    proof that witness-only detail cannot rewrite that assisted control state.
+- decision artifact:
+  - landed `C-S-71` as a bounded OpenAI assisted adapter-preservation theorem
+    slice
+- exact seam:
+  - OpenAI assisted bridge control-state preservation at the emitted
+    `correction_triggered`, `turn_attempt_count`, and `assisted_terminal_state`
+    surface
+- primitives expected to disappear:
+  - any assumption that witness-bearing repair/detail/prose can change whether
+    assisted mode triggers one bounded correction pass or whether it ends as
+    `completed`, `stuck`, `bounded_halt`, or `bounded_incomplete`
+- exact files changed:
+  - `tests/test_openai_app_server_bridge.py`
+  - `docs/KERNEL_MATH_MASTER_PLAN.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_71_AUDIT.md`
+- strongest proof:
+  - the claim-bearing assisted control quotient is explicit in live code:
+    `_should_attempt_assisted_correction(...)` reads only
+    `enforcement_pass`, `stuck_declared`, `terminate_session`, and
+    `stop_stage` in `cortex_ops_cli/openai_app_server_bridge.py:567-575`,
+    while `_assisted_terminal_state(...)` reads only `enforcement_pass`,
+    `stuck_declared`, `feedback_mode`, `terminate_session`, `stop_stage`, and
+    `objective_gap_state` in
+    `cortex_ops_cli/openai_app_server_bridge.py:577-591`.
+  - the emitted assisted control state is then derived only from those helper
+    outputs in `cortex_ops_cli/openai_app_server_bridge.py:694-768` via
+    `correction_triggered`, `turn_attempt_count`, and
+    `assisted_terminal_state`.
+  - focused helpers in `tests/test_openai_app_server_bridge.py:25-90` and
+    theorem cases in `tests/test_openai_app_server_bridge.py:1380-1657` now
+    prove that changing
+    only warnings, repair targets, objective-gap prose, diagnostic detail, or
+    stuck narrative detail does not change that assisted control quotient across
+    completed, bounded-halt, bounded-incomplete, and stuck families.
+- commands/tests run:
+  - `git branch --show-current`
+  - `git status --short --branch`
+  - `git rev-parse HEAD`
+  - `sed -n ... AGENTS.md docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md docs/KERNEL_MATH_MASTER_PLAN.md docs/KERNEL_MATH_HARDENING_LEDGER.md docs/KERNEL_MATH_FINAL_CORE_PLAN.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_PAPER_DRAFT.md docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md docs/ADAPTERS.md docs/ADAPTER_VALIDATION.md docs/CORTEX_REALIZATION_MODEL.md`
+  - `sed -n ... cortex_ops_cli/openai_app_server_bridge.py cortex_ops_cli/gemini_hooks.py tests/test_openai_app_server_bridge.py tests/test_gemini_hooks_bridge.py tests/test_adapters.py`
+  - `python3 -m pytest -q tests/test_openai_app_server_bridge.py`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+- residual defect:
+  - this is still only one bounded assisted-mode theorem seam; it does not
+    prove native OpenAI preservation or a common cross-adapter quotient
+  - prompt phrasing and explanatory detail remain witness-bearing and are not
+    frozen by this theorem
+  - Gap 4 remains active after this slice
+- later-phase concern:
+  - do not mistake this assisted control-state theorem for full OpenAI adapter
+    closure or for a realization-score change
+- final verdict:
+  - `C-S-71` lands one real bounded Gap-4 theorem slice without changing
+    runtime code
+  - the strongest remaining OpenAI ambiguity is now narrower: assisted control
+    state is proved kernel-owned even when bridge prompt/detail surfaces move
