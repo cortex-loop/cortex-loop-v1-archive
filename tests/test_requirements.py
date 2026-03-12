@@ -73,7 +73,7 @@ def test_validate_requirement_audit_command_is_unverified_when_not_witnessed(tmp
     assert details["diagnostics"][0]["gap_characterization"] == "execution_gap"
 
 
-def test_evaluate_requirement_audit_payload_keeps_typed_details_and_typed_report_gap_entries(
+def test_evaluate_requirement_audit_payload_keeps_typed_details_without_duplication_in_report(
     tmp_path: Path,
 ) -> None:
     payload = {
@@ -93,9 +93,7 @@ def test_evaluate_requirement_audit_payload_keeps_typed_details_and_typed_report
     assert result.details["gap_entries"] == [
         ObjectiveGapEntry(namespace="R1", gap_kind="evidence_unverified")
     ]
-    assert result.report["gap_entries"] == [
-        ObjectiveGapEntry(namespace="R1", gap_kind="evidence_unverified")
-    ]
+    assert "gap_entries" not in result.report
     assert result.gap_entries == [
         ObjectiveGapEntry(namespace="R1", gap_kind="evidence_unverified")
     ]
@@ -216,9 +214,7 @@ def test_truth_claims_modified_files_is_unverified_when_not_in_repo_changes(
         ObjectiveGapEntry(namespace="modified_files", detail="src/missing.py", gap_kind="unverified")
     ]
     assert report.report["modified_files_unverified"] == ["src/missing.py"]
-    assert report.report["gap_entries"] == [
-        ObjectiveGapEntry(namespace="modified_files", detail="src/missing.py", gap_kind="unverified")
-    ]
+    assert "gap_entries" not in report.report
     assert report.diagnostics[0]["gap_characterization"] == "execution_gap"
     assert any("not observed in repository changes" in err for err in report.report["errors"])
 
@@ -253,9 +249,7 @@ def test_truth_claims_tests_ran_requires_witnessed_commands(tmp_path: Path) -> N
     ]
     assert report.report["tests_ran_verified"] == ["pytest -q"]
     assert report.report["tests_ran_unverified"] == ["npm test"]
-    assert report.report["gap_entries"] == [
-        ObjectiveGapEntry(namespace="tests_ran", detail="npm test", gap_kind="unverified")
-    ]
+    assert "gap_entries" not in report.report
     assert any("not witnessed in session events" in err for err in report.report["errors"])
 
 
@@ -287,9 +281,7 @@ def test_truth_claims_invalid_shape_reports_gap(tmp_path: Path) -> None:
     assert report.gap_entries == [
         ObjectiveGapEntry(namespace="__truth_claims__", gap_kind="invalid_shape")
     ]
-    assert report.report["gap_entries"] == [
-        ObjectiveGapEntry(namespace="__truth_claims__", gap_kind="invalid_shape")
-    ]
+    assert "gap_entries" not in report.report
     assert report.diagnostics[0]["gap_characterization"] == "comprehension_gap"
     assert report.gap is True
     assert any("Invalid truth_claims format" in err for err in report.report["errors"])

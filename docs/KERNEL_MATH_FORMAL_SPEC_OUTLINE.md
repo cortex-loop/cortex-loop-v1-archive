@@ -201,7 +201,7 @@ broad evidence bundles still survive beside it.
 | outward `feedback_mode` / `terminate_session` / `proceed` / `enforcement_pass` | response/metadata projection | `A` / `C` | shared stop-claim projection over the smaller returned `StopPathClaims` core | no | boundary projection from explicit claims |
 | diagnostics, warnings, repair targets | stop runtime projections | `W` | `Omega(C, E)` | no | boundary projection from explicit claims plus evidence |
 | outward `challenge_report.gap_entries` | response payload compatibility | `W` via `D` | serialization from canonical challenge deficits in `objective_gap_signature` | no | outward compatibility only |
-| outward `requirement_audit_report.gap_entries` / `truth_claims_report.gap_entries` | response payload compatibility | `W` | serialization from typed internal evidence gap entries | no | outward compatibility only |
+| outward `requirement_audit_report.gap_entries` / `truth_claims_report.gap_entries` | response payload compatibility | `W` | serialization from explicit typed requirement/truth evidence `gap_entries` at the response edge | no | outward compatibility only |
 | adapter-facing bridge payloads | Gemini/OpenAI bridge layers | `W` | `Omega_a(C, E)` | no | grounded |
 
 ## 5. Theorem Targets
@@ -249,6 +249,10 @@ Current bounded proof surface:
 - focused tests now also prove canonical truth deficits are owned by explicit
   typed `TruthClaimsEvaluation.gap_entries` rather than reconstructed from
   `truth_claims.report["gap_entries"]` when the explicit truth field is absent;
+- typed requirement/truth `gap_entries` no longer ride inside the nested
+  post-run report mappings; outward requirement/truth `gap_entries`
+  compatibility is now serialized only from explicit typed post-run evidence
+  fields at the response edge;
 - focused tests now prove contract-side canonical deficits are a function only
   of typed structured-stop facts (`structured_stop_violation`,
   `strict_message_fallback_violation`, `stop_fields_fallback_used`, and

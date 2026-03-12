@@ -12243,3 +12243,92 @@ well enough.
   - truth-side canonical deficit ownership is now explicit and typed, while
     outward `truth_claims_report["gap_entries"]` remains compatibility-only at
     the public wire
+
+## 2026-03-12 - Slice C-S-78: reduce deficit report gap-entry duplication
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `7caa98818b2299eec254096a899acbb266b51274`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
+  - `docs/KERNEL_MATH_MASTER_PLAN.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/KERNEL_MATH_NOTE.md`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_75.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_76_AUDIT.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_77_AUDIT.md`
+- first-principles framing:
+  - `observed`: canonical requirement/truth deficit extraction already read only
+    explicit typed `gap_entries` in `cortex/stop_signals.py`
+  - `observed`: internal requirement/truth report mappings still carried typed
+    `gap_entries` even though canonical extraction no longer depended on them in
+    `cortex/requirements.py`
+  - `observed`: outward requirement/truth `gap_entries` compatibility still
+    serialized from those nested report mappings in `cortex/stop_runtime.py`
+- decision artifact:
+  - landed `docs/KERNEL_MATH_SLICE_C_S_78_AUDIT.md` as the bounded audit record
+    for this implementation slice
+- exact seam:
+  - remove typed `gap_entries` transport from internal requirement/truth report
+    mappings
+  - carry explicit typed `gap_entries` only on the post-run
+    requirement/truth evidence carriers
+  - serialize outward `requirement_audit_report["gap_entries"]` and
+    `truth_claims_report["gap_entries"]` from those explicit typed fields at the
+    response projection edge
+- primitives expected to disappear:
+  - duplicated typed `gap_entries` inside internal `requirement_audit.report`
+    and `truth_claims.report`
+  - the ambiguity that outward requirement/truth `gap_entries` compatibility is
+    owned by nested report transport rather than by explicit typed post-run
+    evidence fields
+- exact files changed:
+  - `cortex/requirements.py`
+  - `cortex/stop_runtime.py`
+  - `tests/test_requirements.py`
+  - `tests/test_stop_runtime.py`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_78_AUDIT.md`
+- strongest proof:
+  - internal requirement/truth report builders in `cortex/requirements.py` no
+    longer include typed `gap_entries`
+  - post-run requirement/truth evidence in `cortex/stop_runtime.py` now carry
+    explicit typed `gap_entries` separately from the nested report mapping
+  - response serialization in `cortex/stop_runtime.py` still emits the same
+    outward string `gap_entries` wire from those explicit typed fields
+  - focused requirements/runtime tests prove internal report duplication is gone
+    while public response compatibility stays unchanged
+- commands/tests run:
+  - `git branch --show-current`
+  - `git status --short --branch`
+  - `git rev-parse HEAD`
+  - `sed -n ... AGENTS.md docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md docs/KERNEL_MATH_MASTER_PLAN.md docs/KERNEL_MATH_HARDENING_LEDGER.md docs/KERNEL_MATH_FINAL_CORE_PLAN.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_PAPER_DRAFT.md docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md docs/KERNEL_MATH_NOTE.md docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_75.md docs/KERNEL_MATH_SLICE_C_S_76_AUDIT.md docs/KERNEL_MATH_SLICE_C_S_77_AUDIT.md`
+  - `sed -n ... cortex/requirements.py cortex/stop_runtime.py tests/test_requirements.py tests/test_stop_runtime.py`
+  - `python3 -m pytest -q tests/test_requirements.py`
+  - `python3 -m pytest -q tests/test_stop_signals.py`
+  - `python3 -m pytest -q tests/test_stop_runtime.py`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+  - `git diff --check`
+- residual defect:
+  - outward requirement/truth compatibility still uses string-encoded
+    `gap_entries` at the public edge
+  - broader explicit-kernel / returned-object pressure remains open
+- later-phase concern:
+  - do not treat this as permission to invent a shared requirement/truth wrapper
+    before another stronger primitive disappears
+  - do not change the public `requirement_audit_report["gap_entries"]` or
+    `truth_claims_report["gap_entries"]` wire shape by momentum
+- final verdict:
+  - `C-S-78` is a real canonical-deficit-algebra slice
+  - outward requirement/truth `gap_entries` compatibility is now an explicit
+    projection from typed post-run evidence fields rather than duplicated nested
+    report transport

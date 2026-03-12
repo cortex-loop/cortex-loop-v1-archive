@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -88,11 +88,13 @@ class StopPathChallengeEvidence:
 @dataclass(slots=True)
 class StopPathRequirementAuditEvidence:
     report: dict[str, Any] | None; warnings: list[str]  # noqa: E702
+    gap_entries: list[ObjectiveGapEntry] = field(default_factory=list)
 
 
 @dataclass(slots=True)
 class StopPathTruthClaimsEvidence:
     report: dict[str, Any] | None
+    gap_entries: list[ObjectiveGapEntry] = field(default_factory=list)
 
 
 @dataclass(slots=True)
@@ -331,12 +333,16 @@ class StopPathRunner:
             else StopPathRequirementAuditEvidence(
                 report=requirement_audit.report,
                 warnings=requirement_audit.warnings,
+                gap_entries=list(requirement_audit.gap_entries),
             )
         )
         post_run_truth_claims = (
             None
             if truth_claims.report is None
-            else StopPathTruthClaimsEvidence(report=truth_claims.report)
+            else StopPathTruthClaimsEvidence(
+                report=truth_claims.report,
+                gap_entries=list(truth_claims.gap_entries),
+            )
         )
         post_run_invariant_report = None if invariant_report is None else StopPathInvariantEvidence(
             results=list(invariant_report.results),
@@ -555,8 +561,16 @@ class StopPathRunner:
                 recommend_revert_on_invariant_failure=recommend_revert_on_invariant_failure,
                 invariant_configured_paths=invariant_configured_paths,
             ),
-            "requirement_audit_report": serialize_requirement_audit_report(None if requirement_audit is None else requirement_audit.report), "requirement_audit_diagnostics": _derived_requirement_audit_diagnostics(requirement_audit),
-            "truth_claims_report": serialize_truth_claims_report(None if truth_claims is None else truth_claims.report), "truth_claims_diagnostics": _derived_truth_claims_diagnostics(truth_claims),
+            "requirement_audit_report": serialize_requirement_audit_report(
+                None if requirement_audit is None else requirement_audit.report,
+                gap_entries=[] if requirement_audit is None else requirement_audit.gap_entries,
+            ),
+            "requirement_audit_diagnostics": _derived_requirement_audit_diagnostics(requirement_audit),
+            "truth_claims_report": serialize_truth_claims_report(
+                None if truth_claims is None else truth_claims.report,
+                gap_entries=[] if truth_claims is None else truth_claims.gap_entries,
+            ),
+            "truth_claims_diagnostics": _derived_truth_claims_diagnostics(truth_claims),
             "required_requirement_ids": required_requirement_ids, "requirement_audit_missing": requirement_audit_missing,
             "requirement_audit_gap": _derived_requirement_audit_gap(requirement_audit), "truth_claims_gap": _derived_truth_claims_gap(truth_claims),
             "requirements_gate_gap": kernel_state.hard_facts.requirements_gate_gap,

@@ -255,9 +255,10 @@ The live code is closer to this than it was:
   `enforcement_pass` are now projected from that smaller returned claim core
   plus explicit transition state rather than stored as separate returned claim
   fields
-- requirement/truth evidence now preserves typed internal `gap_entries`, while
-  the outward response surface serializes those entries only at the projection
-  edge for compatibility
+- requirement/truth evidence now preserves explicit typed `gap_entries` only on
+  the post-run evidence carriers rather than duplicating them inside nested
+  report mappings, while the outward response surface serializes those entries
+  only at the projection edge for compatibility
 - the main outward claim-bearing stop fields are now projected through one
   shared helper over returned `kernel.claims` plus `kernel.transition`, giving a
   first bounded implementation-backed projection-conservativity surface
@@ -281,6 +282,11 @@ The live code is closer to this than it was:
   are owned by explicit typed `RequirementAuditEvaluation.gap_entries`, and
   truth deficits are now also owned only by explicit typed
   `TruthClaimsEvaluation.gap_entries` rather than by report fallback
+- requirement/truth compatibility is now tighter too: internal report mappings
+  no longer carry typed `gap_entries`, and outward
+  `requirement_audit_report["gap_entries"]` /
+  `truth_claims_report["gap_entries"]` are projected only from explicit typed
+  post-run evidence fields
 - contract/invariant deficit canonicality is now tighter as a bounded proof
   surface: contract deficits are fixed only by typed structured-stop facts, and
   invariant deficits are fixed only by typed invariant result statuses rather

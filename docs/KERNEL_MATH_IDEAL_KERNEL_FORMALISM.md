@@ -445,7 +445,10 @@ The late-phase implication is now sharper:
   `RequirementAuditEvaluation.gap_entries` own that requirement-side deficit
   surface, and canonical truth deficits should no longer be reconstructed from
   report fallback once explicit typed `TruthClaimsEvaluation.gap_entries` own
-  the truth-side deficit surface;
+  the truth-side deficit surface, and typed requirement/truth `gap_entries`
+  should no longer be duplicated inside the nested post-run report mappings once
+  outward compatibility is projected directly from the explicit typed evidence
+  fields;
 - outward claim-bearing stop fields should no longer be treated as independently
   assembled response/metadata semantics once they share one explicit projection
   from returned `kernel.claims` plus `kernel.transition`;

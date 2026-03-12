@@ -2464,15 +2464,15 @@ def test_run_omits_post_run_requirement_details(kernel) -> None:
     assert _evidence(outcome).requirement_audit.report == {
         "ok": False,
         "errors": [],
-        "gap_entries": [
-            ObjectiveGapEntry(namespace="REQ-1", gap_kind="fail_declared")
-        ],
         "missing_required_ids": [],
         "item_count": 1,
         "pass_count": 0,
         "fail_count": 1,
         "diagnostics": [],
     }
+    assert _evidence(outcome).requirement_audit.gap_entries == [
+        ObjectiveGapEntry(namespace="REQ-1", gap_kind="fail_declared")
+    ]
     assert not hasattr(_evidence(outcome).requirement_audit, "details")
     assert _kernel_state(outcome).objective_gap_signature["requirements"] == [
         ObjectiveGapEntry(namespace="REQ-1", gap_kind="fail_declared")
@@ -2503,10 +2503,6 @@ def test_run_omits_post_run_requirement_diagnostics(kernel) -> None:
             "requirement 'REQ-1' is pass but has no evidence.",
             "requirement_audit.completeness_verdict=pass does not match computed verdict=fail.",
         ],
-        "gap_entries": [
-            ObjectiveGapEntry(namespace="REQ-1", gap_kind="evidence_missing"),
-            ObjectiveGapEntry(namespace="__audit__", gap_kind="incomplete"),
-        ],
         "missing_required_ids": [],
         "item_count": 1,
         "pass_count": 1,
@@ -2528,6 +2524,10 @@ def test_run_omits_post_run_requirement_diagnostics(kernel) -> None:
             }
         ],
     }
+    assert _evidence(outcome).requirement_audit.gap_entries == [
+        ObjectiveGapEntry(namespace="REQ-1", gap_kind="evidence_missing"),
+        ObjectiveGapEntry(namespace="__audit__", gap_kind="incomplete"),
+    ]
     assert not hasattr(_evidence(outcome).requirement_audit, "gap")
     assert not hasattr(_evidence(outcome).requirement_audit, "diagnostics")
     assert _kernel_state(outcome).objective_gap_signature["requirements"] == [
@@ -2873,9 +2873,6 @@ def test_run_omits_post_run_truth_claims_diagnostics(kernel, monkeypatch) -> Non
         "tests_ran_verified": [],
         "tests_ran_unverified": [],
         "tests_ran_uncheckable": [],
-        "gap_entries": [
-            ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified")
-        ],
         "diagnostics": [
             {
                 "evidence_found": ["src/app.py"],
@@ -2888,10 +2885,12 @@ def test_run_omits_post_run_truth_claims_diagnostics(kernel, monkeypatch) -> Non
         "errors": ["truth_claims.modified_files not observed in repository changes: src/app.py"],
         "warnings": [],
     }
+    assert _evidence(outcome).truth_claims.gap_entries == [
+        ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified")
+    ]
     assert not hasattr(_evidence(outcome).truth_claims, "gap")
     assert not hasattr(_evidence(outcome).truth_claims, "diagnostics")
     assert not hasattr(_evidence(outcome).truth_claims, "warnings")
-    assert not hasattr(_evidence(outcome).truth_claims, "gap_entries")
     assert _kernel_state(outcome).objective_gap_signature["truth_claims"] == [
         ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified")
     ]
@@ -2903,7 +2902,6 @@ def test_response_payload_serializes_typed_requirement_and_truth_gap_entries() -
         report={
             "ok": False,
             "errors": [],
-            "gap_entries": [ObjectiveGapEntry(namespace="REQ-1", gap_kind="fail_declared")],
             "missing_required_ids": [],
             "item_count": 1,
             "pass_count": 0,
@@ -2911,6 +2909,7 @@ def test_response_payload_serializes_typed_requirement_and_truth_gap_entries() -
             "diagnostics": [],
         },
         warnings=[],
+        gap_entries=[ObjectiveGapEntry(namespace="REQ-1", gap_kind="fail_declared")],
     )
     _evidence(outcome).truth_claims = StopPathTruthClaimsEvidence(
         report={
@@ -2923,13 +2922,13 @@ def test_response_payload_serializes_typed_requirement_and_truth_gap_entries() -
             "tests_ran_verified": [],
             "tests_ran_unverified": [],
             "tests_ran_uncheckable": [],
-            "gap_entries": [
-                ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified")
-            ],
             "diagnostics": [],
             "errors": ["truth_claims.modified_files not observed in repository changes: src/app.py"],
             "warnings": [],
         },
+        gap_entries=[
+            ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified")
+        ],
     )
 
     response = StopPathRunner.response_payload(
