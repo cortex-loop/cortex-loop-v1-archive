@@ -12451,3 +12451,63 @@ well enough.
 - final verdict:
   - `C-S-80` is the honest clean-boundary decision from the post-`C-S-79` state
   - outward requirement/truth string `gap_entries` now count as compatibility residue under current program constraints rather than as first-order canonical-deficit ownership debt
+
+## 2026-03-12 - Decision C-S-81: choose explicit kernel-object boundary next
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `9ee36350d0ae6e68f4ef19548fcc15e9d70221b1`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
+  - `docs/KERNEL_MATH_MASTER_PLAN.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/KERNEL_MATH_NOTE.md`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_75.md`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_79.md`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_80.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_74_AUDIT.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_78_AUDIT.md`
+- first-principles framing:
+  - `observed`: canonical requirement/truth deficit ownership is now explicit-field owned, and `C-S-80` scoped the surviving outward requirement/truth string wire as compatibility residue rather than first-order kernel debt
+  - `observed`: the returned stop object is still not the final explicit kernel object; the live runtime still returns `StopPathOutcome(kernel, evidence)` with a non-final boundary split across `kernel.state`, `kernel.transition`, `kernel.claims`, and optional surviving `evidence`
+  - `observed`: the strongest previously tested local object-model seams remain blocked at their exact granularity, especially the policy-sensitive `recommend_revert` seam
+  - `observed`: the active program still pressures the branch toward one smaller, more explicit kernel object if that can be earned honestly
+- decision artifact:
+  - landed `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_81.md` as the clean-boundary major-area and exact object-model decision note from the post-`C-S-80` boundary
+- major-area comparison:
+  - `observed`: state / object-model structure wins from this clean boundary because evidence / deficit no longer has a stronger exact seam by default after `C-S-80`
+  - `observed`: heuristic / policy rationalization remains the strongest loser because the active note still treats policy/profile compression as premature
+  - `observed`: evidence / deficit representation via further public-boundary decision loses because `C-S-80` already consumed the remaining evidence-side public-boundary ambiguity
+  - `observed`: stop-and-judge loses because one narrower object-model decision is now earned
+- exact decision target:
+  - choose broader explicit kernel-object boundary decision over both a repeated `recommend_revert` blocker restatement and stop-and-judge inside state/object-model
+  - treat the current returned split between `kernel` and optional surviving `evidence` as the live representation discipline for this phase, while keeping future top-level transport reduction and future `recommend_revert` ownership resolution as the remaining first-order object-model debt
+- strongest proof:
+  - `cortex/stop_runtime.py` already exposes a bounded split between explicit returned kernel boundary (`kernel.state`, `kernel.transition`, `kernel.claims`) and surviving evidence boundary (`evidence`)
+  - the formal surfaces already describe `StopPathKernelBoundary` as explicit but still not the final minimal kernel object
+  - `recommend_revert` remains policy-sensitive in `cortex/stop_policy.py`, so replaying that blocker would not add a stronger exact move from this boundary
+- commands/tests run:
+  - `git branch --show-current`
+  - `git status --short --branch`
+  - `git rev-parse HEAD`
+  - `sed -n ... AGENTS.md docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md docs/KERNEL_MATH_MASTER_PLAN.md docs/KERNEL_MATH_HARDENING_LEDGER.md docs/KERNEL_MATH_FINAL_CORE_PLAN.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_PAPER_DRAFT.md docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md docs/KERNEL_MATH_NOTE.md docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_75.md docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_79.md docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_80.md docs/KERNEL_MATH_SLICE_C_S_74_AUDIT.md docs/KERNEL_MATH_SLICE_C_S_78_AUDIT.md`
+  - `sed -n ... cortex/stop_policy.py cortex/stop_runtime.py cortex/core.py cortex/graveyard.py cortex/retry.py cortex/executive.py tests/test_stop_runtime.py tests/test_core.py tests/test_requirements.py tests/test_stop_signals.py`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+  - `git diff --check`
+- residual defect:
+  - the returned stop object is still not the final explicit kernel object
+  - control-core compression remains blocked by the policy-sensitive `recommend_revert` seam
+  - heuristic / policy rationalization remains open as a separate major area
+- later-phase concern:
+  - do not use this decision to reopen the post-`C-S-74` micro-slice family by inertia
+  - do not treat the current returned boundary split as final-minimal by mere declaration
+  - do not replay the `recommend_revert` blocker without a stronger ownership move than the one already recorded
+- final verdict:
+  - `C-S-81` is the honest clean-boundary decision from the post-`C-S-80` state
+  - state / object-model structure is now the winning major area, but the exact move from this boundary is a broader explicit kernel-object boundary decision rather than a new runtime compression slice
