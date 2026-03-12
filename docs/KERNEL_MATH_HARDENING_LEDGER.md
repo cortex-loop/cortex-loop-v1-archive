@@ -12391,3 +12391,63 @@ well enough.
 - final verdict:
   - `C-S-79` is the honest blocker/decision from the clean post-`C-S-78` boundary
   - evidence / deficit representation still wins the major-area comparison, but its strongest remaining exact seam is now a public-edge compatibility blocker rather than a clean implementation slice
+
+## 2026-03-12 - Decision C-S-80: scope outward deficit compatibility as residue
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `3ad7bbceabbfe51a65c02d67234a2bbd8682767c`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
+  - `docs/KERNEL_MATH_MASTER_PLAN.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/KERNEL_MATH_NOTE.md`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_75.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_76_AUDIT.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_77_AUDIT.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_78_AUDIT.md`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_79.md`
+- first-principles framing:
+  - `observed`: canonical requirement/truth deficit extraction is now explicit-field owned in `cortex/requirements.py` and `cortex/stop_signals.py`
+  - `observed`: internal report `gap_entries` duplication is gone, and outward requirement/truth string `gap_entries` are already projected only from typed post-run evidence in `cortex/requirements.py` and `cortex/stop_runtime.py`
+  - `observed`: `C-S-79` left one residual ambiguity: whether that surviving outward string wire should still count as first-order evidence / deficit debt or only as public-edge compatibility residue
+  - `observed`: state / object-model and heuristic / policy remain open but do not yet beat resolving that ambiguity first
+- decision artifact:
+  - landed `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_80.md` as the clean-boundary public-boundary decision note from the post-`C-S-79` boundary
+- major-area comparison:
+  - `observed`: evidence / deficit representation still wins, but only as a narrow public-boundary decision rather than as another implementation seam
+  - `observed`: state / object-model structure is the strongest loser because the broader family remains blocked at its strongest currently known seams, especially policy-sensitive `recommend_revert`
+  - `observed`: heuristic / policy rationalization still loses because the active note still treats policy/profile compression as premature
+  - `observed`: stop-and-judge loses because one narrower decision is now earned from the live boundary
+- exact decision target:
+  - scope outward `requirement_audit_report["gap_entries"]` / `truth_claims_report["gap_entries"]` string transport as intentional compatibility residue at the public boundary under the current program constraints
+  - remove the ambiguity that this compatibility wire is still first-order canonical-deficit ownership debt
+- strongest proof:
+  - requirement/truth canonical extraction now reads only explicit typed evaluation fields
+  - outward requirement/truth string compatibility is already projected only from explicit typed post-run evidence
+  - active formal surfaces already describe those outward strings as compatibility-only rather than internal evidence primitives once they are confined to response serialization
+- commands/tests run:
+  - `git branch --show-current`
+  - `git status --short --branch`
+  - `git rev-parse HEAD`
+  - `sed -n ... AGENTS.md docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md docs/KERNEL_MATH_MASTER_PLAN.md docs/KERNEL_MATH_HARDENING_LEDGER.md docs/KERNEL_MATH_FINAL_CORE_PLAN.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_PAPER_DRAFT.md docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md docs/KERNEL_MATH_NOTE.md docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_75.md docs/KERNEL_MATH_SLICE_C_S_76_AUDIT.md docs/KERNEL_MATH_SLICE_C_S_77_AUDIT.md docs/KERNEL_MATH_SLICE_C_S_78_AUDIT.md docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_79.md`
+  - `sed -n ... cortex/requirements.py cortex/stop_signals.py cortex/stop_runtime.py cortex/stop_policy.py cortex/core.py cortex/graveyard.py cortex/retry.py cortex/executive.py tests/test_requirements.py tests/test_stop_signals.py tests/test_stop_runtime.py tests/test_core.py`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+  - `git diff --check`
+- residual defect:
+  - the public outward requirement/truth string wire still exists and may still be worth a later explicit public-boundary change if such a move clearly dominates
+  - the returned stop object is still not the final explicit kernel object
+  - state / object-model and heuristic / policy remain open major areas
+- later-phase concern:
+  - do not keep canonical-deficit-algebra implementation active by habit once the remaining seam is compatibility residue only
+  - do not treat this as permission to change the public response payload wire casually
+  - do not use this note to skip re-earning the next major-area winner from the new clean boundary
+- final verdict:
+  - `C-S-80` is the honest clean-boundary decision from the post-`C-S-79` state
+  - outward requirement/truth string `gap_entries` now count as compatibility residue under current program constraints rather than as first-order canonical-deficit ownership debt
