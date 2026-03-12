@@ -1,7 +1,7 @@
 # Kernel Completion Master Guide
 
 Status: active completion authority for the kernel-completion campaign
-Date: 2026-03-12  
+Date: 2026-03-13
 Scope: finish the Cortex stop kernel so the live code materially embodies the `H/D/S/M/R/A/C/O` math with minimal residual transport  
 Non-goals: release work, adapter feature expansion by momentum, neural-executive extensions (`U_t`, `V_t`, identity/social layers), or architecture theater before kernel ontology closure
 
@@ -20,7 +20,7 @@ Use it with the still-active kernel-program surfaces below:
 ## Status Board
 
 - Phase 0 — Freeze the authority stack: landed
-- Phase 1 — Make `A_t` first-class: active
+- Phase 1 — Make `A_t` first-class: landed
 - Phase 2 — Make `S_t` and `M_t` first-class: open
 - Phase 3 — Make `C_t` explicit: open
 - Phase 4 — Reduce the evidence boundary to a witness boundary: open
@@ -87,18 +87,18 @@ This guide therefore adds four required completion moves beyond the prior plan:
 The live system already returns an explicit boundary:
 
 - `StopPathOutcome(kernel, evidence)`
-- `kernel = StopPathKernelBoundary(state, transition, claims)`
+- `kernel = StopPathKernelBoundary(state, transition, action, claims)`
 - `state = (hard_facts, objective_gap_signature)`
 - `transition = (stop_attempt_signature, objective_gap_state, objective_gap_unchanged_attempts)`
-- `claims = (session_status, recommend_revert)`
+- `action = (recommend_revert, stop_stage)`
+- `claims = (session_status)`
 
-This is real progress, but it is not yet final-minimal. The current docs explicitly say the returned boundary is honest but still not the final `K_t`, that `recommend_revert` is policy-shaped surviving claim-core transport, and that `stop_stage` plus the rest of the outward stop/control surface are projections. 
+This is real progress, but it is not yet final-minimal. The returned boundary now owns bounded revert posture and stop stage inside an explicit `A_t` carrier, but the code is still not at the final `K_t` / `C_t` form.
 
 The most important current mismatch is:
 
 - `S_t` still lives inside `transition`
 - `M_t` is still not first-class in code
-- `A_t` is still not first-class in code
 - `C_t` is still represented by a tiny implementation-shaped claim core rather than an explicit canonical semantic object
 - the returned evidence boundary is still broader than an ultimate witness-only boundary. 
 

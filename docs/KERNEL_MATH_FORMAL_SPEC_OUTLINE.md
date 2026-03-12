@@ -1,6 +1,6 @@
 # Kernel Math Formal Specification Outline
 
-Date: 2026-03-11
+Date: 2026-03-13
 
 ## 1. Purpose
 
@@ -135,10 +135,10 @@ It may not add claim-bearing meaning beyond `C`.
   `stop_attempt_signature` plus the derived `objective_gap_state` and
   `objective_gap_unchanged_attempts`.
 - `Sigma(H_t, D_t, M_t, R_t, A_t)` is now approximated by
-  `StopPathKernelBoundary.claims` in `cortex/stop_runtime.py`, which
-  concentrates the bounded verdict/control claims consumed by close-session
-  metadata, warnings, response payloads, and `cortex/core.py`, while
-  progress-state residue stays in `StopPathTransition`.
+  `StopPathKernelBoundary(action, claims)` in `cortex/stop_runtime.py`, which
+  now splits bounded control posture into an explicit `ControlAction` carrier
+  while keeping the returned claim core to the bare verdict field
+  `session_status`; progress-state residue stays in `StopPathTransition`.
 - `Omega(C_t, E_t)` is approximated by the projection helpers in
   `cortex/stop_runtime.py:363`, `cortex/stop_runtime.py:578`,
   `cortex/core.py:365`, `cortex_ops_cli/gemini_hooks.py:81`, and
@@ -156,20 +156,21 @@ These are still theorem-shaped goals, not implementation claims:
 
 ### 3.3 Implementation Mismatch Still Open
 
-The live stop-boundary return shape in `cortex/stop_runtime.py:61` is now more
+The live stop-boundary return shape in `cortex/stop_runtime.py` is now more
 structured but still not yet the final semantic object.
 
 It currently returns:
 
 - `kernel`, an explicit returned boundary carrier containing
-  `state`, `transition`, and `claims`
+  `state`, `transition`, `action`, and `claims`
 - `evidence`, carrying broad report/result bundles such as
   `challenge_report`, `invariant_report`, `requirement_audit`, and
   `truth_claims`
 
 So the implementation no longer mixes these as peer top-level fields, and
-`H_t`, the first bounded `rho` embodiment, and the main bounded `C_t`-like
-claim carrier are all now explicit inside the returned kernel boundary. But
+`H_t`, the first bounded `rho` embodiment, the bounded `A_t` carrier, and the
+main bounded `C_t`-like claim carrier are all now explicit inside the returned
+kernel boundary. But
 `K_t` and `O_t` are still not first-class code objects, `StopPathKernelBoundary`
 is still a boundary carrier rather than the final minimal kernel object, and
 broad evidence bundles still survive beside it.
@@ -195,14 +196,14 @@ broad evidence bundles still survive beside it.
 | returned `kernel.state.objective_gap_signature` | `StopPathKernelState` | `D` | `alpha_c(E)` | yes | grounded inside explicit kernel state |
 | returned `kernel.transition.objective_gap_state` | `StopPathTransition` | `R` | `rho(H, D, S, M)` | yes | grounded inside explicit transition |
 | returned `kernel.transition.objective_gap_unchanged_attempts` | `StopPathTransition` | `M_{t+1}` residue | `rho(H, D, S, M)` | yes | grounded inside explicit transition |
-| returned explicit canonical stop claims (`session_status`, `recommend_revert`) | `kernel.claims` | `C` | `Sigma(H, D, M, R, A)` | yes | returned bounded explicit claim carrier |
+| returned explicit control action (`recommend_revert`, `stop_stage`) | `kernel.action` | `A` | `pi(c, H, D, M, R)` | yes | returned bounded explicit control carrier |
+| returned explicit canonical stop claims (`session_status`) | `kernel.claims` | `C` | `Sigma(H, D, M, R, A)` | yes | returned bounded explicit claim carrier |
 | returned `evidence.challenge_report`, `evidence.invariant_report`, `evidence.requirement_audit`, `evidence.truth_claims` | `StopPathEvidence` | `E` / `W` | raw evidence plus witness shaping | no | broad return packaging remains, but `StopPathOutcome.evidence` is now absent when no surviving witness carrier remains; when present, returned challenge/invariant/requirement/truth evidence keeps only the surviving witness surface instead of transporting canonical challenge deficits, derived challenge summary fields, sanitized evaluation-state scaffolding, or empty requirement/truth shells with no surviving witness surface |
 | outward `objective_gap_state` | metadata / response claim | `C` via `R` | shared stop-claim projection over `StopPathTransition` | no | boundary projection from explicit transition |
 | outward `objective_gap_unchanged_attempts` | metadata / response claim | `C` via `R` | shared stop-claim projection over `StopPathTransition` | no | boundary projection from explicit transition |
 | outward `objective_gap_reason` | metadata / response claim | `W` via `R` | shared stop-claim projection over `StopPathTransition` | no | boundary projection from explicit transition |
-| session status / recommend_revert | response/metadata projections | `C` | shared stop-claim projection over `StopPathClaims` | no | boundary projection from explicit claims |
-| outward `stop_stage` | response/metadata projection | `A` / `C` via `R` | shared stop-claim projection over `session_status` plus `StopPathTransition` | no | boundary projection from smaller explicit claim core plus transition |
-| outward `feedback_mode` / `terminate_session` / `proceed` / `enforcement_pass` | response/metadata projection | `A` / `C` | shared stop-claim projection over the smaller returned `StopPathClaims` core | no | boundary projection from explicit claims |
+| session status / recommend_revert / stop_stage | response/metadata projections | `C` / `A` | shared stop-claim projection over `StopPathClaims` plus `ControlAction` | no | boundary projection from explicit returned verdict and control carriers |
+| outward `feedback_mode` / `terminate_session` / `proceed` / `enforcement_pass` | response/metadata projection | `A` / `C` | shared stop-claim projection over `StopPathClaims` plus `ControlAction` | no | boundary projection from explicit claims plus control |
 | diagnostics, warnings, repair targets | stop runtime projections | `W` | `Omega(C, E)` | no | boundary projection from explicit claims plus evidence |
 | outward `challenge_report.gap_entries` | response payload compatibility | `W` via `D` | serialization from canonical challenge deficits in `objective_gap_signature` | no | outward compatibility only |
 | outward `requirement_audit_report.gap_entries` / `truth_claims_report.gap_entries` | response payload compatibility | `W` | serialization from explicit typed requirement/truth evidence `gap_entries` at the response edge | no | outward compatibility only |
@@ -331,7 +332,8 @@ or adapter formatting.
 The strongest currently landed bounded support for this theorem is:
 
 - the main outward claim-bearing stop fields now share one explicit projection
-  surface over returned `kernel.claims` plus `kernel.transition`;
+  surface over returned `kernel.claims`, returned `kernel.action`, and
+  objective-gap residue from `kernel.transition`;
 - returned requirement/truth evidence no longer carries post-run
   `RequirementAuditEvaluation` / `TruthClaimsEvaluation` scaffolding fields,
   and returned invariant evidence no longer carries post-run `InvariantReport`
@@ -350,11 +352,13 @@ Current bounded proof surface:
 
 - `response_payload(...)` and `close_session_metadata(...)` now share one narrow
   projection of the outward claim-bearing stop fields from returned
-  `StopPathClaims` plus `StopPathTransition`;
-- the returned `StopPathClaims` carrier now stores only the irreducible
-  verdict/control core, while `stop_stage`, `feedback_mode`,
-  `terminate_session`, `proceed`, and `enforcement_pass` are derived inside
-  that shared projection rather than carried as overlapping claim state;
+  `StopPathClaims`, returned `ControlAction`, and `StopPathTransition`;
+- the returned `StopPathClaims` carrier now stores only the irreducible verdict
+  core `session_status`, while `ControlAction` stores the explicit bounded
+  control posture `recommend_revert` and `stop_stage`;
+- `feedback_mode`, `terminate_session`, `proceed`, and `enforcement_pass`
+  remain derived inside that shared projection rather than carried as
+  overlapping claim state;
 - returned challenge evidence no longer carries canonical challenge
   `gap_entries`; outward `challenge_report.gap_entries` is now serialized only
   from `objective_gap_signature["challenges"]` at the response projection edge;

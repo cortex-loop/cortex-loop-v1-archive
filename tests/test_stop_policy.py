@@ -3,6 +3,7 @@ from __future__ import annotations
 import pytest
 
 from cortex.stop_policy import (
+    ControlAction,
     StopBoundaryVerdict,
     StopPathHardFacts,
     compute_stop_boundary_verdict,
@@ -58,7 +59,7 @@ def test_compute_stop_boundary_verdict_is_control_free() -> None:
 
 
 def test_compute_stop_control_posture_uses_boundary_verdict_for_control_projection() -> None:
-    verdict = compute_stop_control_posture(
+    action = compute_stop_control_posture(
         boundary_verdict=StopBoundaryVerdict(session_status="failed_stop_contract"),
         mode="advisory",
         fail_on_missing_challenge_coverage=False,
@@ -67,9 +68,10 @@ def test_compute_stop_control_posture_uses_boundary_verdict_for_control_projecti
         hard_facts=_sample_hard_facts(contract_gap_kind="missing_structured_stop_fields"),
     )
 
-    assert verdict.session_status == "failed_stop_contract"
-    assert verdict.recommend_revert is False
-    assert verdict.stop_stage == "repair"
+    assert action == ControlAction(
+        recommend_revert=False,
+        stop_stage="repair",
+    )
 
 
 def test_compute_stop_outcome_blocks_on_strict_structured_violation() -> None:

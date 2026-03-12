@@ -1,12 +1,13 @@
 # Kernel Implementation Dossier
 
-Status: critique-support synthesis for the live kernel snapshot on `codex/kernel-math-method-hardening` at `3eee93b1d9f643382bfa997c26f179ef7bc2b14e`
+Status: critique-support synthesis for the live kernel snapshot on `codex/kernel-math-method-hardening` after Phase 1 / A2 control-carrier hardening
 
 Documentation packaging note:
 
-- the kernel source snapshot in this dossier is the live runtime boundary from
-  `3eee93b1d9f643382bfa997c26f179ef7bc2b14e`
-- the dossier itself was later expanded without changing kernel semantics
+- the kernel source snapshot in this dossier matches the live runtime boundary
+  after Phase 1 / A2 control-carrier hardening on
+  `codex/kernel-math-method-hardening`
+- the hardening ledger remains the audit-grade per-slice provenance surface
 
 This document is for external critique.
 It is not new governing authority.
@@ -197,13 +198,14 @@ It is:
 
 Where:
 
-- `kernel` is a `StopPathKernelBoundary(state, transition, claims)`
+- `kernel` is a `StopPathKernelBoundary(state, transition, action, claims)`
 - `evidence` is optional `StopPathEvidence(...)`
 
 The current kernel carrier is therefore already split into:
 
 - `kernel.state`
 - `kernel.transition`
+- `kernel.action`
 - `kernel.claims`
 
 And the current evidence carrier is separate and optional.
@@ -252,17 +254,29 @@ Defined in `cortex/stop_runtime.py:77-80`.
 Current fields:
 
 - `session_status`
-- `recommend_revert`
 
 Interpretation:
 
-- the returned claim-core has already been compressed down to a very small
-  explicit surface
-- the current live question is not whether this carrier exists, but whether
-  `recommend_revert` is still true claim-core transport or should someday become
-  a more explicit control/policy carrier
+- the returned claim-core has now been compressed to a verdict-only surface
+- bounded revert posture no longer lives here; it moved into the returned
+  control carrier
 
-### 5.4 `StopPathEvidence`
+### 5.4 `ControlAction`
+
+Defined in `cortex/stop_policy.py`.
+
+Current fields:
+
+- `recommend_revert`
+- `stop_stage`
+
+Interpretation:
+
+- this is the explicit returned `A_t` carrier
+- bounded revert posture and bounded stop stage now live on the returned kernel
+  boundary rather than inside claim-core transport or transition-only
+  projection logic
+### 5.5 `StopPathEvidence`
 
 Defined in `cortex/stop_runtime.py:65-68`.
 
@@ -333,8 +347,7 @@ This is the shortest bridge between the live code and the formal program.
   - live embodiment: bounded policy/control logic used by
     `compute_stop_control_posture(...)`
   - main surfaces: `cortex/stop_policy.py:100-147`, `cortex/stop_runtime.py:653-672`
-  - status: only partly explicit; the repo still lacks a first-class returned
-    `A_t` carrier
+  - status: explicit and returned through `kernel.action`
 - `Sigma(H_t, D_t, M_t, R_t, A_t) -> C_t`
   - live embodiment: returned claim core plus claim projection helper
   - main surfaces: `cortex/stop_runtime.py:704-712`, `cortex/stop_runtime.py:654-682`
@@ -355,13 +368,13 @@ It is around `A_t` and the final minimal shape of `C_t` and `K_t`.
 
 `cortex/stop_policy.py` defines:
 
-- `StopPathHardFacts` in `cortex/stop_policy.py:6-21`
-- `StopBoundaryVerdict` in `cortex/stop_policy.py:24-26`
-- `StopVerdict` in `cortex/stop_policy.py:29-33`
-- `compute_stop_boundary_verdict(...)` in `cortex/stop_policy.py:65-97`
-- `compute_stop_control_posture(...)` in `cortex/stop_policy.py:100-147`
-- `compute_stop_outcome(...)` as the compatibility wrapper in
-  `cortex/stop_policy.py:36-62`
+- `StopPathHardFacts`
+- `StopBoundaryVerdict`
+- `ControlAction`
+- `StopVerdict`
+- `compute_stop_boundary_verdict(...)`
+- `compute_stop_control_posture(...)`
+- `compute_stop_outcome(...)` as the compatibility wrapper
 
 What it currently does:
 
@@ -372,11 +385,12 @@ What it currently does:
 Important current truth:
 
 - the current verdict surface is now explicit, but it still depends on bounded
-  gate-policy inputs as well as hard facts (`cortex/stop_policy.py:65-97`)
+  gate-policy inputs as well as hard facts
 - `recommend_revert` still depends on external policy/config inputs plus hard
-  facts (`cortex/stop_policy.py:100-147`)
-- `stop_stage` is also policy/control shaped, but it is not carried in returned
-  claims; it is projected later
+  facts
+- `stop_stage` is also policy/control shaped, and it now crosses the returned
+  boundary explicitly inside `ControlAction` rather than being rederived from
+  `transition`
 
 ### 7.2 Deficit State And Change Relation
 
@@ -420,8 +434,8 @@ Important current truth after recent slices:
 The central projection helper is `_project_stop_claim_surface(...)` in
 `cortex/stop_runtime.py:654-682`.
 
-It derives outward control/claim fields from returned `claims` plus returned
-`transition`.
+It derives outward control/claim fields from returned `claims`, returned
+`action`, and returned `transition`.
 
 That helper currently derives:
 
@@ -448,7 +462,11 @@ At the current boundary, the cleanest live reading is:
 Claim-core transport:
 
 - `kernel.claims.session_status`
-- `kernel.claims.recommend_revert`
+
+Control transport:
+
+- `kernel.action.recommend_revert`
+- `kernel.action.stop_stage`
 
 Transition residue / bounded dynamics support:
 
@@ -467,7 +485,6 @@ Evidence / witness transport:
 
 Projection-only outward compatibility/control fields:
 
-- `stop_stage`
 - `feedback_mode`
 - `terminate_session`
 - `proceed`
@@ -477,7 +494,8 @@ Projection-only outward compatibility/control fields:
 This is exactly why recent decisions scoped:
 
 - outward requirement/truth string `gap_entries` as compatibility residue
-- `recommend_revert` as the surviving policy-shaped claim-core control bit
+- `recommend_revert` and `stop_stage` as explicit returned control transport in
+  `kernel.action`
 
 ## 8.5 What Is Fully Integrated, Partly Integrated, Or Still External
 
@@ -487,14 +505,15 @@ Fully or strongly integrated at the current bounded boundary:
 - typed deficits
 - stop signature
 - objective-gap relation and bounded unchanged-gap counting
+- explicit returned control carrier
 - explicit returned kernel/evidence split
 - projection ownership for most outward stop/control summaries
 
 Partly integrated:
 
-- policy/control as a first-class mathematical object
 - final minimal claim-core surface
 - final minimal returned kernel object
+- explicit final `C_t` beyond the current `kernel.claims + kernel.action + kernel.transition` boundary
 - global adapter-preservation story
 
 Explicitly scoped as residue rather than active first-order debt:
@@ -530,11 +549,12 @@ the function returns:
 
 Current late-phase reality:
 
-- `recommend_revert` is the remaining returned claim-core field whose value still
-  depends on external policy inputs, not on returned kernel state alone
-- this is why local compression of `kernel.claims` is currently blocked
-- current state/object-model debt is therefore not just field clutter; it is an
-  ownership question around control/policy representation
+- `recommend_revert` and `stop_stage` now live on returned `kernel.action`, so
+  the explicit returned `A_t` boundary is landed
+- local compression of `kernel.claims` is no longer blocked by hidden control
+  transport
+- current state/object-model debt is now centered on `S_t`, `M_t`, and explicit
+  `C_t`, not on whether bounded control posture is first-class
 
 ## 10. Humane Executive Layer And Why It Is Not A Second Kernel
 
@@ -598,9 +618,9 @@ The most important remaining debt is not hidden.
 It is:
 
 - the returned stop object is still not the final explicit kernel object
-- `recommend_revert` is still policy-shaped surviving claim-core transport
 - no whole top-level returned transport is yet honestly removable from the
   current boundary
+- `C_t` is still smaller than the final explicit canonical-claims object
 - evidence/deficit outward string compatibility has been scoped as residue under
   current constraints, not fully eliminated
 - heuristic support remains transparent but hand-set rather than mathematically
@@ -621,7 +641,7 @@ If another agent only skims one thing in this dossier, it should be this:
   requirement/truth string wire, which is now intentionally scoped as
   compatibility residue under the current program
 - the most likely place to under-criticize incorrectly is the surviving
-  policy-shaped control transport around `recommend_revert`
+  top-level object-model debt around `S_t`, `M_t`, and explicit `C_t`
 
 ## 14. Questions For An External Critic
 
@@ -629,12 +649,12 @@ If another agent is critiquing this kernel, the most useful questions are:
 
 1. Is the current returned boundary the smallest honest live kernel boundary, or
    is one stronger top-level transport reduction already visible?
-2. Is `kernel.claims.recommend_revert` genuinely claim-core transport under the
-   current `A_t` / `C_t` reading, or is it actually compatibility residue being
-   carried too long?
-3. Is the current projection split between returned claims/transition and
-   outward control summaries mathematically clean enough, or still hiding a
-   missing first-class policy/control boundary?
+2. Is the current split between returned `kernel.action`, returned
+   `kernel.claims`, and returned `kernel.transition` the smallest honest
+   `A_t` / `C_t` boundary, or is one stronger compression already visible?
+3. Is the current projection split between returned claims/action/transition
+   and outward control summaries mathematically clean enough, or still hiding a
+   missing explicit canonical-claims layer?
 4. Are the heuristic support layers still correctly downstream, or do any of
    them still carry kernel meaning they should not?
 5. Is the current adapter-preservation story strong enough to treat bridges as
@@ -654,9 +674,10 @@ The current live kernel is:
 The cleanest one-line description is:
 
 - Cortex currently has an explicit returned stop boundary with kernel state,
-  transition residue, a small claim core, and optional witness evidence, but it
-  still has unresolved policy-boundary debt around surviving claim-core control
-  and therefore is not yet the final mathematically minimal kernel.
+  transition residue, an explicit returned control action, a small claim core,
+  and optional witness evidence, but it is still not the final mathematically
+  minimal kernel because `S_t`, `M_t`, explicit `C_t`, and the remaining
+  witness-boundary reductions are still open.
 
 ## 16. Full Source Snapshot
 
@@ -1525,7 +1546,14 @@ from .stop_contract import (
     reconcile_required_requirement_ids,
     structured_stop_contract_diagnostic,
 )
-from .stop_policy import StopPathHardFacts, StopVerdict, compute_stop_outcome
+from .stop_policy import (
+    ControlAction,
+    StopBoundaryVerdict,
+    StopPathHardFacts,
+    StopVerdict,
+    compute_stop_boundary_verdict,
+    compute_stop_control_posture,
+)
 from .stop_signals import (
     build_objective_gap_signature,
     build_stop_attempt_signature,
@@ -1560,7 +1588,13 @@ class StopPathTransition:
 
 @dataclass(slots=True)
 class StopPathClaims:
-    session_status: str; recommend_revert: bool  # noqa: E702
+    session_status: str
+
+
+@dataclass(slots=True)
+class ControlAction:
+    recommend_revert: bool
+    stop_stage: str | None
 
 
 @dataclass(slots=True)
@@ -1588,7 +1622,7 @@ class StopPathInvariantEvidence:
 
 @dataclass(slots=True)
 class StopPathKernelBoundary:
-    state: StopPathKernelState; transition: StopPathTransition; claims: StopPathClaims  # noqa: E702
+    state: StopPathKernelState; transition: StopPathTransition; action: ControlAction; claims: StopPathClaims  # noqa: E702
 
 
 @dataclass(slots=True)
@@ -1776,14 +1810,12 @@ class StopPathRunner:
             ),
             stuck_declared=stop_contract.stuck_declaration is not None,
         )
-        verdict = compute_stop_outcome(
+        boundary_verdict = compute_stop_boundary_verdict(
             mode=self.genome.hooks.mode,
             fail_on_missing_challenge_coverage=self.genome.hooks.fail_on_missing_challenge_coverage,
             fail_on_requirement_audit_gap=self.genome.hooks.fail_on_requirement_audit_gap,
             require_requirement_audit=self.genome.hooks.require_requirement_audit,
             hard_facts=hard_facts,
-            reconsider_required=False,
-            terminate_session=False,
         )
         previous_objective_gap_signature = session_meta.get("objective_gap_signature") if isinstance(session_meta.get("objective_gap_signature"), Mapping) else None
         previous_unchanged_attempts = _safe_int(
@@ -1792,10 +1824,11 @@ class StopPathRunner:
         transition = _build_stop_path_transition(
             stop_attempt_signature=stop_attempt_signature,
             previous_objective_gap_signature=previous_objective_gap_signature, previous_objective_gap_unchanged_attempts=previous_unchanged_attempts,
-            current_objective_gap_signature=objective_gap_signature, session_status=verdict.session_status,
+            current_objective_gap_signature=objective_gap_signature, session_status=boundary_verdict.session_status,
             stuck_declared=hard_facts.stuck_declared,
         )
-        verdict = StopPathRunner.final_verdict(
+        verdict = StopPathRunner.final_verdict_from_boundary(
+            boundary_verdict=boundary_verdict,
             hard_facts=hard_facts,
             transition=transition,
             mode=self.genome.hooks.mode,
@@ -1836,6 +1869,7 @@ class StopPathRunner:
             kernel=StopPathKernelBoundary(
                 state=StopPathKernelState(hard_facts=hard_facts, objective_gap_signature=objective_gap_signature),
                 transition=transition,
+                action=verdict.control_action,
                 claims=claims,
             ),
             evidence=_build_stop_path_evidence(
@@ -2110,7 +2144,36 @@ class StopPathRunner:
         fail_on_requirement_audit_gap: bool = False,
         require_requirement_audit: bool = False,
     ) -> StopVerdict:
-        return compute_stop_outcome(
+        boundary_verdict = compute_stop_boundary_verdict(
+            mode=mode,
+            fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
+            fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
+            require_requirement_audit=require_requirement_audit,
+            hard_facts=hard_facts,
+        )
+        return StopPathRunner.final_verdict_from_boundary(
+            boundary_verdict=boundary_verdict,
+            hard_facts=hard_facts,
+            transition=transition,
+            mode=mode,
+            fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
+            fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
+            require_requirement_audit=require_requirement_audit,
+        )
+
+    @staticmethod
+    def final_verdict_from_boundary(
+        *,
+        boundary_verdict: StopBoundaryVerdict,
+        hard_facts: StopPathHardFacts,
+        transition: StopPathTransition,
+        mode: str = "advisory",
+        fail_on_missing_challenge_coverage: bool = False,
+        fail_on_requirement_audit_gap: bool = False,
+        require_requirement_audit: bool = False,
+    ) -> StopVerdict:
+        control_action = compute_stop_control_posture(
+            boundary_verdict=boundary_verdict,
             mode=mode,
             fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
             fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
@@ -2118,6 +2181,10 @@ class StopPathRunner:
             hard_facts=hard_facts,
             reconsider_required=transition.objective_gap_state in {"stagnant", "terminal_identical_gap"},
             terminate_session=transition.objective_gap_state == "terminal_identical_gap",
+        )
+        return StopVerdict(
+            session_status=boundary_verdict.session_status,
+            control_action=control_action,
         )
 
 def _safe_int(value: Any, *, default: int) -> int:
@@ -2138,12 +2205,10 @@ def _derived_enforcement_pass(session_status: str) -> bool:
 def _project_stop_claim_surface(
     *,
     claims: StopPathClaims,
+    action: ControlAction,
     transition: StopPathTransition,
 ) -> dict[str, Any]:
-    stop_stage = _derived_stop_stage(
-        session_status=claims.session_status,
-        objective_gap_state=transition.objective_gap_state,
-    )
+    stop_stage = action.stop_stage
     terminate_session = _derived_terminate_session(stop_stage)
     return {
         "session_status": claims.session_status,
@@ -2157,10 +2222,10 @@ def _project_stop_claim_surface(
         "objective_gap_state": transition.objective_gap_state,
         "objective_gap_unchanged_attempts": transition.objective_gap_unchanged_attempts,
         "objective_gap_reason": objective_gap_reason_for_state(transition.objective_gap_state),
-        "recommend_revert": claims.recommend_revert,
+        "recommend_revert": action.recommend_revert,
         "proceed": _derived_stop_response_proceed(
             session_status=claims.session_status,
-            recommend_revert=claims.recommend_revert,
+            recommend_revert=action.recommend_revert,
             stop_stage=stop_stage,
         ),
     }
@@ -2191,7 +2256,6 @@ def _build_stop_path_claims(
 ) -> StopPathClaims:
     return StopPathClaims(
         session_status=verdict.session_status,
-        recommend_revert=verdict.recommend_revert,
     )
 
 
@@ -3031,10 +3095,26 @@ class StopPathHardFacts:
 
 
 @dataclass(slots=True)
-class StopVerdict:
+class StopBoundaryVerdict:
     session_status: str
+
+
+@dataclass(slots=True)
+class ControlAction:
     recommend_revert: bool
     stop_stage: str | None
+
+
+@dataclass(slots=True)
+class StopVerdict:
+    session_status: str
+    control_action: ControlAction
+
+    @property
+    def recommend_revert(self) -> bool: return self.control_action.recommend_revert
+
+    @property
+    def stop_stage(self) -> str | None: return self.control_action.stop_stage
 
 
 def compute_stop_outcome(
@@ -3047,13 +3127,30 @@ def compute_stop_outcome(
     reconsider_required: bool = False,
     terminate_session: bool = False,
 ) -> StopVerdict:
+    boundary_verdict = compute_stop_boundary_verdict(
+        mode=mode,
+        fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage, fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
+        require_requirement_audit=require_requirement_audit, hard_facts=hard_facts,
+    )
+    return StopVerdict(session_status=boundary_verdict.session_status, control_action=compute_stop_control_posture(
+        boundary_verdict=boundary_verdict,
+        mode=mode,
+        fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage, fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
+        require_requirement_audit=require_requirement_audit, hard_facts=hard_facts,
+        reconsider_required=reconsider_required, terminate_session=terminate_session,
+    ))
+
+
+def compute_stop_boundary_verdict(
+    *,
+    mode: str,
+    fail_on_missing_challenge_coverage: bool,
+    fail_on_requirement_audit_gap: bool,
+    require_requirement_audit: bool,
+    hard_facts: StopPathHardFacts,
+) -> StopBoundaryVerdict:
     strict_mode = mode == "strict"
     strict_challenge_gate = strict_mode and fail_on_missing_challenge_coverage
-    challenge_gate_violation = _challenge_gate_violation(
-        strict_challenge_gate=strict_challenge_gate,
-        missing_challenge_coverage=hard_facts.missing_challenge_coverage,
-        challenge_ok=hard_facts.challenge_ok,
-    )
     requirement_audit_violation = _requirement_audit_violation(
         strict_mode=strict_mode,
         fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
@@ -3075,12 +3172,37 @@ def compute_stop_outcome(
         base_status = "missing_challenge_coverage"
 
     if base_status != "completed" and hard_facts.stuck_declared:
-        return StopVerdict(
-            session_status="stuck",
-            recommend_revert=False,
-            stop_stage=None,
-        )
+        return StopBoundaryVerdict(session_status="stuck")
+    return StopBoundaryVerdict(session_status=base_status)
 
+def compute_stop_control_posture(
+    *,
+    boundary_verdict: StopBoundaryVerdict,
+    mode: str,
+    fail_on_missing_challenge_coverage: bool,
+    fail_on_requirement_audit_gap: bool,
+    require_requirement_audit: bool,
+    hard_facts: StopPathHardFacts,
+    reconsider_required: bool = False,
+    terminate_session: bool = False,
+) -> ControlAction:
+    if boundary_verdict.session_status == "stuck":
+        return ControlAction(recommend_revert=False, stop_stage=None)
+
+    strict_mode = mode == "strict"
+    strict_challenge_gate = strict_mode and fail_on_missing_challenge_coverage
+    challenge_gate_violation = _challenge_gate_violation(
+        strict_challenge_gate=strict_challenge_gate,
+        missing_challenge_coverage=hard_facts.missing_challenge_coverage,
+        challenge_ok=hard_facts.challenge_ok,
+    )
+    requirement_audit_violation = _requirement_audit_violation(
+        strict_mode=strict_mode,
+        fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
+        requirements_gate_gap=hard_facts.requirements_gate_gap,
+        requirement_audit_missing=hard_facts.requirement_audit_missing,
+        require_requirement_audit=require_requirement_audit,
+    )
     recommend_revert = bool(
         hard_facts.invariant_recommend_revert
         or challenge_gate_violation
@@ -3088,15 +3210,11 @@ def compute_stop_outcome(
         or (strict_mode and hard_facts.structured_stop_violation)
     )
     stop_stage = _stop_stage(
-        base_status=base_status,
+        base_status=boundary_verdict.session_status,
         reconsider_required=reconsider_required,
         terminate_session=terminate_session,
     )
-    return StopVerdict(
-        session_status=base_status,
-        recommend_revert=recommend_revert,
-        stop_stage=stop_stage,
-    )
+    return ControlAction(recommend_revert=recommend_revert, stop_stage=stop_stage)
 
 
 def _challenge_gate_violation(

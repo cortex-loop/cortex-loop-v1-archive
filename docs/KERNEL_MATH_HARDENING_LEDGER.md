@@ -12724,3 +12724,58 @@ well enough.
 - final verdict:
   - Phase 1 / `A1` is now landed on the actual campaign branch as a bounded verdict/control split
   - Phase 1 remains active because the explicit boundary still falls short of a first-class `A_t` representation
+
+## 2026-03-13 - Slice A2: introduce explicit stop control action carrier
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `ed7d85dd25f5ef5c6801fe5e9cc32bad8ab239ce`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `REPO_WORKFLOW.md`
+  - `CONTRIBUTING.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - `observed`: Phase 1 already had the live `nu` / `pi` split from `A1`, but the governing guide still required a first-class returned `A_t` carrier and the removal of control-bearing values from `StopPathClaims` before Phase 1 could be marked landed (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:148-166`)
+  - `observed`: the smallest honest way to earn that seam was to keep the returned top-level boundary `StopPathOutcome(kernel, evidence)` while changing the returned kernel boundary to `StopPathKernelBoundary(state, transition, action, claims)` with `action = (recommend_revert, stop_stage)` and `claims = (session_status)` (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:87-100`)
+  - `observed`: the live stop-policy layer already had the right separation surface to support this move without wrapper theater because `compute_stop_boundary_verdict(...)` and `compute_stop_control_posture(...)` were already distinct functions and `compute_stop_outcome(...)` could remain only as a compatibility wrapper (`cortex/stop_policy.py:47-145`)
+- decision artifact:
+  - introduced explicit `ControlAction` ownership in `cortex/stop_policy.py`, with `StopVerdict` reduced to a compatibility carrier over `session_status + control_action` (`cortex/stop_policy.py:29-68`)
+  - rewired `cortex/stop_runtime.py` so `StopPathClaims` stores only `session_status`, `StopPathKernelBoundary` stores `action: ControlAction`, `run(...)` persists `kernel.action`, and the shared outward stop/control projection reads `recommend_revert` and `stop_stage` from returned `action` rather than from `claims` or transition-derived ghost logic (`cortex/stop_runtime.py:85-115`, `cortex/stop_runtime.py:302-363`, `cortex/stop_runtime.py:641-756`, `cortex/stop_runtime.py:778-783`)
+  - updated the active completion guide, formal outline, and both critique dossiers so Phase 1 status and the current returned boundary now match the live code (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:20-24`, `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:137-141`, `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:264-277`, `docs/KERNEL_MATH_STATUS_DOSSIER.md:734-748`)
+- exact seam:
+  - land Phase 1 / `A2` by making bounded control posture explicit on the returned kernel boundary, moving `recommend_revert` out of `StopPathClaims`, and making `stop_stage` a stored `A_t` field rather than a projection-only ghost, without widening into `S_t`, `M_t`, or `C_t` work
+- primitives expected to disappear:
+  - returned `kernel.claims.recommend_revert`
+  - `_project_stop_claim_surface(...)` rederivation of `stop_stage` from transition/objective-gap state
+  - outward control projection dependence on recomputed or inferred control posture when stored returned `kernel.action` is already available
+- commands/tests run:
+  - `git status --short --branch`
+  - `git rev-parse HEAD`
+  - `rg -n ... cortex/stop_policy.py cortex/stop_runtime.py tests/test_stop_policy.py tests/test_stop_runtime.py docs/KERNEL_COMPLETION_MASTER_GUIDE.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `nl -ba ... cortex/stop_policy.py cortex/stop_runtime.py tests/test_stop_policy.py tests/test_stop_runtime.py docs/KERNEL_COMPLETION_MASTER_GUIDE.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `python3 -m pytest -q tests/test_stop_policy.py tests/test_stop_runtime.py`
+  - `python3 -m pytest -q tests/test_core.py -k "stop or on_stop or objective_gap or recommend_revert or proceed or feedback_mode or terminate_session or invariant_report"`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+  - `git diff --check`
+- strongest proof:
+  - the live returned control carrier is now explicit in code: `ControlAction(recommend_revert, stop_stage)` exists as the policy-owned control object, `compute_stop_control_posture(...)` returns it, and `compute_stop_outcome(...)` only wraps it for compatibility (`cortex/stop_policy.py:29-68`, `cortex/stop_policy.py:106-145`)
+  - the returned runtime boundary now stores `kernel.action` directly, `StopPathClaims` has no `recommend_revert` field, and the shared projection helper reads both `recommend_revert` and `stop_stage` from `action` instead of deriving them from `claims` or `transition` (`cortex/stop_runtime.py:85-115`, `cortex/stop_runtime.py:357-363`, `cortex/stop_runtime.py:730-756`, `cortex/stop_runtime.py:778-783`)
+  - focused tests now prove the split and returned ownership boundary directly: stop-policy tests assert `compute_stop_control_posture(...)` returns `ControlAction`, runtime tests assert claims no longer carry `recommend_revert`, and `run(...)` stores the projected action from the separate control surface (`tests/test_stop_policy.py:61-74`, `tests/test_stop_runtime.py:396-409`, `tests/test_stop_runtime.py:543-566`)
+  - the active docs now match the live object-model truth and Phase status: Phase 1 is marked landed, the guide’s current truth boundary includes `action`, the formal outline maps `kernel.action` to `A`, and the status dossier records the end of the pre-`A2` pause boundary (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:22-24`, `docs/KERNEL_COMPLETION_MASTER_GUIDE.md:87-96`, `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:198-206`, `docs/KERNEL_MATH_STATUS_DOSSIER.md:734-748`)
+- residual defect:
+  - `StopPathTransition` still mixes current stop signature support with `R_t` / `M_{t+1}` residue, so Phase 2 remains open
+  - the returned boundary still uses the bounded pre-`C_t` split `kernel.claims + kernel.action + kernel.transition` rather than one explicit final canonical-claims object
+  - the returned evidence boundary is still broader than the final witness-only boundary
+- later-phase concern:
+  - do not reopen `A_t` by sliding `recommend_revert` back into claims or by rederiving `stop_stage` from `transition` at projection time
+  - Phase 2 should earn explicit `S_t` / `M_t` carriers before widening into broader `C_t` redesign
+  - the guide and dossiers now treat Phase 1 as landed; future work must either preserve that returned `A_t` ownership or explicitly falsify it with stronger repo evidence
+- final verdict:
+  - Phase 1 / `A2` is now landed on the explicit campaign branch as a real returned `ControlAction` carrier
+  - Phase 1 is now landed because no control-bearing value survives in the returned boundary outside explicit `kernel.action`, while `StopPathClaims` has been reduced to verdict-only transport

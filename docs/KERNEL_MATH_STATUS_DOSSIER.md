@@ -1,12 +1,14 @@
 # Kernel Math Status Dossier
 
-Status: critique-support synthesis for the live kernel snapshot on `codex/kernel-math-method-hardening` at `3eee93b1d9f643382bfa997c26f179ef7bc2b14e`
+Status: critique-support synthesis for the live kernel snapshot on `codex/kernel-math-method-hardening` after Phase 1 / A2 control-carrier hardening
 
 Documentation packaging note:
 
-- the mathematical status summarized here is still based on the unchanged live
-  kernel boundary from `3eee93b1d9f643382bfa997c26f179ef7bc2b14e`
-- later docs-only commits improved critique packaging, not kernel semantics
+- the mathematical status summarized here matches the live kernel boundary after
+  Phase 1 / A2 control-carrier hardening on
+  `codex/kernel-math-method-hardening`
+- the hardening ledger remains the audit-grade provenance surface for exact
+  slice-by-slice semantics
 
 This document is for external critique.
 It is not new governing authority.
@@ -131,6 +133,7 @@ Already materially integrated:
 - explicit typed deficit carrier in live code
 - explicit stop-attempt signature and change relation support
 - explicit transition residue carrier
+- explicit returned control carrier
 - explicit small claim-core carrier
 - explicit outward projection helper for main stop/control semantics
 - bounded theorem/proof surfaces for local projection and adapter preservation
@@ -147,7 +150,8 @@ The repo itself still says:
 - `StopPathKernelBoundary` is still a boundary carrier rather than the final
   explicit `K_t`
 - broad evidence bundles still survive beside it when witness carriers exist
-- policy/control ownership is still not fully first-class in the returned object
+- `S_t`, `M_t`, and explicit final `C_t` still remain outside the final minimal
+  returned object
 
 So the answer to "did we integrate the entire kernel into the math?" is:
 
@@ -213,12 +217,14 @@ Live code embodiment:
 - `StopPathRunner.final_verdict(...)` is the shared verdict helper in
   `cortex/stop_runtime.py:625-650`
 - `StopPathRunner.run(...)` now computes hard facts, then boundary verdict,
-  then transition, then returned claims in `cortex/stop_runtime.py:289-328`
-- `_build_stop_path_claims(...)` stores only `session_status` and
-  `recommend_revert` in `cortex/stop_runtime.py:739-746`
-- `_project_stop_claim_surface(...)` then derives `stop_stage`,
-  `feedback_mode`, `terminate_session`, `enforcement_pass`, and `proceed` from
-  returned claims plus transition in `cortex/stop_runtime.py:689-717`
+  then transition, then returned `action` plus returned verdict claims in
+  `cortex/stop_runtime.py`
+- `_build_stop_path_claims(...)` stores only `session_status` in
+  `cortex/stop_runtime.py`
+- `_project_stop_claim_surface(...)` now reads `recommend_revert` and
+  `stop_stage` from returned `kernel.action`, then derives `feedback_mode`,
+  `terminate_session`, `enforcement_pass`, and `proceed` from returned claims,
+  returned action, and transition residue
 
 How the theorem is applied in code today:
 
@@ -404,16 +410,15 @@ How it interacts with adapters:
 Honest current status:
 
 - strong enough locally at the current embodied branch family
-- still not final because `recommend_revert` remains policy-sensitive and thus
-  keeps the `A_t` / policy boundary partly outside the final minimal returned
-  object
+- still not final because `S_t`, `M_t`, and explicit `C_t` remain outside the
+  final minimal returned object
 
 What it does **not** prove:
 
 - it does not prove universal future `rho` sufficiency across arbitrary new
   producers
-- it does not close the `recommend_revert` ownership question
-- it does not make `A_t` first-class in code
+- it does not close the remaining `S_t` / `M_t` / `C_t` object-model questions
+- it does not make the returned stop object final-minimal
 
 ## 5.4 Projection Conservativity
 
@@ -437,7 +442,7 @@ Live code embodiment:
 How the theorem is applied in code today:
 
 - the outward claim-bearing fields are now projected from returned
-  `kernel.claims` plus `kernel.transition`
+  `kernel.claims`, returned `kernel.action`, and `kernel.transition`
 - requirement/truth evidence can be omitted without changing the claim surface
   when only witness carriers disappear
 - the whole evidence envelope can now disappear when no witness surface
@@ -580,12 +585,14 @@ inventory should be read.
   - without it, another agent could wrongly keep Gap 1 implementation active by
     momentum
 - `C-S-82`:
-  - says `recommend_revert` is policy-owned surviving claim-core transport
+  - says `recommend_revert` is policy-owned control transport whose honest
+    compression required an explicit returned `A_t` carrier
   - without it, another agent could wrongly treat it as ordinary local field
     clutter
 - `C-S-83`:
-  - says the current returned claim core transports `session_status` and
-    `recommend_revert`, while `stop_stage` and the rest are projections
+  - records the pre-`A2` boundary where the returned claim core still
+    transported `session_status` plus `recommend_revert`, while `stop_stage`
+    and the rest were projections
   - without it, another agent could misread the current object-model debt as
     merely another transport trim
 
@@ -635,14 +642,15 @@ Recent structural and decision landmarks:
   residue
 - `C-S-82` scoped `recommend_revert` as policy-owned surviving claim-core
   transport
-- `C-S-83` defined the current policy boundary for claim-core control
+- Phase 1 / `A2` then turned that policy-owned control transport into explicit
+  returned `kernel.action = (recommend_revert, stop_stage)`
 
 Current stop state from that sequence:
 
-- the strongest exact state/object-model seam has already been formalized at the
-  current boundary
-- no stronger exact move is currently earned from the unchanged `C-S-83`
+- the pre-`A2` policy-boundary ambiguity is resolved at the live returned
   boundary
+- the next honest major object-model pressure points are explicit `S_t` / `M_t`
+  and the eventual explicit `C_t`
 
 ## 7. Alignment Judgment
 
@@ -661,14 +669,13 @@ Why "mostly aligned" is true:
   ownership is now explicit-field owned
 - active docs and live code agree that outward requirement/truth string
   `gap_entries` are now compatibility residue, not first-order internal debt
-- active docs and live code agree that `recommend_revert` is policy-shaped
-  surviving claim-core transport and that outward `stop_stage` etc. remain
-  projections
+- active docs and live code agree that bounded control posture is now returned
+  explicitly as `kernel.action = (recommend_revert, stop_stage)`, while the
+  smaller claim core remains `kernel.claims = (session_status)`
 
 Why "not fully aligned" is still true:
 
 - the returned object is still not the final explicit kernel object
-- `A_t` is still not first-class in code
 - some current live semantics are still expressed as a boundary discipline rather
   than as the final smallest object
 - global theorem closure is not complete
@@ -677,7 +684,6 @@ Why "not fully aligned" is still true:
 
 Still outside the final integrated object:
 
-- a first-class returned `A_t` carrier
 - a final minimal returned `K_t`
 - a globally closed adapter-preservation story
 - a mathematically compressed account of retry/graveyard/executive support
@@ -685,8 +691,8 @@ Still outside the final integrated object:
 Still inside the repo but only as bounded phase discipline rather than final
 integration:
 
-- current treatment of `recommend_revert` as surviving policy-shaped claim-core
-  transport
+- current treatment of `kernel.action + kernel.claims` as the honest pre-`C_t`
+  boundary rather than the final canonical-claims object
 - current treatment of outward requirement/truth string `gap_entries` as public
   compatibility residue
 
@@ -713,10 +719,10 @@ What is already elegant:
 What still prevents full elegance:
 
 - the live returned object is still larger than the ideal target
-- the policy/control boundary is only partly explicit
+- `A_t` is now explicit, but `S_t`, `M_t`, and explicit `C_t` are still open
 - the remaining object-model debt is now subtle rather than local-clutter-level
-- the strongest next move is currently stop-blocked, which is honest but not the
-  same as elegant completion
+- the strongest next move now sits in harder object-model work rather than local
+  transport cleanup, which is honest but not the same as elegant completion
 
 So the math is no longer sloppy, but it is not yet the smallest beautiful object
 the program is aiming for.
@@ -725,22 +731,21 @@ the program is aiming for.
 
 The current stop state is important.
 
-After `C-S-83`, the branch is in a truthful pause condition:
+After Phase 1 / `A2`, the branch is no longer at the pre-`A2` pause boundary:
 
-- evidence/deficit no longer leads implementation by default after `C-S-80`
-- state/object-model is the broadest open area
-- but from the unchanged `C-S-83` boundary, no stronger exact state/object-model
-  move is yet earned
-- heuristic/policy rationalization remains open but still looks premature from
-  current authority
+- evidence/deficit still does not lead implementation by default after `C-S-80`
+- Phase 1 is now honestly landed because the returned boundary carries explicit
+  bounded control posture on `kernel.action`
+- state/object-model remains the broadest open area, but the strongest next
+  candidate has shifted forward to explicit `S_t` / `M_t` work and eventual
+  explicit `C_t`
+- heuristic/policy rationalization still looks premature from current authority
 
 This means:
 
 - the branch is not mathematically finished
-- but it is also not currently earning another honest slice from the same exact
-  unchanged boundary
-
-That is not failure. It is the current true boundary condition.
+- but it has earned forward motion from a new post-`A2` boundary rather than
+  sitting at the prior local maximum
 
 ## 9.5 What Is Missing From This Critique Packet
 
@@ -773,9 +778,9 @@ The best remaining questions are now narrower and harder.
 
 Is the next real gain:
 
-- a stronger explicit representation of the `A_t` / policy boundary?
-- a future scope-out decision that demotes `recommend_revert` to compatibility
-  residue?
+- explicit `S_t` / `M_t` carriers that stop mixing signature, memory, and
+  transition residue?
+- a stronger explicit `C_t` boundary once the object model stabilizes?
 - or a genuine top-level transport reduction elsewhere in the returned kernel?
 
 ### 10.2 Final Kernel Object
@@ -809,16 +814,20 @@ A useful external critique should answer these questions directly.
    supported by live code, or is one term still carrying mixed ownership?
 2. Is the current returned boundary the right approximation to that factorization,
    or is one stronger exact reduction already visible?
-3. Is `recommend_revert` correctly treated as surviving claim-core transport, or
-   should it be externalized or scoped differently?
-4. Is the current projection split between returned claim core and outward
-   control summaries mathematically clean, or still too implementation-shaped?
+3. Is the current split between returned `kernel.action` and returned
+   `kernel.claims` the smallest honest `A_t` / `C_t` boundary, or is one
+   stronger exact reduction already visible?
+4. Is the current projection split between returned claim core, returned
+   control action, and outward control summaries mathematically clean, or still
+   too implementation-shaped?
 5. Are the current adapter theorems enough to support the claimed shared adapter
    control core, or is that still too local?
-6. Is the current stop state a real local maximum, or is there one stronger
-   bounded move the campaign has missed?
-7. If the answer is "the branch is currently paused honestly," what exact kind of
-   future change would legitimately reopen it?
+6. From the post-`A2` boundary, is Phase 2 (`S_t` / `M_t`) clearly the strongest
+   next move, or is there one stronger bounded reduction the campaign has
+   missed?
+7. Is the current split between returned `kernel.action`, returned
+   `kernel.claims`, and `kernel.transition` the smallest honest pre-`C_t`
+   boundary, or is one stronger exact reduction already visible?
 
 ## 12. Bottom-Line Status
 
@@ -830,8 +839,8 @@ The current honest status is:
 - the object-model is explicit but not final-minimal
 - the math is materially cleaner and more elegant than before, but not yet fully
   elegant in the strong sense
-- the branch is currently in a truthful pause state rather than in a finished
-  state
+- Phase 1 is landed, while Phase 2 and Phase 3 remain the next structural
+  boundaries
 
 The cleanest one-line summary is:
 

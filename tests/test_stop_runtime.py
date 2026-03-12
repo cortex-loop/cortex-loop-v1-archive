@@ -9,7 +9,7 @@ from cortex.challenges import ChallengeCoverage
 from cortex.invariants import InvariantCaseResult, InvariantReport
 from cortex.objective_gap_entries import ObjectiveGapEntry
 from cortex.stop_contract import StopContract
-from cortex.stop_policy import StopBoundaryVerdict, StopVerdict
+from cortex.stop_policy import ControlAction, StopBoundaryVerdict
 from cortex.stop_runtime import (
     StopPathClaims,
     StopPathChallengeEvidence,
@@ -57,9 +57,12 @@ def _sample_stop_contract() -> StopContract:
 
 def _sample_stop_outcome() -> StopPathOutcome:
     transition = _sample_stop_transition()
+    action = ControlAction(
+        recommend_revert=False,
+        stop_stage=None,
+    )
     claims = StopPathClaims(
         session_status="stuck",
-        recommend_revert=False,
     )
     challenge_report = StopPathChallengeEvidence(
         active_categories=["null_inputs"],
@@ -108,6 +111,7 @@ def _sample_stop_outcome() -> StopPathOutcome:
                 },
             ),
             transition=transition,
+            action=action,
             claims=claims,
         ),
         evidence=StopPathEvidence(
@@ -153,6 +157,10 @@ def _claims(outcome: StopPathOutcome) -> StopPathClaims:
     return outcome.kernel.claims
 
 
+def _action(outcome: StopPathOutcome) -> ControlAction:
+    return outcome.kernel.action
+
+
 def _evidence(outcome: StopPathOutcome) -> StopPathEvidence | None:
     return outcome.evidence
 
@@ -181,6 +189,10 @@ def _with_hard_facts(outcome: StopPathOutcome, **changes: Any) -> StopPathOutcom
 
 def _with_claims(outcome: StopPathOutcome, **changes: Any) -> StopPathOutcome:
     return replace(outcome, kernel=replace(outcome.kernel, claims=replace(outcome.kernel.claims, **changes)))
+
+
+def _with_action(outcome: StopPathOutcome, **changes: Any) -> StopPathOutcome:
+    return replace(outcome, kernel=replace(outcome.kernel, action=replace(outcome.kernel.action, **changes)))
 
 
 def _with_transition(transition: StopPathTransition, **changes: Any) -> StopPathTransition:
@@ -216,7 +228,8 @@ def _metadata_claim_surface(metadata: dict[str, Any]) -> dict[str, Any]:
 
 def _projection_conservativity_outcomes() -> tuple[StopPathOutcome, StopPathOutcome]:
     base = _with_hard_facts(_sample_stop_outcome(), stuck_declared=False)
-    base = _with_claims(base, session_status="failed_requirements", recommend_revert=True)
+    base = _with_claims(base, session_status="failed_requirements")
+    base = _with_action(base, recommend_revert=True)
     base = replace(
         base,
         kernel=replace(
@@ -333,6 +346,20 @@ def _sample_stop_claims(
     )
 
 
+def _sample_control_action(
+    *,
+    outcome: StopPathOutcome | None = None,
+    transition: StopPathTransition | None = None,
+) -> ControlAction:
+    return StopPathRunner.canonical_control_action(
+        outcome=_sample_stop_outcome() if outcome is None else outcome,
+        transition=_sample_stop_transition() if transition is None else transition,
+        mode="strict",
+        fail_on_requirement_audit_gap=True,
+        require_requirement_audit=True,
+    )
+
+
 def _sample_previous_stop_attempt_signature() -> dict[str, object]:
     return {
         "challenge_shape": ["null_inputs:covered=True"],
@@ -365,6 +392,7 @@ def test_canonical_claims_embody_explicit_stop_claim_surface() -> None:
     )
 
     claims = _sample_stop_claims(outcome=outcome, transition=transition)
+    action = _sample_control_action(outcome=outcome, transition=transition)
 
     assert not hasattr(outcome, "session_status")
     assert not hasattr(outcome, "stop_stage")
@@ -375,9 +403,10 @@ def test_canonical_claims_embody_explicit_stop_claim_surface() -> None:
     assert not hasattr(claims, "terminate_session")
     assert not hasattr(claims, "proceed")
     assert not hasattr(claims, "enforcement_pass")
+    assert not hasattr(claims, "recommend_revert")
     assert not hasattr(claims, "stop_stage")
     assert claims.session_status == "failed_requirements"
-    assert claims.recommend_revert is True
+    assert action == ControlAction(recommend_revert=True, stop_stage="reorient")
 
 
 def test_canonical_claims_ignore_evidence_and_deficit_when_hard_facts_and_transition_match() -> None:
@@ -478,7 +507,6 @@ def test_canonical_claims_ignore_evidence_and_deficit_when_hard_facts_and_transi
 
     assert claims == alternate_claims == StopPathClaims(
         session_status="failed_challenges",
-        recommend_revert=False,
     )
 
 
@@ -515,8 +543,7 @@ def test_final_verdict_reads_only_hard_facts_and_transition() -> None:
 def test_run_separates_boundary_verdict_from_control_projection(monkeypatch) -> None:
     call_order: list[str] = []
     boundary_verdict = StopBoundaryVerdict(session_status="completed")
-    projected_verdict = StopVerdict(
-        session_status="completed",
+    projected_action = ControlAction(
         recommend_revert=False,
         stop_stage=None,
     )
@@ -527,12 +554,12 @@ def test_run_separates_boundary_verdict_from_control_projection(monkeypatch) -> 
         assert kwargs["hard_facts"].invariant_ok is None
         return boundary_verdict
 
-    def fake_control_posture(**kwargs: Any) -> StopVerdict:
+    def fake_control_posture(**kwargs: Any) -> ControlAction:
         call_order.append("control")
         assert kwargs["boundary_verdict"] is boundary_verdict
         assert kwargs["reconsider_required"] is False
         assert kwargs["terminate_session"] is False
-        return projected_verdict
+        return projected_action
 
     monkeypatch.setattr("cortex.stop_runtime.compute_stop_boundary_verdict", fake_boundary_verdict)
     monkeypatch.setattr("cortex.stop_runtime.compute_stop_control_posture", fake_control_posture)
@@ -587,14 +614,13 @@ def test_run_separates_boundary_verdict_from_control_projection(monkeypatch) -> 
     assert call_order == ["boundary", "control"]
     assert _claims(outcome) == StopPathClaims(
         session_status="completed",
-        recommend_revert=False,
     )
+    assert _action(outcome) == projected_action
 
 
 def test_response_warnings_reads_explicit_canonical_claims_without_local_rederivation() -> None:
     claims = StopPathClaims(
         session_status="failed_requirements",
-        recommend_revert=True,
     )
     transition = _with_transition(
         _sample_stop_transition(),
@@ -1663,8 +1689,8 @@ def test_response_payload_derives_terminate_session_without_internal_field() -> 
 def test_response_payload_reads_stored_claim_surface_even_when_runtime_flags_would_disagree() -> None:
     claims = StopPathClaims(
         session_status="completed",
-        recommend_revert=False,
     )
+    action = ControlAction(recommend_revert=False, stop_stage=None)
     transition = _with_transition(
         _sample_stop_transition(),
         objective_gap_state="reduced",
@@ -1683,6 +1709,7 @@ def test_response_payload_reads_stored_claim_surface_even_when_runtime_flags_wou
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
         claims=claims,
+        action=action,
     )
 
     assert response["session_status"] == "completed"
@@ -1732,8 +1759,8 @@ def test_close_session_metadata_derives_reorient_feedback_mode_without_internal_
 def test_close_session_metadata_reads_explicit_canonical_claims_without_local_rederivation() -> None:
     claims = StopPathClaims(
         session_status="failed_requirements",
-        recommend_revert=True,
     )
+    action = ControlAction(recommend_revert=True, stop_stage="halt")
     transition = _with_transition(
         _sample_stop_transition(),
         objective_gap_state="terminal_identical_gap",
@@ -1752,6 +1779,7 @@ def test_close_session_metadata_reads_explicit_canonical_claims_without_local_re
         executive_signature=None,
         executive_record=None,
         claims=claims,
+        action=action,
     )
 
     assert metadata["enforcement_pass"] is False
@@ -1769,8 +1797,8 @@ def test_close_session_metadata_reads_explicit_canonical_claims_without_local_re
 def test_close_session_metadata_keeps_control_surface_when_previous_stop_signature_changes() -> None:
     claims = StopPathClaims(
         session_status="missing_challenge_coverage",
-        recommend_revert=False,
     )
+    action = ControlAction(recommend_revert=False, stop_stage="reorient")
     transition = _with_transition(
         _sample_stop_transition(),
         objective_gap_state="stagnant",
@@ -1789,6 +1817,7 @@ def test_close_session_metadata_keeps_control_surface_when_previous_stop_signatu
         executive_signature=None,
         executive_record=None,
         claims=claims,
+        action=action,
     )
     divergent = StopPathRunner.close_session_metadata(
         outcome=_sample_stop_outcome(),
@@ -1806,6 +1835,7 @@ def test_close_session_metadata_keeps_control_surface_when_previous_stop_signatu
         executive_signature=None,
         executive_record=None,
         claims=claims,
+        action=action,
     )
 
     assert matching["loop_detected"] is True
@@ -1827,8 +1857,8 @@ def test_close_session_metadata_keeps_control_surface_when_previous_stop_signatu
 def test_response_payload_and_close_session_metadata_share_claim_projection_surface() -> None:
     claims = StopPathClaims(
         session_status="failed_requirements",
-        recommend_revert=True,
     )
+    action = ControlAction(recommend_revert=True, stop_stage="reorient")
     transition = _with_transition(
         _sample_stop_transition(),
         objective_gap_state="stagnant",
@@ -1843,6 +1873,7 @@ def test_response_payload_and_close_session_metadata_share_claim_projection_surf
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
         claims=claims,
+        action=action,
     )
     metadata = StopPathRunner.close_session_metadata(
         outcome=_sample_stop_outcome(),
@@ -1856,6 +1887,7 @@ def test_response_payload_and_close_session_metadata_share_claim_projection_surf
         executive_signature=None,
         executive_record=None,
         claims=claims,
+        action=action,
     )
 
     for field in (
@@ -3109,8 +3141,8 @@ def test_response_payload_derives_challenge_diagnostics_from_report_without_inte
 def test_response_payload_reads_explicit_canonical_claims_without_local_rederivation() -> None:
     claims = StopPathClaims(
         session_status="failed_requirements",
-        recommend_revert=True,
     )
+    action = ControlAction(recommend_revert=True, stop_stage="halt")
     transition = _with_transition(
         _sample_stop_transition(),
         objective_gap_state="terminal_identical_gap",
@@ -3125,6 +3157,7 @@ def test_response_payload_reads_explicit_canonical_claims_without_local_rederiva
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
         claims=claims,
+        action=action,
     )
 
     assert response["session_status"] == "failed_requirements"

@@ -27,10 +27,21 @@ class StopBoundaryVerdict:
 
 
 @dataclass(slots=True)
-class StopVerdict:
-    session_status: str
+class ControlAction:
     recommend_revert: bool
     stop_stage: str | None
+
+
+@dataclass(slots=True)
+class StopVerdict:
+    session_status: str
+    control_action: ControlAction
+
+    @property
+    def recommend_revert(self) -> bool: return self.control_action.recommend_revert
+
+    @property
+    def stop_stage(self) -> str | None: return self.control_action.stop_stage
 
 
 def compute_stop_outcome(
@@ -48,13 +59,13 @@ def compute_stop_outcome(
         fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage, fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
         require_requirement_audit=require_requirement_audit, hard_facts=hard_facts,
     )
-    return compute_stop_control_posture(
+    return StopVerdict(session_status=boundary_verdict.session_status, control_action=compute_stop_control_posture(
         boundary_verdict=boundary_verdict,
         mode=mode,
         fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage, fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
         require_requirement_audit=require_requirement_audit, hard_facts=hard_facts,
         reconsider_required=reconsider_required, terminate_session=terminate_session,
-    )
+    ))
 
 
 def compute_stop_boundary_verdict(
@@ -102,9 +113,9 @@ def compute_stop_control_posture(
     hard_facts: StopPathHardFacts,
     reconsider_required: bool = False,
     terminate_session: bool = False,
-) -> StopVerdict:
+) -> ControlAction:
     if boundary_verdict.session_status == "stuck":
-        return StopVerdict(session_status="stuck", recommend_revert=False, stop_stage=None)
+        return ControlAction(recommend_revert=False, stop_stage=None)
 
     strict_mode = mode == "strict"
     strict_challenge_gate = strict_mode and fail_on_missing_challenge_coverage
@@ -131,11 +142,7 @@ def compute_stop_control_posture(
         reconsider_required=reconsider_required,
         terminate_session=terminate_session,
     )
-    return StopVerdict(
-        session_status=boundary_verdict.session_status,
-        recommend_revert=recommend_revert,
-        stop_stage=stop_stage,
-    )
+    return ControlAction(recommend_revert=recommend_revert, stop_stage=stop_stage)
 
 
 def _challenge_gate_violation(

@@ -42,6 +42,7 @@ from .stop_contract import (
     structured_stop_contract_diagnostic,
 )
 from .stop_policy import (
+    ControlAction,
     StopBoundaryVerdict,
     StopPathHardFacts,
     StopVerdict,
@@ -82,7 +83,7 @@ class StopPathTransition:
 
 @dataclass(slots=True)
 class StopPathClaims:
-    session_status: str; recommend_revert: bool  # noqa: E702
+    session_status: str
 
 
 @dataclass(slots=True)
@@ -110,7 +111,7 @@ class StopPathInvariantEvidence:
 
 @dataclass(slots=True)
 class StopPathKernelBoundary:
-    state: StopPathKernelState; transition: StopPathTransition; claims: StopPathClaims  # noqa: E702
+    state: StopPathKernelState; transition: StopPathTransition; action: ControlAction; claims: StopPathClaims  # noqa: E702
 
 
 @dataclass(slots=True)
@@ -357,6 +358,7 @@ class StopPathRunner:
             kernel=StopPathKernelBoundary(
                 state=StopPathKernelState(hard_facts=hard_facts, objective_gap_signature=objective_gap_signature),
                 transition=transition,
+                action=verdict.control_action,
                 claims=claims,
             ),
             evidence=_build_stop_path_evidence(
@@ -416,24 +418,31 @@ class StopPathRunner:
         challenge_coverage_required: bool, required_requirement_ids: list[str], required_requirement_ids_source: str, git_snapshot: dict[str, Any] | None,
         executive_signature: str | None, executive_record: dict[str, Any] | None, active_challenge_categories: list[str] | None = None,
         claims: StopPathClaims | None = None,
+        action: ControlAction | None = None,
     ) -> dict[str, Any]:
         kernel = outcome.kernel
         kernel_state = kernel.state
         evidence = outcome.evidence
         challenge_report, invariant_report, requirement_audit, truth_claims = _evidence_carriers(evidence)
-        use_stored_claims = transition is None and claims is None
-        transition = transition or kernel.transition
-        claims = claims or (
-            kernel.claims
-            if use_stored_claims
-            else StopPathRunner.canonical_claims(
-                outcome=outcome,
-                transition=transition,
-                mode=mode,
-                fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
-                fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
-                require_requirement_audit=require_requirement_audit,
-            )
+        use_stored_transition = transition is None
+        use_stored_claim_surface = claims is None or claims is kernel.claims
+        use_stored_control_surface = use_stored_transition and action is None and use_stored_claim_surface
+        transition = kernel.transition if use_stored_transition else transition
+        claims = (kernel.claims if claims is None else claims) if use_stored_control_surface else claims or StopPathRunner.canonical_claims(
+            outcome=outcome,
+            transition=transition,
+            mode=mode,
+            fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
+            fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
+            require_requirement_audit=require_requirement_audit,
+        )
+        action = kernel.action if use_stored_control_surface else action or StopPathRunner.canonical_control_action(
+            outcome=outcome,
+            transition=transition,
+            mode=mode,
+            fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
+            fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
+            require_requirement_audit=require_requirement_audit,
         )
         requirement_audit_missing = _derived_requirement_audit_missing(kernel_state.hard_facts)
         contract_diagnostic = _derived_contract_diagnostic(kernel_state.hard_facts)
@@ -453,7 +462,7 @@ class StopPathRunner:
             challenge_coverage=stop_contract.challenge_coverage,
             active_challenge_categories=active_challenge_categories,
         )
-        claim_projection = _project_stop_claim_surface(claims=claims, transition=transition)
+        claim_projection = _project_stop_claim_surface(claims=claims, action=action, transition=transition)
         repair_targets = _derived_repair_targets(
             outcome,
             stop_stage=claim_projection["stop_stage"],
@@ -513,24 +522,31 @@ class StopPathRunner:
         require_requirement_audit: bool = False, recommend_revert_on_invariant_failure: bool = True,
         active_challenge_categories: list[str] | None = None, invariant_configured_paths: list[str] | None = None,
         claims: StopPathClaims | None = None,
+        action: ControlAction | None = None,
     ) -> dict[str, Any]:
         kernel = outcome.kernel
         kernel_state = kernel.state
         evidence = outcome.evidence
         challenge_report, invariant_report, requirement_audit, truth_claims = _evidence_carriers(evidence)
-        use_stored_claims = transition is None and claims is None
-        transition = transition or kernel.transition
-        claims = claims or (
-            kernel.claims
-            if use_stored_claims
-            else StopPathRunner.canonical_claims(
-                outcome=outcome,
-                transition=transition,
-                mode=mode,
-                fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
-                fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
-                require_requirement_audit=require_requirement_audit,
-            )
+        use_stored_transition = transition is None
+        use_stored_claim_surface = claims is None or claims is kernel.claims
+        use_stored_control_surface = use_stored_transition and action is None and use_stored_claim_surface
+        transition = kernel.transition if use_stored_transition else transition
+        claims = (kernel.claims if claims is None else claims) if use_stored_control_surface else claims or StopPathRunner.canonical_claims(
+            outcome=outcome,
+            transition=transition,
+            mode=mode,
+            fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
+            fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
+            require_requirement_audit=require_requirement_audit,
+        )
+        action = kernel.action if use_stored_control_surface else action or StopPathRunner.canonical_control_action(
+            outcome=outcome,
+            transition=transition,
+            mode=mode,
+            fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
+            fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
+            require_requirement_audit=require_requirement_audit,
         )
         requirement_audit_missing = _derived_requirement_audit_missing(kernel_state.hard_facts)
         contract_diagnostic = _derived_contract_diagnostic(kernel_state.hard_facts)
@@ -545,7 +561,7 @@ class StopPathRunner:
             challenge_coverage=stop_contract.challenge_coverage,
             active_challenge_categories=active_challenge_categories,
         )
-        claim_projection = _project_stop_claim_surface(claims=claims, transition=transition)
+        claim_projection = _project_stop_claim_surface(claims=claims, action=action, transition=transition)
         repair_targets = _derived_repair_targets(
             outcome,
             stop_stage=claim_projection["stop_stage"],
@@ -622,6 +638,28 @@ class StopPathRunner:
         return _build_stop_path_claims(verdict=verdict)
 
     @staticmethod
+    def canonical_control_action(
+        *,
+        outcome: StopPathOutcome,
+        transition: StopPathTransition | None = None,
+        mode: str = "advisory",
+        fail_on_missing_challenge_coverage: bool = False,
+        fail_on_requirement_audit_gap: bool = False,
+        require_requirement_audit: bool = False,
+    ) -> ControlAction:
+        kernel = outcome.kernel
+        transition = transition or kernel.transition
+        verdict = StopPathRunner.final_verdict(
+            hard_facts=kernel.state.hard_facts,
+            transition=transition,
+            mode=mode,
+            fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
+            fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
+            require_requirement_audit=require_requirement_audit,
+        )
+        return verdict.control_action
+
+    @staticmethod
     def final_verdict(
         *,
         hard_facts: StopPathHardFacts,
@@ -659,7 +697,7 @@ class StopPathRunner:
         fail_on_requirement_audit_gap: bool = False,
         require_requirement_audit: bool = False,
     ) -> StopVerdict:
-        return compute_stop_control_posture(
+        control_action = compute_stop_control_posture(
             boundary_verdict=boundary_verdict,
             mode=mode,
             fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
@@ -668,6 +706,10 @@ class StopPathRunner:
             hard_facts=hard_facts,
             reconsider_required=transition.objective_gap_state in {"stagnant", "terminal_identical_gap"},
             terminate_session=transition.objective_gap_state == "terminal_identical_gap",
+        )
+        return StopVerdict(
+            session_status=boundary_verdict.session_status,
+            control_action=control_action,
         )
 
 def _safe_int(value: Any, *, default: int) -> int:
@@ -688,12 +730,10 @@ def _derived_enforcement_pass(session_status: str) -> bool:
 def _project_stop_claim_surface(
     *,
     claims: StopPathClaims,
+    action: ControlAction,
     transition: StopPathTransition,
 ) -> dict[str, Any]:
-    stop_stage = _derived_stop_stage(
-        session_status=claims.session_status,
-        objective_gap_state=transition.objective_gap_state,
-    )
+    stop_stage = action.stop_stage
     terminate_session = _derived_terminate_session(stop_stage)
     return {
         "session_status": claims.session_status,
@@ -707,10 +747,10 @@ def _project_stop_claim_surface(
         "objective_gap_state": transition.objective_gap_state,
         "objective_gap_unchanged_attempts": transition.objective_gap_unchanged_attempts,
         "objective_gap_reason": objective_gap_reason_for_state(transition.objective_gap_state),
-        "recommend_revert": claims.recommend_revert,
+        "recommend_revert": action.recommend_revert,
         "proceed": _derived_stop_response_proceed(
             session_status=claims.session_status,
-            recommend_revert=claims.recommend_revert,
+            recommend_revert=action.recommend_revert,
             stop_stage=stop_stage,
         ),
     }
@@ -741,7 +781,6 @@ def _build_stop_path_claims(
 ) -> StopPathClaims:
     return StopPathClaims(
         session_status=verdict.session_status,
-        recommend_revert=verdict.recommend_revert,
     )
 
 
@@ -826,16 +865,6 @@ def _derived_feedback_mode(*, session_status: str, stop_stage: str | None) -> st
         else "reconsider_approach" if stop_stage in {"reorient", "halt"}
         else "normal"
     )
-
-
-def _derived_stop_stage(*, session_status: str, objective_gap_state: str | None) -> str | None:
-    if session_status in {"completed", "stuck"}:
-        return None
-    if objective_gap_state == "terminal_identical_gap":
-        return "halt"
-    if objective_gap_state == "stagnant":
-        return "reorient"
-    return "repair"
 
 
 def _derived_terminate_session(stop_stage: str | None) -> bool:
