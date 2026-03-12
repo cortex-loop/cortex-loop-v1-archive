@@ -12940,3 +12940,52 @@ well enough.
 - final verdict:
   - Phase 2 / `M2` is landed on the explicit campaign branch as a real returned current-memory and next-memory carrier split
   - Phase 2 is now landed because the live code has explicit returned types for `S_t`, `M_t`, and `(R_t, M_{t+1})`, and no surviving transport object mixes them
+
+## 2026-03-13 - Decision C-S-85: define Phase 3 canonical-claims boundary
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `2dd52c085b710b9de92cc3e369366a6bd272bba2`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_84.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - `observed`: after `M2`, the active guide already shows the post-Phase-2 returned boundary honestly, but Phase 3 remained `open` because the repo still had no exact decision for what `CanonicalClaims` should own beyond the one-field `session_status` carrier (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:22-25`, `docs/KERNEL_COMPLETION_MASTER_GUIDE.md:87-103`, `docs/KERNEL_COMPLETION_MASTER_GUIDE.md:199-217`)
+  - `observed`: the live code still approximates `C_t` with `StopPathClaims(session_status)` while the shared outward claim surface is reconstructed from `kernel.claims`, `kernel.action`, and `kernel.transition`, and response/meta builders still read public hard-fact and deficit fields directly from `kernel.state` and report helpers (`cortex/stop_runtime.py:94-125`, `cortex/stop_runtime.py:469-537`, `cortex/stop_runtime.py:575-639`, `cortex/stop_runtime.py:754-780`)
+  - `observed`: the active formal outline already says `Sigma(H, D, M, R, A)` should carry hard verdict, public hard facts, and canonical deficits as claim-bearing semantics, so the missing blocker was not whether Phase 3 existed, but which exact code-level quotient should replace the one-field claims carrier without reopening `A_t` or `R_t` (`docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:95-111`, `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:138-142`, `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:203-210`)
+- decision artifact:
+  - landed `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_85.md` as the exact Phase 3 blocker artifact, fixing `kernel.claims` as the `CanonicalClaims` carrier and choosing its exact field set as `session_status`, the selected public hard-fact summaries, and the typed public `objective_gap_signature` deficit surface while keeping `A_t`, `R_t`, and witness/report projections out of claims (`docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_85.md:14-172`)
+  - updated the completion-guide phase board to mark Phase 3 `active` now that the exact `C1` / `C2` carrier and projection boundaries are explicit (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:20-25`)
+- exact seam:
+  - define the exact field ownership boundary for `CanonicalClaims`, including what stays on `ControlAction`, what stays on `TransitionResult`, what remains witness or compatibility projection, and which current primitives disappear first in `C1` and `C2`, before any Phase 3 runtime code begins
+- primitives expected to disappear:
+  - `StopPathClaims.session_status` as the complete returned claim carrier
+  - `_build_stop_path_claims(...)` returning only `session_status`
+  - direct claim-bearing reads of `kernel.state.hard_facts` and `kernel.state.objective_gap_signature` inside `response_payload(...)` and `close_session_metadata(...)`
+- commands/tests run:
+  - `git status --short --branch`
+  - `git rev-parse HEAD`
+  - `rg -n ... cortex/stop_runtime.py docs/KERNEL_COMPLETION_MASTER_GUIDE.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_STATUS_DOSSIER.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `sed -n ... cortex/stop_runtime.py docs/KERNEL_COMPLETION_MASTER_GUIDE.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_STATUS_DOSSIER.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md docs/KERNEL_MATH_PAPER_DRAFT.md docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_84.md`
+  - `nl -ba ... cortex/stop_runtime.py docs/KERNEL_COMPLETION_MASTER_GUIDE.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_85.md`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - `C-S-85` now fixes the exact code-level claim boundary from live truth: `CanonicalClaims` replaces the one-field claims carrier on `kernel.claims`, owns `session_status`, the selected public hard-fact summaries, and the typed public deficit surface `objective_gap_signature`, while `recommend_revert` / `stop_stage` remain on `kernel.action` and `objective_gap_state` / `next_memory` remain on `kernel.transition` (`docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_85.md:58-172`)
+  - the note also fixes the exact first runtime sequence for Phase 3: `C1` is the carrier-introduction slice that removes the one-field claim carrier, and `C2` is the projection-adoption slice that removes direct claim-bearing reads of raw hard facts and raw deficit transport from response/meta builders (`docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_85.md:174-224`)
+  - the guide phase board now matches the blocker state honestly: Phase 3 is the active boundary because the remaining ambiguity is no longer what `CanonicalClaims` is, but how to implement the explicit carrier and adopt it across projections (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:22-25`, `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_85.md:226-237`)
+- residual defect:
+  - no Phase 3 runtime code is landed yet, so the live returned claim carrier is still `StopPathClaims(session_status)`
+  - the formal outline is intentionally unchanged in this blocker-only slice, so it still describes the broad `Sigma(...)` target rather than the exact code-level `CanonicalClaims` field list chosen here
+  - witness/report compatibility fields such as `requirement_audit_gap`, `truth_claims_gap`, `objective_gap_reason`, `feedback_mode`, `terminate_session`, `proceed`, and `enforcement_pass` remain outside explicit claims until the Phase 3 runtime slices adopt the new carrier
+- later-phase concern:
+  - do not collapse `CanonicalClaims` back into a one-field status enum when landing `C1`
+  - do not copy `recommend_revert`, `stop_stage`, or `objective_gap_state` into claims just to satisfy the Phase 3 name
+  - do not widen `C1` / `C2` into witness-boundary work, theorem re-close, adapter closure, or top-level boundary redesign
+- final verdict:
+  - `C-S-85` lands the exact Phase 3 carrier-boundary blocker artifact from the true post-Phase-2 branch state
+  - Phase 3 is now `active` because the exact `CanonicalClaims` field boundary and the first disappearing runtime primitives are explicit
