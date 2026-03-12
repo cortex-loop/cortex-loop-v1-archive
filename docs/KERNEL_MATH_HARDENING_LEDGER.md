@@ -13103,3 +13103,110 @@ well enough.
 - final verdict:
   - Phase 3 / `C2` is landed on the explicit campaign branch as a real claim-adoption slice
   - Phase 3 is now landed because there is one explicit `CanonicalClaims` object and all claim-bearing output is derived from it
+
+## 2026-03-13 - Decision C-S-86: define Phase 4 witness boundary
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `73cf59a98023d6bc0c0c1b2622035dda83e23d58`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `cortex/stop_runtime.py`
+  - `cortex/core.py`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - `observed`: after Phase 3 landed, the kernel boundary already owns `H_t`,
+    `D_t`, `S_t`, `M_t`, `R_t`, `A_t`, and `C_t`, so the remaining boundary
+    ambiguity moved outward to the returned evidence carrier rather than back
+    into claims or control (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:20-27`,
+    `cortex/stop_runtime.py:79-133`)
+  - `observed`: the active guide’s Phase 4 goal is exact witness-only
+    ownership, not deleting an empty evidence envelope, and it leaves the first
+    runtime deletion under-specified until a blocker note fixes the field set
+    (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:221-243`)
+  - `observed`: the live evidence boundary is still mixed: challenge evidence
+    carries runtime configuration context and warning prose, requirement
+    evidence carries a separate warning vector, and only part of the invariant
+    carrier already behaves like a pure witness fallback
+    (`cortex/stop_runtime.py:103-122`, `cortex/stop_runtime.py:348-373`,
+    `cortex/stop_runtime.py:930-1268`, `cortex/stop_runtime.py:1408-1458`)
+- decision artifact:
+  - landed `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_86.md` as the exact Phase
+    4 blocker artifact, choosing `results` plus `diagnostics` as the surviving
+    challenge witness surface, `results` plus no-results `diagnostics` as the
+    invariant witness surface, and `report` plus typed `gap_entries` as the
+    surviving requirement/truth witness continuity
+  - fixed the non-witness residue that should disappear first in `W1`:
+    `StopPathChallengeEvidence.active_categories`,
+    `StopPathChallengeEvidence.custom_paths`,
+    `StopPathChallengeEvidence.config_warnings`, and
+    `StopPathRequirementAuditEvidence.warnings`
+  - fixed rename timing: `StopPathEvidence` should not be renamed to
+    `WitnessBundle` until after at least one narrower deletion removes the
+    clearly non-witness fields from the returned boundary
+  - marked Phase 4 `active` in the governing guide because the exact blocker is
+    now resolved and the first disappearing primitives are explicit
+    (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:20-27`)
+- exact seam:
+  - land blocker artifact `C-S-86` by defining the exact witness-only field
+    boundary for the surviving returned evidence carriers before any Phase 4
+    runtime refactor begins
+- primitives expected to disappear:
+  - `StopPathChallengeEvidence.active_categories`
+  - `StopPathChallengeEvidence.custom_paths`
+  - `StopPathChallengeEvidence.config_warnings`
+  - `StopPathRequirementAuditEvidence.warnings`
+- commands/tests run:
+  - `git status --short --branch`
+  - `git rev-parse HEAD`
+  - `rg -n "StopPathEvidence|challenge_report|invariant_report|requirement_audit|truth_claims|gap_entries|active_categories|custom_paths|config_warnings|warnings" cortex/stop_runtime.py cortex/core.py docs/KERNEL_COMPLETION_MASTER_GUIDE.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `sed -n ... cortex/stop_runtime.py docs/KERNEL_COMPLETION_MASTER_GUIDE.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_HARDENING_LEDGER.md docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_85.md`
+  - `nl -ba cortex/stop_runtime.py cortex/core.py`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - the live runtime still exposes the exact mixed fields the decision needed
+    to resolve: `StopPathChallengeEvidence` stores `active_categories`,
+    `custom_paths`, `results`, `diagnostics`, and `config_warnings`;
+    `StopPathRequirementAuditEvidence` stores `report`, `warnings`, and typed
+    `gap_entries`; `StopPathTruthClaimsEvidence` stores `report` and typed
+    `gap_entries`; and `StopPathInvariantEvidence` stores `results` plus
+    fallback `diagnostics` (`cortex/stop_runtime.py:103-122`)
+  - the usage sites show why the boundary matters: challenge config/warning
+    residue is only consumed by outward warning/report/repair projection, while
+    typed requirement/truth `gap_entries` still feed the public compatibility
+    wire and therefore remain the honest witness-continuity surface
+    (`cortex/stop_runtime.py:497-540`, `cortex/stop_runtime.py:597-640`,
+    `cortex/stop_runtime.py:930-1044`, `cortex/stop_runtime.py:1118-1268`,
+    `cortex/stop_runtime.py:1419-1458`)
+  - the active formal outline already preserved the key compatibility rule this
+    note needed to lock: outward challenge `gap_entries` comes from canonical
+    deficits, while outward requirement/truth `gap_entries` is response-edge
+    compatibility from typed witness entries (`docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:205-213`)
+  - the guide now reflects the honest next state: Phase 4 is `active` because
+    the witness-boundary blocker is fixed, but no runtime refactor is claimed
+    yet (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:20-27`)
+- residual defect:
+  - the live runtime still returns `StopPathEvidence` with the mixed
+    non-witness fields this note targets, so the evidence boundary is not yet
+    witness-only
+  - `StopPathEvidence` is still named as evidence rather than witness, which is
+    still honest only because the mixed residue has not been deleted yet
+  - the formal outline still summarizes evidence at the carrier family level
+    rather than listing the newly chosen per-field witness boundary, which is
+    acceptable for this blocker slice because the exact decision now lives in
+    `C-S-86`
+- later-phase concern:
+  - `W1` should delete the chosen non-witness residue before any rename
+  - do not reopen outward requirement/truth `gap_entries` compatibility strings
+    as if they were the main debt; the blocker is returned carrier ownership
+  - do not use Phase 4 as permission to reopen `C_t`, theorem re-close,
+    adapter closure, or release work
+- final verdict:
+  - `C-S-86` lands the exact Phase 4 witness-boundary blocker artifact from the
+    true post-Phase-3 branch state
+  - Phase 4 is now `active` because the surviving witness-only field ownership
+    and first disappearing runtime primitives are explicit

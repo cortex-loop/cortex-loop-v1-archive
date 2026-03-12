@@ -23,7 +23,7 @@ Use it with the still-active kernel-program surfaces below:
 - Phase 1 — Make `A_t` first-class: landed
 - Phase 2 — Make `S_t` and `M_t` first-class: landed
 - Phase 3 — Make `C_t` explicit: landed
-- Phase 4 — Reduce the evidence boundary to a witness boundary: open
+- Phase 4 — Reduce the evidence boundary to a witness boundary: active
 - Phase 5 — Re-close Gap 1–3 on the stabilized object model: blocked
 - Phase 6 — Close Gap 4 globally: blocked
 - Phase 7 — Audit heuristic support: open
