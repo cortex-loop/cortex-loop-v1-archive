@@ -22,6 +22,11 @@ class StopPathHardFacts:
 
 
 @dataclass(slots=True)
+class StopBoundaryVerdict:
+    session_status: str
+
+
+@dataclass(slots=True)
 class StopVerdict:
     session_status: str
     recommend_revert: bool
@@ -38,13 +43,30 @@ def compute_stop_outcome(
     reconsider_required: bool = False,
     terminate_session: bool = False,
 ) -> StopVerdict:
+    boundary_verdict = compute_stop_boundary_verdict(
+        mode=mode,
+        fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage, fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
+        require_requirement_audit=require_requirement_audit, hard_facts=hard_facts,
+    )
+    return compute_stop_control_posture(
+        boundary_verdict=boundary_verdict,
+        mode=mode,
+        fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage, fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
+        require_requirement_audit=require_requirement_audit, hard_facts=hard_facts,
+        reconsider_required=reconsider_required, terminate_session=terminate_session,
+    )
+
+
+def compute_stop_boundary_verdict(
+    *,
+    mode: str,
+    fail_on_missing_challenge_coverage: bool,
+    fail_on_requirement_audit_gap: bool,
+    require_requirement_audit: bool,
+    hard_facts: StopPathHardFacts,
+) -> StopBoundaryVerdict:
     strict_mode = mode == "strict"
     strict_challenge_gate = strict_mode and fail_on_missing_challenge_coverage
-    challenge_gate_violation = _challenge_gate_violation(
-        strict_challenge_gate=strict_challenge_gate,
-        missing_challenge_coverage=hard_facts.missing_challenge_coverage,
-        challenge_ok=hard_facts.challenge_ok,
-    )
     requirement_audit_violation = _requirement_audit_violation(
         strict_mode=strict_mode,
         fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
@@ -66,12 +88,38 @@ def compute_stop_outcome(
         base_status = "missing_challenge_coverage"
 
     if base_status != "completed" and hard_facts.stuck_declared:
-        return StopVerdict(
-            session_status="stuck",
-            recommend_revert=False,
-            stop_stage=None,
-        )
+        return StopBoundaryVerdict(session_status="stuck")
+    return StopBoundaryVerdict(session_status=base_status)
 
+
+def compute_stop_control_posture(
+    *,
+    boundary_verdict: StopBoundaryVerdict,
+    mode: str,
+    fail_on_missing_challenge_coverage: bool,
+    fail_on_requirement_audit_gap: bool,
+    require_requirement_audit: bool,
+    hard_facts: StopPathHardFacts,
+    reconsider_required: bool = False,
+    terminate_session: bool = False,
+) -> StopVerdict:
+    if boundary_verdict.session_status == "stuck":
+        return StopVerdict(session_status="stuck", recommend_revert=False, stop_stage=None)
+
+    strict_mode = mode == "strict"
+    strict_challenge_gate = strict_mode and fail_on_missing_challenge_coverage
+    challenge_gate_violation = _challenge_gate_violation(
+        strict_challenge_gate=strict_challenge_gate,
+        missing_challenge_coverage=hard_facts.missing_challenge_coverage,
+        challenge_ok=hard_facts.challenge_ok,
+    )
+    requirement_audit_violation = _requirement_audit_violation(
+        strict_mode=strict_mode,
+        fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
+        requirements_gate_gap=hard_facts.requirements_gate_gap,
+        requirement_audit_missing=hard_facts.requirement_audit_missing,
+        require_requirement_audit=require_requirement_audit,
+    )
     recommend_revert = bool(
         hard_facts.invariant_recommend_revert
         or challenge_gate_violation
@@ -79,12 +127,12 @@ def compute_stop_outcome(
         or (strict_mode and hard_facts.structured_stop_violation)
     )
     stop_stage = _stop_stage(
-        base_status=base_status,
+        base_status=boundary_verdict.session_status,
         reconsider_required=reconsider_required,
         terminate_session=terminate_session,
     )
     return StopVerdict(
-        session_status=base_status,
+        session_status=boundary_verdict.session_status,
         recommend_revert=recommend_revert,
         stop_stage=stop_stage,
     )

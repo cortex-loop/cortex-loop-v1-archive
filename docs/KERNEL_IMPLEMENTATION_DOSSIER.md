@@ -320,17 +320,19 @@ This is the shortest bridge between the live code and the formal program.
   - main surfaces: `cortex/stop_signals.py:15-54`, `cortex/stop_runtime.py:264-269`
   - status: explicit and materially integrated
 - `nu(H_t) -> B_t`
-  - live embodiment: hard-fact verdict law inside `compute_stop_outcome(...)`
-  - main surfaces: `cortex/stop_policy.py:31-90`
-  - status: explicit, but intertwined with current policy/control boundary
+  - live embodiment: hard-fact verdict boundary inside
+    `compute_stop_boundary_verdict(...)`
+  - main surfaces: `cortex/stop_policy.py:25-97`
+  - status: explicit, but still parameterized by the current gate-policy inputs
 - `rho(H_t, D_t, S_t, M_t) -> (R_t, M_{t+1})`
   - live embodiment: objective-gap relation, gap-state classification, unchanged
     attempt counting, and transition building
   - main surfaces: `cortex/stop_signals.py:92-172`, `cortex/stop_runtime.py:685-702`
   - status: explicit and materially integrated
 - `pi(c, H_t, D_t, M_t, R_t) -> A_t`
-  - live embodiment: bounded policy/control logic used by `compute_stop_outcome(...)`
-  - main surfaces: `cortex/stop_policy.py:31-90`
+  - live embodiment: bounded policy/control logic used by
+    `compute_stop_control_posture(...)`
+  - main surfaces: `cortex/stop_policy.py:100-147`, `cortex/stop_runtime.py:653-672`
   - status: only partly explicit; the repo still lacks a first-class returned
     `A_t` carrier
 - `Sigma(H_t, D_t, M_t, R_t, A_t) -> C_t`
@@ -353,20 +355,26 @@ It is around `A_t` and the final minimal shape of `C_t` and `K_t`.
 
 `cortex/stop_policy.py` defines:
 
-- `StopPathHardFacts` in `cortex/stop_policy.py:6-22`
-- `StopVerdict` in `cortex/stop_policy.py:24-29`
-- `compute_stop_outcome(...)` in `cortex/stop_policy.py:31-90`
+- `StopPathHardFacts` in `cortex/stop_policy.py:6-21`
+- `StopBoundaryVerdict` in `cortex/stop_policy.py:24-26`
+- `StopVerdict` in `cortex/stop_policy.py:29-33`
+- `compute_stop_boundary_verdict(...)` in `cortex/stop_policy.py:65-97`
+- `compute_stop_control_posture(...)` in `cortex/stop_policy.py:100-147`
+- `compute_stop_outcome(...)` as the compatibility wrapper in
+  `cortex/stop_policy.py:36-62`
 
 What it currently does:
 
-- computes `session_status`
-- computes `recommend_revert`
-- computes `stop_stage`
+- computes an explicit current boundary verdict (`session_status`) first
+- computes bounded control posture (`recommend_revert`, `stop_stage`) second
+- preserves `compute_stop_outcome(...)` as a wrapper over that split
 
 Important current truth:
 
+- the current verdict surface is now explicit, but it still depends on bounded
+  gate-policy inputs as well as hard facts (`cortex/stop_policy.py:65-97`)
 - `recommend_revert` still depends on external policy/config inputs plus hard
-  facts (`cortex/stop_policy.py:31-40`, `cortex/stop_policy.py:75-89`)
+  facts (`cortex/stop_policy.py:100-147`)
 - `stop_stage` is also policy/control shaped, but it is not carried in returned
   claims; it is projected later
 
@@ -502,8 +510,9 @@ Still outside this dossier and better handled by a separate packet:
 
 The live kernel is not policy-free.
 
-The key policy-dependent seam is `compute_stop_outcome(...)` in
-`cortex/stop_policy.py:31-90`.
+The key policy-dependent seam is now split between
+`compute_stop_boundary_verdict(...)` and `compute_stop_control_posture(...)` in
+`cortex/stop_policy.py:65-147`.
 
 Given:
 

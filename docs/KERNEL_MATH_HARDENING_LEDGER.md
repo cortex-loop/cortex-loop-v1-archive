@@ -12671,3 +12671,56 @@ well enough.
 - final verdict:
   - the kernel completion workflow is now official on the live campaign branch
   - Phase 0 is landed and Phase 1 is the next active boundary
+
+## 2026-03-13 - Slice A1: separate stop verdict from control posture
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `36c161d06df740584fb636f3a7150e8d12e2ecaa`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `REPO_WORKFLOW.md`
+  - `CONTRIBUTING.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/KERNEL_MATH_MASTER_PLAN.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - `observed`: the campaign authority stack lives on this explicit manual branch, while a same-task worker result had landed on local `main`, which created branch-truth drift even though the underlying verdict/control split was directionally valid
+  - `observed`: on the campaign branch, `compute_stop_outcome(...)` still mixed current boundary verdict and bounded control posture in one function, and `run(...)` still called that mixed surface once before transition and again after transition
+  - `observed`: the strongest bounded cleanup is to land the verdict/control split on the actual campaign branch and tighten the workflow rule so explicit branch-bound work cannot be marked landed from another branch line
+- decision artifact:
+  - landed the Phase 1 / `A1` code seam by introducing `compute_stop_boundary_verdict(...)` and `compute_stop_control_posture(...)` in `cortex/stop_policy.py`
+  - rewired `cortex/stop_runtime.py` so `run(...)` computes the boundary verdict once before transition and derives final control posture from that same boundary verdict after transition
+  - tightened manual-branch continuity language in `AGENTS.md`, `REPO_WORKFLOW.md`, and `CONTRIBUTING.md`, with `tests/test_workflow_contract.py` enforcing the new rule
+- exact seam:
+  - separate the current boundary verdict surface from the bounded control surface without changing the returned kernel/evidence boundary, plus the minimal companion hygiene sync required to keep branch-bound campaign work on one repo line
+- primitives expected to disappear:
+  - the pre-transition mixed `compute_stop_outcome(...)` call inside `StopPathRunner.run(...)`
+  - the workflow ambiguity that allowed a branch-bound task result to be reported from another branch without reconciliation
+- commands/tests run:
+  - `git status --short --branch`
+  - `git branch -vv`
+  - `git log --oneline --decorate --graph --max-count=20 --all --simplify-by-decoration`
+  - `git rev-list --left-right --count codex/kernel-math-method-hardening...main`
+  - `sed -n ... cortex/stop_policy.py cortex/stop_runtime.py tests/test_stop_policy.py tests/test_stop_runtime.py REPO_WORKFLOW.md tests/test_workflow_contract.py docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_STATUS_DOSSIER.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `python3 -m pytest -q tests/test_stop_policy.py tests/test_stop_runtime.py tests/test_workflow_contract.py`
+  - `git diff --check`
+- strongest proof:
+  - `cortex/stop_policy.py` now exposes a control-free `StopBoundaryVerdict` carrier plus separate `compute_stop_boundary_verdict(...)` and `compute_stop_control_posture(...)` surfaces
+  - `cortex/stop_runtime.py` now threads the boundary verdict through transition construction and final control derivation instead of recomputing the mixed surface twice inside `run(...)`
+  - the workflow contract now explicitly calls same-task work that lands on another branch unreconciled drift, and the contract test suite enforces that wording
+- residual defect:
+  - `compute_stop_boundary_verdict(...)` is now explicit, but it is still parameterized by current gate-policy inputs rather than by a fully policy-free `H_t` carrier
+  - the branch still lacks a first-class returned `A_t` carrier
+  - local `main` still contains the stray managed-session commit line and remains a separate reconciliation problem outside this manual branch slice
+- later-phase concern:
+  - do not mark Phase 1 landed from this slice alone; `A_t` remains only partly explicit
+  - do not treat the branch-continuity hygiene rule as permission to keep local `main` ahead indefinitely; that line still needs explicit publication or adoption cleanup
+  - the next object-model move should build on this split rather than replaying another branch-reconciliation mistake
+- final verdict:
+  - Phase 1 / `A1` is now landed on the actual campaign branch as a bounded verdict/control split
+  - Phase 1 remains active because the explicit boundary still falls short of a first-class `A_t` representation

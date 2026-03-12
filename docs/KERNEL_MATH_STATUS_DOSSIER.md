@@ -205,25 +205,29 @@ Goal:
 Live code embodiment:
 
 - `StopPathHardFacts` is the explicit hard-fact carrier in
-  `cortex/stop_policy.py:7-29`
-- `compute_stop_outcome(...)` is the embodied verdict/control law in
-  `cortex/stop_policy.py:31-90`
+  `cortex/stop_policy.py:7-33`
+- `compute_stop_boundary_verdict(...)` is the explicit current verdict surface
+  in `cortex/stop_policy.py:65-97`
+- `compute_stop_control_posture(...)` is the bounded current control surface in
+  `cortex/stop_policy.py:100-147`
 - `StopPathRunner.final_verdict(...)` is the shared verdict helper in
-  `cortex/stop_runtime.py:620-629`
-- `StopPathRunner.run(...)` computes hard facts, then verdict, then returned
-  claims in `cortex/stop_runtime.py:282-322`
+  `cortex/stop_runtime.py:625-650`
+- `StopPathRunner.run(...)` now computes hard facts, then boundary verdict,
+  then transition, then returned claims in `cortex/stop_runtime.py:289-328`
 - `_build_stop_path_claims(...)` stores only `session_status` and
-  `recommend_revert` in `cortex/stop_runtime.py:704-711`
+  `recommend_revert` in `cortex/stop_runtime.py:739-746`
 - `_project_stop_claim_surface(...)` then derives `stop_stage`,
   `feedback_mode`, `terminate_session`, `enforcement_pass`, and `proceed` from
-  returned claims plus transition in `cortex/stop_runtime.py:654-682`
+  returned claims plus transition in `cortex/stop_runtime.py:689-717`
 
 How the theorem is applied in code today:
 
 - Cortex no longer carries an overlapping stop-claim blob directly on the
   outcome object
-- the runtime computes a bounded verdict/control object once, stores the smaller
-  claim core, and projects the rest from that stored boundary
+- the runtime now computes the current boundary verdict once before transition,
+  derives bounded control posture from that verdict plus the stored transition,
+  stores the smaller claim core, and projects the rest from that stored
+  boundary
 - this means the live verdict law is not just a private helper; it is the
   upstream determinant of the returned claim core
 
@@ -354,14 +358,14 @@ Goal:
 Live code embodiment:
 
 - `_build_stop_path_transition(...)` is the embodied transition builder in
-  `cortex/stop_runtime.py:685-701`
+  `cortex/stop_runtime.py:720-736`
 - `classify_objective_gap_state(...)` supplies the reduced / expanded /
   substituted / stagnant / terminal-identical classification under that builder
   in `cortex/stop_signals.py:96-145`
-- `compute_stop_outcome(...)` is the bounded control law in
-  `cortex/stop_policy.py:31-90`
+- `compute_stop_control_posture(...)` is the bounded control law in
+  `cortex/stop_policy.py:100-147`
 - `_project_stop_claim_surface(...)` is the shared outward read of that bounded
-  control posture in `cortex/stop_runtime.py:654-682`
+  control posture in `cortex/stop_runtime.py:689-717`
 
 How the theorem is applied in code today:
 

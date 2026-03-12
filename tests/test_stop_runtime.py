@@ -2,12 +2,14 @@ from __future__ import annotations
 
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, cast
 
 from cortex.challenges import ChallengeCoverage
 from cortex.invariants import InvariantCaseResult, InvariantReport
 from cortex.objective_gap_entries import ObjectiveGapEntry
 from cortex.stop_contract import StopContract
+from cortex.stop_policy import StopBoundaryVerdict, StopVerdict
 from cortex.stop_runtime import (
     StopPathClaims,
     StopPathChallengeEvidence,
@@ -508,6 +510,85 @@ def test_final_verdict_reads_only_hard_facts_and_transition() -> None:
     assert verdict.session_status == "failed_stop_contract"
     assert verdict.stop_stage == "halt"
     assert verdict.recommend_revert is False
+
+
+def test_run_separates_boundary_verdict_from_control_projection(monkeypatch) -> None:
+    call_order: list[str] = []
+    boundary_verdict = StopBoundaryVerdict(session_status="completed")
+    projected_verdict = StopVerdict(
+        session_status="completed",
+        recommend_revert=False,
+        stop_stage=None,
+    )
+
+    def fake_boundary_verdict(**kwargs: Any) -> StopBoundaryVerdict:
+        call_order.append("boundary")
+        assert kwargs["hard_facts"].challenge_ok is None
+        assert kwargs["hard_facts"].invariant_ok is None
+        return boundary_verdict
+
+    def fake_control_posture(**kwargs: Any) -> StopVerdict:
+        call_order.append("control")
+        assert kwargs["boundary_verdict"] is boundary_verdict
+        assert kwargs["reconsider_required"] is False
+        assert kwargs["terminate_session"] is False
+        return projected_verdict
+
+    monkeypatch.setattr("cortex.stop_runtime.compute_stop_boundary_verdict", fake_boundary_verdict)
+    monkeypatch.setattr("cortex.stop_runtime.compute_stop_control_posture", fake_control_posture)
+
+    runner = StopPathRunner(
+        root=Path("."),
+        store=cast(Any, object()),
+        genome=cast(
+            Any,
+            SimpleNamespace(
+                hooks=SimpleNamespace(
+                    mode="strict",
+                    fail_on_missing_challenge_coverage=False,
+                    fail_on_requirement_audit_gap=False,
+                    require_requirement_audit=False,
+                    require_evidence_for_passed_requirement=True,
+                ),
+                challenges=SimpleNamespace(require_coverage=False),
+                invariants=SimpleNamespace(run_on_stop=False),
+            ),
+        ),
+        challenges=cast(Any, SimpleNamespace()),
+        invariants=cast(Any, SimpleNamespace()),
+        graveyard=cast(Any, SimpleNamespace(record_failure=lambda **_: None)),
+        session_metadata_loader=lambda _store, _session_id: {},
+        session_git_snapshotter=lambda _root: {"available": True},
+        session_changed_files_since_baseline_fn=lambda **_: ([], None),
+        session_required_requirement_ids_loader=lambda _store, _session_id: [],
+        session_witness_context_loader=lambda _store, _session_id: {"commands": [], "tools": []},
+    )
+
+    outcome = runner.run(
+        session_id="session-1",
+        payload={},
+        stop_contract=StopContract(
+            warnings=[],
+            stop_source="native",
+            stop_fields_source="native",
+            stop_fields_fallback_used=False,
+            stop_key_normalization_count=0,
+            challenge_coverage=None,
+            requirement_audit=None,
+            truth_claims=None,
+            required_requirement_ids=[],
+            failed_approach=None,
+            stuck_declaration=None,
+            structured_stop_violation=False,
+            contract_diagnostic=None,
+        ),
+    )
+
+    assert call_order == ["boundary", "control"]
+    assert _claims(outcome) == StopPathClaims(
+        session_status="completed",
+        recommend_revert=False,
+    )
 
 
 def test_response_warnings_reads_explicit_canonical_claims_without_local_rederivation() -> None:

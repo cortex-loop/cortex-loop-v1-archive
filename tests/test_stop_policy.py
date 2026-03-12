@@ -2,7 +2,13 @@ from __future__ import annotations
 
 import pytest
 
-from cortex.stop_policy import StopPathHardFacts, compute_stop_outcome
+from cortex.stop_policy import (
+    StopBoundaryVerdict,
+    StopPathHardFacts,
+    compute_stop_boundary_verdict,
+    compute_stop_control_posture,
+    compute_stop_outcome,
+)
 
 
 def _derived_proceed(verdict: object) -> bool:
@@ -35,6 +41,35 @@ def _sample_hard_facts(**changes: object) -> StopPathHardFacts:
     for key, value in changes.items():
         setattr(facts, key, value)
     return facts
+
+
+def test_compute_stop_boundary_verdict_is_control_free() -> None:
+    boundary_verdict = compute_stop_boundary_verdict(
+        mode="strict",
+        fail_on_missing_challenge_coverage=False,
+        fail_on_requirement_audit_gap=False,
+        require_requirement_audit=False,
+        hard_facts=_sample_hard_facts(contract_gap_kind="missing_structured_stop_fields"),
+    )
+
+    assert boundary_verdict.session_status == "failed_stop_contract"
+    assert not hasattr(boundary_verdict, "recommend_revert")
+    assert not hasattr(boundary_verdict, "stop_stage")
+
+
+def test_compute_stop_control_posture_uses_boundary_verdict_for_control_projection() -> None:
+    verdict = compute_stop_control_posture(
+        boundary_verdict=StopBoundaryVerdict(session_status="failed_stop_contract"),
+        mode="advisory",
+        fail_on_missing_challenge_coverage=False,
+        fail_on_requirement_audit_gap=False,
+        require_requirement_audit=False,
+        hard_facts=_sample_hard_facts(contract_gap_kind="missing_structured_stop_fields"),
+    )
+
+    assert verdict.session_status == "failed_stop_contract"
+    assert verdict.recommend_revert is False
+    assert verdict.stop_stage == "repair"
 
 
 def test_compute_stop_outcome_blocks_on_strict_structured_violation() -> None:

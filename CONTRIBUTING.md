@@ -99,7 +99,7 @@ python scripts/repo_workflow.py sync-main --adopt-origin
 python scripts/repo_workflow.py check
 ```
 
-`finalize` still exists for intentional review/manual branch work, but it is not the normal path. Managed session branches created by `start-session` must use `close-session`; `finalize` is only for explicit existing non-session review/manual branches. If a task explicitly requires staying on one of those branches, follow the manual-branch exception in `REPO_WORKFLOW.md`; otherwise use `start-session` and `close-session`.
+`finalize` still exists for intentional review/manual branch work, but it is not the normal path. Managed session branches created by `start-session` must use `close-session`; `finalize` is only for explicit existing non-session review/manual branches. If a task explicitly requires staying on one of those branches, follow the manual-branch exception in `REPO_WORKFLOW.md`, keep implementation and verification on that same branch, and only reconcile elsewhere if the task owner explicitly says to; otherwise use `start-session` and `close-session`.
 
 Scratch or exploratory work that is not ready for the canonical repo belongs in a disposable clone or an explicitly manual branch, not on canonical local `main`.
 

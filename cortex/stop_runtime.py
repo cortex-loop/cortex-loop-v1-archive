@@ -41,7 +41,13 @@ from .stop_contract import (
     reconcile_required_requirement_ids,
     structured_stop_contract_diagnostic,
 )
-from .stop_policy import StopPathHardFacts, StopVerdict, compute_stop_outcome
+from .stop_policy import (
+    StopBoundaryVerdict,
+    StopPathHardFacts,
+    StopVerdict,
+    compute_stop_boundary_verdict,
+    compute_stop_control_posture,
+)
 from .stop_signals import (
     build_objective_gap_signature,
     build_stop_attempt_signature,
@@ -292,14 +298,12 @@ class StopPathRunner:
             ),
             stuck_declared=stop_contract.stuck_declaration is not None,
         )
-        verdict = compute_stop_outcome(
+        boundary_verdict = compute_stop_boundary_verdict(
             mode=self.genome.hooks.mode,
             fail_on_missing_challenge_coverage=self.genome.hooks.fail_on_missing_challenge_coverage,
             fail_on_requirement_audit_gap=self.genome.hooks.fail_on_requirement_audit_gap,
             require_requirement_audit=self.genome.hooks.require_requirement_audit,
             hard_facts=hard_facts,
-            reconsider_required=False,
-            terminate_session=False,
         )
         previous_objective_gap_signature = session_meta.get("objective_gap_signature") if isinstance(session_meta.get("objective_gap_signature"), Mapping) else None
         previous_unchanged_attempts = _safe_int(
@@ -308,10 +312,11 @@ class StopPathRunner:
         transition = _build_stop_path_transition(
             stop_attempt_signature=stop_attempt_signature,
             previous_objective_gap_signature=previous_objective_gap_signature, previous_objective_gap_unchanged_attempts=previous_unchanged_attempts,
-            current_objective_gap_signature=objective_gap_signature, session_status=verdict.session_status,
+            current_objective_gap_signature=objective_gap_signature, session_status=boundary_verdict.session_status,
             stuck_declared=hard_facts.stuck_declared,
         )
-        verdict = StopPathRunner.final_verdict(
+        verdict = StopPathRunner.final_verdict_from_boundary(
+            boundary_verdict=boundary_verdict,
             hard_facts=hard_facts,
             transition=transition,
             mode=self.genome.hooks.mode,
@@ -626,7 +631,36 @@ class StopPathRunner:
         fail_on_requirement_audit_gap: bool = False,
         require_requirement_audit: bool = False,
     ) -> StopVerdict:
-        return compute_stop_outcome(
+        boundary_verdict = compute_stop_boundary_verdict(
+            mode=mode,
+            fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
+            fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
+            require_requirement_audit=require_requirement_audit,
+            hard_facts=hard_facts,
+        )
+        return StopPathRunner.final_verdict_from_boundary(
+            boundary_verdict=boundary_verdict,
+            hard_facts=hard_facts,
+            transition=transition,
+            mode=mode,
+            fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
+            fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
+            require_requirement_audit=require_requirement_audit,
+        )
+
+    @staticmethod
+    def final_verdict_from_boundary(
+        *,
+        boundary_verdict: StopBoundaryVerdict,
+        hard_facts: StopPathHardFacts,
+        transition: StopPathTransition,
+        mode: str = "advisory",
+        fail_on_missing_challenge_coverage: bool = False,
+        fail_on_requirement_audit_gap: bool = False,
+        require_requirement_audit: bool = False,
+    ) -> StopVerdict:
+        return compute_stop_control_posture(
+            boundary_verdict=boundary_verdict,
             mode=mode,
             fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
             fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,

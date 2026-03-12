@@ -134,9 +134,12 @@ def test_workflow_docs_explain_review_branch_finalize_exception() -> None:
     assert "do not run `start-session` or `close-session`" in repo_hygiene
     assert "use `python scripts/repo_workflow.py finalize" in repo_hygiene
     assert "`finalize` refuses managed session branches" in repo_hygiene
+    assert "same-task work that lands on another branch is unreconciled drift" in repo_hygiene
     assert "existing non-session review/manual branch" in agents
     assert "use `python scripts/repo_workflow.py finalize" in agents
+    assert "same-task work that lands on another branch as unreconciled drift" in agents
     assert "intentional review/manual branch work" in contributing
+    assert "keep implementation and verification on that same branch" in contributing
     assert "manual-branch `finalize` exception" in pr_template
     assert "finalize` is not for managed session branches" in pr_template
 

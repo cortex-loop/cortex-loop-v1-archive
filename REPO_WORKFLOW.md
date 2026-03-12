@@ -193,6 +193,7 @@ Intentional review/manual branch workflow:
 3. Do the work on that branch.
 4. End with `python scripts/repo_workflow.py finalize --message "<scope>: <end-state summary>"`.
 5. Report that the branch remains in place for manual merge/reconciliation.
+6. Keep implementation, verification, and handoff on that same branch unless the task owner explicitly approves branch reconciliation; same-task work that lands on another branch is unreconciled drift until it is moved back or the branch binding is explicitly changed.
 
 For AI agents:
 
@@ -204,6 +205,7 @@ For AI agents:
 - If tracked edits already exist on `main`, do not keep working there. Either discard them and restart from synced `main`, or move them immediately to an explicit manual branch and use `finalize`.
 - If `HEAD` is not `main` and not a managed branch created for the current chat, say so immediately and reconcile before editing unless the task explicitly requires staying on that existing non-session review/manual branch.
 - If the task explicitly requires that existing non-session branch, do not run `start-session` or `close-session`; use `python scripts/repo_workflow.py finalize --message "<scope>: <end-state summary>"` and leave the branch in place for manual merge.
+- If the task is explicitly bound to an existing non-session branch, keep implementation, verification, and handoff on that same branch unless the user explicitly approves branch reconciliation. Treat same-task work that lands on another branch as unreconciled drift until it is moved back or the branch binding is explicitly changed.
 - Before final handoff on a managed session branch, run `close-session`.
 - Do not bump versions, move `CHANGELOG.md` release headings, or create tags unless the task explicitly says release-prep or release.
 - Final handoff must report the ending branch, commit hash or `no commit`, verification summary, and `PHILOSOPHY_AUDIT`.

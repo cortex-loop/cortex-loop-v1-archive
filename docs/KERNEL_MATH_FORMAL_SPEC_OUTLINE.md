@@ -121,9 +121,13 @@ It may not add claim-bearing meaning beyond `C`.
   `cortex/stop_signals.py:14`
   via `build_stop_attempt_signature(...)`.
 - `nu(H_t)` is grounded in
-  `cortex/stop_policy.py:9`
-  via `compute_stop_outcome(...)`, which now consumes explicit
+  `cortex/stop_policy.py:25`
+  via `compute_stop_boundary_verdict(...)`, which now consumes explicit
   `StopPathHardFacts` carried in `StopPathKernelState`.
+- `pi(c, H_t, D_t, M_t, R_t)` is now partially grounded in
+  `cortex/stop_policy.py:100`
+  via `compute_stop_control_posture(...)`, which consumes the explicit boundary
+  verdict, explicit hard facts, and bounded transition-derived control flags.
 - `rho(H_t, D_t, S_t, M_t)` is approximated by
   `cortex/stop_signals.py:102`
   together with the explicit `StopPathTransition` built in
@@ -212,10 +216,13 @@ If `eta_c(e) = eta_c(e')`, then `nu(eta_c(e)) = nu(eta_c(e'))`.
 
 Current bounded proof surface:
 
-- `StopPathRunner.final_verdict(...)` is now the shared post-transition verdict
-  helper used by both `run(...)` and `canonical_claims(...)`;
-- that helper reads only explicit `StopPathHardFacts`, explicit
-  `StopPathTransition`, and the bounded mode/gate flags;
+- `compute_stop_boundary_verdict(...)` now separates the current boundary
+  verdict surface from the bounded control posture in
+  `cortex/stop_policy.py:65-97`;
+- `StopPathRunner.final_verdict(...)` and
+  `StopPathRunner.final_verdict_from_boundary(...)` now compose that boundary
+  verdict with bounded transition-derived control posture in
+  `cortex/stop_runtime.py:625-672`;
 - focused tests now prove that when hard facts and transition match, changing
   requirement, truth, challenge, invariant, and deficit bundles does not change
   the returned canonical stop claims.
@@ -304,10 +311,11 @@ Current bounded proof surface:
 - focused metadata tests now prove the bounded control surface stays fixed by
   explicit claims plus explicit transition even when prior stop-attempt
   signature changes.
-- focused `stop_policy` tests now also prove the embodied `compute_stop_outcome(...)`
-  law is explicit over declared policy inputs `c`, hard facts `H`, and bounded
-  stage flags across the current verdict/control family, and returns identical
-  verdicts for identical explicit inputs.
+- focused `stop_policy` tests now also prove the split
+  `compute_stop_boundary_verdict(...)` / `compute_stop_control_posture(...)`
+  family is explicit over declared policy inputs `c`, hard facts `H`, and
+  bounded stage flags, and returns identical verdicts for identical explicit
+  inputs.
 
 This is still weaker than a full proof that all live `rho` / `pi` behavior is
 fixed by the final intended bounded state tuple, because the repo still does not
