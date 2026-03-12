@@ -1159,7 +1159,7 @@ def test_on_stop_gap_transition_ignores_previous_stop_signature_when_bounded_gap
             (payload_b["session_id"],),
         ).fetchone()
         metadata = json.loads(row["metadata_json"])
-        metadata["stop_attempt_signature"] = {
+        metadata["memory"]["previous_stop_signature"] = {
             "challenge_shape": ["other:covered=False"],
             "witnessed_commands": ["python -m pytest"],
             "file_signal": ["src/other.py"],
@@ -1229,7 +1229,7 @@ def test_on_stop_reduced_gap_transition_ignores_previous_stop_signature_when_bou
             (payload_b["session_id"],),
         ).fetchone()
         metadata = json.loads(row["metadata_json"])
-        metadata["stop_attempt_signature"] = {
+        metadata["memory"]["previous_stop_signature"] = {
             "challenge_shape": ["other:covered=False"],
             "witnessed_commands": ["python -m pytest"],
             "file_signal": ["src/other.py"],
@@ -1331,7 +1331,7 @@ def test_on_stop_expanded_gap_transition_ignores_previous_stop_signature_when_bo
             (payload_b["session_id"],),
         ).fetchone()
         metadata = json.loads(row["metadata_json"])
-        metadata["stop_attempt_signature"] = {
+        metadata["memory"]["previous_stop_signature"] = {
             "challenge_shape": ["other:covered=False"],
             "witnessed_commands": ["python -m pytest"],
             "file_signal": ["src/other.py"],
@@ -1427,7 +1427,7 @@ def test_on_stop_substituted_gap_transition_ignores_previous_stop_signature_when
             (payload_b["session_id"],),
         ).fetchone()
         metadata = json.loads(row["metadata_json"])
-        metadata["stop_attempt_signature"] = {
+        metadata["memory"]["previous_stop_signature"] = {
             "challenge_shape": ["other:covered=False"],
             "witnessed_commands": ["python -m pytest"],
             "file_signal": ["src/other.py"],
@@ -1728,7 +1728,7 @@ def test_on_stop_completed_reset_ignores_previous_stop_signature_when_bounded_ga
             (payload_b["session_id"],),
         ).fetchone()
         metadata = json.loads(row["metadata_json"])
-        metadata["stop_attempt_signature"] = {
+        metadata["memory"]["previous_stop_signature"] = {
             "challenge_shape": ["other:covered=False"],
             "witnessed_commands": ["python -m pytest"],
             "file_signal": ["src/other.py"],

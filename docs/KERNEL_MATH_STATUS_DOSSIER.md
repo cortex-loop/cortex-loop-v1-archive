@@ -1,11 +1,11 @@
 # Kernel Math Status Dossier
 
-Status: critique-support synthesis for the live kernel snapshot on `codex/kernel-math-method-hardening` after Phase 1 / A2 control-carrier hardening
+Status: critique-support synthesis for the live kernel snapshot on `codex/kernel-math-method-hardening` after Phase 2 / M2 signature-memory hardening
 
 Documentation packaging note:
 
 - the mathematical status summarized here matches the live kernel boundary after
-  Phase 1 / A2 control-carrier hardening on
+  Phase 2 / M2 signature-memory hardening on
   `codex/kernel-math-method-hardening`
 - the hardening ledger remains the audit-grade provenance surface for exact
   slice-by-slice semantics
@@ -375,12 +375,12 @@ Live code embodiment:
 
 How the theorem is applied in code today:
 
-- the runtime computes `objective_gap_state` and
-  `objective_gap_unchanged_attempts` once and stores them in returned
-  `kernel.transition`
+- the runtime now loads current `MemoryState` into returned
+  `kernel.state.memory` and computes `objective_gap_state` plus `next_memory`
+  once into returned `kernel.transition`
 - outward control summaries are then projected from that stored transition plus
-  the smaller returned claims core instead of recomputing state from raw
-  evidence at the edge
+  returned `kernel.action` and the smaller returned claims core instead of
+  recomputing state from raw evidence at the edge
 - this is why Cortex can reason about repair, reorient, halt, and bounded
   incompletion as stable transition/control states rather than as ad hoc string
   bundles
@@ -731,20 +731,19 @@ the program is aiming for.
 
 The current stop state is important.
 
-After Phase 1 / `A2`, the branch is no longer at the pre-`A2` pause boundary:
+After Phase 2 / `M2`, the branch is no longer at the post-`A2` pause boundary:
 
 - evidence/deficit still does not lead implementation by default after `C-S-80`
 - Phase 1 is now honestly landed because the returned boundary carries explicit
   bounded control posture on `kernel.action`
 - state/object-model remains the broadest open area, but the strongest next
-  candidate has shifted forward to explicit `S_t` / `M_t` work and eventual
-  explicit `C_t`
+  candidate has shifted forward to explicit `C_t` and the witness-only boundary
 - heuristic/policy rationalization still looks premature from current authority
 
 This means:
 
 - the branch is not mathematically finished
-- but it has earned forward motion from a new post-`A2` boundary rather than
+- but it has earned forward motion from a new post-Phase-2 boundary rather than
   sitting at the prior local maximum
 
 ## 9.5 What Is Missing From This Critique Packet
@@ -822,7 +821,7 @@ A useful external critique should answer these questions directly.
    too implementation-shaped?
 5. Are the current adapter theorems enough to support the claimed shared adapter
    control core, or is that still too local?
-6. From the post-`A2` boundary, is Phase 2 (`S_t` / `M_t`) clearly the strongest
+6. From the post-Phase-2 boundary, is Phase 3 (`C_t`) clearly the strongest
    next move, or is there one stronger bounded reduction the campaign has
    missed?
 7. Is the current split between returned `kernel.action`, returned
@@ -839,8 +838,8 @@ The current honest status is:
 - the object-model is explicit but not final-minimal
 - the math is materially cleaner and more elegant than before, but not yet fully
   elegant in the strong sense
-- Phase 1 is landed, while Phase 2 and Phase 3 remain the next structural
-  boundaries
+- Phase 1 and Phase 2 are landed, while Phase 3 is now the next structural
+  boundary
 
 The cleanest one-line summary is:
 

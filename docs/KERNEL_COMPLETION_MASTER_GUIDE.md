@@ -21,7 +21,7 @@ Use it with the still-active kernel-program surfaces below:
 
 - Phase 0 — Freeze the authority stack: landed
 - Phase 1 — Make `A_t` first-class: landed
-- Phase 2 — Make `S_t` and `M_t` first-class: active
+- Phase 2 — Make `S_t` and `M_t` first-class: landed
 - Phase 3 — Make `C_t` explicit: open
 - Phase 4 — Reduce the evidence boundary to a witness boundary: open
 - Phase 5 — Re-close Gap 1–3 on the stabilized object model: blocked
@@ -87,9 +87,11 @@ This guide therefore adds four required completion moves beyond the prior plan:
 The live system already returns an explicit boundary:
 
 - `StopPathOutcome(kernel, evidence)`
-- `kernel = StopPathKernelBoundary(state, transition, action, claims)`
-- `state = (hard_facts, objective_gap_signature)`
-- `transition = (stop_attempt_signature, objective_gap_state, objective_gap_unchanged_attempts)`
+- `kernel = StopPathKernelBoundary(state, signature, transition, action, claims)`
+- `state = (hard_facts, objective_gap_signature, memory)`
+- `signature = StopSignature(stop_attempt_signature)`
+- `memory = MemoryState(previous_stop_signature, previous_objective_gap_signature, objective_gap_unchanged_attempts)`
+- `transition = (objective_gap_state, next_memory)`
 - `action = (recommend_revert, stop_stage)`
 - `claims = (session_status)`
 
@@ -97,8 +99,6 @@ This is real progress, but it is not yet final-minimal. The returned boundary no
 
 The most important current mismatch is:
 
-- `S_t` still lives inside `transition`
-- `M_t` is still not first-class in code
 - `C_t` is still represented by a tiny implementation-shaped claim core rather than an explicit canonical semantic object
 - the returned evidence boundary is still broader than an ultimate witness-only boundary. 
 

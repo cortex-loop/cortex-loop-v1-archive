@@ -11,6 +11,7 @@ from cortex.objective_gap_entries import ObjectiveGapEntry
 from cortex.stop_contract import StopContract
 from cortex.stop_policy import ControlAction, StopBoundaryVerdict
 from cortex.stop_runtime import (
+    MemoryState,
     StopPathClaims,
     StopPathChallengeEvidence,
     StopPathEvidence,
@@ -57,8 +58,9 @@ def _sample_stop_contract() -> StopContract:
 
 
 def _sample_stop_outcome() -> StopPathOutcome:
-    transition = _sample_stop_transition()
     signature = _sample_stop_signature()
+    memory = _sample_memory_state()
+    transition = _sample_stop_transition()
     action = ControlAction(
         recommend_revert=False,
         stop_stage=None,
@@ -111,6 +113,7 @@ def _sample_stop_outcome() -> StopPathOutcome:
                     ],
                     "invariants": [],
                 },
+                memory=memory,
             ),
             signature=signature,
             transition=transition,
@@ -146,10 +149,22 @@ def _sample_stop_signature() -> StopSignature:
     )
 
 
+def _sample_memory_state() -> MemoryState:
+    return MemoryState(
+        previous_stop_signature=_sample_previous_stop_attempt_signature(),
+        previous_objective_gap_signature={},
+        objective_gap_unchanged_attempts=0,
+    )
+
+
 def _sample_stop_transition() -> StopPathTransition:
     return StopPathTransition(
         objective_gap_state=None,
-        objective_gap_unchanged_attempts=0,
+        next_memory=MemoryState(
+            previous_stop_signature=_sample_stop_signature().stop_attempt_signature,
+            previous_objective_gap_signature={},
+            objective_gap_unchanged_attempts=0,
+        ),
     )
 
 
@@ -157,8 +172,16 @@ def _kernel_state(outcome: StopPathOutcome) -> StopPathKernelState:
     return outcome.kernel.state
 
 
+def _memory(outcome: StopPathOutcome) -> MemoryState:
+    return outcome.kernel.state.memory
+
+
 def _transition(outcome: StopPathOutcome) -> StopPathTransition:
     return outcome.kernel.transition
+
+
+def _next_memory(transition: StopPathTransition) -> MemoryState:
+    return transition.next_memory
 
 
 def _signature(outcome: StopPathOutcome) -> StopSignature:
@@ -195,6 +218,10 @@ def _with_kernel_state(outcome: StopPathOutcome, **changes: Any) -> StopPathOutc
     return replace(outcome, kernel=replace(outcome.kernel, state=replace(outcome.kernel.state, **changes)))
 
 
+def _with_memory(outcome: StopPathOutcome, **changes: Any) -> StopPathOutcome:
+    return _with_kernel_state(outcome, memory=replace(outcome.kernel.state.memory, **changes))
+
+
 def _with_hard_facts(outcome: StopPathOutcome, **changes: Any) -> StopPathOutcome:
     return _with_kernel_state(outcome, hard_facts=replace(outcome.kernel.state.hard_facts, **changes))
 
@@ -212,6 +239,12 @@ def _with_signature(outcome: StopPathOutcome, **changes: Any) -> StopPathOutcome
 
 
 def _with_transition(transition: StopPathTransition, **changes: Any) -> StopPathTransition:
+    if "objective_gap_unchanged_attempts" in changes:
+        next_memory = replace(
+            transition.next_memory,
+            objective_gap_unchanged_attempts=changes.pop("objective_gap_unchanged_attempts"),
+        )
+        transition = replace(transition, next_memory=next_memory)
     return replace(transition, **changes)
 
 
@@ -635,6 +668,7 @@ def test_run_separates_boundary_verdict_from_control_projection(monkeypatch) -> 
 
 
 def test_response_warnings_reads_explicit_canonical_claims_without_local_rederivation() -> None:
+    outcome = _with_memory(_sample_stop_outcome(), previous_stop_signature=None)
     claims = StopPathClaims(
         session_status="failed_requirements",
     )
@@ -645,10 +679,9 @@ def test_response_warnings_reads_explicit_canonical_claims_without_local_rederiv
     )
 
     warnings = StopPathRunner.response_warnings(
-        outcome=_sample_stop_outcome(),
+        outcome=outcome,
         transition=transition,
         stop_contract=_sample_stop_contract(),
-        previous_stop_attempt_signature=None,
         mode="advisory",
         allow_message_stop_fallback=False,
         challenge_coverage_required=True,
@@ -678,7 +711,6 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
         outcome=outcome,
         transition=_sample_stop_transition(),
         stop_contract=stop_contract,
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="strict",
         fail_on_requirement_audit_gap=True,
         require_requirement_audit=True,
@@ -742,6 +774,15 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert metadata["loop_similarity"] == 1.0
     assert metadata["objective_gap_state"] is None
     assert metadata["objective_gap_unchanged_attempts"] == 0
+    assert metadata["memory"] == {
+        "previous_stop_signature": _signature(outcome).stop_attempt_signature,
+        "previous_objective_gap_signature": {},
+        "objective_gap_unchanged_attempts": 0,
+    }
+    assert (
+        metadata["objective_gap_unchanged_attempts"]
+        == metadata["memory"]["objective_gap_unchanged_attempts"]
+    )
     assert metadata["objective_gap_signature"] == {
         "contract": [],
         "challenges": [],
@@ -1185,7 +1226,6 @@ def test_response_payload_preserves_invariant_ok_without_internal_transport() ->
         outcome=outcome,
         transition=_sample_stop_transition(),
         stop_contract=stop_contract,
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
@@ -1215,7 +1255,6 @@ def test_response_payload_preserves_invariant_diagnostics_without_internal_trans
         outcome=outcome,
         transition=_sample_stop_transition(),
         stop_contract=stop_contract,
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
@@ -1253,7 +1292,6 @@ def test_response_payload_preserves_invariant_configured_paths_without_internal_
         outcome=outcome,
         transition=_sample_stop_transition(),
         stop_contract=stop_contract,
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
         invariant_configured_paths=["tests/invariants/test_fail.py"],
@@ -1284,7 +1322,6 @@ def test_response_payload_preserves_invariant_recommend_revert_without_internal_
         outcome=outcome,
         transition=_sample_stop_transition(),
         stop_contract=stop_contract,
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
         recommend_revert_on_invariant_failure=True,
@@ -1300,7 +1337,6 @@ def test_response_payload_preserves_stop_result_surface() -> None:
         outcome=outcome,
         transition=_sample_stop_transition(),
         stop_contract=stop_contract,
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="strict",
         fail_on_requirement_audit_gap=True,
         require_requirement_audit=True,
@@ -1355,14 +1391,13 @@ def test_response_payload_preserves_stop_result_surface() -> None:
 
 
 def test_response_warnings_derives_stop_warnings_without_internal_field() -> None:
-    outcome = _sample_stop_outcome()
+    outcome = _with_memory(_sample_stop_outcome(), previous_stop_signature=None)
     stop_contract = _sample_stop_contract()
 
     warnings = StopPathRunner.response_warnings(
         outcome=outcome,
         transition=_sample_stop_transition(),
         stop_contract=stop_contract,
-        previous_stop_attempt_signature=None,
         mode="advisory",
         allow_message_stop_fallback=False,
         challenge_coverage_required=True,
@@ -1395,7 +1430,6 @@ def test_response_payload_derives_proceed_without_internal_field() -> None:
         outcome=outcome,
         transition=_sample_stop_transition(),
         stop_contract=stop_contract,
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="advisory",
         fail_on_missing_challenge_coverage=True,
         fail_on_requirement_audit_gap=True,
@@ -1424,7 +1458,6 @@ def test_response_payload_derives_recommend_revert_without_internal_field() -> N
         outcome=outcome,
         transition=_sample_stop_transition(),
         stop_contract=stop_contract,
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="strict",
         fail_on_missing_challenge_coverage=True,
         fail_on_requirement_audit_gap=True,
@@ -1436,7 +1469,6 @@ def test_response_payload_derives_recommend_revert_without_internal_field() -> N
         outcome=outcome,
         transition=_sample_stop_transition(),
         stop_contract=stop_contract,
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="advisory",
         fail_on_missing_challenge_coverage=True,
         fail_on_requirement_audit_gap=True,
@@ -1459,7 +1491,6 @@ def test_response_payload_derives_repair_targets_without_internal_field() -> Non
         outcome=outcome,
         transition=_sample_stop_transition(),
         stop_contract=stop_contract,
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="strict",
         fail_on_requirement_audit_gap=True,
         require_requirement_audit=True,
@@ -1497,7 +1528,6 @@ def test_close_session_metadata_derives_repair_targets_without_internal_field() 
         outcome=outcome,
         transition=_sample_stop_transition(),
         stop_contract=stop_contract,
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="strict",
         fail_on_requirement_audit_gap=True,
         require_requirement_audit=True,
@@ -1556,7 +1586,6 @@ def test_response_payload_derives_enforcement_pass_without_internal_field() -> N
         outcome=outcome,
         transition=_sample_stop_transition(),
         stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
@@ -1573,12 +1602,11 @@ def test_response_payload_derives_enforcement_pass_without_internal_field() -> N
 
 
 def test_response_payload_derives_loop_detected_without_internal_field() -> None:
-    outcome = _sample_stop_outcome()
+    outcome = _with_memory(_sample_stop_outcome(), previous_stop_signature=None)
     response = StopPathRunner.response_payload(
         outcome=outcome,
         transition=_sample_stop_transition(),
         stop_contract=_sample_stop_contract(),
-        previous_stop_attempt_signature=None,
         mode="strict",
         fail_on_requirement_audit_gap=True,
         require_requirement_audit=True,
@@ -1605,7 +1633,6 @@ def test_response_payload_derives_objective_gap_reason_without_internal_field() 
             objective_gap_unchanged_attempts=2,
         ),
         stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="strict",
         fail_on_requirement_audit_gap=True,
         require_requirement_audit=True,
@@ -1633,7 +1660,6 @@ def test_response_payload_derives_structured_stop_violation_without_internal_fie
         outcome=outcome,
         transition=_sample_stop_transition(),
         stop_contract=_sample_stop_contract(),
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
@@ -1689,7 +1715,6 @@ def test_response_payload_derives_terminate_session_without_internal_field() -> 
             objective_gap_unchanged_attempts=3,
         ),
         stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
@@ -1717,7 +1742,6 @@ def test_response_payload_reads_stored_claim_surface_even_when_runtime_flags_wou
         outcome=_sample_stop_outcome(),
         transition=transition,
         stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="strict",
         fail_on_missing_challenge_coverage=True,
         fail_on_requirement_audit_gap=True,
@@ -1753,7 +1777,6 @@ def test_close_session_metadata_derives_reorient_feedback_mode_without_internal_
             objective_gap_unchanged_attempts=2,
         ),
         stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="strict",
         fail_on_requirement_audit_gap=True,
         require_requirement_audit=True,
@@ -1787,7 +1810,6 @@ def test_close_session_metadata_reads_explicit_canonical_claims_without_local_re
         outcome=_sample_stop_outcome(),
         transition=transition,
         stop_contract=_sample_stop_contract(),
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
         required_requirement_ids_source="session",
@@ -1825,7 +1847,6 @@ def test_close_session_metadata_keeps_control_surface_when_previous_stop_signatu
         outcome=_sample_stop_outcome(),
         transition=transition,
         stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
         required_requirement_ids_source="session",
@@ -1835,15 +1856,18 @@ def test_close_session_metadata_keeps_control_surface_when_previous_stop_signatu
         claims=claims,
         action=action,
     )
-    divergent = StopPathRunner.close_session_metadata(
-        outcome=_sample_stop_outcome(),
-        transition=transition,
-        stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
-        previous_stop_attempt_signature={
+    divergent_outcome = _with_memory(
+        _sample_stop_outcome(),
+        previous_stop_signature={
             "challenge_shape": ["other:covered=False"],
             "witnessed_commands": ["python -m pytest"],
             "file_signal": ["src/other.py"],
         },
+    )
+    divergent = StopPathRunner.close_session_metadata(
+        outcome=divergent_outcome,
+        transition=transition,
+        stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
         required_requirement_ids_source="session",
@@ -1885,7 +1909,6 @@ def test_response_payload_and_close_session_metadata_share_claim_projection_surf
         outcome=_sample_stop_outcome(),
         transition=transition,
         stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
         claims=claims,
@@ -1895,7 +1918,6 @@ def test_response_payload_and_close_session_metadata_share_claim_projection_surf
         outcome=_sample_stop_outcome(),
         transition=transition,
         stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
         required_requirement_ids_source="session",
@@ -1925,7 +1947,6 @@ def test_response_payload_keeps_claim_surface_when_witness_evidence_changes() ->
     response = StopPathRunner.response_payload(
         outcome=base,
         stop_contract=stop_contract,
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="strict",
         fail_on_requirement_audit_gap=True,
         require_requirement_audit=True,
@@ -1935,7 +1956,6 @@ def test_response_payload_keeps_claim_surface_when_witness_evidence_changes() ->
     shifted_response = StopPathRunner.response_payload(
         outcome=shifted,
         stop_contract=stop_contract,
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="strict",
         fail_on_requirement_audit_gap=True,
         require_requirement_audit=True,
@@ -1957,7 +1977,6 @@ def test_close_session_metadata_keeps_claim_surface_when_witness_evidence_change
     metadata = StopPathRunner.close_session_metadata(
         outcome=base,
         stop_contract=stop_contract,
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="strict",
         fail_on_requirement_audit_gap=True,
         require_requirement_audit=True,
@@ -1971,7 +1990,6 @@ def test_close_session_metadata_keeps_claim_surface_when_witness_evidence_change
     shifted_metadata = StopPathRunner.close_session_metadata(
         outcome=shifted,
         stop_contract=stop_contract,
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="strict",
         fail_on_requirement_audit_gap=True,
         require_requirement_audit=True,
@@ -1996,7 +2014,6 @@ def test_response_payload_keeps_claim_surface_when_optional_evidence_is_omitted(
     present_response = StopPathRunner.response_payload(
         outcome=present,
         stop_contract=stop_contract,
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="strict",
         fail_on_requirement_audit_gap=True,
         require_requirement_audit=True,
@@ -2006,7 +2023,6 @@ def test_response_payload_keeps_claim_surface_when_optional_evidence_is_omitted(
     omitted_response = StopPathRunner.response_payload(
         outcome=omitted,
         stop_contract=stop_contract,
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="strict",
         fail_on_requirement_audit_gap=True,
         require_requirement_audit=True,
@@ -2032,7 +2048,6 @@ def test_close_session_metadata_keeps_claim_surface_when_optional_evidence_is_om
     present_metadata = StopPathRunner.close_session_metadata(
         outcome=present,
         stop_contract=stop_contract,
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="strict",
         fail_on_requirement_audit_gap=True,
         require_requirement_audit=True,
@@ -2046,7 +2061,6 @@ def test_close_session_metadata_keeps_claim_surface_when_optional_evidence_is_om
     omitted_metadata = StopPathRunner.close_session_metadata(
         outcome=omitted,
         stop_contract=stop_contract,
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="strict",
         fail_on_requirement_audit_gap=True,
         require_requirement_audit=True,
@@ -2074,7 +2088,6 @@ def test_response_payload_matches_when_empty_evidence_envelope_is_omitted() -> N
     explicit_response = StopPathRunner.response_payload(
         outcome=explicit_empty,
         stop_contract=stop_contract,
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="strict",
         fail_on_requirement_audit_gap=True,
         require_requirement_audit=True,
@@ -2084,7 +2097,6 @@ def test_response_payload_matches_when_empty_evidence_envelope_is_omitted() -> N
     omitted_response = StopPathRunner.response_payload(
         outcome=omitted,
         stop_contract=stop_contract,
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="strict",
         fail_on_requirement_audit_gap=True,
         require_requirement_audit=True,
@@ -2102,7 +2114,6 @@ def test_close_session_metadata_matches_when_empty_evidence_envelope_is_omitted(
     explicit_metadata = StopPathRunner.close_session_metadata(
         outcome=explicit_empty,
         stop_contract=stop_contract,
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="strict",
         fail_on_requirement_audit_gap=True,
         require_requirement_audit=True,
@@ -2116,7 +2127,6 @@ def test_close_session_metadata_matches_when_empty_evidence_envelope_is_omitted(
     omitted_metadata = StopPathRunner.close_session_metadata(
         outcome=omitted,
         stop_contract=stop_contract,
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         mode="strict",
         fail_on_requirement_audit_gap=True,
         require_requirement_audit=True,
@@ -2146,7 +2156,6 @@ def test_close_session_metadata_derives_structured_stop_violation_without_intern
         outcome=outcome,
         transition=_sample_stop_transition(),
         stop_contract=_sample_stop_contract(),
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=[],
         required_requirement_ids_source="none",
@@ -2188,7 +2197,6 @@ def test_close_session_metadata_derives_strict_message_fallback_without_internal
         outcome=outcome,
         transition=_sample_stop_transition(),
         stop_contract=stop_contract,
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=[],
         required_requirement_ids_source="none",
@@ -2239,7 +2247,6 @@ def test_response_payload_derives_missing_challenge_coverage_without_internal_fi
         outcome=outcome,
         transition=_sample_stop_transition(),
         stop_contract=replace(_sample_stop_contract(), challenge_coverage=None),
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         active_challenge_categories=["null_inputs"],
         required_requirement_ids=["REQ-1"],
@@ -2724,7 +2731,6 @@ def test_run_omits_empty_requirement_and_truth_evidence_carriers(kernel) -> None
             truth_claims=None,
             stuck_declaration=None,
         ),
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=[],
     )
@@ -2768,7 +2774,6 @@ def test_run_omits_whole_evidence_envelope_when_no_witness_surface_survives(kern
             truth_claims=None,
             stuck_declaration=None,
         ),
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=[],
     )
@@ -2801,7 +2806,7 @@ def test_run_omits_post_run_stop_attempt_signature_transport(kernel) -> None:
     }
     assert not hasattr(transition, "stop_attempt_signature")
     assert transition.objective_gap_state is None
-    assert transition.objective_gap_unchanged_attempts == 0
+    assert _next_memory(transition).objective_gap_unchanged_attempts == 0
 
 
 def test_run_returns_explicit_objective_gap_transition(kernel) -> None:
@@ -2819,25 +2824,27 @@ def test_run_returns_explicit_objective_gap_transition(kernel) -> None:
     assert not hasattr(outcome, "objective_gap_state")
     assert not hasattr(outcome, "objective_gap_unchanged_attempts")
     assert transition.objective_gap_state == "observed"
-    assert transition.objective_gap_unchanged_attempts == 1
+    assert _next_memory(transition).objective_gap_unchanged_attempts == 1
     assert not hasattr(_claims(outcome), "objective_gap_state")
     assert not hasattr(_claims(outcome), "stop_stage")
 
 
 def test_response_payload_projects_stop_attempt_signature_from_kernel_signature() -> None:
-    outcome = _with_signature(
-        _sample_stop_outcome(),
-        stop_attempt_signature={
-            "challenge_shape": ["looped:covered=False"],
-            "witnessed_commands": ["python -m pytest"],
-            "file_signal": ["src/alt.py"],
-        },
+    outcome = _with_memory(
+        _with_signature(
+            _sample_stop_outcome(),
+            stop_attempt_signature={
+                "challenge_shape": ["looped:covered=False"],
+                "witnessed_commands": ["python -m pytest"],
+                "file_signal": ["src/alt.py"],
+            },
+        ),
+        previous_stop_signature=None,
     )
 
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
-        previous_stop_attempt_signature=None,
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
@@ -2854,15 +2861,19 @@ def test_build_stop_path_transition_reduced_branch_reads_only_objective_gap_hist
     current_signature = {"challenges": ["null_inputs:missing"]}
 
     transition = _build_stop_path_transition(
-        previous_objective_gap_signature=previous_signature,
-        previous_objective_gap_unchanged_attempts=2,
+        memory=MemoryState(
+            previous_stop_signature=_sample_previous_stop_attempt_signature(),
+            previous_objective_gap_signature=previous_signature,
+            objective_gap_unchanged_attempts=2,
+        ),
         current_objective_gap_signature=current_signature,
         session_status="failed_challenges",
         stuck_declared=False,
+        signature=_sample_stop_signature(),
     )
 
     assert transition.objective_gap_state == "reduced"
-    assert transition.objective_gap_unchanged_attempts == 1
+    assert _next_memory(transition).objective_gap_unchanged_attempts == 1
 
 
 def test_build_stop_path_transition_expanded_branch_reads_only_objective_gap_history() -> None:
@@ -2870,15 +2881,19 @@ def test_build_stop_path_transition_expanded_branch_reads_only_objective_gap_his
     current_signature = {"requirements": ["R1:missing", "R2:missing"]}
 
     transition = _build_stop_path_transition(
-        previous_objective_gap_signature=previous_signature,
-        previous_objective_gap_unchanged_attempts=2,
+        memory=MemoryState(
+            previous_stop_signature=_sample_previous_stop_attempt_signature(),
+            previous_objective_gap_signature=previous_signature,
+            objective_gap_unchanged_attempts=2,
+        ),
         current_objective_gap_signature=current_signature,
         session_status="failed_requirements",
         stuck_declared=False,
+        signature=_sample_stop_signature(),
     )
 
     assert transition.objective_gap_state == "expanded"
-    assert transition.objective_gap_unchanged_attempts == 1
+    assert _next_memory(transition).objective_gap_unchanged_attempts == 1
 
 
 def test_build_stop_path_transition_substituted_branch_reads_only_objective_gap_history() -> None:
@@ -2886,45 +2901,57 @@ def test_build_stop_path_transition_substituted_branch_reads_only_objective_gap_
     current_signature = {"requirements": ["R1:fail_declared"]}
 
     transition = _build_stop_path_transition(
-        previous_objective_gap_signature=previous_signature,
-        previous_objective_gap_unchanged_attempts=2,
+        memory=MemoryState(
+            previous_stop_signature=_sample_previous_stop_attempt_signature(),
+            previous_objective_gap_signature=previous_signature,
+            objective_gap_unchanged_attempts=2,
+        ),
         current_objective_gap_signature=current_signature,
         session_status="failed_requirements",
         stuck_declared=False,
+        signature=_sample_stop_signature(),
     )
 
     assert transition.objective_gap_state == "substituted"
-    assert transition.objective_gap_unchanged_attempts == 1
+    assert _next_memory(transition).objective_gap_unchanged_attempts == 1
 
 
 def test_build_stop_path_transition_completed_branch_resets_memory() -> None:
     previous_signature = {"challenges": ["null_inputs:missing"]}
 
     transition = _build_stop_path_transition(
-        previous_objective_gap_signature=previous_signature,
-        previous_objective_gap_unchanged_attempts=2,
+        memory=MemoryState(
+            previous_stop_signature=_sample_previous_stop_attempt_signature(),
+            previous_objective_gap_signature=previous_signature,
+            objective_gap_unchanged_attempts=2,
+        ),
         current_objective_gap_signature={},
         session_status="completed",
         stuck_declared=False,
+        signature=_sample_stop_signature(),
     )
 
     assert transition.objective_gap_state is None
-    assert transition.objective_gap_unchanged_attempts == 0
+    assert _next_memory(transition).objective_gap_unchanged_attempts == 0
 
 
 def test_build_stop_path_transition_stuck_branch_resets_memory() -> None:
     signature = {"truth_claims": ["modified_files:unverified"]}
 
     transition = _build_stop_path_transition(
-        previous_objective_gap_signature=signature,
-        previous_objective_gap_unchanged_attempts=2,
+        memory=MemoryState(
+            previous_stop_signature=_sample_previous_stop_attempt_signature(),
+            previous_objective_gap_signature=signature,
+            objective_gap_unchanged_attempts=2,
+        ),
         current_objective_gap_signature=signature,
         session_status="failed_requirements",
         stuck_declared=True,
+        signature=_sample_stop_signature(),
     )
 
     assert transition.objective_gap_state is None
-    assert transition.objective_gap_unchanged_attempts == 0
+    assert _next_memory(transition).objective_gap_unchanged_attempts == 0
 
 
 def test_run_omits_post_run_truth_claims_diagnostics(kernel, monkeypatch) -> None:
@@ -3018,7 +3045,6 @@ def test_response_payload_serializes_typed_requirement_and_truth_gap_entries() -
     response = StopPathRunner.response_payload(
         outcome=outcome,
         stop_contract=_sample_stop_contract(),
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
@@ -3063,7 +3089,6 @@ def test_response_payload_derives_challenge_diagnostics_from_report_without_inte
         outcome=outcome,
         transition=_sample_stop_transition(),
         stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=[],
     )
@@ -3071,7 +3096,6 @@ def test_response_payload_derives_challenge_diagnostics_from_report_without_inte
         outcome=outcome,
         transition=_sample_stop_transition(),
         stop_contract=replace(_sample_stop_contract(), stuck_declaration=None),
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=[],
         required_requirement_ids_source="none",
@@ -3124,7 +3148,6 @@ def test_response_payload_reads_explicit_canonical_claims_without_local_rederiva
         outcome=_sample_stop_outcome(),
         transition=transition,
         stop_contract=_sample_stop_contract(),
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
         claims=claims,
@@ -3164,7 +3187,6 @@ def test_response_payload_reads_invalid_shape_missing_flag_from_hard_facts() -> 
         outcome=outcome,
         transition=_sample_stop_transition(),
         stop_contract=stop_contract,
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=True,
         required_requirement_ids=["REQ-1"],
     )
@@ -3172,7 +3194,6 @@ def test_response_payload_reads_invalid_shape_missing_flag_from_hard_facts() -> 
         outcome=outcome,
         transition=_sample_stop_transition(),
         stop_contract=stop_contract,
-        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
         challenge_coverage_required=False,
         required_requirement_ids=["REQ-1"],
     )

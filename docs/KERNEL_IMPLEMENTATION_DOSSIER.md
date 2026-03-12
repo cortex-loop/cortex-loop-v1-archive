@@ -1,11 +1,11 @@
 # Kernel Implementation Dossier
 
-Status: critique-support synthesis for the live kernel snapshot on `codex/kernel-math-method-hardening` after Phase 1 / A2 control-carrier hardening
+Status: critique-support synthesis for the live kernel snapshot on `codex/kernel-math-method-hardening` after Phase 2 / M2 signature-memory hardening
 
 Documentation packaging note:
 
 - the kernel source snapshot in this dossier matches the live runtime boundary
-  after Phase 1 / A2 control-carrier hardening on
+  after Phase 2 / M2 signature-memory hardening on
   `codex/kernel-math-method-hardening`
 - the hardening ledger remains the audit-grade per-slice provenance surface
 
@@ -225,12 +225,14 @@ Current fields:
 
 - `hard_facts: StopPathHardFacts`
 - `objective_gap_signature: dict[str, list[ObjectiveGapEntry]]`
+- `memory: MemoryState`
 
 Interpretation:
 
 - `hard_facts` is the closest live embodiment of hard-gate truth
 - `objective_gap_signature` is the closest live embodiment of canonical deficit
   state
+- `memory` is the explicit returned current-memory carrier
 
 ### 5.2 `StopSignature`
 
@@ -252,12 +254,12 @@ Defined in `cortex/stop_runtime.py`.
 Current fields:
 
 - `objective_gap_state`
-- `objective_gap_unchanged_attempts`
+- `next_memory`
 
 Interpretation:
 
 - current progress relation / residue
-- bounded unchanged-gap memory update output
+- bounded next-memory update output
 
 ### 5.4 `StopPathClaims`
 
@@ -316,14 +318,15 @@ kernel path is:
 3. Evaluate truth claims payload
 4. Run invariants if configured
 5. Build `stop_attempt_signature`
-6. Store current signature on `StopSignature`
-7. Build canonical `objective_gap_signature`
-8. Build `StopPathHardFacts`
-9. Compute stop verdict from policy plus hard facts
-10. Build transition state
-11. Recompute final verdict against explicit transition
-12. Build returned claim core
-13. Build returned evidence bundle
+6. Load explicit current `MemoryState`
+7. Store current signature on `StopSignature`
+8. Build canonical `objective_gap_signature`
+9. Build `StopPathHardFacts`
+10. Compute stop verdict from policy plus hard facts
+11. Build transition state as `(objective_gap_state, next_memory)`
+12. Recompute final verdict against explicit transition
+13. Build returned claim core
+14. Build returned evidence bundle
 
 This means the live kernel is not merely the response payload. The response
 payload is projected from this returned kernel/evidence boundary.
@@ -372,8 +375,9 @@ This is the shortest bridge between the live code and the formal program.
     `cortex/core.py:414-475`
   - status: explicit and increasingly projection-only
 
-The most important current mismatch is not around `H_t`, `D_t`, or `S_t`.
-It is around `A_t` and the final minimal shape of `C_t` and `K_t`.
+The most important current mismatch is not around `H_t`, `D_t`, `S_t`, or
+`M_t`. It is around explicit `C_t`, witness-only boundary ownership, and the
+final minimal kernel shape.
 
 ## 7. The Main Semantic Modules
 
@@ -485,11 +489,12 @@ Transition residue / bounded dynamics support:
 
 - `kernel.signature.stop_attempt_signature`
 - `kernel.transition.objective_gap_state`
-- `kernel.transition.objective_gap_unchanged_attempts`
+- `kernel.transition.next_memory`
 
 Hard facts and deficits:
 
 - `kernel.state.hard_facts`
+- `kernel.state.memory`
 - `kernel.state.objective_gap_signature`
 
 Evidence / witness transport:
@@ -566,8 +571,9 @@ Current late-phase reality:
   the explicit returned `A_t` boundary is landed
 - local compression of `kernel.claims` is no longer blocked by hidden control
   transport
-- current state/object-model debt is now centered on `S_t`, `M_t`, and explicit
-  `C_t`, not on whether bounded control posture is first-class
+- current state/object-model debt is now centered on explicit `C_t` and the
+  witness-only boundary, not on whether bounded control posture or memory
+  carriers are first-class
 
 ## 10. Humane Executive Layer And Why It Is Not A Second Kernel
 
@@ -654,7 +660,8 @@ If another agent only skims one thing in this dossier, it should be this:
   requirement/truth string wire, which is now intentionally scoped as
   compatibility residue under the current program
 - the most likely place to under-criticize incorrectly is the surviving
-  top-level object-model debt around `S_t`, `M_t`, and explicit `C_t`
+  top-level object-model debt around explicit `C_t` and the witness-only
+  boundary
 
 ## 14. Questions For An External Critic
 
@@ -689,8 +696,8 @@ The cleanest one-line description is:
 - Cortex currently has an explicit returned stop boundary with kernel state,
   transition residue, an explicit returned control action, a small claim core,
   and optional witness evidence, but it is still not the final mathematically
-  minimal kernel because `S_t`, `M_t`, explicit `C_t`, and the remaining
-  witness-boundary reductions are still open.
+  minimal kernel because explicit `C_t`, witness-boundary reductions, and
+  theorem re-close remain open.
 
 ## 16. Full Source Snapshot
 

@@ -12883,3 +12883,60 @@ well enough.
 - final verdict:
   - Phase 2 / `M1` is landed on the explicit campaign branch as a real returned `StopSignature` carrier
   - Phase 2 remains `active` because current memory and next-memory ownership are still not first-class
+
+## 2026-03-13 - Slice M2: make stop memory first-class
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `3ebba767bc4cc7fbdfa9503dd44bf81ac9c6a713`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_84.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - `observed`: after `M1`, the active guide already treated `kernel.signature` as the landed current `S_t` carrier, but Phase 2 could only land once the returned boundary also carried explicit current memory and explicit next-memory without a surviving mixed transport object (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:89-96`, `docs/KERNEL_COMPLETION_MASTER_GUIDE.md:175-193`)
+  - `observed`: `C-S-84` fixed the smallest honest ownership move in advance: current `MemoryState` belongs on `kernel.state.memory`, next memory belongs on `kernel.transition.next_memory`, and `objective_gap_unchanged_attempts` must survive only as `M_{t+1}` residue rather than as a second bare transition scalar (`docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_84.md:75-126`)
+  - `observed`: before this slice, current/prior memory was still split across session metadata reads, a bare `transition.objective_gap_unchanged_attempts`, and a separately threaded previous-stop-signature path from `cortex/core.py` into the stop-runtime projection helpers, so the live code still fell short of `K_t = (H_t, D_t, M_t)` and `(R_t, M_{t+1}) = rho(H_t, D_t, S_t, M_t)` as returned carriers (`cortex/core.py:366-470`, `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_84.md:150-182`)
+- decision artifact:
+  - introduced explicit `MemoryState(previous_stop_signature, previous_objective_gap_signature, objective_gap_unchanged_attempts)`, stored current memory on `StopPathKernelState.memory`, reduced `StopPathTransition` to `objective_gap_state + next_memory`, and kept the returned kernel boundary as `StopPathKernelBoundary(state, signature, transition, action, claims)` (`cortex/stop_runtime.py:68-125`)
+  - rewired `StopPathRunner.run(...)` so it loads current memory once via `_load_memory_state(...)`, stores that current memory on `kernel.state.memory`, computes explicit `next_memory` in `_build_stop_path_transition(...)`, and returns the explicit current/next memory carriers without a bare `transition.objective_gap_unchanged_attempts` field (`cortex/stop_runtime.py:313-385`, `cortex/stop_runtime.py:783-801`, `cortex/stop_runtime.py:1254-1271`)
+  - removed out-of-band previous-stop-signature threading from the public stop projections: `response_warnings(...)`, `close_session_metadata(...)`, and `response_payload(...)` now read prior/current signatures from `kernel.state.memory.previous_stop_signature` and `kernel.signature.stop_attempt_signature`, while `_project_stop_claim_surface(...)` projects outward `objective_gap_unchanged_attempts` only from `transition.next_memory` (`cortex/stop_runtime.py:389-617`, `cortex/stop_runtime.py:754-781`)
+  - rewired `CortexKernel.on_stop(...)` so `core.py` no longer reads or forwards a separate `previous_stop_attempt_signature`; it now passes the returned outcome/claims through to the stop-runtime projection helpers and lets them read the explicit carriers directly (`cortex/core.py:380-470`)
+  - updated focused tests and the active correspondence docs so the live repo truth now records `kernel.state.memory` and `kernel.transition.next_memory` as the current/next memory carriers, with Phase 2 marked landed in the guide (`tests/test_stop_runtime.py:700-787`, `tests/test_stop_runtime.py:2850-2945`, `tests/test_core.py:1122-1731`, `docs/KERNEL_COMPLETION_MASTER_GUIDE.md:22-25`, `docs/KERNEL_COMPLETION_MASTER_GUIDE.md:89-103`, `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:131-207`, `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:191-376`, `docs/KERNEL_MATH_STATUS_DOSSIER.md:376-384`, `docs/KERNEL_MATH_STATUS_DOSSIER.md:825-842`)
+- exact seam:
+  - land Phase 2 / `M2` by making current `M_t` and next-memory `M_{t+1}` first-class on the returned boundary, deleting bare transition memory residue, and removing out-of-band previous-stop-signature threading from `core.py` and the stop-runtime projection helpers, without widening into explicit `C_t`, witness-boundary, or adapter work
+- primitives expected to disappear:
+  - bare `StopPathTransition.objective_gap_unchanged_attempts`
+  - the `previous_stop_attempt_signature` parameter threading into `response_warnings(...)`, `close_session_metadata(...)`, and `response_payload(...)`
+  - direct `cortex/core.py` transport of prior stop signature outside the returned kernel carriers
+- commands/tests run:
+  - `git status --short --branch`
+  - `nl -ba cortex/stop_runtime.py cortex/core.py tests/test_stop_runtime.py tests/test_core.py docs/KERNEL_COMPLETION_MASTER_GUIDE.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md docs/KERNEL_MATH_STATUS_DOSSIER.md docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `rg -n ... cortex/stop_runtime.py cortex/core.py tests/test_stop_runtime.py tests/test_core.py docs/KERNEL_COMPLETION_MASTER_GUIDE.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `sed -n ... cortex/stop_runtime.py cortex/core.py tests/test_stop_runtime.py tests/test_core.py docs/KERNEL_COMPLETION_MASTER_GUIDE.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md docs/KERNEL_MATH_STATUS_DOSSIER.md docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_84.md`
+  - `python3 -m pytest -q tests/test_stop_runtime.py`
+  - `python3 -m pytest -q tests/test_core.py -k "stop_attempt_signature or loop_similarity or objective_gap or on_stop or stop"`
+  - `python3 -m pytest -q tests/test_kernel_density_targets.py tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - the live returned boundary now states current and next memory explicitly in code: `StopPathKernelState` carries `memory: MemoryState`, `StopPathTransition` carries `next_memory: MemoryState`, and `run(...)` returns both without any surviving bare transition memory scalar (`cortex/stop_runtime.py:68-125`, `cortex/stop_runtime.py:313-385`)
+  - the live `rho` embodiment now owns next memory directly: `_build_stop_path_transition(...)` takes explicit current memory plus the current signature and returns `objective_gap_state` together with `next_memory`, where `previous_stop_signature`, `previous_objective_gap_signature`, and `objective_gap_unchanged_attempts` are stored as the next-step memory carrier (`cortex/stop_runtime.py:783-801`)
+  - the outward compatibility surfaces now prove the remaining scalar is only a projection from `M_{t+1}`: `_project_stop_claim_surface(...)` reads `objective_gap_unchanged_attempts` from `transition.next_memory`, `close_session_metadata(...)` persists nested `memory`, and the outward top-level `objective_gap_unchanged_attempts` field is now paired with that stored nested carrier instead of a second kernel-owned scalar (`cortex/stop_runtime.py:435-538`, `cortex/stop_runtime.py:541-617`, `cortex/stop_runtime.py:754-781`)
+  - focused tests now prove the `M2` ownership boundary directly: runtime metadata tests assert nested `memory` persistence and compatibility projection equality, transition tests assert `next_memory` owns unchanged-attempt updates across reduced/expanded/substituted/completed/stuck branches, and core stop tests mutate only `metadata["memory"]["previous_stop_signature"]` to show loop diagnostics can vary while bounded gap memory and control stay fixed (`tests/test_stop_runtime.py:700-787`, `tests/test_stop_runtime.py:2850-2945`, `tests/test_core.py:1122-1430`, `tests/test_core.py:1691-1731`)
+  - the active docs now agree that Phase 2 is earned: the guide marks Phase 2 landed and the formal/dossier/status surfaces now describe `kernel.state.memory` plus `kernel.transition.next_memory` as the live carriers rather than future-only targets (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:22-25`, `docs/KERNEL_COMPLETION_MASTER_GUIDE.md:89-103`, `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:131-207`, `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:191-376`, `docs/KERNEL_MATH_STATUS_DOSSIER.md:376-384`, `docs/KERNEL_MATH_STATUS_DOSSIER.md:825-842`)
+- residual defect:
+  - outward `stop_attempt_signature`, `objective_gap_unchanged_attempts`, `loop_similarity`, and `loop_detected` still survive as compatibility projections even though current signature and memory ownership are now explicit
+  - `_load_memory_state(...)` still accepts the older flat session-metadata fields as a compatibility read path, even though the live persisted shape now also includes nested `memory`
+  - explicit `C_t` and witness-only boundary ownership remain open, so the returned boundary is still not final-minimal
+- later-phase concern:
+  - do not reintroduce bare transition memory fields or a second out-of-band previous-signature path while working on `C_t`
+  - Phase 3 should now target explicit canonical claims rather than replaying more Phase 2 transport cleanup by momentum
+  - the eventual witness-boundary reduction should treat the nested `memory` persistence as kernel-owned state, not as witness transport
+- final verdict:
+  - Phase 2 / `M2` is landed on the explicit campaign branch as a real returned current-memory and next-memory carrier split
+  - Phase 2 is now landed because the live code has explicit returned types for `S_t`, `M_t`, and `(R_t, M_{t+1})`, and no surviving transport object mixes them

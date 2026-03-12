@@ -65,8 +65,14 @@ LOOP_WARNING = (
 )
 
 @dataclass(slots=True)
+class MemoryState:
+    previous_stop_signature: dict[str, Any] | None; previous_objective_gap_signature: dict[str, Any] | None  # noqa: E702
+    objective_gap_unchanged_attempts: int
+
+
+@dataclass(slots=True)
 class StopPathKernelState:
-    hard_facts: StopPathHardFacts; objective_gap_signature: dict[str, list[ObjectiveGapEntry]]  # noqa: E702
+    hard_facts: StopPathHardFacts; objective_gap_signature: dict[str, list[ObjectiveGapEntry]]; memory: MemoryState  # noqa: E702
 
 
 @dataclass(slots=True)
@@ -82,8 +88,7 @@ class StopSignature:
 
 @dataclass(slots=True)
 class StopPathTransition:
-    objective_gap_state: str | None
-    objective_gap_unchanged_attempts: int
+    objective_gap_state: str | None; next_memory: MemoryState  # noqa: E702
 
 
 @dataclass(slots=True)
@@ -312,15 +317,19 @@ class StopPathRunner:
             require_requirement_audit=self.genome.hooks.require_requirement_audit,
             hard_facts=hard_facts,
         )
-        previous_objective_gap_signature = session_meta.get("objective_gap_signature") if isinstance(session_meta.get("objective_gap_signature"), Mapping) else None
-        previous_unchanged_attempts = _safe_int(
-            session_meta.get("objective_gap_unchanged_attempts", session_meta.get("unchanged_objective_gap_attempts")), default=0
+        memory = _load_memory_state(session_meta)
+        kernel_state = StopPathKernelState(
+            hard_facts=hard_facts,
+            objective_gap_signature=objective_gap_signature,
+            memory=memory,
         )
         signature = StopSignature(stop_attempt_signature=stop_attempt_signature)
         transition = _build_stop_path_transition(
-            previous_objective_gap_signature=previous_objective_gap_signature, previous_objective_gap_unchanged_attempts=previous_unchanged_attempts,
-            current_objective_gap_signature=objective_gap_signature, session_status=boundary_verdict.session_status,
+            memory=memory,
+            current_objective_gap_signature=objective_gap_signature,
+            session_status=boundary_verdict.session_status,
             stuck_declared=hard_facts.stuck_declared,
+            signature=signature,
         )
         verdict = StopPathRunner.final_verdict_from_boundary(
             boundary_verdict=boundary_verdict,
@@ -362,7 +371,7 @@ class StopPathRunner:
         )
         return StopPathOutcome(
             kernel=StopPathKernelBoundary(
-                state=StopPathKernelState(hard_facts=hard_facts, objective_gap_signature=objective_gap_signature),
+                state=kernel_state,
                 signature=signature,
                 transition=transition,
                 action=verdict.control_action,
@@ -379,9 +388,9 @@ class StopPathRunner:
     @staticmethod
     def response_warnings(
         *, outcome: StopPathOutcome, stop_contract: StopContract, transition: StopPathTransition | None = None,
-        previous_stop_attempt_signature: Mapping[str, Any] | None, mode: str, fail_on_missing_challenge_coverage: bool = False,
-        fail_on_requirement_audit_gap: bool = False, require_requirement_audit: bool = False, allow_message_stop_fallback: bool,
-        challenge_coverage_required: bool, required_requirement_ids: list[str], required_requirement_ids_source: str,
+        mode: str, fail_on_missing_challenge_coverage: bool = False, fail_on_requirement_audit_gap: bool = False,
+        require_requirement_audit: bool = False, allow_message_stop_fallback: bool, challenge_coverage_required: bool,
+        required_requirement_ids: list[str], required_requirement_ids_source: str,
         claims: StopPathClaims | None = None,
     ) -> list[str]:
         kernel = outcome.kernel
@@ -403,6 +412,10 @@ class StopPathRunner:
                 require_requirement_audit=require_requirement_audit,
             )
         )
+        loop_similarity = _derived_loop_similarity(
+            previous_stop_attempt_signature=kernel_state.memory.previous_stop_signature,
+            stop_attempt_signature=signature.stop_attempt_signature,
+        )
         return _derived_stop_warnings(
             kernel_state=kernel_state,
             evidence=evidence,
@@ -410,8 +423,7 @@ class StopPathRunner:
             objective_gap_state=transition.objective_gap_state,
             session_status=claims.session_status,
             stop_contract=stop_contract,
-            previous_stop_attempt_signature=previous_stop_attempt_signature,
-            stop_attempt_signature=signature.stop_attempt_signature,
+            loop_similarity=loop_similarity,
             mode=mode,
             allow_message_stop_fallback=allow_message_stop_fallback,
             challenge_coverage_required=challenge_coverage_required,
@@ -422,10 +434,10 @@ class StopPathRunner:
     @staticmethod
     def close_session_metadata(
         *, outcome: StopPathOutcome, stop_contract: StopContract, transition: StopPathTransition | None = None,
-        previous_stop_attempt_signature: Mapping[str, Any] | None, mode: str = "advisory",
-        fail_on_missing_challenge_coverage: bool = False, fail_on_requirement_audit_gap: bool = False, require_requirement_audit: bool = False,
-        challenge_coverage_required: bool, required_requirement_ids: list[str], required_requirement_ids_source: str, git_snapshot: dict[str, Any] | None,
-        executive_signature: str | None, executive_record: dict[str, Any] | None, active_challenge_categories: list[str] | None = None,
+        mode: str = "advisory", fail_on_missing_challenge_coverage: bool = False, fail_on_requirement_audit_gap: bool = False,
+        require_requirement_audit: bool = False, challenge_coverage_required: bool, required_requirement_ids: list[str],
+        required_requirement_ids_source: str, git_snapshot: dict[str, Any] | None, executive_signature: str | None,
+        executive_record: dict[str, Any] | None, active_challenge_categories: list[str] | None = None,
         claims: StopPathClaims | None = None,
         action: ControlAction | None = None,
     ) -> dict[str, Any]:
@@ -461,7 +473,7 @@ class StopPathRunner:
         truth_claims_gap = _derived_truth_claims_gap(truth_claims)
         requirements_gate_gap = kernel_state.hard_facts.requirements_gate_gap
         loop_similarity = _derived_loop_similarity(
-            previous_stop_attempt_signature=previous_stop_attempt_signature,
+            previous_stop_attempt_signature=kernel_state.memory.previous_stop_signature,
             stop_attempt_signature=signature.stop_attempt_signature,
         )
         challenge_ok = kernel_state.hard_facts.challenge_ok
@@ -513,6 +525,7 @@ class StopPathRunner:
             "feedback_mode": claim_projection["feedback_mode"],
             "terminate_session": claim_projection["terminate_session"],
             "stop_stage": claim_projection["stop_stage"],
+            "memory": _serialize_memory_state(transition.next_memory),
             "stop_attempt_signature": signature.stop_attempt_signature, "loop_detected": _derived_loop_detected(loop_similarity),
             "loop_similarity": loop_similarity,
             "objective_gap_state": claim_projection["objective_gap_state"],
@@ -527,8 +540,8 @@ class StopPathRunner:
     @staticmethod
     def response_payload(
         *, outcome: StopPathOutcome, transition: StopPathTransition | None = None, stop_contract: StopContract,
-        previous_stop_attempt_signature: Mapping[str, Any] | None, challenge_coverage_required: bool, required_requirement_ids: list[str],
-        mode: str = "advisory", fail_on_missing_challenge_coverage: bool = False, fail_on_requirement_audit_gap: bool = False,
+        challenge_coverage_required: bool, required_requirement_ids: list[str], mode: str = "advisory",
+        fail_on_missing_challenge_coverage: bool = False, fail_on_requirement_audit_gap: bool = False,
         require_requirement_audit: bool = False, recommend_revert_on_invariant_failure: bool = True,
         active_challenge_categories: list[str] | None = None, invariant_configured_paths: list[str] | None = None,
         claims: StopPathClaims | None = None,
@@ -563,7 +576,7 @@ class StopPathRunner:
         contract_diagnostic = _derived_contract_diagnostic(kernel_state.hard_facts)
         stuck_declaration = stop_contract.stuck_declaration
         loop_similarity = _derived_loop_similarity(
-            previous_stop_attempt_signature=previous_stop_attempt_signature,
+            previous_stop_attempt_signature=kernel_state.memory.previous_stop_signature,
             stop_attempt_signature=signature.stop_attempt_signature,
         )
         effective_challenge_diagnostics = _derived_challenge_diagnostics(
@@ -756,7 +769,7 @@ def _project_stop_claim_surface(
         "terminate_session": terminate_session,
         "stop_stage": stop_stage,
         "objective_gap_state": transition.objective_gap_state,
-        "objective_gap_unchanged_attempts": transition.objective_gap_unchanged_attempts,
+        "objective_gap_unchanged_attempts": transition.next_memory.objective_gap_unchanged_attempts,
         "objective_gap_reason": objective_gap_reason_for_state(transition.objective_gap_state),
         "recommend_revert": action.recommend_revert,
         "proceed": _derived_stop_response_proceed(
@@ -768,19 +781,23 @@ def _project_stop_claim_surface(
 
 
 def _build_stop_path_transition(
-    *, previous_objective_gap_signature: Mapping[str, Any] | None, previous_objective_gap_unchanged_attempts: int,
-    current_objective_gap_signature: Mapping[str, Any] | None, session_status: str, stuck_declared: bool,
+    *, memory: MemoryState, current_objective_gap_signature: dict[str, list[ObjectiveGapEntry]], session_status: str,
+    stuck_declared: bool, signature: StopSignature,
 ) -> StopPathTransition:
     objective_gap_state, objective_gap_unchanged_attempts = classify_objective_gap_state(
-        previous_signature=previous_objective_gap_signature,
-        previous_attempts=previous_objective_gap_unchanged_attempts,
+        previous_signature=memory.previous_objective_gap_signature,
+        previous_attempts=memory.objective_gap_unchanged_attempts,
         current_signature=current_objective_gap_signature,
         session_status=session_status,
         stuck_declared=stuck_declared,
     )
     return StopPathTransition(
         objective_gap_state=objective_gap_state,
-        objective_gap_unchanged_attempts=objective_gap_unchanged_attempts,
+        next_memory=MemoryState(
+            previous_stop_signature=dict(signature.stop_attempt_signature),
+            previous_objective_gap_signature=serialize_objective_gap_signature(current_objective_gap_signature),
+            objective_gap_unchanged_attempts=objective_gap_unchanged_attempts,
+        ),
     )
 
 
@@ -888,8 +905,7 @@ def _derived_stop_warnings(
     objective_gap_state: str | None,
     session_status: str,
     stop_contract: StopContract,
-    previous_stop_attempt_signature: Mapping[str, Any] | None,
-    stop_attempt_signature: Mapping[str, Any],
+    loop_similarity: float | None,
     mode: str,
     allow_message_stop_fallback: bool,
     challenge_coverage_required: bool,
@@ -945,10 +961,6 @@ def _derived_stop_warnings(
     if _derived_invariant_report_ok(invariant_report) is False:
         warnings.append("Invariant suite reported failures.")
 
-    loop_similarity = _derived_loop_similarity(
-        previous_stop_attempt_signature=previous_stop_attempt_signature,
-        stop_attempt_signature=stop_attempt_signature,
-    )
     loop_detected = _derived_loop_detected(loop_similarity)
     if session_status != "completed":
         if objective_gap_state in {"stagnant", "terminal_identical_gap"}:
@@ -1237,6 +1249,26 @@ def _derived_loop_similarity(
     stop_attempt_signature: Mapping[str, Any],
 ) -> float | None:
     return stop_attempt_similarity(previous_stop_attempt_signature, stop_attempt_signature)
+
+
+def _load_memory_state(session_meta: Mapping[str, Any]) -> MemoryState:
+    memory_meta = session_meta.get("memory") if isinstance(session_meta.get("memory"), Mapping) else None
+    return MemoryState(
+        previous_stop_signature=_mapping_dict_or_none(None if memory_meta is None else memory_meta.get("previous_stop_signature")) or _mapping_dict_or_none(session_meta.get("stop_attempt_signature")),
+        previous_objective_gap_signature=_mapping_dict_or_none(None if memory_meta is None else memory_meta.get("previous_objective_gap_signature")) or _mapping_dict_or_none(session_meta.get("objective_gap_signature")),
+        objective_gap_unchanged_attempts=_safe_int(
+            session_meta.get("objective_gap_unchanged_attempts", session_meta.get("unchanged_objective_gap_attempts")) if memory_meta is None else memory_meta.get("objective_gap_unchanged_attempts"),
+            default=0,
+        ),
+    )
+
+
+def _mapping_dict_or_none(value: Any) -> dict[str, Any] | None:
+    return dict(value) if isinstance(value, Mapping) else None
+
+
+def _serialize_memory_state(memory: MemoryState) -> dict[str, Any]:
+    return {"previous_stop_signature": memory.previous_stop_signature, "previous_objective_gap_signature": memory.previous_objective_gap_signature, "objective_gap_unchanged_attempts": memory.objective_gap_unchanged_attempts}
 
 
 def _derived_repair_targets(
