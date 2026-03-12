@@ -35,10 +35,8 @@ from .retry import compute_retry_verdict
 from .stop_contract import reconcile_required_requirement_ids, resolve_stop_contract
 from .stop_runtime import StopPathRunner
 from .stop_runtime import (
-    _derived_challenge_coverage_missing,
     _serialize_challenge_report,
     _serialize_invariant_report,
-    _derived_structured_stop_violation,
 )
 from .store import SQLiteStore
 from .utils import _as_string_list
@@ -388,32 +386,25 @@ class CortexKernel:
             _as_string_list(stop_session_metadata.get("required_requirement_ids")),
             list(stop_contract.required_requirement_ids),
         )
-        stop_kernel_state = stop_kernel.state
         stop_evidence = stop_outcome.evidence
         stop_claims = stop_kernel.claims
         requirement_audit = None if stop_evidence is None else stop_evidence.requirement_audit
         truth_claims = None if stop_evidence is None else stop_evidence.truth_claims
         challenge_report = None if stop_evidence is None else stop_evidence.challenge_report
         invariant_report = None if stop_evidence is None else stop_evidence.invariant_report
-        requirements_gate_gap = stop_kernel_state.hard_facts.requirements_gate_gap
         executive_record, executive_signature = (None, None)
         if self.ctx.genome.executive.enabled:
-            challenge_coverage_missing = _derived_challenge_coverage_missing(
-                stop_kernel_state.hard_facts
-            )
             executive_record, executive_signature = record_stop_failure_event(
                 self.ctx.store,
                 session_id=session_id,
-                structured_stop_violation=_derived_structured_stop_violation(
-                    stop_kernel_state.hard_facts
-                ),
-                challenge_coverage_missing=challenge_coverage_missing,
+                structured_stop_violation=stop_claims.contract_gap_kind is not None,
+                challenge_coverage_missing=stop_claims.challenge_coverage_missing,
                 challenge_report=_serialize_challenge_report(
                     challenge_report,
-                    objective_gap_signature=stop_kernel_state.objective_gap_signature,
-                    hard_facts=stop_kernel_state.hard_facts,
+                    objective_gap_signature=stop_claims.objective_gap_signature,
+                    challenge_ok=stop_claims.challenge_ok,
                 ),
-                requirements_gate_gap=requirements_gate_gap,
+                requirements_gate_gap=stop_claims.requirements_gate_gap,
                 requirement_audit_report=(
                     None if requirement_audit is None else requirement_audit.report
                 ),

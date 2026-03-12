@@ -479,6 +479,57 @@ def test_on_stop_clean_pass_does_not_record_executive_memory(kernel: CortexKerne
     assert kernel.ctx.store.get_executive_memory() == []
 
 
+def test_on_stop_executive_record_reads_canonical_claims_surface(
+    kernel: CortexKernel, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    session_id = "sess-stop-exec-canonical"
+    kernel.on_session_start({"session_id": session_id, "objective": "Track claim surface"})
+    captured: dict[str, Any] = {}
+    original_run = kernel.stop_path.run
+
+    def _run_with_divergent_claims(*, session_id: str, payload: dict[str, Any], stop_contract: Any) -> Any:
+        outcome = original_run(session_id=session_id, payload=payload, stop_contract=stop_contract)
+        outcome.kernel.claims.contract_gap_kind = "strict_message_fallback_rejected"
+        outcome.kernel.claims.challenge_ok = False
+        outcome.kernel.claims.challenge_coverage_missing = False
+        outcome.kernel.claims.requirements_gate_gap = True
+        outcome.kernel.state.hard_facts.contract_gap_kind = None
+        outcome.kernel.state.hard_facts.challenge_ok = True
+        outcome.kernel.state.hard_facts.missing_challenge_coverage = True
+        outcome.kernel.state.hard_facts.requirements_gate_gap = False
+        return outcome
+
+    def _capture_record_stop_failure_event(_store: Any, **kwargs: Any) -> tuple[None, None]:
+        captured.update(kwargs)
+        return None, None
+
+    monkeypatch.setattr(kernel.stop_path, "run", _run_with_divergent_claims)
+    monkeypatch.setattr(core_module, "record_stop_failure_event", _capture_record_stop_failure_event)
+
+    stop = kernel.on_stop(
+        {
+            "session_id": session_id,
+            "run_invariants": False,
+            "stop_fields": {
+                "challenge_coverage": {
+                    "null_inputs": True,
+                    "boundary_values": True,
+                    "error_handling": True,
+                    "graveyard_regression": True,
+                }
+            },
+        }
+    )
+
+    assert captured["structured_stop_violation"] is True
+    assert captured["challenge_coverage_missing"] is False
+    assert captured["requirements_gate_gap"] is True
+    assert captured["challenge_report"]["ok"] is False
+    assert stop["structured_stop_violation"] is True
+    assert stop["challenge_coverage_missing"] is False
+    assert stop["requirements_gate_gap"] is True
+
+
 def test_on_session_start_layer2_context_size_under_budget_with_20_entries(kernel: CortexKernel) -> None:
     kernel.on_session_start({"session_id": "sess-budget", "objective": "Prime"})
     for idx in range(20):

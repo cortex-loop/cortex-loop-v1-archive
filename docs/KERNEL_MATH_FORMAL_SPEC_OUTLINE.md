@@ -359,6 +359,10 @@ Current bounded proof surface:
   projection of the outward claim-bearing stop fields from returned
   `CanonicalClaims`, returned `ControlAction`, returned `MemoryState`, and
   returned `StopPathTransition`;
+- the claim-bearing public hard-fact summaries and outward
+  `objective_gap_signature` now project from returned `CanonicalClaims` in
+  `response_payload(...)`, `close_session_metadata(...)`, and the bridge-facing
+  executive stop persistence path rather than from raw returned `kernel.state`;
 - outward `stop_attempt_signature` compatibility now projects only from the
   returned `StopSignature` carrier rather than from mixed transition residue;
 - outward `objective_gap_unchanged_attempts` compatibility now projects only

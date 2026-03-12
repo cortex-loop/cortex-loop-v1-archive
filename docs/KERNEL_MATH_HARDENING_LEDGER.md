@@ -13045,3 +13045,61 @@ well enough.
 - final verdict:
   - Phase 3 / `C1` is landed on the explicit campaign branch as a real returned `CanonicalClaims` carrier
   - Phase 3 remains `active` because `C2` has not yet moved outward payload/metadata projection to the returned claim carrier
+
+## 2026-03-13 - Slice C2: adopt canonical stop claims in projections
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `ced9f492f2c94a5b4a5e3db933f7dec373663541`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_85.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - `observed`: after `C1`, `kernel.claims` already stored the exact `CanonicalClaims` field set, but `response_payload(...)`, `close_session_metadata(...)`, and the core executive stop persistence path still read the same claim-bearing public hard-fact and deficit surface from raw `kernel.state.hard_facts` or raw `kernel.state.objective_gap_signature` instead of from `kernel.claims` (`docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_85.md:203-217`, `docs/KERNEL_MATH_HARDENING_LEDGER.md:13011-13013`)
+  - `observed`: the governing guide’s Phase 3 exit condition is stricter than “returned claims exist”; it requires that all claim-bearing output be derived from the explicit `C_t` carrier rather than inferred again from raw `H_t` / `D_t` after `C_t` is present (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:205-217`)
+  - `observed`: `C-S-85` fixed the exact disappearing primitives for this slice in advance, so the honest task was a bounded projection-adoption rewrite, not new carrier design and not witness/report redesign (`docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_85.md:198-224`)
+- decision artifact:
+  - rewired `close_session_metadata(...)` and `response_payload(...)` so the public claim-bearing fields now come from `CanonicalClaims`: `challenge_ok`, `challenge_coverage_missing`, `invariant_ok`, `requirements_gate_gap`, `requirement_audit_missing`, `stuck_declared`, `structured_stop_violation`, `strict_message_fallback_violation`, `contract_diagnostic`, and outward `objective_gap_signature` are now projected from `claims` rather than from raw `kernel.state` (`cortex/stop_runtime.py:438-640`, `cortex/stop_runtime.py:893-915`)
+  - rewired the shared claim-compatible serializers/helpers used by those builders so canonical challenge report compatibility and requirement-audit status now consume claim-compatible inputs instead of raw hard-fact carriers: `_serialize_challenge_report(...)` now reads `challenge_ok` plus claim-carried `objective_gap_signature`, and `_derived_requirement_audit_ok(...)` now reads `requirement_audit_missing` directly (`cortex/stop_runtime.py:1118-1205`)
+  - rewired the bridge-facing executive stop persistence path in `cortex/core.py` so `record_stop_failure_event(...)` now receives `structured_stop_violation`, `challenge_coverage_missing`, `requirements_gate_gap`, and challenge-report claim compatibility from `stop_claims` rather than from raw stop state (`cortex/core.py:389-422`)
+  - added focused tests proving both stored and explicit claims win over divergent raw state for the targeted surfaces, and that witness-evidence shifts no longer perturb the top-level claim-bearing public fields once they are stored on `kernel.claims` (`tests/test_stop_runtime.py:326-361`, `tests/test_stop_runtime.py:1856-1926`, `tests/test_stop_runtime.py:1950-2016`, `tests/test_stop_runtime.py:2141-2193`, `tests/test_core.py:482-528`)
+  - synced the active guide and current-truth docs so Phase 3 now records as landed and the formal/dossier/status summaries describe claim-bearing output as projected from `CanonicalClaims` rather than from raw state (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:20-25`, `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:358-372`, `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:264-285`, `docs/KERNEL_MATH_STATUS_DOSSIER.md:837-848`)
+- exact seam:
+  - land Phase 3 / `C2` by making payload builders, session-close metadata, and bridge-facing stop persistence consume the explicit returned `CanonicalClaims` carrier for claim-bearing public hard-fact and deficit fields without widening into witness-boundary work
+- primitives expected to disappear:
+  - direct claim-bearing reads of `kernel.state.hard_facts` in `response_payload(...)` and `close_session_metadata(...)` for `challenge_ok`, `challenge_coverage_missing`, `invariant_ok`, `requirements_gate_gap`, `requirement_audit_missing`, `stuck_declared`, `structured_stop_violation`, and `strict_message_fallback_violation`
+  - direct top-level claim-bearing serialization of `objective_gap_signature` from `kernel.state.objective_gap_signature`
+  - direct core stop-persistence reads of `structured_stop_violation`, `challenge_coverage_missing`, and `requirements_gate_gap` from raw stop state when `stop_claims` already carries those values
+- commands/tests run:
+  - `git status --short --branch`
+  - `git rev-parse HEAD`
+  - `rg -n "challenge_ok|challenge_coverage_missing|invariant_ok|requirements_gate_gap|requirement_audit_missing|stuck_declared|objective_gap_signature|structured_stop_violation|strict_message_fallback_violation|response_payload|close_session_metadata|..." cortex/stop_runtime.py cortex/core.py tests/test_stop_runtime.py tests/test_core.py docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_85.md docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `sed -n ... cortex/stop_runtime.py cortex/core.py tests/test_stop_runtime.py tests/test_core.py docs/KERNEL_COMPLETION_MASTER_GUIDE.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md docs/KERNEL_MATH_STATUS_DOSSIER.md docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_85.md`
+  - `nl -ba cortex/stop_runtime.py cortex/core.py tests/test_stop_runtime.py tests/test_core.py docs/KERNEL_COMPLETION_MASTER_GUIDE.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `python3 -m pytest -q tests/test_stop_runtime.py`
+  - `python3 -m pytest -q tests/test_core.py -k "stop or objective_gap or challenge_coverage_missing or requirements_gate_gap or requirement_audit_missing or stuck_declared or structured_stop_violation"`
+  - `python3 -m pytest -q tests/test_kernel_density_targets.py tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - the two live projection builders no longer source the targeted public fields from raw state: `close_session_metadata(...)` and `response_payload(...)` now project claim-bearing public hard-fact summaries and outward `objective_gap_signature` from `claims`, while loop similarity, warnings, repair targets, and objective-gap reason prose remain outside that carrier (`cortex/stop_runtime.py:438-640`)
+  - the claim-compatible helpers now make the remaining compatibility projections honest without reopening carrier ownership: `_claims_contract_diagnostic(...)`, `_claims_structured_stop_violation(...)`, `_claims_strict_message_fallback_violation(...)`, `_serialize_challenge_report(...)`, and `_derived_requirement_audit_ok(...)` all now take claim-compatible inputs instead of reading raw hard facts in the `C2` seam (`cortex/stop_runtime.py:893-915`, `cortex/stop_runtime.py:1118-1205`)
+  - the bridge-facing executive stop persistence path is now on the same `C_t` surface: `record_stop_failure_event(...)` receives its claim-bearing booleans and challenge-report compatibility view from `stop_claims`, not from raw stop state (`cortex/core.py:395-422`)
+  - focused tests now prove the seam directly: explicit-claims tests show payload and metadata ignore divergent raw state for the targeted public fields, witness-evidence conservativity tests now cover the top-level claim-bearing public surface, and a core test proves the executive stop record path also follows `stop_claims` when claims and raw state disagree (`tests/test_stop_runtime.py:1856-1926`, `tests/test_stop_runtime.py:1950-2016`, `tests/test_stop_runtime.py:2141-2193`, `tests/test_core.py:482-528`)
+  - the active docs now match the live exit condition: Phase 3 is marked landed in the guide, and the current-truth formal/dossier/status surfaces all now describe claim-bearing output as derived from `CanonicalClaims` (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:20-25`, `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:358-372`, `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:264-285`, `docs/KERNEL_MATH_STATUS_DOSSIER.md:837-848`)
+- residual defect:
+  - `kernel.state.objective_gap_signature` still survives as the canonical `D_t` carrier beside its public claim-bearing copy on `kernel.claims`, so the boundary is not yet final-minimal even though Phase 3 is complete
+  - witness/report compatibility surfaces, warnings, repair targets, loop similarity, and objective-gap reason prose still read the explicit witness/state carriers directly where `C-S-85` said they should remain outside claims
+  - the implementation dossier’s embedded historical code excerpts still lag the live runtime shape, although its current-truth carrier summaries are now synced
+- later-phase concern:
+  - Phase 4 should now target witness-boundary honesty rather than revisiting claim adoption by momentum
+  - do not collapse `D_t` into `C_t` just because outward claim-bearing deficit compatibility now reads from the copied public deficit surface on claims
+  - theorem re-close, adapter closure, and broader evidence-boundary reduction remain separate seams after this landing
+- final verdict:
+  - Phase 3 / `C2` is landed on the explicit campaign branch as a real claim-adoption slice
+  - Phase 3 is now landed because there is one explicit `CanonicalClaims` object and all claim-bearing output is derived from it

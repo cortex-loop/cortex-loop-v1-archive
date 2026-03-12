@@ -323,9 +323,36 @@ def _metadata_claim_surface(metadata: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _response_public_claim_surface(response: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "challenge_coverage_missing": response["challenge_coverage_missing"],
+        "requirement_audit_missing": response["requirement_audit_missing"],
+        "requirements_gate_gap": response["requirements_gate_gap"],
+        "stuck_declared": response["stuck_declared"],
+        "structured_stop_violation": response["structured_stop_violation"],
+        "contract_diagnostic": response["contract_diagnostic"],
+        "objective_gap_signature": response["objective_gap_signature"],
+    }
+
+
+def _metadata_public_claim_surface(metadata: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "challenge_ok": metadata["challenge_ok"],
+        "challenge_coverage_missing": metadata["challenge_coverage_missing"],
+        "invariant_ok": metadata["invariant_ok"],
+        "requirement_audit_missing": metadata["requirement_audit_missing"],
+        "requirements_gate_gap": metadata["requirements_gate_gap"],
+        "stuck_declared": metadata["stuck_declared"],
+        "structured_stop_violation": metadata["structured_stop_violation"],
+        "strict_message_fallback_violation": metadata["strict_message_fallback_violation"],
+        "contract_diagnostic": metadata["contract_diagnostic"],
+        "objective_gap_signature": metadata["objective_gap_signature"],
+    }
+
+
 def _projection_conservativity_outcomes() -> tuple[StopPathOutcome, StopPathOutcome]:
     base = _with_hard_facts(_sample_stop_outcome(), stuck_declared=False)
-    base = _with_claims(base, session_status="failed_requirements")
+    base = _with_claims(base, session_status="failed_requirements", stuck_declared=False)
     base = _with_action(base, recommend_revert=True)
     base = replace(
         base,
@@ -1829,6 +1856,19 @@ def test_response_payload_derives_terminate_session_without_internal_field() -> 
 def test_response_payload_reads_stored_claim_surface_even_when_runtime_flags_would_disagree() -> None:
     claims = _make_claims(
         session_status="completed",
+        contract_gap_kind="strict_message_fallback_rejected",
+        challenge_ok=False,
+        challenge_coverage_missing=True,
+        requirements_gate_gap=False,
+        requirement_audit_missing=True,
+        stuck_declared=False,
+        objective_gap_signature={
+            "contract": [ObjectiveGapEntry(namespace="strict_message_fallback_rejected", gap_kind="contract")],
+            "challenges": [ObjectiveGapEntry(namespace="null_inputs", gap_kind="missing")],
+            "requirements": [],
+            "truth_claims": [],
+            "invariants": [],
+        },
     )
     action = ControlAction(recommend_revert=False, stop_stage=None)
     transition = _with_transition(
@@ -1852,6 +1892,27 @@ def test_response_payload_reads_stored_claim_surface_even_when_runtime_flags_wou
     )
 
     assert response["session_status"] == "completed"
+    assert response["challenge_report"]["ok"] is False
+    assert response["challenge_report"]["gap_entries"] == ["null_inputs:missing"]
+    assert response["challenge_coverage_missing"] is True
+    assert response["requirement_audit_missing"] is True
+    assert response["requirements_gate_gap"] is False
+    assert response["stuck_declared"] is False
+    assert response["structured_stop_violation"] is True
+    assert response["contract_diagnostic"] == {
+        "evidence_found": ["stop_source=message_fallback"],
+        "evidence_expected": ["stop_source=native or payload.stop_fields"],
+        "gap_description": "Strict mode rejected message-fallback stop evidence.",
+        "gap_characterization": "execution_gap",
+        "distance_signal": "close",
+    }
+    assert response["objective_gap_signature"] == {
+        "contract": ["strict_message_fallback_rejected:contract"],
+        "challenges": ["null_inputs:missing"],
+        "requirements": [],
+        "truth_claims": [],
+        "invariants": [],
+    }
     assert response["enforcement_pass"] is True
     assert response["feedback_mode"] == "normal"
     assert response["terminate_session"] is False
@@ -1897,6 +1958,20 @@ def test_close_session_metadata_derives_reorient_feedback_mode_without_internal_
 def test_close_session_metadata_reads_explicit_canonical_claims_without_local_rederivation() -> None:
     claims = _make_claims(
         session_status="failed_requirements",
+        contract_gap_kind="strict_message_fallback_rejected",
+        challenge_ok=False,
+        challenge_coverage_missing=True,
+        invariant_ok=False,
+        requirements_gate_gap=False,
+        requirement_audit_missing=True,
+        stuck_declared=False,
+        objective_gap_signature={
+            "contract": [ObjectiveGapEntry(namespace="strict_message_fallback_rejected", gap_kind="contract")],
+            "challenges": [],
+            "requirements": [],
+            "truth_claims": [],
+            "invariants": [ObjectiveGapEntry(namespace="tests/invariants/test_example.py", gap_kind="failed")],
+        },
     )
     action = ControlAction(recommend_revert=True, stop_stage="halt")
     transition = _with_transition(
@@ -1919,6 +1994,28 @@ def test_close_session_metadata_reads_explicit_canonical_claims_without_local_re
         action=action,
     )
 
+    assert metadata["challenge_ok"] is False
+    assert metadata["challenge_coverage_missing"] is True
+    assert metadata["invariant_ok"] is False
+    assert metadata["requirement_audit_missing"] is True
+    assert metadata["requirements_gate_gap"] is False
+    assert metadata["stuck_declared"] is False
+    assert metadata["structured_stop_violation"] is True
+    assert metadata["strict_message_fallback_violation"] is True
+    assert metadata["contract_diagnostic"] == {
+        "evidence_found": ["stop_source=message_fallback"],
+        "evidence_expected": ["stop_source=native or payload.stop_fields"],
+        "gap_description": "Strict mode rejected message-fallback stop evidence.",
+        "gap_characterization": "execution_gap",
+        "distance_signal": "close",
+    }
+    assert metadata["objective_gap_signature"] == {
+        "contract": ["strict_message_fallback_rejected:contract"],
+        "challenges": [],
+        "requirements": [],
+        "truth_claims": [],
+        "invariants": ["tests/invariants/test_example.py:failed"],
+    }
     assert metadata["enforcement_pass"] is False
     assert metadata["feedback_mode"] == "reconsider_approach"
     assert metadata["terminate_session"] is True
@@ -2063,6 +2160,7 @@ def test_response_payload_keeps_claim_surface_when_witness_evidence_changes() ->
     )
 
     assert _response_claim_surface(response) == _response_claim_surface(shifted_response)
+    assert _response_public_claim_surface(response) == _response_public_claim_surface(shifted_response)
     assert response["challenge_report"] != shifted_response["challenge_report"]
     assert response["requirement_audit_diagnostics"] != shifted_response["requirement_audit_diagnostics"]
     assert response["truth_claims_diagnostics"] != shifted_response["truth_claims_diagnostics"]
@@ -2101,6 +2199,7 @@ def test_close_session_metadata_keeps_claim_surface_when_witness_evidence_change
     )
 
     assert _metadata_claim_surface(metadata) == _metadata_claim_surface(shifted_metadata)
+    assert _metadata_public_claim_surface(metadata) == _metadata_public_claim_surface(shifted_metadata)
     assert metadata["challenge_diagnostics"] != shifted_metadata["challenge_diagnostics"]
     assert metadata["requirement_audit_diagnostics"] != shifted_metadata["requirement_audit_diagnostics"]
     assert metadata["truth_claims_diagnostics"] != shifted_metadata["truth_claims_diagnostics"]

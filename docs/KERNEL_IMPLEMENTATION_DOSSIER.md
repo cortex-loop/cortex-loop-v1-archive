@@ -281,6 +281,9 @@ Interpretation:
 
 - the returned claim-core now stores the bounded public claim-bearing surface
   chosen in `C-S-85`
+- response payload builders, session-close metadata, and bridge-facing stop
+  persistence now read claim-bearing public hard-fact and deficit fields from
+  this returned carrier instead of from raw kernel state
 - bounded revert posture no longer lives here; it moved into the returned
   control carrier
 

@@ -469,21 +469,21 @@ class StopPathRunner:
             fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
             require_requirement_audit=require_requirement_audit,
         )
-        requirement_audit_missing = _derived_requirement_audit_missing(kernel_state.hard_facts)
-        contract_diagnostic = _derived_contract_diagnostic(kernel_state.hard_facts)
+        requirement_audit_missing = claims.requirement_audit_missing
+        contract_diagnostic = _claims_contract_diagnostic(claims)
         stuck_declaration = stop_contract.stuck_declaration
         requirement_audit_gap = _derived_requirement_audit_gap(requirement_audit)
         truth_claims_gap = _derived_truth_claims_gap(truth_claims)
-        requirements_gate_gap = kernel_state.hard_facts.requirements_gate_gap
+        requirements_gate_gap = claims.requirements_gate_gap
         loop_similarity = _derived_loop_similarity(
             previous_stop_attempt_signature=kernel_state.memory.previous_stop_signature,
             stop_attempt_signature=signature.stop_attempt_signature,
         )
-        challenge_ok = kernel_state.hard_facts.challenge_ok
-        invariant_ok = kernel_state.hard_facts.invariant_ok
+        challenge_ok = claims.challenge_ok
+        invariant_ok = claims.invariant_ok
         effective_challenge_diagnostics = _derived_challenge_diagnostics(
             challenge_report=challenge_report,
-            objective_gap_signature=kernel_state.objective_gap_signature,
+            objective_gap_signature=claims.objective_gap_signature,
             challenge_coverage=stop_contract.challenge_coverage,
             active_challenge_categories=active_challenge_categories,
         )
@@ -493,7 +493,7 @@ class StopPathRunner:
             stop_stage=claim_projection["stop_stage"],
             challenge_diagnostics=effective_challenge_diagnostics,
         )
-        challenge_coverage_missing = _derived_challenge_coverage_missing(kernel_state.hard_facts)
+        challenge_coverage_missing = claims.challenge_coverage_missing
         return {
             "hook": "Stop",
             "enforcement_pass": claim_projection["enforcement_pass"],
@@ -509,7 +509,7 @@ class StopPathRunner:
             "invariant_ok": invariant_ok,
             "requirement_audit_ok": _derived_requirement_audit_ok(
                 requirement_audit,
-                hard_facts=kernel_state.hard_facts,
+                requirement_audit_missing=requirement_audit_missing,
             ),
             "requirement_audit_diagnostics": _derived_requirement_audit_diagnostics(requirement_audit), "requirement_audit_missing": requirement_audit_missing,
             "requirement_audit_gap": requirement_audit_gap,
@@ -519,12 +519,12 @@ class StopPathRunner:
             "required_requirement_ids": required_requirement_ids,
             "required_requirement_ids_source": required_requirement_ids_source,
             "contract_diagnostic": contract_diagnostic, "git_snapshot": git_snapshot,
-            "stuck_declared": kernel_state.hard_facts.stuck_declared, "stuck_declaration": stuck_declaration,
-            "structured_stop_violation": _derived_structured_stop_violation(kernel_state.hard_facts),
+            "stuck_declared": claims.stuck_declared, "stuck_declaration": stuck_declaration,
+            "structured_stop_violation": _claims_structured_stop_violation(claims),
             "stop_source": stop_contract.stop_source, "stop_fields_source": stop_contract.stop_fields_source,
             "stop_fields_fallback_used": stop_contract.stop_fields_fallback_used,
             "stop_key_normalization_count": stop_contract.stop_key_normalization_count,
-            "strict_message_fallback_violation": _derived_strict_message_fallback_violation(kernel_state.hard_facts),
+            "strict_message_fallback_violation": _claims_strict_message_fallback_violation(claims),
             "feedback_mode": claim_projection["feedback_mode"],
             "terminate_session": claim_projection["terminate_session"],
             "stop_stage": claim_projection["stop_stage"],
@@ -533,7 +533,7 @@ class StopPathRunner:
             "loop_similarity": loop_similarity,
             "objective_gap_state": claim_projection["objective_gap_state"],
             "objective_gap_unchanged_attempts": claim_projection["objective_gap_unchanged_attempts"],
-            "objective_gap_signature": serialize_objective_gap_signature(kernel_state.objective_gap_signature),
+            "objective_gap_signature": serialize_objective_gap_signature(claims.objective_gap_signature),
             "objective_gap_reason": claim_projection["objective_gap_reason"],
             "repair_targets": repair_targets,
             "executive_last_stop_signature": executive_signature, "executive_memory_recorded": bool(executive_record),
@@ -575,8 +575,8 @@ class StopPathRunner:
             fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
             require_requirement_audit=require_requirement_audit,
         )
-        requirement_audit_missing = _derived_requirement_audit_missing(kernel_state.hard_facts)
-        contract_diagnostic = _derived_contract_diagnostic(kernel_state.hard_facts)
+        requirement_audit_missing = claims.requirement_audit_missing
+        contract_diagnostic = _claims_contract_diagnostic(claims)
         stuck_declaration = stop_contract.stuck_declaration
         loop_similarity = _derived_loop_similarity(
             previous_stop_attempt_signature=kernel_state.memory.previous_stop_signature,
@@ -584,7 +584,7 @@ class StopPathRunner:
         )
         effective_challenge_diagnostics = _derived_challenge_diagnostics(
             challenge_report=challenge_report,
-            objective_gap_signature=kernel_state.objective_gap_signature,
+            objective_gap_signature=claims.objective_gap_signature,
             challenge_coverage=stop_contract.challenge_coverage,
             active_challenge_categories=active_challenge_categories,
         )
@@ -594,16 +594,15 @@ class StopPathRunner:
             stop_stage=claim_projection["stop_stage"],
             challenge_diagnostics=effective_challenge_diagnostics,
         )
-        challenge_coverage_missing = _derived_challenge_coverage_missing(kernel_state.hard_facts)
         return {
             "session_status": claim_projection["session_status"],
             "challenge_report": _serialize_challenge_report(
                 challenge_report,
-                objective_gap_signature=kernel_state.objective_gap_signature,
-                hard_facts=kernel_state.hard_facts,
+                objective_gap_signature=claims.objective_gap_signature,
+                challenge_ok=claims.challenge_ok,
             ),
             "challenge_diagnostics": serialize_challenge_diagnostics(effective_challenge_diagnostics),
-            "challenge_coverage_missing": challenge_coverage_missing,
+            "challenge_coverage_missing": claims.challenge_coverage_missing,
             "invariant_report": _serialize_invariant_report(
                 invariant_report=invariant_report,
                 recommend_revert_on_invariant_failure=recommend_revert_on_invariant_failure,
@@ -621,10 +620,10 @@ class StopPathRunner:
             "truth_claims_diagnostics": _derived_truth_claims_diagnostics(truth_claims),
             "required_requirement_ids": required_requirement_ids, "requirement_audit_missing": requirement_audit_missing,
             "requirement_audit_gap": _derived_requirement_audit_gap(requirement_audit), "truth_claims_gap": _derived_truth_claims_gap(truth_claims),
-            "requirements_gate_gap": kernel_state.hard_facts.requirements_gate_gap,
+            "requirements_gate_gap": claims.requirements_gate_gap,
             "enforcement_pass": claim_projection["enforcement_pass"], "contract_diagnostic": contract_diagnostic,
-            "stuck_declared": kernel_state.hard_facts.stuck_declared, "stuck_declaration": stuck_declaration,
-            "structured_stop_violation": _derived_structured_stop_violation(kernel_state.hard_facts),
+            "stuck_declared": claims.stuck_declared, "stuck_declaration": stuck_declaration,
+            "structured_stop_violation": _claims_structured_stop_violation(claims),
             "stop_source": stop_contract.stop_source, "stop_fields_source": stop_contract.stop_fields_source,
             "stop_fields_fallback_used": stop_contract.stop_fields_fallback_used,
             "stop_key_normalization_count": stop_contract.stop_key_normalization_count,
@@ -635,7 +634,7 @@ class StopPathRunner:
             "loop_similarity": loop_similarity,
             "objective_gap_state": claim_projection["objective_gap_state"],
             "objective_gap_unchanged_attempts": claim_projection["objective_gap_unchanged_attempts"],
-            "objective_gap_signature": serialize_objective_gap_signature(kernel_state.objective_gap_signature),
+            "objective_gap_signature": serialize_objective_gap_signature(claims.objective_gap_signature),
             "objective_gap_reason": claim_projection["objective_gap_reason"],
             "repair_targets": repair_targets,
             "recommend_revert": claim_projection["recommend_revert"],
@@ -891,16 +890,29 @@ def _derived_contract_diagnostic(
     return structured_stop_contract_diagnostic(kind)
 
 
+def _claims_contract_diagnostic(claims: CanonicalClaims) -> dict[str, Any] | None:
+    kind = claims.contract_gap_kind
+    return None if kind is None else structured_stop_contract_diagnostic(kind)
+
+
 def _derived_structured_stop_violation(
     hard_facts: StopPathHardFacts,
 ) -> bool:
     return hard_facts.structured_stop_violation
 
 
+def _claims_structured_stop_violation(claims: CanonicalClaims) -> bool:
+    return claims.contract_gap_kind is not None
+
+
 def _derived_strict_message_fallback_violation(
     hard_facts: StopPathHardFacts,
 ) -> bool:
     return hard_facts.strict_message_fallback_violation
+
+
+def _claims_strict_message_fallback_violation(claims: CanonicalClaims) -> bool:
+    return claims.contract_gap_kind == "strict_message_fallback_rejected"
 
 
 def _derived_feedback_mode(*, session_status: str, stop_stage: str | None) -> str:
@@ -939,7 +951,7 @@ def _derived_stop_warnings(
         )
 
     if challenge_report is not None:
-        if _derived_challenge_ok(challenge_report, hard_facts=kernel_state.hard_facts) is False:
+        if _derived_challenge_ok(challenge_report, challenge_ok=kernel_state.hard_facts.challenge_ok) is False:
             warnings.append(
                 "Missing challenge coverage for categories: "
                 + ", ".join(_derived_challenge_missing_categories(challenge_report))
@@ -1107,7 +1119,7 @@ def _serialize_challenge_report(
     challenge_report: StopPathChallengeEvidence | None,
     *,
     objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]],
-    hard_facts: StopPathHardFacts,
+    challenge_ok: bool | None,
 ) -> dict[str, Any] | None:
     if challenge_report is None:
         return None
@@ -1119,7 +1131,7 @@ def _serialize_challenge_report(
         "uncheckable_categories": _derived_challenge_uncheckable_categories(challenge_report),
         "diagnostics": serialize_challenge_diagnostics(challenge_report.diagnostics),
         "config_warnings": list(challenge_report.config_warnings),
-        "ok": bool(_derived_challenge_ok(challenge_report, hard_facts=hard_facts)),
+        "ok": bool(_derived_challenge_ok(challenge_report, challenge_ok=challenge_ok)),
         "gap_entries": serialize_gap_entries(objective_gap_signature.get("challenges", [])),
     }
 
@@ -1172,23 +1184,23 @@ def _derived_challenge_uncheckable_categories(
 def _derived_challenge_ok(
     challenge_report: StopPathChallengeEvidence | None,
     *,
-    hard_facts: StopPathHardFacts,
+    challenge_ok: bool | None,
 ) -> bool | None:
     if challenge_report is None:
         return None
-    return hard_facts.challenge_ok
+    return challenge_ok
 
 
 def _derived_requirement_audit_ok(
     requirement_audit: StopPathRequirementAuditEvidence | None,
     *,
-    hard_facts: StopPathHardFacts,
+    requirement_audit_missing: bool,
 ) -> bool | None:
     if requirement_audit is None:
-        return False if _derived_requirement_audit_missing(hard_facts) else None
+        return False if requirement_audit_missing else None
     if requirement_audit.report is not None:
         return bool(requirement_audit.report.get("ok"))
-    if _derived_requirement_audit_missing(hard_facts):
+    if requirement_audit_missing:
         return False
     return None
 

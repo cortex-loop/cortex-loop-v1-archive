@@ -838,12 +838,13 @@ The current honest status is:
 - the object-model is explicit but not final-minimal
 - the math is materially cleaner and more elegant than before, but not yet fully
   elegant in the strong sense
-- Phase 1 and Phase 2 are landed, while Phase 3 is now the next structural
-  boundary
+- Phase 1, Phase 2, and Phase 3 are landed, while Phase 4 is now the next
+  structural boundary
 
 The cleanest one-line summary is:
 
 - Cortex now has a serious, explicit mathematical kernel with clear formal maps,
-  bounded local theorems, and a live returned boundary that mostly matches the
-  theory, but it is still not the final minimal kernel object and is therefore
-  aligned enough for external critique, not yet aligned enough to call perfect.
+  bounded local theorems, and a live returned boundary whose claim-bearing
+  output now matches the theory through explicit `C_t`, but it is still not the
+  final minimal kernel object because the witness boundary and theorem closure
+  remain open.
