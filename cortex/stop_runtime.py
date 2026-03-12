@@ -27,7 +27,7 @@ from .stop_contract import (
     reconcile_required_requirement_ids,
     structured_stop_contract_diagnostic,
 )
-from .stop_policy import compute_stop_outcome
+from .stop_policy import compute_stop_boundary_verdict, compute_stop_control_posture
 from .stop_signals import (
     build_objective_gap_signature,
     build_stop_attempt_signature,
@@ -280,25 +280,22 @@ class StopPathRunner:
             truth_claims_gap=truth_claims.gap,
             invariant_report=invariant_report,
         )
-        verdict = compute_stop_outcome(
+        boundary_verdict = compute_stop_boundary_verdict(
             mode=self.genome.hooks.mode,
             fail_on_missing_challenge_coverage=self.genome.hooks.fail_on_missing_challenge_coverage,
             fail_on_requirement_audit_gap=self.genome.hooks.fail_on_requirement_audit_gap,
             require_requirement_audit=self.genome.hooks.require_requirement_audit,
             challenge_ok=challenge_ok,
             invariant_ok=invariant_ok,
-            invariant_recommend_revert=bool(invariant_report and invariant_report.recommend_revert),
             missing_challenge_coverage=missing_challenge_coverage,
             requirements_gate_gap=requirements_gate_gap,
             requirement_audit_missing=requirement_audit.missing,
             structured_stop_violation=structured_stop_violation,
-            reconsider_required=False,
-            terminate_session=False,
             stuck_declared=stop_contract.stuck_declaration is not None,
         )
         if (
-            verdict.session_status != "completed"
-            and verdict.session_status != "stuck"
+            boundary_verdict.session_status != "completed"
+            and boundary_verdict.session_status != "stuck"
             and not any(objective_gap_signature.values())
         ):
             objective_gap_signature = normalize_objective_gap_signature(
@@ -323,18 +320,18 @@ class StopPathRunner:
             previous_signature=previous_objective_gap_signature,
             previous_attempts=previous_unchanged_attempts,
             current_signature=objective_gap_signature,
-            session_status=verdict.session_status,
+            session_status=boundary_verdict.session_status,
             stuck_declared=stop_contract.stuck_declaration is not None,
         )
         reconsider_required = objective_gap_state in {"stagnant", "misaligned"}
         terminate_session = objective_gap_state == "misaligned"
-        verdict = compute_stop_outcome(
+        verdict = compute_stop_control_posture(
+            boundary_verdict=boundary_verdict,
             mode=self.genome.hooks.mode,
             fail_on_missing_challenge_coverage=self.genome.hooks.fail_on_missing_challenge_coverage,
             fail_on_requirement_audit_gap=self.genome.hooks.fail_on_requirement_audit_gap,
             require_requirement_audit=self.genome.hooks.require_requirement_audit,
             challenge_ok=challenge_ok,
-            invariant_ok=invariant_ok,
             invariant_recommend_revert=bool(invariant_report and invariant_report.recommend_revert),
             missing_challenge_coverage=missing_challenge_coverage,
             requirements_gate_gap=requirements_gate_gap,
@@ -342,7 +339,6 @@ class StopPathRunner:
             structured_stop_violation=structured_stop_violation,
             reconsider_required=reconsider_required,
             terminate_session=terminate_session,
-            stuck_declared=stop_contract.stuck_declaration is not None,
         )
         if verdict.session_status != "completed":
             if objective_gap_state in {"stagnant", "misaligned"}:

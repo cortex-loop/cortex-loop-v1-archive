@@ -1,6 +1,53 @@
 from __future__ import annotations
 
-from cortex.stop_policy import compute_stop_outcome
+from cortex.stop_policy import (
+    StopBoundaryVerdict,
+    compute_stop_boundary_verdict,
+    compute_stop_control_posture,
+    compute_stop_outcome,
+)
+
+
+def test_compute_stop_boundary_verdict_stays_control_free() -> None:
+    boundary_verdict = compute_stop_boundary_verdict(
+        mode="strict",
+        fail_on_missing_challenge_coverage=False,
+        fail_on_requirement_audit_gap=False,
+        require_requirement_audit=False,
+        challenge_ok=True,
+        invariant_ok=True,
+        missing_challenge_coverage=False,
+        requirements_gate_gap=False,
+        requirement_audit_missing=False,
+        structured_stop_violation=True,
+    )
+
+    assert boundary_verdict.session_status == "failed_stop_contract"
+    assert not hasattr(boundary_verdict, "recommend_revert")
+    assert not hasattr(boundary_verdict, "stop_stage")
+
+
+def test_compute_stop_control_posture_projects_policy_from_boundary_verdict() -> None:
+    verdict = compute_stop_control_posture(
+        boundary_verdict=StopBoundaryVerdict(session_status="failed_stop_contract"),
+        mode="advisory",
+        fail_on_missing_challenge_coverage=False,
+        fail_on_requirement_audit_gap=False,
+        require_requirement_audit=False,
+        challenge_ok=True,
+        invariant_recommend_revert=False,
+        missing_challenge_coverage=False,
+        requirements_gate_gap=False,
+        requirement_audit_missing=False,
+        structured_stop_violation=True,
+    )
+
+    assert verdict.session_status == "failed_stop_contract"
+    assert verdict.recommend_revert is False
+    assert verdict.proceed is True
+    assert verdict.feedback_mode == "normal"
+    assert verdict.terminate_session is False
+    assert verdict.stop_stage == "repair"
 
 
 def test_compute_stop_outcome_blocks_on_strict_structured_violation() -> None:

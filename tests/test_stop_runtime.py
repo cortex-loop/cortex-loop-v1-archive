@@ -1,9 +1,13 @@
 from __future__ import annotations
 
+from pathlib import Path
+from types import SimpleNamespace
+
 from cortex.challenges import ChallengeCoverage, ChallengeReport
 from cortex.invariants import InvariantCaseResult, InvariantReport
 from cortex.requirements import RequirementAuditEvaluation, TruthClaimsEvaluation
 from cortex.stop_contract import StopContract
+from cortex.stop_policy import StopBoundaryVerdict, StopVerdict
 from cortex.stop_runtime import StopPathOutcome, StopPathRunner, _build_repair_targets
 
 
@@ -179,6 +183,88 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     ]
     assert response["recommend_revert"] is False
     assert response["proceed"] is False
+
+
+def test_stop_path_runner_separates_boundary_verdict_from_control_projection(monkeypatch) -> None:
+    call_order: list[str] = []
+    boundary_verdict = StopBoundaryVerdict(session_status="completed")
+    projected_verdict = StopVerdict(
+        session_status="completed",
+        recommend_revert=False,
+        proceed=True,
+        feedback_mode="normal",
+        terminate_session=False,
+        stop_stage=None,
+    )
+
+    def fake_boundary_verdict(**kwargs):
+        call_order.append("boundary")
+        assert kwargs["challenge_ok"] is None
+        assert kwargs["invariant_ok"] is None
+        return boundary_verdict
+
+    def fake_control_posture(**kwargs):
+        call_order.append("control")
+        assert kwargs["boundary_verdict"] is boundary_verdict
+        assert kwargs["reconsider_required"] is False
+        assert kwargs["terminate_session"] is False
+        return projected_verdict
+
+    monkeypatch.setattr("cortex.stop_runtime.compute_stop_boundary_verdict", fake_boundary_verdict)
+    monkeypatch.setattr("cortex.stop_runtime.compute_stop_control_posture", fake_control_posture)
+
+    runner = StopPathRunner(
+        root=Path("."),
+        store=object(),
+        genome=SimpleNamespace(
+            hooks=SimpleNamespace(
+                mode="strict",
+                fail_on_missing_challenge_coverage=False,
+                fail_on_requirement_audit_gap=False,
+                require_requirement_audit=False,
+                require_evidence_for_passed_requirement=True,
+                allow_message_stop_fallback=False,
+            ),
+            challenges=SimpleNamespace(require_coverage=False),
+            invariants=SimpleNamespace(run_on_stop=False),
+        ),
+        challenges=SimpleNamespace(),
+        invariants=SimpleNamespace(),
+        graveyard=SimpleNamespace(record_failure=lambda **_: None),
+        session_metadata_loader=lambda _store, _session_id: {},
+        session_git_snapshotter=lambda _root: {"available": True},
+        session_changed_files_since_baseline_fn=lambda **_: ([], None),
+        session_required_requirement_ids_loader=lambda _store, _session_id: [],
+        session_witness_context_loader=lambda _store, _session_id: {"commands": [], "tools": []},
+    )
+
+    outcome = runner.run(
+        session_id="session-1",
+        payload={},
+        stop_contract=StopContract(
+            warnings=[],
+            stop_source="native",
+            stop_fields_source="native",
+            stop_fields_fallback_used=False,
+            stop_key_normalization_count=0,
+            challenge_coverage=None,
+            requirement_audit=None,
+            truth_claims=None,
+            required_requirement_ids=[],
+            failed_approach=None,
+            stuck_declaration=None,
+            structured_stop_violation=False,
+            contract_diagnostic=None,
+        ),
+    )
+
+    assert call_order == ["boundary", "control"]
+    assert outcome.session_status == "completed"
+    assert outcome.recommend_revert is False
+    assert outcome.proceed is True
+    assert outcome.feedback_mode == "normal"
+    assert outcome.terminate_session is False
+    assert outcome.stop_stage is None
 
 
 def test_build_repair_targets_covers_current_kernel_gap_taxonomy() -> None:
