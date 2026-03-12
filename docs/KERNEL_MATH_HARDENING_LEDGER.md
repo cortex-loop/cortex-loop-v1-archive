@@ -12779,3 +12779,53 @@ well enough.
 - final verdict:
   - Phase 1 / `A2` is now landed on the explicit campaign branch as a real returned `ControlAction` carrier
   - Phase 1 is now landed because no control-bearing value survives in the returned boundary outside explicit `kernel.action`, while `StopPathClaims` has been reduced to verdict-only transport
+
+## 2026-03-13 - Decision C-S-84: define Phase 2 signature-memory boundary
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `2f5907c6afcbc1b11001c0231c94361687d171bf`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `REPO_WORKFLOW.md`
+  - `CONTRIBUTING.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_83.md`
+- first-principles framing:
+  - `observed`: after `A2`, the active guide still named the Phase 2 mismatch exactly: `S_t` still lives inside `transition`, `M_t` is still not first-class, and the phase requires `StopSignature`, `MemoryState`, and `TransitionResult(R_t, M_{t+1})` before implementation can honestly proceed (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:87-103`, `docs/KERNEL_COMPLETION_MASTER_GUIDE.md:175-195`)
+  - `observed`: the live runtime still stores current `stop_attempt_signature` and `objective_gap_unchanged_attempts` on `StopPathTransition`, while current memory remains split across session metadata reads in `run(...)` and a separately threaded `previous_stop_attempt_signature` in `cortex/core.py` (`cortex/stop_runtime.py:78-81`, `cortex/stop_runtime.py:309-316`, `cortex/core.py:386-466`)
+  - `observed`: `_build_stop_path_transition(...)` does not use the current stop signature to compute `objective_gap_state` or the unchanged-attempt count; it only passes that signature through into the mixed transition carrier, which makes `stop_attempt_signature` the cleanest first disappearing primitive (`cortex/stop_runtime.py:271-318`, `cortex/stop_runtime.py:759-775`)
+- decision artifact:
+  - landed `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_84.md` as the exact Phase 2 blocker artifact that defines the returned carrier layout for `StopSignature`, `MemoryState`, and `TransitionResult` (`docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_84.md:1-203`)
+  - updated the completion-guide phase board to mark Phase 2 `active` now that the carrier boundary and first implementation seam are explicit (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:20-24`)
+- exact seam:
+  - define where current signature lives, where current memory lives, where next memory lives, how `objective_gap_unchanged_attempts` is owned, and which mixed fields disappear first before any Phase 2 runtime refactor begins
+- primitives expected to disappear:
+  - `StopPathTransition.stop_attempt_signature`
+  - `_build_stop_path_transition(..., stop_attempt_signature=...)`
+  - direct reads of current signature from `transition.stop_attempt_signature` in response/metadata builders
+- commands/tests run:
+  - `git status --short --branch`
+  - `git rev-parse HEAD`
+  - `rg -n ... docs/KERNEL_COMPLETION_MASTER_GUIDE.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_HARDENING_LEDGER.md docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_83.md cortex/stop_runtime.py cortex/core.py`
+  - `sed -n ... docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_83.md docs/KERNEL_COMPLETION_MASTER_GUIDE.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md cortex/stop_runtime.py cortex/core.py`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - `C-S-84` now fixes the exact Phase 2 carrier layout from live truth: `kernel.signature` for current `S_t`, `kernel.state.memory` for current `M_t`, and `kernel.transition = TransitionResult(objective_gap_state, next_memory)` with `objective_gap_unchanged_attempts` owned only by `next_memory` (`docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_84.md:62-157`)
+  - the note also fixes the exact first runtime seam: `M1` removes `StopPathTransition.stop_attempt_signature` and the transition-builder pass-through before any memory refactor begins (`docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_84.md:159-182`)
+  - the guide phase board now matches the new blocker state: Phase 2 is the active boundary, not merely an eventual open phase (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:22-25`)
+- residual defect:
+  - no Phase 2 runtime code is landed yet, so the live returned boundary still uses the old mixed `StopPathTransition`
+  - `MemoryState` and `TransitionResult` remain decision-level targets rather than live code carriers
+  - the formal outline still describes the current live `S` / `M` ownership rather than the post-Phase-2 target shape, which is acceptable here because this slice is blocker-definition only
+- later-phase concern:
+  - do not hide current `StopSignature` inside `kernel.state` or `kernel.transition`; it must stay a sibling boundary carrier
+  - do not duplicate `objective_gap_unchanged_attempts` both as bare transition residue and inside `next_memory`
+  - do not reopen `A_t` or widen into `C_t` while landing the first Phase 2 slices
+- final verdict:
+  - `C-S-84` lands the exact Phase 2 carrier-boundary blocker artifact from the true post-`A2` branch state
+  - Phase 2 is now `active` because the remaining ownership ambiguity is resolved and the first disappearing mixed primitive is explicit
