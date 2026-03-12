@@ -259,8 +259,6 @@ def _truth_claims_gap_entries(
     if not getattr(truth_claims, "gap", False):
         return []
     entries = set(normalize_gap_entries(getattr(truth_claims, "gap_entries", [])))
-    if not entries:
-        entries.update(normalize_gap_entries((getattr(truth_claims, "report", None) or {}).get("gap_entries")))
     return sorted(entries, key=lambda entry: entry.encode())
 
 

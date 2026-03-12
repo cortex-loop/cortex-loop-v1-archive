@@ -12151,3 +12151,95 @@ well enough.
   - requirement-side canonical deficit ownership is now explicit and typed,
     while outward `requirement_audit_report["gap_entries"]` remains
     compatibility-only at the public wire
+
+## 2026-03-12 - Slice C-S-77: embody typed truth deficit ownership
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `edb121e88ba56c18800f42ab1b6c7f721c1b5e8e`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
+  - `docs/KERNEL_MATH_MASTER_PLAN.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/KERNEL_MATH_NOTE.md`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_75.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_76_AUDIT.md`
+- first-principles framing:
+  - `observed`: `TruthClaimsEvaluation` already owned explicit typed
+    `gap_entries` in `cortex/requirements.py:29-34`
+  - `observed`: canonical truth deficit extraction still kept the narrower
+    report fallback in `_truth_claims_gap_entries(...)` in
+    `cortex/stop_signals.py:255-262`
+  - `observed`: existing truth-gap producer tests already showed invalid-shape,
+    modified-files-unverified, and tests-ran-unverified paths populate explicit
+    typed `gap_entries` in `tests/test_requirements.py:184-247` and
+    `tests/test_requirements.py:279-295`
+- decision artifact:
+  - landed `docs/KERNEL_MATH_SLICE_C_S_77_AUDIT.md` as the bounded audit record
+    for this implementation slice
+- exact seam:
+  - delete the fallback from `_truth_claims_gap_entries(...)` to
+    `truth_claims.report["gap_entries"]`
+  - prove explicit typed `TruthClaimsEvaluation.gap_entries` already cover live
+    truth-gap producers
+  - preserve outward `truth_claims_report["gap_entries"]` string wire
+    compatibility at the public boundary
+- primitives expected to disappear:
+  - canonical truth deficit extraction from
+    `truth_claims.report["gap_entries"]`
+  - any remaining asymmetry where requirement-side deficits were explicit-field
+    owned but truth-side deficits were still report-fallback owned
+- exact files changed:
+  - `cortex/stop_signals.py`
+  - `tests/test_stop_signals.py`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_77_AUDIT.md`
+- strongest proof:
+  - `_truth_claims_gap_entries(...)` now reads only
+    `truth_claims.gap_entries` in `cortex/stop_signals.py:255-261`
+  - focused requirements tests already prove live truth-gap producers populate
+    explicit typed `gap_entries` on modified-files-unverified,
+    tests-ran-unverified, and invalid-shape paths in
+    `tests/test_requirements.py:203-295`
+  - focused stop-signal tests now prove canonical truth deficits follow the
+    explicit typed field and no longer reconstruct from report fallback in
+    `tests/test_stop_signals.py:681-723`
+  - focused runtime compatibility still serializes outward truth/report
+    `gap_entries` at the response edge in `tests/test_stop_runtime.py:2935-2944`
+- commands/tests run:
+  - `git branch --show-current`
+  - `git status --short --branch`
+  - `git rev-parse HEAD`
+  - `sed -n ... AGENTS.md docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md docs/KERNEL_MATH_MASTER_PLAN.md docs/KERNEL_MATH_HARDENING_LEDGER.md docs/KERNEL_MATH_FINAL_CORE_PLAN.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_PAPER_DRAFT.md docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md docs/KERNEL_MATH_NOTE.md docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_75.md docs/KERNEL_MATH_SLICE_C_S_76_AUDIT.md`
+  - `sed -n ... cortex/requirements.py cortex/stop_signals.py cortex/stop_runtime.py tests/test_requirements.py tests/test_stop_signals.py tests/test_stop_runtime.py`
+  - `python3 -m pytest -q tests/test_requirements.py`
+  - `python3 -m pytest -q tests/test_stop_signals.py`
+  - `python3 -m pytest -q tests/test_stop_runtime.py`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+  - `git diff --check`
+- residual defect:
+  - outward requirement/truth compatibility still uses string-encoded
+    `gap_entries`
+  - the next honest canonical-deficit-algebra comparison is now between the
+    remaining outward compatibility seam and any stronger typed-deficit seam
+    elsewhere in the family
+  - the broader explicit-kernel / returned-object family remains open
+- later-phase concern:
+  - do not use this slice to justify a broad shared requirement/truth wrapper
+    before another real primitive disappears
+  - do not change public `truth_claims_report["gap_entries"]` wire shape by
+    momentum
+- final verdict:
+  - `C-S-77` is a real canonical-deficit-algebra slice
+  - truth-side canonical deficit ownership is now explicit and typed, while
+    outward `truth_claims_report["gap_entries"]` remains compatibility-only at
+    the public wire

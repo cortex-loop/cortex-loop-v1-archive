@@ -8,6 +8,7 @@ from cortex.stop_signals import (
     _contract_gap_entries,
     _invariant_gap_entries,
     _requirement_gap_entries,
+    _truth_claims_gap_entries,
     build_objective_gap_signature,
     build_stop_attempt_signature,
     classify_objective_gap_state,
@@ -710,7 +711,25 @@ def test_build_objective_gap_signature_uses_typed_truth_claim_entries_without_re
     ]
 
 
-def test_build_objective_gap_signature_uses_typed_truth_report_entries_when_gap_entries_are_absent() -> None:
+def test_truth_claim_gap_entries_do_not_reconstruct_from_report() -> None:
+    entries = _truth_claims_gap_entries(
+        truth_claims=_truth_claims_evaluation(
+            report={
+                "ok": False,
+                "gap_entries": [
+                    ObjectiveGapEntry(namespace="tests_ran", detail="pytest -q", gap_kind="unverified")
+                ],
+                "errors": ["truth gap"],
+            },
+            gap=True,
+            gap_entries=[],
+        )
+    )
+
+    assert entries == []
+
+
+def test_build_objective_gap_signature_does_not_reconstruct_truth_report_entries_when_gap_entries_are_absent() -> None:
     signature = build_objective_gap_signature(
         stop_source="payload.stop_fields",
         stop_fields_fallback_used=False,
@@ -741,9 +760,7 @@ def test_build_objective_gap_signature_uses_typed_truth_report_entries_when_gap_
         invariant_report=None,
     )
 
-    assert signature["truth_claims"] == [
-        ObjectiveGapEntry(namespace="tests_ran", detail="pytest -q", gap_kind="unverified")
-    ]
+    assert signature["truth_claims"] == []
 
 
 def test_build_objective_gap_signature_does_not_reconstruct_truth_claim_invalid_shape_from_report_errors() -> None:

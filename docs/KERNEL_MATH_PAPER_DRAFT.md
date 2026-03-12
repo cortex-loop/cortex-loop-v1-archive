@@ -278,10 +278,9 @@ The live code is closer to this than it was:
   typed `gap_entries` while still declaring missing, unverified, or
   uncheckable categories
 - requirement/truth deficit canonicality is now tighter: requirement deficits
-  are owned by explicit typed `RequirementAuditEvaluation.gap_entries`, while
-  truth deficits remain owned by explicit typed
-  `TruthClaimsEvaluation.gap_entries` with only the narrower typed-report
-  fallback when that explicit truth field is absent
+  are owned by explicit typed `RequirementAuditEvaluation.gap_entries`, and
+  truth deficits are now also owned only by explicit typed
+  `TruthClaimsEvaluation.gap_entries` rather than by report fallback
 - contract/invariant deficit canonicality is now tighter as a bounded proof
   surface: contract deficits are fixed only by typed structured-stop facts, and
   invariant deficits are fixed only by typed invariant result statuses rather
