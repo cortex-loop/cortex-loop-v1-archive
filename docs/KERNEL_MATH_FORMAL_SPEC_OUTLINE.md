@@ -202,7 +202,7 @@ broad evidence bundles still survive beside it.
 | returned `kernel.transition.next_memory` | `StopPathTransition` | `M_{t+1}` | `rho(H, D, S, M)` | yes | grounded inside explicit transition result |
 | returned explicit control action (`recommend_revert`, `stop_stage`) | `kernel.action` | `A` | `pi(c, H, D, M, R)` | yes | returned bounded explicit control carrier |
 | returned explicit canonical stop claims (`session_status`, public hard-fact summaries, `objective_gap_signature`) | `kernel.claims` | `C` | `Sigma(H, D, M, R, A)` | yes | returned bounded explicit claim carrier |
-| returned `evidence.challenge_report`, `evidence.invariant_report`, `evidence.requirement_audit`, `evidence.truth_claims` | `StopPathEvidence` | `E` / `W` | raw evidence plus witness shaping | no | broad return packaging remains, but `StopPathOutcome.evidence` is now absent when no surviving witness carrier remains; when present, returned challenge/invariant/requirement/truth evidence keeps only the surviving witness surface instead of transporting canonical challenge deficits, derived challenge summary fields, sanitized evaluation-state scaffolding, or empty requirement/truth shells with no surviving witness surface |
+| returned `evidence.challenge_report`, `evidence.invariant_report`, `evidence.requirement_audit`, `evidence.truth_claims` | `StopPathEvidence` | `E` / `W` | raw evidence plus witness shaping | no | broad return packaging remains, but `StopPathOutcome.evidence` is now absent when no surviving witness carrier remains; when present, returned challenge evidence keeps only `results` plus `diagnostics`, returned requirement evidence keeps only `report` plus typed `gap_entries`, returned truth evidence keeps only `report` plus typed `gap_entries`, and returned invariant evidence keeps only `results` plus the no-results `diagnostics` fallback |
 | outward `objective_gap_state` | metadata / response claim | `C` via `R` | shared stop-claim projection over `StopPathTransition` | no | boundary projection from explicit transition |
 | outward `objective_gap_unchanged_attempts` | metadata / response claim | `C` via `M_{t+1}` | shared stop-claim projection over `StopPathTransition.next_memory` | no | boundary projection from explicit next-memory carrier |
 | outward `objective_gap_reason` | metadata / response claim | `W` via `R` | shared stop-claim projection over `StopPathTransition` | no | boundary projection from explicit transition |
@@ -349,6 +349,15 @@ The strongest currently landed bounded support for this theorem is:
   when no report or warning witness survives; in that case the carrier is
   absent and outward `requirement_audit_report` / `truth_claims_report`
   compatibility remains a `None` projection only.
+- returned challenge evidence no longer carries config context or warning
+  residue such as `active_categories`, `custom_paths`, or `config_warnings`;
+  outward challenge report compatibility now re-derives that public context
+  from live challenge config plus surviving challenge results at projection
+  time.
+- returned requirement evidence no longer carries a separate warning vector;
+  missing-audit continuity now survives via typed `gap_entries` even when
+  `report` is absent, and outward requirement warning text is re-derived from
+  the surviving report, Stop payload, and explicit current stop signature.
 - when no challenge, invariant, requirement, or truth witness carrier survives,
   `StopPathOutcome.evidence` is now absent entirely rather than crossing the
   returned boundary as an empty top-level envelope.

@@ -13210,3 +13210,133 @@ well enough.
     true post-Phase-3 branch state
   - Phase 4 is now `active` because the surviving witness-only field ownership
     and first disappearing runtime primitives are explicit
+
+## 2026-03-13 - Slice W1: prune witness residue from stop evidence
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `6e9eda741f140cbad8ec776ced1ace758b9b183f`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_86.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - `observed`: after `C-S-86`, the honest first Phase 4 runtime slice was not
+    a rename or a larger witness rewrite; it was deleting the explicit
+    non-witness residue that still rode inside returned challenge and
+    requirement evidence while keeping the surviving witness/report carriers
+    fixed (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:221-243`,
+    `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_86.md:67-145`,
+    `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_86.md:186-209`)
+  - `observed`: live runtime code still stored that residue directly on the
+    returned evidence carriers: `StopPathChallengeEvidence` carried
+    `active_categories`, `custom_paths`, and `config_warnings`, and
+    `StopPathRequirementAuditEvidence` carried a separate `warnings` vector
+    (`cortex/stop_runtime.py:106-114` before this slice; decision locked in
+    `docs/KERNEL_MATH_HARDENING_LEDGER.md:13152-13156`)
+  - `observed`: the remaining outward dependence was localized: warning
+    generation, challenge report compatibility, repair-target category context,
+    and the bridge-facing challenge report projection still read that stored
+    residue, so the honest seam was a bounded projection rewrite rather than a
+    broader evidence-carrier redesign (`cortex/stop_runtime.py:392-439`,
+    `cortex/stop_runtime.py:605-623`, `cortex/stop_runtime.py:957-1027`,
+    `cortex/stop_runtime.py:1190-1218`, `cortex/core.py:396-460`)
+- decision artifact:
+  - removed the non-witness fields from the returned evidence carriers:
+    `StopPathChallengeEvidence` now stores only `results` plus `diagnostics`,
+    and `StopPathRequirementAuditEvidence` now stores only `report` plus typed
+    `gap_entries` (`cortex/stop_runtime.py:106-125`)
+  - rewired post-run evidence construction so runtime no longer persists the
+    deleted fields on the returned boundary, while requirement-audit evidence
+    still survives when `report is None` but typed `gap_entries` remain
+    (`cortex/stop_runtime.py:349-368`)
+  - rewired `response_warnings(...)` to derive challenge config warnings from
+    live challenge config plus surviving result verification state, and to
+    derive requirement-audit warning text from the surviving report, Stop
+    payload, and explicit current stop signature instead of from stored
+    evidence residue (`cortex/stop_runtime.py:392-439`,
+    `cortex/stop_runtime.py:946-1116`, `cortex/stop_runtime.py:1289-1347`)
+  - rewired challenge report compatibility and repair-target helpers so
+    `active_categories`, `custom_paths`, and `config_warnings` are now
+    projection-time context from live config plus surviving results, not stored
+    evidence fields (`cortex/stop_runtime.py:605-623`,
+    `cortex/stop_runtime.py:1190-1218`, `cortex/stop_runtime.py:1475-1625`)
+  - rewired the core call sites and bridge-facing executive stop persistence
+    path to supply live challenge config where the outward challenge report
+    still publishes compatibility context (`cortex/core.py:396-460`)
+  - synced the formal outline so its witness-boundary table now reflects the
+    smaller returned challenge and requirement witness surfaces
+    (`docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:205-213`,
+    `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:349-360`)
+- exact seam:
+  - land Phase 4 / `W1` by deleting
+    `StopPathChallengeEvidence.active_categories`,
+    `StopPathChallengeEvidence.custom_paths`,
+    `StopPathChallengeEvidence.config_warnings`, and
+    `StopPathRequirementAuditEvidence.warnings`, then deriving any still-needed
+    public context from live challenge config, surviving witness results, Stop
+    payload, and explicit kernel carriers
+- primitives expected to disappear:
+  - `StopPathChallengeEvidence.active_categories`
+  - `StopPathChallengeEvidence.custom_paths`
+  - `StopPathChallengeEvidence.config_warnings`
+  - `StopPathRequirementAuditEvidence.warnings`
+- commands/tests run:
+  - `git status --short --branch`
+  - `git rev-parse HEAD`
+  - `rg -n "class StopPathChallengeEvidence|class StopPathRequirementAuditEvidence|response_warnings|_build_stop_path_evidence|_derived_stop_warnings|_serialize_challenge_report|_challenge_repair_targets|config_warnings|active_categories|custom_paths|warnings|gap_entries" cortex/stop_runtime.py tests/test_stop_runtime.py tests/test_core.py docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_86.md`
+  - `sed -n ... cortex/stop_runtime.py tests/test_stop_runtime.py tests/test_core.py docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `nl -ba cortex/stop_runtime.py cortex/core.py tests/test_stop_runtime.py`
+  - `python3 -m pytest -q tests/test_stop_runtime.py`
+  - `python3 -m pytest -q tests/test_core.py -k "stop or requirement_audit or truth_claims or warnings"`
+  - `python3 -m pytest -q tests/test_kernel_density_targets.py tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - the returned evidence carrier now physically embodies the `W1` deletion:
+    the live dataclasses no longer have the removed challenge/requirement
+    fields, and post-run evidence construction no longer persists them while
+    keeping requirement-gap witness continuity via `gap_entries`
+    (`cortex/stop_runtime.py:106-125`, `cortex/stop_runtime.py:349-368`)
+  - outward warning behavior for the covered runtime paths now comes from
+    explicit carriers and live config rather than stored residue:
+    `response_warnings(...)` projects challenge config warnings from current
+    challenge config plus result verification state, and projects
+    requirement-audit warnings from the surviving report, Stop payload, and
+    current stop signature (`cortex/stop_runtime.py:392-439`,
+    `cortex/stop_runtime.py:946-1116`, `cortex/stop_runtime.py:1289-1347`)
+  - outward challenge-report compatibility and challenge repair targets no
+    longer depend on stored challenge config residue; they now use live
+    challenge config when supplied and otherwise use the surviving witness
+    results (`cortex/stop_runtime.py:605-623`,
+    `cortex/stop_runtime.py:1190-1218`, `cortex/stop_runtime.py:1475-1625`,
+    `cortex/core.py:396-460`)
+  - focused tests now prove the seam directly: the stop-runtime suite asserts
+    the deleted evidence fields are absent, that outward challenge report
+    compatibility still publishes `active_categories`, `custom_paths`, and
+    `config_warnings` from projection inputs, and that missing requirement
+    audit evidence still survives on the returned boundary via typed
+    `gap_entries` (`tests/test_stop_runtime.py`)
+- residual defect:
+  - `StopPathEvidence` still exists under its old name, so the witness boundary
+    is smaller but not yet fully honest by name
+  - challenge outward compatibility still needs live config fed in at
+    projection time, which is correct for `W1` but means the carrier rename is
+    still deferred
+  - requirement-audit note reconstruction now relies on command witness already
+    present in the current stop signature; broader witness-boundary minimization
+    is still open
+- later-phase concern:
+  - `W2` should keep deleting surviving non-witness residue or re-earn the
+    rename only after the returned evidence boundary is honestly witness-only
+  - do not reopen claim/control/state carrier work by momentum while Phase 4 is
+    still reducing outward evidence residue
+  - theorem re-close, adapter closure, and release work remain out of scope for
+    this seam
+- final verdict:
+  - Phase 4 / `W1` is landed on the explicit campaign branch as a real witness
+    pruning slice
+  - Phase 4 remains `active` because `StopPathEvidence` is not yet fully
+    witness-only and the rename is still deferred by `C-S-86`

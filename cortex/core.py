@@ -403,6 +403,8 @@ class CortexKernel:
                     challenge_report,
                     objective_gap_signature=stop_claims.objective_gap_signature,
                     challenge_ok=stop_claims.challenge_ok,
+                    active_challenge_categories=list(self.ctx.genome.challenges.active_categories),
+                    custom_challenge_paths=list(self.ctx.genome.challenges.custom_paths),
                 ),
                 requirements_gate_gap=stop_claims.requirements_gate_gap,
                 requirement_audit_report=(
@@ -444,7 +446,7 @@ class CortexKernel:
                 fail_on_missing_challenge_coverage=self.ctx.genome.hooks.fail_on_missing_challenge_coverage, fail_on_requirement_audit_gap=self.ctx.genome.hooks.fail_on_requirement_audit_gap,
                 require_requirement_audit=self.ctx.genome.hooks.require_requirement_audit, allow_message_stop_fallback=self.ctx.genome.hooks.allow_message_stop_fallback,
                 challenge_coverage_required=self.ctx.genome.challenges.require_coverage, required_requirement_ids=required_requirement_ids,
-                required_requirement_ids_source=required_requirement_ids_source,
+                required_requirement_ids_source=required_requirement_ids_source, active_challenge_categories=list(self.ctx.genome.challenges.active_categories),
                 claims=stop_claims,
             ),
             **self.stop_path.response_payload(
@@ -455,7 +457,7 @@ class CortexKernel:
                     self.ctx.genome.hooks.recommend_revert_on_invariant_failure
                 ),
                 challenge_coverage_required=self.ctx.genome.challenges.require_coverage, active_challenge_categories=list(self.ctx.genome.challenges.active_categories),
-                required_requirement_ids=required_requirement_ids, invariant_configured_paths=list(self.ctx.genome.invariants.suite_paths),
+                custom_challenge_paths=list(self.ctx.genome.challenges.custom_paths), required_requirement_ids=required_requirement_ids, invariant_configured_paths=list(self.ctx.genome.invariants.suite_paths),
                 claims=stop_claims,
             ),
         )

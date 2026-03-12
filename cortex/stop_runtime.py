@@ -31,6 +31,9 @@ from .invariants import (
 )
 from .objective_gap_entries import ObjectiveGapEntry, serialize_gap_entries, serialize_objective_gap_signature
 from .requirements import (
+    _command_claim_matches,
+    _looks_like_command,
+    _normalize_command,
     evaluate_requirement_audit_payload,
     evaluate_truth_claims_payload,
     serialize_requirement_audit_report,
@@ -57,6 +60,7 @@ from .stop_signals import (
     stop_attempt_similarity,
 )
 from .store import SQLiteStore
+from .templates import BUILTIN_CHALLENGE_TEMPLATES
 from .utils import _as_bool, _as_string_list
 
 LOOP_WARNING = (
@@ -101,13 +105,12 @@ class CanonicalClaims:
 
 @dataclass(slots=True)
 class StopPathChallengeEvidence:
-    active_categories: list[str]; custom_paths: list[str]; results: list[ChallengeCoverage]  # noqa: E702
-    diagnostics: list[dict[str, Any]]; config_warnings: list[str]  # noqa: E702
+    results: list[ChallengeCoverage]; diagnostics: list[dict[str, Any]]  # noqa: E702
 
 
 @dataclass(slots=True)
 class StopPathRequirementAuditEvidence:
-    report: dict[str, Any] | None; warnings: list[str]  # noqa: E702
+    report: dict[str, Any] | None
     gap_entries: list[ObjectiveGapEntry] = field(default_factory=list)
 
 
@@ -345,18 +348,14 @@ class StopPathRunner:
         )
         claims = _build_stop_path_claims(verdict=verdict, hard_facts=hard_facts, objective_gap_signature=objective_gap_signature)
         post_run_challenge_report = None if challenge_report is None else StopPathChallengeEvidence(
-            active_categories=list(challenge_report.active_categories),
-            custom_paths=list(challenge_report.custom_paths),
             results=list(challenge_report.results),
             diagnostics=[dict(item) for item in challenge_report.diagnostics],
-            config_warnings=list(challenge_report.config_warnings),
         )
         post_run_requirement_audit = (
             None
-            if requirement_audit.report is None and not requirement_audit.warnings
+            if requirement_audit.report is None and not requirement_audit.gap_entries
             else StopPathRequirementAuditEvidence(
                 report=requirement_audit.report,
-                warnings=requirement_audit.warnings,
                 gap_entries=list(requirement_audit.gap_entries),
             )
         )
@@ -394,6 +393,7 @@ class StopPathRunner:
         mode: str, fail_on_missing_challenge_coverage: bool = False, fail_on_requirement_audit_gap: bool = False,
         require_requirement_audit: bool = False, allow_message_stop_fallback: bool, challenge_coverage_required: bool,
         required_requirement_ids: list[str], required_requirement_ids_source: str,
+        active_challenge_categories: list[str] | None = None,
         claims: CanonicalClaims | None = None,
     ) -> list[str]:
         kernel = outcome.kernel
@@ -420,11 +420,14 @@ class StopPathRunner:
             stop_attempt_signature=signature.stop_attempt_signature,
         )
         return _derived_stop_warnings(
-            kernel_state=kernel_state,
             evidence=evidence,
             transition=transition,
             objective_gap_state=transition.objective_gap_state,
             session_status=claims.session_status,
+            objective_gap_signature=claims.objective_gap_signature,
+            challenge_ok=claims.challenge_ok,
+            requirement_audit_missing=claims.requirement_audit_missing,
+            stop_attempt_signature=signature.stop_attempt_signature,
             stop_contract=stop_contract,
             loop_similarity=loop_similarity,
             mode=mode,
@@ -432,6 +435,7 @@ class StopPathRunner:
             challenge_coverage_required=challenge_coverage_required,
             required_requirement_ids=required_requirement_ids,
             required_requirement_ids_source=required_requirement_ids_source,
+            active_challenge_categories=active_challenge_categories,
         )
 
     @staticmethod
@@ -492,6 +496,7 @@ class StopPathRunner:
             outcome,
             stop_stage=claim_projection["stop_stage"],
             challenge_diagnostics=effective_challenge_diagnostics,
+            active_challenge_categories=active_challenge_categories,
         )
         challenge_coverage_missing = claims.challenge_coverage_missing
         return {
@@ -547,6 +552,7 @@ class StopPathRunner:
         fail_on_missing_challenge_coverage: bool = False, fail_on_requirement_audit_gap: bool = False,
         require_requirement_audit: bool = False, recommend_revert_on_invariant_failure: bool = True,
         active_challenge_categories: list[str] | None = None, invariant_configured_paths: list[str] | None = None,
+        custom_challenge_paths: list[str] | None = None,
         claims: CanonicalClaims | None = None,
         action: ControlAction | None = None,
     ) -> dict[str, Any]:
@@ -593,6 +599,7 @@ class StopPathRunner:
             outcome,
             stop_stage=claim_projection["stop_stage"],
             challenge_diagnostics=effective_challenge_diagnostics,
+            active_challenge_categories=active_challenge_categories,
         )
         return {
             "session_status": claim_projection["session_status"],
@@ -600,6 +607,8 @@ class StopPathRunner:
                 challenge_report,
                 objective_gap_signature=claims.objective_gap_signature,
                 challenge_ok=claims.challenge_ok,
+                active_challenge_categories=active_challenge_categories,
+                custom_challenge_paths=custom_challenge_paths,
             ),
             "challenge_diagnostics": serialize_challenge_diagnostics(effective_challenge_diagnostics),
             "challenge_coverage_missing": claims.challenge_coverage_missing,
@@ -929,11 +938,14 @@ def _derived_terminate_session(stop_stage: str | None) -> bool:
 
 def _derived_stop_warnings(
     *,
-    kernel_state: StopPathKernelState,
     evidence: StopPathEvidence | None,
     transition: StopPathTransition,
     objective_gap_state: str | None,
     session_status: str,
+    objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]],
+    challenge_ok: bool | None,
+    requirement_audit_missing: bool,
+    stop_attempt_signature: Mapping[str, Any],
     stop_contract: StopContract,
     loop_similarity: float | None,
     mode: str,
@@ -941,6 +953,7 @@ def _derived_stop_warnings(
     challenge_coverage_required: bool,
     required_requirement_ids: list[str],
     required_requirement_ids_source: str,
+    active_challenge_categories: list[str] | None,
 ) -> list[str]:
     warnings = list(stop_contract.warnings)
     challenge_report, invariant_report, requirement_audit, truth_claims = _evidence_carriers(evidence)
@@ -951,20 +964,25 @@ def _derived_stop_warnings(
         )
 
     if challenge_report is not None:
-        if _derived_challenge_ok(challenge_report, challenge_ok=kernel_state.hard_facts.challenge_ok) is False:
+        if _derived_challenge_ok(challenge_report, challenge_ok=challenge_ok) is False:
             warnings.append(
                 "Missing challenge coverage for categories: "
                 + ", ".join(_derived_challenge_missing_categories(challenge_report))
             )
-        warnings.extend(challenge_report.config_warnings)
-    elif _has_challenge_gap(kernel_state.objective_gap_signature, gap_kind="invalid_shape"):
+        warnings.extend(
+            _derived_challenge_config_warnings(
+                challenge_report,
+                active_challenge_categories=active_challenge_categories,
+            )
+        )
+    elif _has_challenge_gap(objective_gap_signature, gap_kind="invalid_shape"):
         warnings.append(
             "Invalid challenge_coverage format; expected an object mapping category names to values."
         )
     elif (
         challenge_coverage_required
         and stop_contract.challenge_coverage is None
-        and _has_challenge_gap(kernel_state.objective_gap_signature, gap_kind="missing")
+        and _has_challenge_gap(objective_gap_signature, gap_kind="missing")
     ):
         message = (
             "No challenge_coverage provided in Stop payload; skipping challenge gate recording. "
@@ -983,7 +1001,12 @@ def _derived_stop_warnings(
 
     warnings.extend(
         (
-            *_derived_requirement_audit_warnings(requirement_audit),
+            *_derived_requirement_audit_warnings(
+                requirement_audit,
+                requirement_audit_missing=requirement_audit_missing,
+                stop_contract=stop_contract,
+                stop_attempt_signature=stop_attempt_signature,
+            ),
             *_derived_truth_claims_warnings(truth_claims),
         )
     )
@@ -1042,6 +1065,55 @@ def _derived_challenge_diagnostics(
     if _has_challenge_gap(objective_gap_signature, gap_kind="invalid_shape"): return build_invalid_coverage_diagnostics(challenge_coverage)  # noqa: E701
     if _has_challenge_gap(objective_gap_signature, gap_kind="missing"): return build_missing_coverage_diagnostics(active_challenge_categories or [])  # noqa: E701
     return []
+
+
+def _derived_challenge_result_categories(
+    challenge_report: StopPathChallengeEvidence | None,
+) -> list[str]:
+    if challenge_report is None:
+        return []
+    categories: list[str] = []
+    for result in challenge_report.results:
+        category = str(result.category).strip()
+        if category and category not in categories:
+            categories.append(category)
+    return categories
+
+
+def _derived_challenge_config_warnings(
+    challenge_report: StopPathChallengeEvidence | None,
+    *,
+    active_challenge_categories: list[str] | None,
+) -> list[str]:
+    warnings: list[str] = []
+    if active_challenge_categories is not None:
+        missing_builtin = [
+            name for name in BUILTIN_CHALLENGE_TEMPLATES if name not in active_challenge_categories
+        ]
+        if missing_builtin:
+            warnings.append(
+                "Built-in challenge categories missing from active set: "
+                + ", ".join(missing_builtin)
+            )
+    if challenge_report is None:
+        return warnings
+    for result in challenge_report.results:
+        verification = (
+            result.evidence.get("verification")
+            if isinstance(result.evidence, Mapping)
+            else None
+        )
+        if not isinstance(verification, Mapping):
+            continue
+        verification_status = str(verification.get("status") or "").strip()
+        if verification_status not in {"unverified", "uncheckable"}:
+            continue
+        reason = str(verification.get("reason") or "missing verifiable evidence").strip()
+        warnings.append(
+            f"Challenge coverage '{result.category}' marked covered but evidence is "
+            f"{verification_status}: {reason}"
+        )
+    return warnings
 
 
 def _derived_challenge_coverage_missing(
@@ -1120,17 +1192,27 @@ def _serialize_challenge_report(
     *,
     objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]],
     challenge_ok: bool | None,
+    active_challenge_categories: list[str] | None = None,
+    custom_challenge_paths: list[str] | None = None,
 ) -> dict[str, Any] | None:
     if challenge_report is None:
         return None
     return {
-        "active_categories": list(challenge_report.active_categories), "custom_paths": list(challenge_report.custom_paths),
+        "active_categories": (
+            list(active_challenge_categories)
+            if active_challenge_categories is not None
+            else _derived_challenge_result_categories(challenge_report)
+        ),
+        "custom_paths": list(custom_challenge_paths or []),
         "results": [result.to_dict() for result in challenge_report.results],
         "missing_categories": _derived_challenge_missing_categories(challenge_report),
         "unverified_categories": _derived_challenge_unverified_categories(challenge_report),
         "uncheckable_categories": _derived_challenge_uncheckable_categories(challenge_report),
         "diagnostics": serialize_challenge_diagnostics(challenge_report.diagnostics),
-        "config_warnings": list(challenge_report.config_warnings),
+        "config_warnings": _derived_challenge_config_warnings(
+            challenge_report,
+            active_challenge_categories=active_challenge_categories,
+        ),
         "ok": bool(_derived_challenge_ok(challenge_report, challenge_ok=challenge_ok)),
         "gap_entries": serialize_gap_entries(objective_gap_signature.get("challenges", [])),
     }
@@ -1223,10 +1305,99 @@ def _derived_requirement_audit_diagnostics(
 
 def _derived_requirement_audit_warnings(
     requirement_audit: StopPathRequirementAuditEvidence | None,
+    *,
+    requirement_audit_missing: bool,
+    stop_contract: StopContract,
+    stop_attempt_signature: Mapping[str, Any],
 ) -> list[str]:
+    warnings: list[str] = []
+    if requirement_audit_missing and stop_contract.requirement_audit is None:
+        warnings.append(
+            "No requirement_audit provided in Stop payload. Include requirement_audit to prove "
+            "prompt requirement coverage with evidence."
+        )
     if requirement_audit is None:
+        return warnings
+    if requirement_audit.report is not None:
+        errors = [
+            item
+            for item in (
+                str(value).strip()
+                for value in _as_string_list(requirement_audit.report.get("errors"))
+            )
+            if item
+        ]
+        if errors:
+            warnings.append("Requirement audit reported gaps: " + "; ".join(errors))
+    warnings.extend(
+        _derived_requirement_audit_note_warnings(
+            stop_contract=stop_contract,
+            stop_attempt_signature=stop_attempt_signature,
+        )
+    )
+    return warnings
+
+
+def _derived_requirement_audit_note_warnings(
+    *,
+    stop_contract: StopContract,
+    stop_attempt_signature: Mapping[str, Any],
+) -> list[str]:
+    payload = stop_contract.requirement_audit
+    if not isinstance(payload, Mapping):
         return []
-    return list(requirement_audit.warnings)
+
+    observed_commands = [
+        command
+        for command in (
+            _normalize_command(value)
+            for value in _as_string_list(stop_attempt_signature.get("witnessed_commands"))
+        )
+        if command
+    ]
+    items = payload.get("items") if isinstance(payload.get("items"), list) else []
+    warnings: list[str] = []
+    for item in items:
+        if not isinstance(item, Mapping):
+            continue
+        item_id = str(item.get("id") or "").strip()
+        if not item_id or str(item.get("status") or "").strip().lower() != "pass":
+            continue
+        for evidence_ref in _as_string_list(item.get("evidence")):
+            derived_warning = _derived_requirement_audit_note_warning(
+                item_id=item_id,
+                evidence_ref=evidence_ref,
+                observed_commands=observed_commands,
+            )
+            if derived_warning and derived_warning not in warnings:
+                warnings.append(derived_warning)
+    return warnings
+
+
+def _derived_requirement_audit_note_warning(
+    *,
+    item_id: str,
+    evidence_ref: str,
+    observed_commands: list[str],
+) -> str | None:
+    reference = str(evidence_ref).strip()
+    lowered = reference.lower()
+    if lowered.startswith("cmd:"):
+        claim = _normalize_command(reference.split(":", 1)[1].strip())
+    elif _looks_like_command(reference):
+        claim = _normalize_command(reference)
+    else:
+        return None
+    if not claim:
+        return None
+    if observed_commands and any(
+        _command_claim_matches(claim, observed) for observed in observed_commands
+    ):
+        return None
+    return (
+        f"Requirement audit note: requirement '{item_id}' evidence is uncheckable: "
+        "no observed command events in session"
+    )
 
 
 def _derived_truth_claims_diagnostics(
@@ -1306,6 +1477,7 @@ def _derived_repair_targets(
     *,
     stop_stage: str | None,
     challenge_diagnostics: list[dict[str, Any]],
+    active_challenge_categories: list[str] | None = None,
 ) -> list[dict[str, Any]]:
     kernel_state = outcome.kernel.state
     challenge_report, invariant_report, requirement_audit, truth_claims = _evidence_carriers(
@@ -1321,6 +1493,7 @@ def _derived_repair_targets(
         objective_gap_signature=kernel_state.objective_gap_signature,
         challenge_report=challenge_report,
         challenge_diagnostics=challenge_diagnostics,
+        active_challenge_categories=active_challenge_categories,
         requirement_audit=requirement_audit,
         truth_claims=truth_claims,
         invariant_report=invariant_report,
@@ -1336,6 +1509,7 @@ def _build_repair_targets(
     objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]],
     challenge_report: StopPathChallengeEvidence | None,
     challenge_diagnostics: list[dict[str, Any]],
+    active_challenge_categories: list[str] | None = None,
     requirement_audit: StopPathRequirementAuditEvidence | None,
     truth_claims: StopPathTruthClaimsEvidence | None,
     invariant_report: StopPathInvariantEvidence | None,
@@ -1372,6 +1546,7 @@ def _build_repair_targets(
         objective_gap_signature.get("challenges", []),
         challenge_report=challenge_report,
         challenge_diagnostics=challenge_diagnostics,
+        active_challenge_categories=active_challenge_categories,
     )
     targets.extend(challenge_targets)
 
@@ -1400,6 +1575,7 @@ def _challenge_repair_targets(
     *,
     challenge_report: StopPathChallengeEvidence | None,
     challenge_diagnostics: list[dict[str, Any]],
+    active_challenge_categories: list[str] | None = None,
 ) -> list[dict[str, Any]]:
     if not entries:
         return []
@@ -1416,7 +1592,11 @@ def _challenge_repair_targets(
         if category and category not in grouped[gap_kind]:
             grouped[gap_kind].append(category)
 
-    active_categories = [] if challenge_report is None else list(challenge_report.active_categories)
+    active_categories = (
+        list(active_challenge_categories)
+        if active_challenge_categories is not None
+        else _derived_challenge_result_categories(challenge_report)
+    )
     targets: list[dict[str, Any]] = []
     if invalid_shape:
         targets.append(
