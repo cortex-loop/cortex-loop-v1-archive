@@ -39,9 +39,10 @@ Status note (2026-03-11):
 - `observed`: the current deficit abstraction is already explicit in
   `cortex/stop_signals.py`.
 - `observed`: the returned stop path is now split into
-  `StopPathOutcome(kernel=..., evidence=...)`, where `kernel` carries explicit
-  `state`, `transition`, and `claims` in `cortex/stop_runtime.py:61-106` and
-  `cortex/stop_runtime.py:345-360`.
+  `StopPathOutcome(kernel=..., evidence=...)`, but the top-level `evidence`
+  transport is now absent when no witness carrier survives; `kernel` carries
+  explicit `state`, `transition`, and `claims` in
+  `cortex/stop_runtime.py:61-110` and `cortex/stop_runtime.py:345-355`.
 - `observed`: `kernel.state` now carries explicit hard facts beside
   `objective_gap_signature`, so the returned kernel-owned state is closer to
   `(H_t, D_t)` than it was at the post-`C-S-41` boundary.
@@ -123,6 +124,9 @@ Status note (2026-03-11):
   now absent from the returned evidence boundary and outward
   `requirement_audit_report` / `truth_claims_report` compatibility stays
   derived as `None` at projection time.
+- `observed`: when no challenge/invariant/requirement/truth witness carrier
+  survives, `StopPathOutcome.evidence` is now omitted entirely rather than
+  crossing the returned boundary as an empty envelope.
 - `observed`: returned challenge evidence no longer carries canonical
   `challenge_report.gap_entries` transport; the returned evidence boundary now
   keeps only the surviving challenge witness surface, while outward
@@ -251,6 +255,8 @@ The next bounded structural compression seam is now also live:
 
 - `StopPathOutcome(kernel=..., evidence=...)`
 - `StopPathKernelBoundary(state=..., transition=..., claims=...)`
+- with the further bounded reduction that `StopPathOutcome.evidence` is now
+  absent when no witness carrier survives.
 
 The first bounded hard-fact embodiment seam is now also live.
 `kernel.state` now carries explicit hard facts beside

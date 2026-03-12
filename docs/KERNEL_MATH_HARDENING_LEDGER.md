@@ -11859,3 +11859,111 @@ well enough.
     adapter control core plus runtime-specific residue
   - Gap 4 remains active, but the branch no longer lacks a truthful account of
     what adapter-facing control meaning is genuinely shared
+
+## 2026-03-12 - Slice C-S-74: omit empty top-level `StopPathEvidence` envelope
+
+- status:
+  - landed on `codex/kernel-math-method-hardening`
+  - bounded explicit-kernel / returned-object compression slice under the
+    active kernel-first pre-critique program
+- repo/workflow state:
+  - `observed`: current branch at slice start was
+    `codex/kernel-math-method-hardening`
+  - `observed`: tree was clean at slice start
+  - `observed`: `HEAD` at slice start was
+    `bd4b683b601ea103901d34fca57ba1be914125b0`
+  - `observed`: this remained the explicit non-session manual branch, so
+    `finalize` was the correct closeout path and neither publish nor reconcile
+    was opened
+- authority surfaces read:
+  - `AGENTS.md`
+  - `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
+  - `docs/KERNEL_MATH_MASTER_PLAN.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/KERNEL_MATH_NOTE.md`
+- first-principles framing:
+  - problem being solved:
+    - `observed`: the returned stop object still always transported a
+      top-level `StopPathEvidence` envelope even when no challenge,
+      invariant, requirement, or truth witness carrier survived in
+      `cortex/stop_runtime.py:345-356`
+    - `observed`: active authority still ranked top-level returned-object
+      reduction above another nested cleanup in
+      `docs/KERNEL_MATH_FINAL_CORE_PLAN.md:283-316`
+  - irreducible requirement:
+    - an evidence-boundary slice must remove one real top-level transport
+      without changing outward stop behavior
+  - strongest alternatives that lost:
+    - terminal/control compression lost because the
+      `recommend_revert` policy-state ownership blocker from
+      `cortex/stop_policy.py:31-89` still prevents honest claim-core
+      reduction
+    - blocker-only resolution lost because this empty-envelope transport was
+      cleanly removable from the live boundary
+- implementation trace:
+  - exact seam:
+    - `StopPathOutcome.evidence` is now optional and omitted when every
+      evidence carrier is `None`
+    - projection helpers treat absent `evidence` exactly like an empty
+      evidence envelope
+  - exact files changed:
+    - `cortex/stop_runtime.py`
+    - `cortex/core.py`
+    - `tests/test_stop_runtime.py`
+    - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+    - `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`
+    - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+    - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+    - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+    - `docs/KERNEL_MATH_SLICE_C_S_74_AUDIT.md`
+  - primitive expected to disappear:
+    - empty top-level `StopPathEvidence` transport from the returned stop
+      object
+- strongest proof:
+  - `StopPathOutcome` now stores `evidence: StopPathEvidence | None` in
+    `cortex/stop_runtime.py:108-110`
+  - `run(...)` now calls `_build_stop_path_evidence(...)` and omits the whole
+    envelope when every carrier is absent in `cortex/stop_runtime.py:345-356`
+    and `cortex/stop_runtime.py:700-719`
+  - response/metadata/warning projection now treat absent `evidence` the same
+    as an empty envelope in `cortex/stop_runtime.py:367-395`,
+    `cortex/stop_runtime.py:406-493`, `cortex/stop_runtime.py:504-580`, and
+    `cortex/stop_runtime.py:797-860`
+  - core stop handling now reads the evidence carriers through the optional
+    envelope without changing outward payload shape in
+    `cortex/core.py:396-474`
+  - focused tests prove response and close-session outputs are identical for
+    explicit-empty versus omitted evidence envelopes in
+    `tests/test_stop_runtime.py:1941-2000`
+  - focused tests also prove `run(...)` now omits the whole envelope when no
+    witness surface survives in `tests/test_stop_runtime.py:2611-2650`
+- commands/tests run:
+  - `git branch --show-current`
+  - `git status --short --branch`
+  - `git rev-parse HEAD`
+  - `sed -n ... AGENTS.md docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md docs/KERNEL_MATH_MASTER_PLAN.md docs/KERNEL_MATH_HARDENING_LEDGER.md docs/KERNEL_MATH_FINAL_CORE_PLAN.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_PAPER_DRAFT.md docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md docs/KERNEL_MATH_NOTE.md`
+  - `sed -n ... cortex/stop_policy.py cortex/stop_runtime.py cortex/core.py tests/test_stop_runtime.py tests/test_core.py`
+  - `python3 -m pytest -q tests/test_stop_runtime.py`
+  - `python3 -m pytest -q tests/test_core.py`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+- residual defect:
+  - the returned stop object is smaller, but it is still not the final minimal
+    explicit kernel object
+  - control-core compression remains blocked by the policy-sensitive
+    `recommend_revert` seam
+  - surviving evidence carriers still cross the returned boundary when they
+    carry live witness/report content
+- later-phase concern:
+  - do not treat this as permission to remove still-live evidence carriers
+    whose witness transport still shapes outward diagnostics or repair guidance
+  - do not re-open claim-core compression without first resolving the live
+    `recommend_revert` ownership blocker
+- final verdict:
+  - `C-S-74` removes one real top-level transport from the returned stop object
+    by omitting the empty `StopPathEvidence` envelope
+  - the explicit-kernel / returned-object family remains active from this
+    smaller boundary

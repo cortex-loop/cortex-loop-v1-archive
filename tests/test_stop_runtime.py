@@ -151,7 +151,7 @@ def _claims(outcome: StopPathOutcome) -> StopPathClaims:
     return outcome.kernel.claims
 
 
-def _evidence(outcome: StopPathOutcome) -> StopPathEvidence:
+def _evidence(outcome: StopPathOutcome) -> StopPathEvidence | None:
     return outcome.evidence
 
 
@@ -160,7 +160,13 @@ def _hard_facts(outcome: StopPathOutcome) -> StopPathHardFacts:
 
 
 def _with_evidence(outcome: StopPathOutcome, **changes: Any) -> StopPathOutcome:
-    return replace(outcome, evidence=replace(outcome.evidence, **changes))
+    evidence = outcome.evidence or StopPathEvidence(
+        challenge_report=None,
+        invariant_report=None,
+        requirement_audit=None,
+        truth_claims=None,
+    )
+    return replace(outcome, evidence=replace(evidence, **changes))
 
 
 def _with_kernel_state(outcome: StopPathOutcome, **changes: Any) -> StopPathOutcome:
@@ -298,6 +304,17 @@ def _optional_evidence_conservativity_outcomes() -> tuple[StopPathOutcome, StopP
         truth_claims=None,
     )
     return present, omitted
+
+
+def _empty_evidence_envelope_outcomes() -> tuple[StopPathOutcome, StopPathOutcome]:
+    explicit_empty = _with_evidence(
+        _sample_stop_outcome(),
+        challenge_report=None,
+        invariant_report=None,
+        requirement_audit=None,
+        truth_claims=None,
+    )
+    return explicit_empty, replace(explicit_empty, evidence=None)
 
 
 def _sample_stop_claims(
@@ -1921,6 +1938,70 @@ def test_close_session_metadata_keeps_claim_surface_when_optional_evidence_is_om
     assert present_metadata["truth_claims_diagnostics"] != omitted_metadata["truth_claims_diagnostics"]
 
 
+def test_response_payload_matches_when_empty_evidence_envelope_is_omitted() -> None:
+    explicit_empty, omitted = _empty_evidence_envelope_outcomes()
+    stop_contract = replace(_sample_stop_contract(), stuck_declaration=None)
+
+    explicit_response = StopPathRunner.response_payload(
+        outcome=explicit_empty,
+        stop_contract=stop_contract,
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        mode="strict",
+        fail_on_requirement_audit_gap=True,
+        require_requirement_audit=True,
+        challenge_coverage_required=True,
+        required_requirement_ids=["REQ-1"],
+    )
+    omitted_response = StopPathRunner.response_payload(
+        outcome=omitted,
+        stop_contract=stop_contract,
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        mode="strict",
+        fail_on_requirement_audit_gap=True,
+        require_requirement_audit=True,
+        challenge_coverage_required=True,
+        required_requirement_ids=["REQ-1"],
+    )
+
+    assert explicit_response == omitted_response
+
+
+def test_close_session_metadata_matches_when_empty_evidence_envelope_is_omitted() -> None:
+    explicit_empty, omitted = _empty_evidence_envelope_outcomes()
+    stop_contract = replace(_sample_stop_contract(), stuck_declaration=None)
+
+    explicit_metadata = StopPathRunner.close_session_metadata(
+        outcome=explicit_empty,
+        stop_contract=stop_contract,
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        mode="strict",
+        fail_on_requirement_audit_gap=True,
+        require_requirement_audit=True,
+        challenge_coverage_required=True,
+        required_requirement_ids=["REQ-1"],
+        required_requirement_ids_source="session",
+        git_snapshot=None,
+        executive_signature=None,
+        executive_record=None,
+    )
+    omitted_metadata = StopPathRunner.close_session_metadata(
+        outcome=omitted,
+        stop_contract=stop_contract,
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        mode="strict",
+        fail_on_requirement_audit_gap=True,
+        require_requirement_audit=True,
+        challenge_coverage_required=True,
+        required_requirement_ids=["REQ-1"],
+        required_requirement_ids_source="session",
+        git_snapshot=None,
+        executive_signature=None,
+        executive_record=None,
+    )
+
+    assert explicit_metadata == omitted_metadata
+
+
 def test_close_session_metadata_derives_structured_stop_violation_without_internal_field() -> None:
     outcome = _sample_stop_outcome()
     _kernel_state(outcome).objective_gap_signature = {
@@ -2506,7 +2587,7 @@ def test_run_omits_empty_requirement_and_truth_evidence_carriers(kernel) -> None
 
     response = StopPathRunner.response_payload(
         outcome=outcome,
-        transition=_sample_stop_transition(),
+        transition=_transition(outcome),
         stop_contract=replace(
             _sample_stop_contract(),
             required_requirement_ids=[],
@@ -2525,6 +2606,48 @@ def test_run_omits_empty_requirement_and_truth_evidence_carriers(kernel) -> None
     assert response["truth_claims_diagnostics"] == []
     assert response["requirement_audit_gap"] is False
     assert response["truth_claims_gap"] is False
+
+
+def test_run_omits_whole_evidence_envelope_when_no_witness_surface_survives(kernel) -> None:
+    kernel.on_session_start(
+        {"session_id": "sess-stop-run-no-evidence-envelope", "objective": "Check empty evidence envelope transport"}
+    )
+
+    outcome = kernel.stop_path.run(
+        session_id="sess-stop-run-no-evidence-envelope",
+        payload={"run_invariants": False},
+        stop_contract=replace(
+            _sample_stop_contract(),
+            challenge_coverage=None,
+            required_requirement_ids=[],
+            requirement_audit=None,
+            truth_claims=None,
+            stuck_declaration=None,
+        ),
+    )
+
+    assert outcome.evidence is None
+
+    response = StopPathRunner.response_payload(
+        outcome=outcome,
+        transition=_transition(outcome),
+        stop_contract=replace(
+            _sample_stop_contract(),
+            challenge_coverage=None,
+            required_requirement_ids=[],
+            requirement_audit=None,
+            truth_claims=None,
+            stuck_declaration=None,
+        ),
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        challenge_coverage_required=True,
+        required_requirement_ids=[],
+    )
+
+    assert response["challenge_report"] is None
+    assert response["invariant_report"] is None
+    assert response["requirement_audit_report"] is None
+    assert response["truth_claims_report"] is None
 
 
 def test_run_omits_post_run_stop_attempt_signature_transport(kernel) -> None:

@@ -314,6 +314,9 @@ The live code is closer to this than it was:
   no surviving witness/report surface exists; outward
   `requirement_audit_report` / `truth_claims_report` compatibility now stays
   `None` at the projection edge instead of crossing as a no-op carrier
+- when no challenge, invariant, requirement, or truth witness carrier survives,
+  `StopPathOutcome.evidence` is now omitted entirely instead of crossing as an
+  empty top-level boundary envelope
 - bounded `rho / pi` proof support is now tighter: when prior gap memory and
   the current gap state match, changing only the prior stop-attempt signature
   changes outward loop diagnostics but does not change transition residue or

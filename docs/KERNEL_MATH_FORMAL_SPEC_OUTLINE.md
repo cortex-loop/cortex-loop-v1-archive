@@ -192,7 +192,7 @@ broad evidence bundles still survive beside it.
 | returned `kernel.transition.objective_gap_state` | `StopPathTransition` | `R` | `rho(H, D, S, M)` | yes | grounded inside explicit transition |
 | returned `kernel.transition.objective_gap_unchanged_attempts` | `StopPathTransition` | `M_{t+1}` residue | `rho(H, D, S, M)` | yes | grounded inside explicit transition |
 | returned explicit canonical stop claims (`session_status`, `recommend_revert`) | `kernel.claims` | `C` | `Sigma(H, D, M, R, A)` | yes | returned bounded explicit claim carrier |
-| returned `evidence.challenge_report`, `evidence.invariant_report`, `evidence.requirement_audit`, `evidence.truth_claims` | `StopPathEvidence` | `E` / `W` | raw evidence plus witness shaping | no | broad return packaging remains, but returned challenge/invariant/requirement/truth evidence now keeps only the surviving witness surface instead of transporting canonical challenge deficits, derived challenge summary fields, sanitized evaluation-state scaffolding, or empty requirement/truth shells with no surviving witness surface |
+| returned `evidence.challenge_report`, `evidence.invariant_report`, `evidence.requirement_audit`, `evidence.truth_claims` | `StopPathEvidence` | `E` / `W` | raw evidence plus witness shaping | no | broad return packaging remains, but `StopPathOutcome.evidence` is now absent when no surviving witness carrier remains; when present, returned challenge/invariant/requirement/truth evidence keeps only the surviving witness surface instead of transporting canonical challenge deficits, derived challenge summary fields, sanitized evaluation-state scaffolding, or empty requirement/truth shells with no surviving witness surface |
 | outward `objective_gap_state` | metadata / response claim | `C` via `R` | shared stop-claim projection over `StopPathTransition` | no | boundary projection from explicit transition |
 | outward `objective_gap_unchanged_attempts` | metadata / response claim | `C` via `R` | shared stop-claim projection over `StopPathTransition` | no | boundary projection from explicit transition |
 | outward `objective_gap_reason` | metadata / response claim | `W` via `R` | shared stop-claim projection over `StopPathTransition` | no | boundary projection from explicit transition |
@@ -328,6 +328,9 @@ The strongest currently landed bounded support for this theorem is:
   when no report or warning witness survives; in that case the carrier is
   absent and outward `requirement_audit_report` / `truth_claims_report`
   compatibility remains a `None` projection only.
+- when no challenge, invariant, requirement, or truth witness carrier survives,
+  `StopPathOutcome.evidence` is now absent entirely rather than crossing the
+  returned boundary as an empty top-level envelope.
 
 Current bounded proof surface:
 

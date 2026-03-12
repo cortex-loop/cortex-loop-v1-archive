@@ -107,7 +107,7 @@ class StopPathKernelBoundary:
 
 @dataclass(slots=True)
 class StopPathOutcome:
-    kernel: StopPathKernelBoundary; evidence: StopPathEvidence  # noqa: E702
+    kernel: StopPathKernelBoundary; evidence: StopPathEvidence | None  # noqa: E702
 
 
 class StopPathRunner:
@@ -348,9 +348,11 @@ class StopPathRunner:
                 transition=transition,
                 claims=claims,
             ),
-            evidence=StopPathEvidence(
-                challenge_report=post_run_challenge_report, invariant_report=post_run_invariant_report,
-                requirement_audit=post_run_requirement_audit, truth_claims=post_run_truth_claims,
+            evidence=_build_stop_path_evidence(
+                challenge_report=post_run_challenge_report,
+                invariant_report=post_run_invariant_report,
+                requirement_audit=post_run_requirement_audit,
+                truth_claims=post_run_truth_claims,
             ),
         )
 
@@ -365,6 +367,7 @@ class StopPathRunner:
         kernel = outcome.kernel
         kernel_state = kernel.state
         evidence = outcome.evidence
+        challenge_report, invariant_report, requirement_audit, truth_claims = _evidence_carriers(evidence)
         use_stored_claims = transition is None and claims is None
         transition = transition or kernel.transition
         claims = claims or (
@@ -406,8 +409,7 @@ class StopPathRunner:
         kernel = outcome.kernel
         kernel_state = kernel.state
         evidence = outcome.evidence
-        challenge_report = evidence.challenge_report
-        requirement_audit, truth_claims = evidence.requirement_audit, evidence.truth_claims
+        challenge_report, invariant_report, requirement_audit, truth_claims = _evidence_carriers(evidence)
         use_stored_claims = transition is None and claims is None
         transition = transition or kernel.transition
         claims = claims or (
@@ -504,8 +506,7 @@ class StopPathRunner:
         kernel = outcome.kernel
         kernel_state = kernel.state
         evidence = outcome.evidence
-        challenge_report = evidence.challenge_report
-        requirement_audit, truth_claims = evidence.requirement_audit, evidence.truth_claims
+        challenge_report, invariant_report, requirement_audit, truth_claims = _evidence_carriers(evidence)
         use_stored_claims = transition is None and claims is None
         transition = transition or kernel.transition
         claims = claims or (
@@ -550,7 +551,7 @@ class StopPathRunner:
             "challenge_diagnostics": serialize_challenge_diagnostics(effective_challenge_diagnostics),
             "challenge_coverage_missing": challenge_coverage_missing,
             "invariant_report": _serialize_invariant_report(
-                invariant_report=evidence.invariant_report,
+                invariant_report=invariant_report,
                 recommend_revert_on_invariant_failure=recommend_revert_on_invariant_failure,
                 invariant_configured_paths=invariant_configured_paths,
             ),
@@ -696,6 +697,46 @@ def _build_stop_path_claims(
     )
 
 
+def _build_stop_path_evidence(
+    *,
+    challenge_report: StopPathChallengeEvidence | None,
+    invariant_report: StopPathInvariantEvidence | None,
+    requirement_audit: StopPathRequirementAuditEvidence | None,
+    truth_claims: StopPathTruthClaimsEvidence | None,
+) -> StopPathEvidence | None:
+    if (
+        challenge_report is None
+        and invariant_report is None
+        and requirement_audit is None
+        and truth_claims is None
+    ):
+        return None
+    return StopPathEvidence(
+        challenge_report=challenge_report,
+        invariant_report=invariant_report,
+        requirement_audit=requirement_audit,
+        truth_claims=truth_claims,
+    )
+
+
+def _evidence_carriers(
+    evidence: StopPathEvidence | None,
+) -> tuple[
+    StopPathChallengeEvidence | None,
+    StopPathInvariantEvidence | None,
+    StopPathRequirementAuditEvidence | None,
+    StopPathTruthClaimsEvidence | None,
+]:
+    if evidence is None:
+        return None, None, None, None
+    return (
+        evidence.challenge_report,
+        evidence.invariant_report,
+        evidence.requirement_audit,
+        evidence.truth_claims,
+    )
+
+
 def _contract_gap_kind(
     *,
     stop_contract: StopContract,
@@ -756,7 +797,7 @@ def _derived_terminate_session(stop_stage: str | None) -> bool:
 def _derived_stop_warnings(
     *,
     kernel_state: StopPathKernelState,
-    evidence: StopPathEvidence,
+    evidence: StopPathEvidence | None,
     transition: StopPathTransition,
     objective_gap_state: str | None,
     session_status: str,
@@ -769,7 +810,7 @@ def _derived_stop_warnings(
     required_requirement_ids_source: str,
 ) -> list[str]:
     warnings = list(stop_contract.warnings)
-    challenge_report = evidence.challenge_report
+    challenge_report, invariant_report, requirement_audit, truth_claims = _evidence_carriers(evidence)
 
     if mode == "strict" and stop_contract.stop_source == "message_fallback":
         warnings.append(
@@ -809,12 +850,12 @@ def _derived_stop_warnings(
 
     warnings.extend(
         (
-            *_derived_requirement_audit_warnings(evidence.requirement_audit),
-            *_derived_truth_claims_warnings(evidence.truth_claims),
+            *_derived_requirement_audit_warnings(requirement_audit),
+            *_derived_truth_claims_warnings(truth_claims),
         )
     )
 
-    if _derived_invariant_report_ok(evidence.invariant_report) is False:
+    if _derived_invariant_report_ok(invariant_report) is False:
         warnings.append("Invariant suite reported failures.")
 
     loop_similarity = _derived_loop_similarity(previous_stop_attempt_signature=previous_stop_attempt_signature, stop_attempt_signature=transition.stop_attempt_signature)
@@ -1115,7 +1156,9 @@ def _derived_repair_targets(
     challenge_diagnostics: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
     kernel_state = outcome.kernel.state
-    evidence = outcome.evidence
+    challenge_report, invariant_report, requirement_audit, truth_claims = _evidence_carriers(
+        outcome.evidence
+    )
     return _build_repair_targets(
         stop_stage=stop_stage,
         structured_stop_violation=_derived_structured_stop_violation(kernel_state.hard_facts),
@@ -1124,11 +1167,11 @@ def _derived_repair_targets(
         ),
         contract_diagnostic=_derived_contract_diagnostic(kernel_state.hard_facts),
         objective_gap_signature=kernel_state.objective_gap_signature,
-        challenge_report=evidence.challenge_report,
+        challenge_report=challenge_report,
         challenge_diagnostics=challenge_diagnostics,
-        requirement_audit=evidence.requirement_audit,
-        truth_claims=evidence.truth_claims,
-        invariant_report=evidence.invariant_report,
+        requirement_audit=requirement_audit,
+        truth_claims=truth_claims,
+        invariant_report=invariant_report,
     )
 
 

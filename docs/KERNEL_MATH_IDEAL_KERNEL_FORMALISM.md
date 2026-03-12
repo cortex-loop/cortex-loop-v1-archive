@@ -88,9 +88,10 @@ The branch is still not yet elegant because the main remaining gaps are now
 semantic-structural rather than naming-level:
 
 - the stop path already returns
-  `StopPathOutcome(kernel=..., evidence=...)`, where `kernel` carries explicit
-  `state`, `transition`, and `claims` in `cortex/stop_runtime.py:61-106` and
-  `cortex/stop_runtime.py:345-360`;
+  `StopPathOutcome(kernel=..., evidence=...)`, where the top-level `evidence`
+  transport is now absent when no witness carrier survives and `kernel`
+  carries explicit `state`, `transition`, and `claims` in
+  `cortex/stop_runtime.py:61-110` and `cortex/stop_runtime.py:345-355`;
 - `kernel.state` now carries explicit hard facts beside
   `objective_gap_signature`, so the live stop state is closer to
   `(H_t, D_t)` even though it is not yet a full explicit `K_t`;
@@ -501,6 +502,11 @@ The late-phase implication is now sharper:
   remains; in that case the carrier should be absent and outward
   `requirement_audit_report` / `truth_claims_report` compatibility should stay
   `None` only at projection time;
+- post-run returned evidence should no longer cross the boundary as an empty
+  top-level `StopPathEvidence` envelope once no surviving challenge,
+  invariant, requirement, or truth witness carrier remains; in that case
+  `StopPathOutcome.evidence` should be absent and outward repair/report
+  projections should behave exactly as if each internal carrier were `None`;
 - report-present challenge category witnesses should no longer be allowed to
   erase canonical challenge deficits merely because typed challenge
   `gap_entries` are absent; the category-level missing/unverified/uncheckable

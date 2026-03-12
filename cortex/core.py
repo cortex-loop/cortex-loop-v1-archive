@@ -396,10 +396,10 @@ class CortexKernel:
         stop_kernel_state = stop_kernel.state
         stop_evidence = stop_outcome.evidence
         stop_claims = stop_kernel.claims
-        requirement_audit = stop_evidence.requirement_audit
-        truth_claims = stop_evidence.truth_claims
-        challenge_report = stop_evidence.challenge_report
-        invariant_report = stop_evidence.invariant_report
+        requirement_audit = None if stop_evidence is None else stop_evidence.requirement_audit
+        truth_claims = None if stop_evidence is None else stop_evidence.truth_claims
+        challenge_report = None if stop_evidence is None else stop_evidence.challenge_report
+        invariant_report = None if stop_evidence is None else stop_evidence.invariant_report
         requirements_gate_gap = stop_kernel_state.hard_facts.requirements_gate_gap
         executive_record, executive_signature = (None, None)
         if self.ctx.genome.executive.enabled:
