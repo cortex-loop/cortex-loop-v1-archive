@@ -11,8 +11,8 @@ from cortex.objective_gap_entries import ObjectiveGapEntry
 from cortex.stop_contract import StopContract
 from cortex.stop_policy import ControlAction, StopBoundaryVerdict
 from cortex.stop_runtime import (
+    CanonicalClaims,
     MemoryState,
-    StopPathClaims,
     StopPathChallengeEvidence,
     StopPathEvidence,
     StopPathHardFacts,
@@ -61,12 +61,18 @@ def _sample_stop_outcome() -> StopPathOutcome:
     signature = _sample_stop_signature()
     memory = _sample_memory_state()
     transition = _sample_stop_transition()
+    objective_gap_signature = _sample_objective_gap_signature()
     action = ControlAction(
         recommend_revert=False,
         stop_stage=None,
     )
-    claims = StopPathClaims(
+    claims = _make_claims(
         session_status="stuck",
+        challenge_ok=True,
+        invariant_ok=True,
+        requirements_gate_gap=True,
+        stuck_declared=True,
+        objective_gap_signature=objective_gap_signature,
     )
     challenge_report = StopPathChallengeEvidence(
         active_categories=["null_inputs"],
@@ -100,19 +106,7 @@ def _sample_stop_outcome() -> StopPathOutcome:
                     contract_gap_kind=None,
                     stuck_declared=True,
                 ),
-                objective_gap_signature={
-                    "contract": [],
-                    "challenges": [],
-                    "requirements": [ObjectiveGapEntry(namespace="REQ-1", gap_kind="fail_declared")],
-                    "truth_claims": [
-                        ObjectiveGapEntry(
-                            namespace="modified_files",
-                            detail="src/app.py",
-                            gap_kind="unverified",
-                        )
-                    ],
-                    "invariants": [],
-                },
+                objective_gap_signature=objective_gap_signature,
                 memory=memory,
             ),
             signature=signature,
@@ -146,6 +140,60 @@ def _sample_stop_signature() -> StopSignature:
             "witnessed_commands": ["pytest -q"],
             "file_signal": ["src/app.py"],
         }
+    )
+
+
+def _sample_objective_gap_signature() -> dict[str, list[ObjectiveGapEntry]]:
+    return {
+        "contract": [],
+        "challenges": [],
+        "requirements": [ObjectiveGapEntry(namespace="REQ-1", gap_kind="fail_declared")],
+        "truth_claims": [
+            ObjectiveGapEntry(
+                namespace="modified_files",
+                detail="src/app.py",
+                gap_kind="unverified",
+            )
+        ],
+        "invariants": [],
+    }
+
+
+def _copy_objective_gap_signature(
+    objective_gap_signature: dict[str, list[ObjectiveGapEntry]],
+) -> dict[str, list[ObjectiveGapEntry]]:
+    return {
+        namespace: list(entries)
+        for namespace, entries in objective_gap_signature.items()
+    }
+
+
+def _make_claims(
+    *,
+    session_status: str,
+    contract_gap_kind: str | None = None,
+    challenge_ok: bool | None = True,
+    challenge_coverage_missing: bool = False,
+    invariant_ok: bool | None = True,
+    requirements_gate_gap: bool = True,
+    requirement_audit_missing: bool = False,
+    stuck_declared: bool = True,
+    objective_gap_signature: dict[str, list[ObjectiveGapEntry]] | None = None,
+) -> CanonicalClaims:
+    return CanonicalClaims(
+        session_status=session_status,
+        contract_gap_kind=contract_gap_kind,
+        challenge_ok=challenge_ok,
+        challenge_coverage_missing=challenge_coverage_missing,
+        invariant_ok=invariant_ok,
+        requirements_gate_gap=requirements_gate_gap,
+        requirement_audit_missing=requirement_audit_missing,
+        stuck_declared=stuck_declared,
+        objective_gap_signature=_copy_objective_gap_signature(
+            _sample_objective_gap_signature()
+            if objective_gap_signature is None
+            else objective_gap_signature
+        ),
     )
 
 
@@ -188,7 +236,7 @@ def _signature(outcome: StopPathOutcome) -> StopSignature:
     return outcome.kernel.signature
 
 
-def _claims(outcome: StopPathOutcome) -> StopPathClaims:
+def _claims(outcome: StopPathOutcome) -> CanonicalClaims:
     return outcome.kernel.claims
 
 
@@ -385,7 +433,7 @@ def _sample_stop_claims(
     *,
     outcome: StopPathOutcome | None = None,
     transition: StopPathTransition | None = None,
-) -> StopPathClaims:
+) -> CanonicalClaims:
     return StopPathRunner.canonical_claims(
         outcome=_sample_stop_outcome() if outcome is None else outcome,
         transition=_sample_stop_transition() if transition is None else transition,
@@ -454,11 +502,18 @@ def test_canonical_claims_embody_explicit_stop_claim_surface() -> None:
     assert not hasattr(claims, "enforcement_pass")
     assert not hasattr(claims, "recommend_revert")
     assert not hasattr(claims, "stop_stage")
-    assert claims.session_status == "failed_requirements"
+    assert claims == _make_claims(
+        session_status="failed_requirements",
+        challenge_ok=True,
+        invariant_ok=True,
+        requirements_gate_gap=True,
+        stuck_declared=False,
+        objective_gap_signature=_kernel_state(outcome).objective_gap_signature,
+    )
     assert action == ControlAction(recommend_revert=True, stop_stage="reorient")
 
 
-def test_canonical_claims_ignore_evidence_and_deficit_when_hard_facts_and_transition_match() -> None:
+def test_canonical_claims_ignore_evidence_when_hard_facts_and_deficit_match() -> None:
     outcome = _with_hard_facts(
         _sample_stop_outcome(),
         challenge_ok=False,
@@ -486,22 +541,7 @@ def test_canonical_claims_ignore_evidence_and_deficit_when_hard_facts_and_transi
         objective_gap_unchanged_attempts=2,
     )
     alternate_outcome = _with_evidence(
-        _with_kernel_state(
-            outcome,
-            objective_gap_signature={
-                "contract": [],
-                "challenges": [ObjectiveGapEntry(namespace="null_inputs", gap_kind="uncovered")],
-                "requirements": [ObjectiveGapEntry(namespace="REQ-9", gap_kind="missing")],
-                "truth_claims": [
-                    ObjectiveGapEntry(
-                        namespace="modified_files",
-                        detail="src/alt.py",
-                        gap_kind="unverified",
-                    )
-                ],
-                "invariants": [ObjectiveGapEntry(namespace="tests/invariants/test_alt.py", gap_kind="failed")],
-            },
-        ),
+        outcome,
         challenge_report=StopPathChallengeEvidence(
             active_categories=["null_inputs"],
             custom_paths=[],
@@ -554,9 +594,57 @@ def test_canonical_claims_ignore_evidence_and_deficit_when_hard_facts_and_transi
     claims = _sample_stop_claims(outcome=outcome, transition=transition)
     alternate_claims = _sample_stop_claims(outcome=alternate_outcome, transition=transition)
 
-    assert claims == alternate_claims == StopPathClaims(
+    assert claims == alternate_claims == _make_claims(
         session_status="failed_challenges",
+        challenge_ok=False,
+        invariant_ok=True,
+        requirements_gate_gap=False,
+        stuck_declared=False,
+        objective_gap_signature=_kernel_state(outcome).objective_gap_signature,
     )
+
+
+def test_canonical_claims_store_explicit_objective_gap_signature() -> None:
+    outcome = _with_hard_facts(
+        _sample_stop_outcome(),
+        challenge_ok=False,
+        invariant_ok=True,
+        invariant_recommend_revert=False,
+        missing_challenge_coverage=False,
+        requirements_gate_gap=False,
+        requirement_audit_missing=False,
+        contract_gap_kind=None,
+        stuck_declared=False,
+    )
+    transition = _with_transition(
+        _sample_stop_transition(),
+        objective_gap_state="stagnant",
+        objective_gap_unchanged_attempts=2,
+    )
+    alternate_outcome = _with_kernel_state(
+        outcome,
+        objective_gap_signature={
+            "contract": [],
+            "challenges": [ObjectiveGapEntry(namespace="null_inputs", gap_kind="uncovered")],
+            "requirements": [ObjectiveGapEntry(namespace="REQ-9", gap_kind="missing")],
+            "truth_claims": [
+                ObjectiveGapEntry(
+                    namespace="modified_files",
+                    detail="src/alt.py",
+                    gap_kind="unverified",
+                )
+            ],
+            "invariants": [ObjectiveGapEntry(namespace="tests/invariants/test_alt.py", gap_kind="failed")],
+        },
+    )
+
+    claims = _sample_stop_claims(outcome=outcome, transition=transition)
+    alternate_claims = _sample_stop_claims(outcome=alternate_outcome, transition=transition)
+
+    assert claims.session_status == alternate_claims.session_status == "failed_challenges"
+    assert claims.objective_gap_signature == _kernel_state(outcome).objective_gap_signature
+    assert alternate_claims.objective_gap_signature == _kernel_state(alternate_outcome).objective_gap_signature
+    assert claims != alternate_claims
 
 
 def test_final_verdict_reads_only_hard_facts_and_transition() -> None:
@@ -661,15 +749,26 @@ def test_run_separates_boundary_verdict_from_control_projection(monkeypatch) -> 
     )
 
     assert call_order == ["boundary", "control"]
-    assert _claims(outcome) == StopPathClaims(
+    assert _claims(outcome) == _make_claims(
         session_status="completed",
+        challenge_ok=None,
+        invariant_ok=None,
+        requirements_gate_gap=False,
+        stuck_declared=False,
+        objective_gap_signature={
+            "contract": [],
+            "challenges": [],
+            "requirements": [],
+            "truth_claims": [],
+            "invariants": [],
+        },
     )
     assert _action(outcome) == projected_action
 
 
 def test_response_warnings_reads_explicit_canonical_claims_without_local_rederivation() -> None:
     outcome = _with_memory(_sample_stop_outcome(), previous_stop_signature=None)
-    claims = StopPathClaims(
+    claims = _make_claims(
         session_status="failed_requirements",
     )
     transition = _with_transition(
@@ -1728,7 +1827,7 @@ def test_response_payload_derives_terminate_session_without_internal_field() -> 
 
 
 def test_response_payload_reads_stored_claim_surface_even_when_runtime_flags_would_disagree() -> None:
-    claims = StopPathClaims(
+    claims = _make_claims(
         session_status="completed",
     )
     action = ControlAction(recommend_revert=False, stop_stage=None)
@@ -1796,7 +1895,7 @@ def test_close_session_metadata_derives_reorient_feedback_mode_without_internal_
 
 
 def test_close_session_metadata_reads_explicit_canonical_claims_without_local_rederivation() -> None:
-    claims = StopPathClaims(
+    claims = _make_claims(
         session_status="failed_requirements",
     )
     action = ControlAction(recommend_revert=True, stop_stage="halt")
@@ -1833,7 +1932,7 @@ def test_close_session_metadata_reads_explicit_canonical_claims_without_local_re
 
 
 def test_close_session_metadata_keeps_control_surface_when_previous_stop_signature_changes() -> None:
-    claims = StopPathClaims(
+    claims = _make_claims(
         session_status="missing_challenge_coverage",
     )
     action = ControlAction(recommend_revert=False, stop_stage="reorient")
@@ -1895,7 +1994,7 @@ def test_close_session_metadata_keeps_control_surface_when_previous_stop_signatu
 
 
 def test_response_payload_and_close_session_metadata_share_claim_projection_surface() -> None:
-    claims = StopPathClaims(
+    claims = _make_claims(
         session_status="failed_requirements",
     )
     action = ControlAction(recommend_revert=True, stop_stage="reorient")
@@ -3134,7 +3233,7 @@ def test_response_payload_derives_challenge_diagnostics_from_report_without_inte
 
 
 def test_response_payload_reads_explicit_canonical_claims_without_local_rederivation() -> None:
-    claims = StopPathClaims(
+    claims = _make_claims(
         session_status="failed_requirements",
     )
     action = ControlAction(recommend_revert=True, stop_stage="halt")

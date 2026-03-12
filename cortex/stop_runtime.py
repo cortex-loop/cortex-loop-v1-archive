@@ -92,8 +92,11 @@ class StopPathTransition:
 
 
 @dataclass(slots=True)
-class StopPathClaims:
-    session_status: str
+class CanonicalClaims:
+    session_status: str; contract_gap_kind: str | None; challenge_ok: bool | None  # noqa: E702
+    challenge_coverage_missing: bool; invariant_ok: bool | None  # noqa: E702
+    requirements_gate_gap: bool; requirement_audit_missing: bool; stuck_declared: bool  # noqa: E702
+    objective_gap_signature: dict[str, list[ObjectiveGapEntry]]
 
 
 @dataclass(slots=True)
@@ -122,7 +125,7 @@ class StopPathInvariantEvidence:
 @dataclass(slots=True)
 class StopPathKernelBoundary:
     state: StopPathKernelState; signature: StopSignature; transition: StopPathTransition  # noqa: E702
-    action: ControlAction; claims: StopPathClaims  # noqa: E702
+    action: ControlAction; claims: CanonicalClaims  # noqa: E702
 
 
 @dataclass(slots=True)
@@ -340,7 +343,7 @@ class StopPathRunner:
             fail_on_requirement_audit_gap=self.genome.hooks.fail_on_requirement_audit_gap,
             require_requirement_audit=self.genome.hooks.require_requirement_audit,
         )
-        claims = _build_stop_path_claims(verdict=verdict)
+        claims = _build_stop_path_claims(verdict=verdict, hard_facts=hard_facts, objective_gap_signature=objective_gap_signature)
         post_run_challenge_report = None if challenge_report is None else StopPathChallengeEvidence(
             active_categories=list(challenge_report.active_categories),
             custom_paths=list(challenge_report.custom_paths),
@@ -391,7 +394,7 @@ class StopPathRunner:
         mode: str, fail_on_missing_challenge_coverage: bool = False, fail_on_requirement_audit_gap: bool = False,
         require_requirement_audit: bool = False, allow_message_stop_fallback: bool, challenge_coverage_required: bool,
         required_requirement_ids: list[str], required_requirement_ids_source: str,
-        claims: StopPathClaims | None = None,
+        claims: CanonicalClaims | None = None,
     ) -> list[str]:
         kernel = outcome.kernel
         kernel_state = kernel.state
@@ -438,7 +441,7 @@ class StopPathRunner:
         require_requirement_audit: bool = False, challenge_coverage_required: bool, required_requirement_ids: list[str],
         required_requirement_ids_source: str, git_snapshot: dict[str, Any] | None, executive_signature: str | None,
         executive_record: dict[str, Any] | None, active_challenge_categories: list[str] | None = None,
-        claims: StopPathClaims | None = None,
+        claims: CanonicalClaims | None = None,
         action: ControlAction | None = None,
     ) -> dict[str, Any]:
         kernel = outcome.kernel
@@ -544,7 +547,7 @@ class StopPathRunner:
         fail_on_missing_challenge_coverage: bool = False, fail_on_requirement_audit_gap: bool = False,
         require_requirement_audit: bool = False, recommend_revert_on_invariant_failure: bool = True,
         active_challenge_categories: list[str] | None = None, invariant_configured_paths: list[str] | None = None,
-        claims: StopPathClaims | None = None,
+        claims: CanonicalClaims | None = None,
         action: ControlAction | None = None,
     ) -> dict[str, Any]:
         kernel = outcome.kernel
@@ -648,18 +651,19 @@ class StopPathRunner:
         fail_on_missing_challenge_coverage: bool = False,
         fail_on_requirement_audit_gap: bool = False,
         require_requirement_audit: bool = False,
-    ) -> StopPathClaims:
+    ) -> CanonicalClaims:
         kernel = outcome.kernel
+        kernel_state = kernel.state
         transition = transition or kernel.transition
         verdict = StopPathRunner.final_verdict(
-            hard_facts=kernel.state.hard_facts,
+            hard_facts=kernel_state.hard_facts,
             transition=transition,
             mode=mode,
             fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
             fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
             require_requirement_audit=require_requirement_audit,
         )
-        return _build_stop_path_claims(verdict=verdict)
+        return _build_stop_path_claims(verdict=verdict, hard_facts=kernel_state.hard_facts, objective_gap_signature=kernel_state.objective_gap_signature)
 
     @staticmethod
     def canonical_control_action(
@@ -753,7 +757,7 @@ def _derived_enforcement_pass(session_status: str) -> bool:
 
 def _project_stop_claim_surface(
     *,
-    claims: StopPathClaims,
+    claims: CanonicalClaims,
     action: ControlAction,
     transition: StopPathTransition,
 ) -> dict[str, Any]:
@@ -804,9 +808,19 @@ def _build_stop_path_transition(
 def _build_stop_path_claims(
     *,
     verdict: StopVerdict,
-) -> StopPathClaims:
-    return StopPathClaims(
+    hard_facts: StopPathHardFacts,
+    objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]],
+) -> CanonicalClaims:
+    return CanonicalClaims(
         session_status=verdict.session_status,
+        contract_gap_kind=hard_facts.contract_gap_kind,
+        challenge_ok=hard_facts.challenge_ok,
+        challenge_coverage_missing=hard_facts.missing_challenge_coverage,
+        invariant_ok=hard_facts.invariant_ok,
+        requirements_gate_gap=hard_facts.requirements_gate_gap,
+        requirement_audit_missing=hard_facts.requirement_audit_missing,
+        stuck_declared=hard_facts.stuck_declared,
+        objective_gap_signature=_copy_objective_gap_signature(objective_gap_signature),
     )
 
 
@@ -830,6 +844,10 @@ def _build_stop_path_evidence(
         requirement_audit=requirement_audit,
         truth_claims=truth_claims,
     )
+
+
+def _copy_objective_gap_signature(objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]]) -> dict[str, list[ObjectiveGapEntry]]:
+    return {namespace: list(entries) for namespace, entries in objective_gap_signature.items()}
 
 
 def _evidence_carriers(

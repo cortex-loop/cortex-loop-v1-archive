@@ -261,17 +261,26 @@ Interpretation:
 - current progress relation / residue
 - bounded next-memory update output
 
-### 5.4 `StopPathClaims`
+### 5.4 `CanonicalClaims`
 
 Defined in `cortex/stop_runtime.py`.
 
 Current fields:
 
 - `session_status`
+- `contract_gap_kind`
+- `challenge_ok`
+- `challenge_coverage_missing`
+- `invariant_ok`
+- `requirements_gate_gap`
+- `requirement_audit_missing`
+- `stuck_declared`
+- `objective_gap_signature`
 
 Interpretation:
 
-- the returned claim-core has now been compressed to a verdict-only surface
+- the returned claim-core now stores the bounded public claim-bearing surface
+  chosen in `C-S-85`
 - bounded revert posture no longer lives here; it moved into the returned
   control carrier
 

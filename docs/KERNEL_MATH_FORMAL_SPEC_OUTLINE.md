@@ -201,13 +201,13 @@ broad evidence bundles still survive beside it.
 | returned `kernel.transition.objective_gap_state` | `StopPathTransition` | `R` | `rho(H, D, S, M)` | yes | grounded inside explicit transition |
 | returned `kernel.transition.next_memory` | `StopPathTransition` | `M_{t+1}` | `rho(H, D, S, M)` | yes | grounded inside explicit transition result |
 | returned explicit control action (`recommend_revert`, `stop_stage`) | `kernel.action` | `A` | `pi(c, H, D, M, R)` | yes | returned bounded explicit control carrier |
-| returned explicit canonical stop claims (`session_status`) | `kernel.claims` | `C` | `Sigma(H, D, M, R, A)` | yes | returned bounded explicit claim carrier |
+| returned explicit canonical stop claims (`session_status`, public hard-fact summaries, `objective_gap_signature`) | `kernel.claims` | `C` | `Sigma(H, D, M, R, A)` | yes | returned bounded explicit claim carrier |
 | returned `evidence.challenge_report`, `evidence.invariant_report`, `evidence.requirement_audit`, `evidence.truth_claims` | `StopPathEvidence` | `E` / `W` | raw evidence plus witness shaping | no | broad return packaging remains, but `StopPathOutcome.evidence` is now absent when no surviving witness carrier remains; when present, returned challenge/invariant/requirement/truth evidence keeps only the surviving witness surface instead of transporting canonical challenge deficits, derived challenge summary fields, sanitized evaluation-state scaffolding, or empty requirement/truth shells with no surviving witness surface |
 | outward `objective_gap_state` | metadata / response claim | `C` via `R` | shared stop-claim projection over `StopPathTransition` | no | boundary projection from explicit transition |
 | outward `objective_gap_unchanged_attempts` | metadata / response claim | `C` via `M_{t+1}` | shared stop-claim projection over `StopPathTransition.next_memory` | no | boundary projection from explicit next-memory carrier |
 | outward `objective_gap_reason` | metadata / response claim | `W` via `R` | shared stop-claim projection over `StopPathTransition` | no | boundary projection from explicit transition |
-| session status / recommend_revert / stop_stage | response/metadata projections | `C` / `A` | shared stop-claim projection over `StopPathClaims` plus `ControlAction` | no | boundary projection from explicit returned verdict and control carriers |
-| outward `feedback_mode` / `terminate_session` / `proceed` / `enforcement_pass` | response/metadata projection | `A` / `C` | shared stop-claim projection over `StopPathClaims` plus `ControlAction` | no | boundary projection from explicit claims plus control |
+| session status / recommend_revert / stop_stage | response/metadata projections | `C` / `A` | shared stop-claim projection over `CanonicalClaims` plus `ControlAction` | no | boundary projection from explicit returned claims and control carriers |
+| outward `feedback_mode` / `terminate_session` / `proceed` / `enforcement_pass` | response/metadata projection | `A` / `C` | shared stop-claim projection over `CanonicalClaims` plus `ControlAction` | no | boundary projection from explicit claims plus control |
 | diagnostics, warnings, repair targets | stop runtime projections | `W` | `Omega(C, E)` | no | boundary projection from explicit claims plus evidence |
 | outward `challenge_report.gap_entries` | response payload compatibility | `W` via `D` | serialization from canonical challenge deficits in `objective_gap_signature` | no | outward compatibility only |
 | outward `requirement_audit_report.gap_entries` / `truth_claims_report.gap_entries` | response payload compatibility | `W` | serialization from explicit typed requirement/truth evidence `gap_entries` at the response edge | no | outward compatibility only |
@@ -228,13 +228,13 @@ Current bounded proof surface:
   `StopPathRunner.final_verdict_from_boundary(...)` now compose that boundary
   verdict with bounded transition-derived control posture in
   `cortex/stop_runtime.py:625-672`;
-- focused tests now prove that when hard facts and transition match, changing
-  requirement, truth, challenge, invariant, and deficit bundles does not change
-  the returned canonical stop claims.
+- focused tests now prove that when hard facts and the canonical deficit
+  surface match, changing witness/evidence bundles does not change the returned
+  canonical stop claims, while changing `objective_gap_signature` does.
 
 This is still weaker than a full proof that the whole live stop verdict path is
-fixed by `H` alone, because the current claim surface still depends on bounded
-transition residue.
+fixed by `H` alone, because the current claim surface now explicitly depends on
+the bounded canonical deficit surface `D`.
 
 ### 5.2 Deficit Soundness / Canonicality
 
@@ -357,15 +357,16 @@ Current bounded proof surface:
 
 - `response_payload(...)` and `close_session_metadata(...)` now share one narrow
   projection of the outward claim-bearing stop fields from returned
-  `StopPathClaims`, returned `ControlAction`, returned `MemoryState`, and
+  `CanonicalClaims`, returned `ControlAction`, returned `MemoryState`, and
   returned `StopPathTransition`;
 - outward `stop_attempt_signature` compatibility now projects only from the
   returned `StopSignature` carrier rather than from mixed transition residue;
 - outward `objective_gap_unchanged_attempts` compatibility now projects only
   from `transition.next_memory` rather than from a bare transition scalar;
-- the returned `StopPathClaims` carrier now stores only the irreducible verdict
-  core `session_status`, while `ControlAction` stores the explicit bounded
-  control posture `recommend_revert` and `stop_stage`;
+- the returned `CanonicalClaims` carrier now stores `session_status`, the
+  selected public hard-fact summaries, and the explicit public canonical deficit
+  surface `objective_gap_signature`, while `ControlAction` stores the explicit
+  bounded control posture `recommend_revert` and `stop_stage`;
 - `feedback_mode`, `terminate_session`, `proceed`, and `enforcement_pass`
   remain derived inside that shared projection rather than carried as
   overlapping claim state;
