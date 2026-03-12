@@ -462,11 +462,16 @@ The late-phase implication is now sharper:
   longer change whether the bridge triggers one bounded correction pass or
   which assisted terminal state it emits; only prompt/warning/detail witness
   wording should move;
-- those two bounded adapter theorems should not yet be treated as one shared
-  adapter control quotient, because the repo does not yet define which Gemini
-  `pass / deny / stop` classes are the same claim-bearing control meaning as
-  OpenAI assisted `correction_triggered / turn_attempt_count /
-  assisted_terminal_state`;
+- the honest shared control reading is now one smaller adapter control core at
+  accepted completion, truthful stuck, terminal halt, and nonterminal
+  correction pressure with shared `repair` / `reorient` stage preserved inside
+  that nonterminal core;
+- Gemini host retry/deny/stop mechanics and OpenAI assisted
+  `correction_triggered / turn_attempt_count / assisted_terminal_state` should
+  now be treated as runtime-specific residue over that shared core rather than
+  as a second kernel-owned control layer;
+- OpenAI assisted `bounded_incomplete` remains runtime-specific residue, not a
+  new shared core class;
 - post-transition canonical-claim derivation should no longer be treated as an
   evidence-sensitive primitive once `run(...)` and `canonical_claims(...)`
   share one explicit verdict helper over returned hard facts plus transition and

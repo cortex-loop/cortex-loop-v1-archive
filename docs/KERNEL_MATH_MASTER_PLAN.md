@@ -207,9 +207,10 @@ Current bounded progress should be recorded against:
 
 - bounded single-adapter control quotients where bridge-authored control is
   explicit;
-- blocker if Gemini `AfterAgent` and OpenAI assisted do not yet share a
-  nontrivial claim-bearing control quotient without a sharper shared adapter
-  subset definition.
+- shared adapter control core plus explicit runtime-specific residue if the
+  common kernel stop/control posture is already explicit enough to support that
+  split without a new adapter abstraction;
+- blocker only if that shared core cannot yet be defined honestly.
 
 ---
 
@@ -338,7 +339,7 @@ Latest bounded result: `C-S-69 — prove bounded optional-evidence conservativit
 ### Gap 4
 Status: active now  
 Latest bounded result: `C-S-71 — prove bounded OpenAI assisted adapter preservation`
-Current blocker note: `C-S-72 — shared adapter control blocker`
+Current decision note: `C-S-73 — define shared adapter control core`
 
 ---
 

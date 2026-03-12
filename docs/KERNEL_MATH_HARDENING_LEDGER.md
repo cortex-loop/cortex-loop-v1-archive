@@ -11767,3 +11767,95 @@ well enough.
     movement
   - more local adapter theorems would be weaker than resolving or explicitly
     accepting this shared-subset gap
+
+## 2026-03-12 - Decision C-S-73: define shared adapter control core
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `6809c8af5f4cefe5a50e64540c0f6e8ea345b940`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
+  - `docs/KERNEL_MATH_MASTER_PLAN.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_72.md`
+  - `docs/KERNEL_MATH_NOTE.md`
+  - `docs/ADAPTERS.md`
+  - `docs/ADAPTER_VALIDATION.md`
+  - `docs/CORTEX_REALIZATION_MODEL.md`
+- first-principles framing:
+  - after `C-S-72`, the main Gap-4 question was no longer another local theorem
+    seam but whether the adapter layer already had one shared claim-bearing
+    control core downstream of kernel truth
+  - the kernel already owns an explicit bounded stop/control posture in
+    `cortex/stop_policy.py:31-90` and `cortex/stop_runtime.py:639-667`
+  - the strongest honest move was therefore to define the shared core plus
+    runtime-specific residue if that split was already implicit, rather than to
+    scope everything as runtime-specific by default
+- decision artifact:
+  - landed `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_73.md` as the Gap-4
+    blocker-resolution decision artifact
+- exact seam:
+  - shared adapter control core across Gemini `AfterAgent` and OpenAI assisted,
+    plus explicit runtime-specific residue
+- primitives expected to disappear:
+  - any assumption that the only honest choices were either one forced common
+    quotient with no residue or fully runtime-specific bridge control meaning
+  - any assumption that OpenAI assisted `bounded_incomplete` must be either
+    erased or treated as a second kernel truth layer
+- exact files changed:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_73.md`
+  - `docs/KERNEL_MATH_MASTER_PLAN.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- strongest proof:
+  - `compute_stop_outcome(...)` already fixes the kernel's bounded control
+    posture as `session_status`, `recommend_revert`, and `stop_stage` in
+    `cortex/stop_policy.py:31-90`
+  - `_project_stop_claim_surface(...)` already projects the shared adapter-facing
+    control semantics from that posture plus transition as `enforcement_pass`,
+    `feedback_mode`, `terminate_session`, `stop_stage`, `objective_gap_state`,
+    and `proceed` in `cortex/stop_runtime.py:639-667`
+  - Gemini's local quotient is then bridge/action residue over that kernel truth
+    in `cortex_ops_cli/gemini_hooks.py:81-127` and
+    `cortex_ops_cli/gemini_hooks.py:172-232`
+  - OpenAI assisted's local quotient is correction-budget residue over that same
+    kernel truth in `cortex_ops_cli/openai_app_server_bridge.py:567-591` and
+    `cortex_ops_cli/openai_app_server_bridge.py:744-768`
+  - the product docs still require those runtime-specific layers to remain
+    downstream of one kernel-owned truth rather than becoming another
+    philosophy, in `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md:38-47`,
+    `docs/ADAPTERS.md:99-105`, and
+    `docs/CORTEX_REALIZATION_MODEL.md:280-286`
+- commands/tests run:
+  - `git branch --show-current`
+  - `git status --short --branch`
+  - `git rev-parse HEAD`
+  - `sed -n ... AGENTS.md docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md docs/KERNEL_MATH_MASTER_PLAN.md docs/KERNEL_MATH_HARDENING_LEDGER.md docs/KERNEL_MATH_FINAL_CORE_PLAN.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_PAPER_DRAFT.md docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_72.md docs/KERNEL_MATH_NOTE.md docs/ADAPTERS.md docs/ADAPTER_VALIDATION.md docs/CORTEX_REALIZATION_MODEL.md`
+  - `sed -n ... cortex/stop_policy.py cortex/stop_runtime.py cortex_ops_cli/gemini_hooks.py tests/test_gemini_hooks_bridge.py cortex_ops_cli/openai_app_server_bridge.py tests/test_openai_app_server_bridge.py tests/test_adapters.py`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+  - `git diff --check`
+- residual defect:
+  - this is a shared-core decision artifact, not a new cross-adapter theorem
+    proof
+  - Gemini gate-tightening behavior and OpenAI assisted correction-budget
+    outcomes remain runtime-specific residue and are not collapsed away
+  - native OpenAI preservation remains open and weaker than the shared-core
+    decision from this boundary
+- later-phase concern:
+  - do not promote the shared core into a new adapter object unless the live
+    code later makes that representation unavoidable
+  - do not use this decision to claim full shared-adapter theorem closure or to
+    erase runtime-specific residue that the product still treats as real
+- final verdict:
+  - `C-S-73` resolves the `C-S-72` blocker in favor of one explicit shared
+    adapter control core plus runtime-specific residue
+  - Gap 4 remains active, but the branch no longer lacks a truthful account of
+    what adapter-facing control meaning is genuinely shared
