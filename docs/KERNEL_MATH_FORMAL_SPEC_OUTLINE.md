@@ -284,6 +284,12 @@ Current bounded proof surface:
   loop diagnostics without changing `objective_gap_state`,
   `objective_gap_unchanged_attempts`, `stop_stage`, `feedback_mode`, or
   `terminate_session`;
+- focused transition/runtime tests now also prove this bounded determinacy is
+  not limited to the identical-gap escalation branch: changing prior
+  stop-attempt signature does not perturb the reduced-gap branch
+  (`objective_gap_state="reduced"`, unchanged attempts reset to `1`) or the
+  completed/stuck reset branch (`objective_gap_state=None`, unchanged attempts
+  reset to `0`) when the relevant bounded inputs match;
 - focused metadata tests now prove the bounded control surface stays fixed by
   explicit claims plus explicit transition even when prior stop-attempt
   signature changes.

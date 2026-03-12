@@ -11256,3 +11256,41 @@ well enough.
   - this remains a bounded theorem surface, not a full proof of universal
     witness-production or universal `rho / pi` sufficiency for every future
     producer shape.
+
+## 2026-03-12 - Slice C-S-65: prove reduced and reset memory sufficiency
+
+- branch: `codex/kernel-math-method-hardening`
+- previous landed commit: `732989dfcab90cb10cd599b3b79124a8cc520950`
+- intent: tighten the strongest remaining bounded Gap-2 seam by proving that
+  reduced-gap and completed/stuck reset branches of the bounded memory update
+  are fixed by bounded prior gap memory plus current gap state, not by broader
+  prior stop history.
+- observed:
+  - `_build_stop_path_transition(...)` already reads only previous
+    objective-gap signature, previous unchanged attempts, current
+    objective-gap signature, `session_status`, and `stuck_declared`;
+  - the direct proof surface after `C-S-64` still centered on the
+    identical-gap escalation branch, even though the same transition builder
+    also owns the reduced branch and completed/stuck reset branch.
+- exact files changed:
+  - `tests/test_stop_runtime.py`
+  - `tests/test_core.py`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_65_AUDIT.md`
+- strongest proof:
+  - focused transition tests now prove that changing only prior
+    `stop_attempt_signature` does not perturb the reduced branch
+    (`objective_gap_state="reduced"`, unchanged attempts reset to `1`) or the
+    completed/stuck reset branch (`objective_gap_state=None`, unchanged
+    attempts reset to `0`) when the bounded inputs match;
+  - focused `core.on_stop(...)` tests now prove the same bounded invariance at
+    the runtime/control surface for reduced and completed reset paths.
+- residual defect:
+  - this remains a bounded next-memory sufficiency surface, not a universal
+    proof that every future producer shape satisfies memory sufficiency;
+  - the `recommend_revert` policy-state ownership issue remains a cross-category
+    blocker rather than a local Gap-2 theorem seam.

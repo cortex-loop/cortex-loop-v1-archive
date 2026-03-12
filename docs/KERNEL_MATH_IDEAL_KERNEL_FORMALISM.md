@@ -500,7 +500,8 @@ The late-phase implication is now sharper:
 - bounded `rho / pi` should already be insensitive to prior stop-attempt
   signature once prior gap memory and the current gap state match; any changed
   prior stop signature should affect outward loop diagnostics only, not
-  transition residue or bounded control posture;
+  transition residue or bounded control posture, including reduced-gap and
+  completed/stuck reset branches of the bounded memory update;
 - returned `stop_stage` should no longer be treated as irreducible claim-carrier
   state once it is derived only from returned `session_status` plus explicit
   transition state at the shared projection boundary;

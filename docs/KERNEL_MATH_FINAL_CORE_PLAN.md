@@ -88,6 +88,10 @@ Status note (2026-03-11):
   when prior gap memory and the current gap state match, changing only the
   prior stop-attempt signature can change outward loop diagnostics without
   changing transition residue or bounded control posture.
+- `observed`: that bounded `rho / pi` determinacy surface is now wider than the
+  original stagnant-branch proof: the reduced branch and the completed/stuck
+  reset branch are also explicitly proved insensitive to changed prior
+  stop-attempt signature when their bounded inputs match.
 - `observed`: returned challenge evidence is now tighter as a packaging
   surface: post-run `missing_categories`, `unverified_categories`,
   `uncheckable_categories`, and `ok` no longer cross the returned evidence

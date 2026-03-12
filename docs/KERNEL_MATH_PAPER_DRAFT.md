@@ -310,6 +310,8 @@ The live code is closer to this than it was:
   the current gap state match, changing only the prior stop-attempt signature
   changes outward loop diagnostics but does not change transition residue or
   bounded control posture
+- that bounded `rho / pi` support now explicitly covers reduced and reset
+  memory-update branches as well, not only the identical-gap escalation branch
 
 But the returned stop object is still not yet the explicit kernel object.
 

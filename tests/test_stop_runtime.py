@@ -21,6 +21,7 @@ from cortex.stop_runtime import (
     StopPathRunner,
     StopPathTruthClaimsEvidence,
     StopPathTransition,
+    _build_stop_path_transition,
     _build_repair_targets,
     _serialize_invariant_report,
 )
@@ -2293,6 +2294,96 @@ def test_run_returns_explicit_objective_gap_transition(kernel) -> None:
     assert transition.objective_gap_unchanged_attempts == 1
     assert not hasattr(_claims(outcome), "objective_gap_state")
     assert not hasattr(_claims(outcome), "stop_stage")
+
+
+def test_build_stop_path_transition_reduced_branch_ignores_stop_signature() -> None:
+    previous_signature = {"requirements": ["REQ-1:missing"], "challenges": ["null_inputs:missing"]}
+    current_signature = {"challenges": ["null_inputs:missing"]}
+
+    matching = _build_stop_path_transition(
+        previous_objective_gap_signature=previous_signature,
+        previous_objective_gap_unchanged_attempts=2,
+        current_objective_gap_signature=current_signature,
+        session_status="failed_challenges",
+        stuck_declared=False,
+        stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+    )
+    divergent = _build_stop_path_transition(
+        previous_objective_gap_signature=previous_signature,
+        previous_objective_gap_unchanged_attempts=2,
+        current_objective_gap_signature=current_signature,
+        session_status="failed_challenges",
+        stuck_declared=False,
+        stop_attempt_signature={
+            "challenge_shape": ["other:covered=False"],
+            "witnessed_commands": ["python -m pytest"],
+            "file_signal": ["src/other.py"],
+        },
+    )
+
+    assert matching.stop_attempt_signature != divergent.stop_attempt_signature
+    assert matching.objective_gap_state == divergent.objective_gap_state == "reduced"
+    assert matching.objective_gap_unchanged_attempts == divergent.objective_gap_unchanged_attempts == 1
+
+
+def test_build_stop_path_transition_completed_branch_resets_memory_independent_of_stop_signature() -> None:
+    previous_signature = {"challenges": ["null_inputs:missing"]}
+
+    matching = _build_stop_path_transition(
+        previous_objective_gap_signature=previous_signature,
+        previous_objective_gap_unchanged_attempts=2,
+        current_objective_gap_signature={},
+        session_status="completed",
+        stuck_declared=False,
+        stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+    )
+    divergent = _build_stop_path_transition(
+        previous_objective_gap_signature=previous_signature,
+        previous_objective_gap_unchanged_attempts=2,
+        current_objective_gap_signature={},
+        session_status="completed",
+        stuck_declared=False,
+        stop_attempt_signature={
+            "challenge_shape": ["other:covered=False"],
+            "witnessed_commands": ["python -m pytest"],
+            "file_signal": ["src/other.py"],
+        },
+    )
+
+    assert matching.stop_attempt_signature != divergent.stop_attempt_signature
+    assert matching.objective_gap_state is None
+    assert divergent.objective_gap_state is None
+    assert matching.objective_gap_unchanged_attempts == divergent.objective_gap_unchanged_attempts == 0
+
+
+def test_build_stop_path_transition_stuck_branch_resets_memory_independent_of_stop_signature() -> None:
+    signature = {"truth_claims": ["modified_files:unverified"]}
+
+    matching = _build_stop_path_transition(
+        previous_objective_gap_signature=signature,
+        previous_objective_gap_unchanged_attempts=2,
+        current_objective_gap_signature=signature,
+        session_status="failed_requirements",
+        stuck_declared=True,
+        stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+    )
+    divergent = _build_stop_path_transition(
+        previous_objective_gap_signature=signature,
+        previous_objective_gap_unchanged_attempts=2,
+        current_objective_gap_signature=signature,
+        session_status="failed_requirements",
+        stuck_declared=True,
+        stop_attempt_signature={
+            "challenge_shape": ["other:covered=False"],
+            "witnessed_commands": ["python -m pytest"],
+            "file_signal": ["src/other.py"],
+        },
+    )
+
+    assert matching.stop_attempt_signature != divergent.stop_attempt_signature
+    assert matching.objective_gap_state is None
+    assert divergent.objective_gap_state is None
+    assert matching.objective_gap_unchanged_attempts == divergent.objective_gap_unchanged_attempts == 0
 
 
 def test_run_omits_post_run_truth_claims_diagnostics(kernel, monkeypatch) -> None:
