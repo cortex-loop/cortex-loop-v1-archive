@@ -34,7 +34,10 @@ If you are another model reading under token pressure, use this routing first.
 - Need the shortest program-status read:
   read Sections 1, 3, 5, 7, 9, and 12.
 - Need theorem status only:
-  read Sections 5 and 5.5.
+  read Sections 5, 5.1-5.7, and 6.
+- Need theorem-to-adapter interaction only:
+  read Sections 5.1-5.5 here, then cross-read
+  `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md`, especially Sections 9-12.
 - Need unresolved mathematical debt:
   read Sections 4, 6, 9, 10, and 11.
 - Need code behind a mathematical claim:
@@ -151,61 +154,456 @@ So the answer to "did we integrate the entire kernel into the math?" is:
 - no, not fully
 - but we did integrate a large and honest bounded live kernel into the math
 
-## 5. Theorem Program And Current Status
+## 5. Theorem Inventory And Current Truth
 
-The active theorem/proof buckets are:
+The master plan tracks four theorem/proof gaps, but the active formal outline
+now names five live theorem targets:
 
-1. deficit soundness / canonicality
-2. memory sufficiency / `rho` sufficiency
-3. projection conservativity
-4. adapter preservation
+- hard-fact sufficiency / verdict law
+- deficit soundness / canonicality
+- memory sufficiency / bounded control law
+- projection conservativity
+- adapter preservation
 
-Current program tracking in `docs/KERNEL_MATH_MASTER_PLAN.md` says:
+That mismatch is intentional, not a contradiction:
 
-- Gap 1: strong enough at the bounded/local level
-- Gap 2: strong enough at the bounded/local level
-- Gap 3: strong enough locally, not universally solved
-- Gap 4: active
+- the master plan still tracks the program in four campaign buckets in
+  `docs/KERNEL_MATH_MASTER_PLAN.md:142-205` and `docs/KERNEL_MATH_MASTER_PLAN.md:331-346`
+- the formal outline decomposes that program into the actual theorem surfaces the
+  code is now embodying in `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:207-399`
 
-So theorem status is not "done." It is:
+So a fresh critic should read the program like this:
 
-- locally strong on several key fronts
-- not globally closed
-- especially not globally closed on adapter preservation
+| theorem target | master-plan relation | current strongest landed support | honest current status |
+| --- | --- | --- | --- |
+| hard-fact sufficiency / verdict law | preconditioned verdict/control law sitting beneath Gap 2 and current claim projection | shared `final_verdict(...)` / `canonical_claims(...)` surface plus explicit control-law tests | bounded/local only |
+| deficit soundness / canonicality | Gap 1 | `C-S-60`, `C-S-76`, `C-S-77`, `C-S-78` | strong enough locally |
+| memory sufficiency / bounded control law | Gap 2 | `C-S-67` plus transition/projection invariance tests | strong enough locally |
+| projection conservativity | Gap 3 | `C-S-69`, `C-S-74`, shared claim-projection tests | strong enough locally, not universal |
+| adapter preservation | Gap 4 | `C-S-70`, `C-S-71`, `C-S-73` | active, locally strong, not globally closed |
 
-## 5.5 Theorem And Proof Evidence Matrix
+Honesty note on tracker granularity:
 
-This is the shortest audit-grade picture of what is actually proved strongly
-enough to matter.
+- the top tracker in `docs/KERNEL_MATH_MASTER_PLAN.md:331-346` still names
+  `C-S-60`, `C-S-67`, `C-S-69`, and `C-S-71` as the latest bounded gap results
+- later slices and decisions such as `C-S-76`, `C-S-77`, `C-S-78`, `C-S-80`,
+  `C-S-82`, and `C-S-83` materially changed the live code boundary without
+  replacing those campaign labels
+- so another agent should read the master-plan tracker and the hardening ledger
+  together rather than assuming the top tracker is the whole theorem story
 
-- Gap 1: deficit soundness / canonicality
-  - strongest live support: typed objective-gap entries, canonical signature
-    extraction, requirement/truth explicit-field ownership
-  - main evidence: `tests/test_requirements.py`, `tests/test_stop_signals.py`,
-    `C-S-76`, `C-S-77`, `C-S-78`
-  - status: strong enough locally
-- Gap 2: memory sufficiency / `rho` sufficiency
-  - strongest live support: unchanged-gap counting, transition/state reasoning,
-    verdict/transition bounded compatibility
-  - main evidence: `tests/test_stop_policy.py`, `tests/test_stop_runtime.py`,
-    `tests/test_core.py`
-  - status: strong enough locally
-- Gap 3: projection conservativity
-  - strongest live support: shared claim projection, optional evidence-envelope
-    omission without outward meaning change, response/metadata projection tests
-  - main evidence: `tests/test_stop_runtime.py:1296-1329`,
-    `tests/test_stop_runtime.py:1574-1580`,
-    `tests/test_stop_runtime.py:1644-1647`,
-    `tests/test_stop_runtime.py:1941-2000`,
-    `tests/test_stop_runtime.py:2611-2650`
-  - status: strong enough locally, not universal
-- Gap 4: adapter preservation
-  - strongest live support: bounded Gemini `AfterAgent` theorem and bounded
-    OpenAI assisted theorem
-  - main evidence: `tests/test_gemini_hooks_bridge.py:591-793`,
-    `tests/test_openai_app_server_bridge.py:1380-1657`,
-    `C-S-70`, `C-S-71`
-  - status: active, not globally closed
+## 5.1 Hard-Fact Sufficiency / Verdict Law
+
+Goal:
+
+- if the hard-fact extraction `eta_c(E)` is fixed, the hard verdict law `nu(H)`
+  should be fixed
+- in the current implementation-shaped boundary, the stronger live question is:
+  when hard facts and bounded transition match, do the returned canonical claims
+  stay fixed?
+
+Live code embodiment:
+
+- `StopPathHardFacts` is the explicit hard-fact carrier in
+  `cortex/stop_policy.py:7-29`
+- `compute_stop_outcome(...)` is the embodied verdict/control law in
+  `cortex/stop_policy.py:31-90`
+- `StopPathRunner.final_verdict(...)` is the shared verdict helper in
+  `cortex/stop_runtime.py:620-629`
+- `StopPathRunner.run(...)` computes hard facts, then verdict, then returned
+  claims in `cortex/stop_runtime.py:282-322`
+- `_build_stop_path_claims(...)` stores only `session_status` and
+  `recommend_revert` in `cortex/stop_runtime.py:704-711`
+- `_project_stop_claim_surface(...)` then derives `stop_stage`,
+  `feedback_mode`, `terminate_session`, `enforcement_pass`, and `proceed` from
+  returned claims plus transition in `cortex/stop_runtime.py:654-682`
+
+How the theorem is applied in code today:
+
+- Cortex no longer carries an overlapping stop-claim blob directly on the
+  outcome object
+- the runtime computes a bounded verdict/control object once, stores the smaller
+  claim core, and projects the rest from that stored boundary
+- this means the live verdict law is not just a private helper; it is the
+  upstream determinant of the returned claim core
+
+Strongest landed support:
+
+- the active formal theorem target is `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:209-225`
+- explicit claim-core embodiment is tested in
+  `tests/test_stop_runtime.py:357-379`
+- bounded invariance when hard facts and transition match is tested in
+  `tests/test_stop_runtime.py:381-428`
+- explicit bounded control law over declared policy inputs and hard facts is
+  tested in `tests/test_stop_policy.py:350-405`
+
+How it interacts with adapters:
+
+- adapters do not own this theorem; they sit downstream of it
+- Gemini and OpenAI bridges only make sense as preservation layers if the kernel
+  has already fixed the verdict/control meaning at the stop-policy and
+  claim-projection layer
+- if the same hard facts could yield different kernel verdict meaning without a
+  bounded policy/control change, the adapter-preservation theorems would be
+  shallow
+
+Honest current status:
+
+- bounded and real, but not full closure
+- stronger than a raw verdict enum because the runtime now stores and projects a
+  bounded claim core
+- weaker than a full proof that all live claim-bearing meaning is a function of
+  `H` alone, because the current claim surface still depends on bounded
+  transition residue and explicit policy/control inputs
+
+What it does **not** prove:
+
+- it does not prove the final ideal `nu(H)` story with no residual dependence on
+  `R` or `A`
+- it does not prove that all future producers will preserve the same hard-fact
+  sufficiency boundary automatically
+
+## 5.2 Deficit Soundness / Canonicality
+
+Goal:
+
+- every real tracked unsatisfied obligation should induce a canonical deficit
+  entry in `alpha_c(E)`
+- every canonical deficit entry in the embodied `objective_gap_signature` should
+  correspond to a real tracked unsatisfied obligation
+
+Live code embodiment:
+
+- `build_objective_gap_signature(...)` is the live `alpha_c(E)` embodiment in
+  `cortex/stop_signals.py:57-89`
+- requirement-side typed deficit ownership lives in
+  `RequirementAuditEvaluation.gap_entries` in `cortex/requirements.py:19-27`
+- truth-side typed deficit ownership lives in
+  `TruthClaimsEvaluation.gap_entries` in `cortex/requirements.py:29-34`
+- canonical requirement extraction now reads only the explicit field in
+  `cortex/stop_signals.py:244-252`
+- canonical truth extraction now reads only the explicit field in
+  `cortex/stop_signals.py:255-261`
+- the returned runtime stores the canonical signature in
+  `kernel.state.objective_gap_signature` in `cortex/stop_runtime.py:352-355`
+
+How the theorem is applied in code today:
+
+- the stop runtime no longer needs to synthesize requirement/truth canonical
+  deficits from nested report strings or helper fallback chains
+- challenge, contract, requirement, truth, and invariant deficit families now
+  all feed the shared canonical signature builder before verdict projection
+- the canonical signature is then what drives response projection, warning
+  shaping, repair targets, and adapter-facing diagnostics
+
+Strongest landed support:
+
+- the active formal theorem target is
+  `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:227-277`
+- `C-S-60` proved strict challenge-gate runtime completeness for the current
+  `missing_challenge_coverage` family in
+  `docs/KERNEL_MATH_SLICE_C_S_60_AUDIT.md:32-46`
+- `C-S-76` made requirement-side typed deficit ownership explicit in
+  `docs/KERNEL_MATH_SLICE_C_S_76_AUDIT.md:23-31`
+- `C-S-77` made truth-side typed deficit ownership explicit in
+  `docs/KERNEL_MATH_SLICE_C_S_77_AUDIT.md:24-33`
+- `C-S-78` removed internal report `gap_entries` duplication in
+  `docs/KERNEL_MATH_SLICE_C_S_78_AUDIT.md:24-33`
+- key proof surfaces are:
+  - `tests/test_requirements.py:14-32`
+  - `tests/test_requirements.py:76-100`
+  - `tests/test_requirements.py:203-287`
+  - `tests/test_stop_signals.py:564-729`
+  - `tests/test_stop_runtime.py:2934-2944`
+
+How it interacts with adapters:
+
+- adapters should never invent or repair canonical deficits on their own
+- Gemini and OpenAI bridges consume kernel-produced warnings, diagnostics,
+  repair targets, and stop summaries that are already downstream of the
+  canonical deficit signature
+- this means Gap 1 is what keeps adapter-facing “repair this” or “truth gap
+  here” language anchored to kernel-owned deficits instead of bridge rhetoric
+
+Honest current status:
+
+- strong enough locally at the current embodied producer set
+- stronger than the master-plan top tracker alone suggests, because the later
+  `C-S-76` / `C-S-77` / `C-S-78` slices materially tightened explicit typed
+  ownership after `C-S-60`
+- still not a universal biconditional for every future producer family
+
+What it does **not** prove:
+
+- it does not prove universal deficit completeness for arbitrary future report
+  producers
+- it does not prove that every namespace is final-minimal
+- it does not make the public outward requirement/truth string wire canonical
+  again; `C-S-80` explicitly scoped that wire as compatibility residue
+
+## 5.3 Memory Sufficiency / Bounded Control Law
+
+Goal:
+
+- if `(H, D, S, M)` matches, then the embodied `rho(H, D, S, M)` transition
+  residue and bounded control posture should match
+- in current code terms: prior gap memory, current gap signature, and explicit
+  policy inputs should fix the live transition/control family without hidden
+  dependence on witness noise
+
+Live code embodiment:
+
+- `_build_stop_path_transition(...)` is the embodied transition builder in
+  `cortex/stop_runtime.py:685-701`
+- `classify_objective_gap_state(...)` supplies the reduced / expanded /
+  substituted / stagnant / terminal-identical classification under that builder
+  in `cortex/stop_signals.py:96-145`
+- `compute_stop_outcome(...)` is the bounded control law in
+  `cortex/stop_policy.py:31-90`
+- `_project_stop_claim_surface(...)` is the shared outward read of that bounded
+  control posture in `cortex/stop_runtime.py:654-682`
+
+How the theorem is applied in code today:
+
+- the runtime computes `objective_gap_state` and
+  `objective_gap_unchanged_attempts` once and stores them in returned
+  `kernel.transition`
+- outward control summaries are then projected from that stored transition plus
+  the smaller returned claims core instead of recomputing state from raw
+  evidence at the edge
+- this is why Cortex can reason about repair, reorient, halt, and bounded
+  incompletion as stable transition/control states rather than as ad hoc string
+  bundles
+
+Strongest landed support:
+
+- the active formal theorem target is
+  `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:278-315`
+- `C-S-67` proved the explicit bounded control law in
+  `docs/KERNEL_MATH_SLICE_C_S_67_AUDIT.md:35-45`
+- transition determinacy is exercised across reduced / expanded / substituted /
+  completed / stuck branches in `tests/test_stop_runtime.py:2696-2832`
+- outward projection invariance over changed prior stop signatures is exercised
+  in `tests/test_stop_runtime.py:1688-1744`
+- explicit control-law purity is exercised in `tests/test_stop_policy.py:350-405`
+
+How it interacts with adapters:
+
+- Gemini and OpenAI assisted preservation both depend on this layer
+- Gemini’s deny / stop behavior and OpenAI assisted’s correction / terminal
+  classes are downstream of `objective_gap_state`, `stop_stage`,
+  `terminate_session`, and `stuck_declared`
+- if the transition/control law were not locally stable, the adapter theorems
+  would prove the wrong thing because the bridge would be preserving a moving
+  target
+
+Honest current status:
+
+- strong enough locally at the current embodied branch family
+- still not final because `recommend_revert` remains policy-sensitive and thus
+  keeps the `A_t` / policy boundary partly outside the final minimal returned
+  object
+
+What it does **not** prove:
+
+- it does not prove universal future `rho` sufficiency across arbitrary new
+  producers
+- it does not close the `recommend_revert` ownership question
+- it does not make `A_t` first-class in code
+
+## 5.4 Projection Conservativity
+
+Goal:
+
+- if canonical claim-bearing meaning `C` is fixed, outward rendered meaning
+  `Omega(C, E)` should keep the same claim-bearing surface even when witnesses,
+  diagnostics, or optional evidence carriers change
+
+Live code embodiment:
+
+- `StopPathRunner.response_payload(...)` is the main outward response projection
+  in `cortex/stop_runtime.py:504-590`
+- `StopPathRunner.close_session_metadata(...)` is the paired metadata projection
+  in `cortex/stop_runtime.py:407-500`
+- both share `_project_stop_claim_surface(...)` in
+  `cortex/stop_runtime.py:654-682`
+- optional evidence omission is handled in `_build_stop_path_evidence(...)` in
+  `cortex/stop_runtime.py:714-730`
+
+How the theorem is applied in code today:
+
+- the outward claim-bearing fields are now projected from returned
+  `kernel.claims` plus `kernel.transition`
+- requirement/truth evidence can be omitted without changing the claim surface
+  when only witness carriers disappear
+- the whole evidence envelope can now disappear when no witness surface
+  survives, without changing outward claim-bearing meaning
+
+Strongest landed support:
+
+- the active formal theorem target is
+  `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:317-359`
+- shared claim-surface embodiment and no-local-rederivation tests live in:
+  - `tests/test_stop_runtime.py:1296-1329`
+  - `tests/test_stop_runtime.py:1574-1580`
+  - `tests/test_stop_runtime.py:1644-1647`
+  - `tests/test_stop_runtime.py:1746-1790`
+- witness-variation conservativity lives in:
+  - `tests/test_stop_runtime.py:1792-1861`
+- optional requirement/truth carrier conservativity from `C-S-69` lives in:
+  - `tests/test_stop_runtime.py:1863-1938`
+  - `docs/KERNEL_MATH_SLICE_C_S_69_AUDIT.md:42-53`
+- empty evidence-envelope omission from `C-S-74` lives in:
+  - `tests/test_stop_runtime.py:1941-2002`
+  - `tests/test_stop_runtime.py:2611-2650`
+
+How it interacts with adapters:
+
+- Gap 3 is the immediate precondition for Gap 4
+- if witness-only or optional-evidence changes could still rewrite the
+  claim-bearing response surface, then adapter-preservation theorems would be
+  proving bridge stability over an unstable kernel boundary
+- because this projection layer is already shared between response payload and
+  close-session metadata, adapters now see a more disciplined kernel-owned stop
+  surface than they did earlier in the campaign
+
+Honest current status:
+
+- strong enough locally, not universal
+- materially stronger after `C-S-69` and `C-S-74`
+- still not a proof for every optional carrier, every future output producer, or
+  every witness-bearing transport
+
+What it does **not** prove:
+
+- it does not globally close `Omega`
+- it does not prove every evidence carrier is purely witness-only
+- it does not by itself prove adapter preservation; it only makes that theorem
+  honest to attempt
+
+## 5.5 Adapter Preservation
+
+Goal:
+
+- for each shipped adapter `a`, the claim-bearing interpretation of
+  `a(Omega(C, E))` should preserve `C`
+- in current program language: bridges should not invent or erase kernel-owned
+  stop/control meaning
+
+Live code embodiment:
+
+- Gemini `AfterAgent` bridge logic is in `cortex_ops_cli/gemini_hooks.py:81-127`
+- the Gemini control-class gates are in
+  `cortex_ops_cli/gemini_hooks.py:172-215`
+- OpenAI assisted control gates are in
+  `cortex_ops_cli/openai_app_server_bridge.py:567-591`
+- OpenAI assisted execution path is in
+  `cortex_ops_cli/openai_app_server_bridge.py:632-769`
+
+How the theorem is applied in code today:
+
+- Gemini reads the projected stop result and maps it into three control classes:
+  pass, deny, or stop
+- OpenAI assisted reads the projected stop result and maps it into one bounded
+  correction decision plus one of four terminal classes
+- those two local bridge quotients are now explicitly read through the
+  `C-S-73` shared adapter control core rather than as unrelated bridge-specific
+  truths
+
+Strongest landed support:
+
+- the active formal theorem target is
+  `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:360-397`
+- `C-S-70` proved bounded Gemini `AfterAgent` preservation in
+  `docs/KERNEL_MATH_SLICE_C_S_70_AUDIT.md:41-56`
+- key Gemini theorem tests live in
+  `tests/test_gemini_hooks_bridge.py:591-793`
+- `C-S-71` proved bounded OpenAI assisted preservation in
+  `docs/KERNEL_MATH_SLICE_C_S_71_AUDIT.md:48-67`
+- key OpenAI assisted theorem tests live in
+  `tests/test_openai_app_server_bridge.py:1380-1657`
+- `C-S-73` then defined the shared adapter control core plus runtime-specific
+  residue in `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_73.md:95-186`
+
+How it interacts with adapters:
+
+- this theorem is directly about adapters, not just adjacent to them
+- the current shared core is:
+  - `accepted_completion`
+  - `truthful_stuck`
+  - `terminal_halt`
+  - `nonterminal_correction_pressure(stage)` with `repair` / `reorient`
+    preserved
+- Gemini host retry / deny / stop mechanics remain runtime-specific residue
+- OpenAI assisted `correction_triggered`, `turn_attempt_count`, and
+  `bounded_incomplete` remain runtime-specific residue
+- the adapter dossier is the best companion source for the bridge-side details:
+  `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md`
+
+Honest current status:
+
+- active and locally strong
+- stronger than “adapter tests exist,” because there are now two bounded bridge
+  theorems and one shared-core decision
+- still not globally closed across all shipped adapter/runtime surfaces
+
+What it does **not** prove:
+
+- it does not prove native OpenAI preservation
+- it does not prove universal shared cross-adapter preservation for every bridge
+  path
+- it does not mean the adapter layer is fully mathematically minimal
+
+## 5.6 Theorem-Adjacent Boundary Decisions That Currently Matter
+
+These are not themselves theorem closures, but they now govern how the theorem
+inventory should be read.
+
+- `C-S-73`:
+  - says the two local adapter theorems now sit over one shared adapter control
+    core plus runtime-specific residue
+  - without it, Gap 4 would still look like two unrelated local proofs
+- `C-S-80`:
+  - says outward requirement/truth string `gap_entries` are compatibility residue
+    rather than active first-order canonical-deficit debt
+  - without it, another agent could wrongly keep Gap 1 implementation active by
+    momentum
+- `C-S-82`:
+  - says `recommend_revert` is policy-owned surviving claim-core transport
+  - without it, another agent could wrongly treat it as ordinary local field
+    clutter
+- `C-S-83`:
+  - says the current returned claim core transports `session_status` and
+    `recommend_revert`, while `stop_stage` and the rest are projections
+  - without it, another agent could misread the current object-model debt as
+    merely another transport trim
+
+## 5.7 Theorem And Proof Evidence Matrix
+
+This is the shortest audit-grade picture after the fuller inventory above.
+
+- hard-fact sufficiency / verdict law:
+  - strongest live support: shared verdict helper + explicit claim-core storage +
+    explicit control-law tests
+  - current status: bounded/local only
+- Gap 1 / deficit soundness:
+  - strongest live support: typed requirement/truth ownership, current runtime
+    completeness for strict challenge and requirement families, no report-fallback
+    canonical extraction
+  - current status: strong enough locally
+- Gap 2 / memory sufficiency:
+  - strongest live support: transition determinacy across reduced / expanded /
+    substituted / completed / stuck branches plus explicit control-law theorem
+  - current status: strong enough locally
+- Gap 3 / projection conservativity:
+  - strongest live support: shared claim projection, witness-variation
+    conservativity, optional-carrier conservativity, empty-evidence-envelope
+    conservativity
+  - current status: strong enough locally, not universal
+- Gap 4 / adapter preservation:
+  - strongest live support: Gemini bounded theorem, OpenAI assisted bounded
+    theorem, shared adapter control core decision
+  - current status: active, not globally closed
 
 ## 6. Structural Compression Program And Current Status
 
@@ -334,18 +732,26 @@ That is not failure. It is the current true boundary condition.
 
 ## 9.5 What Is Missing From This Critique Packet
 
-These two docs plus the inlined kernel source are enough for a strong critique
-of the kernel and its math boundary.
+The three-dossier packet now exists:
 
-They are not yet enough for a full critique of shipped runtime realization
-because they do not inline:
+- `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+- `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+- `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md`
 
-- adapter bridge source
-- bridge-local theorem tests
-- runtime realization evidence tables
+That is enough for a strong critique of:
 
-The next most useful support artifact, if you want a full product-level critique,
-is an adapter dossier rather than another kernel or math restatement.
+- the live kernel implementation
+- the current theorem program
+- the shipped adapter and bridge layer
+
+What is still *not* in the packet:
+
+- a full inlined theorem-test appendix
+- a full inlined adapter-validation evidence appendix
+- a transcript-style runtime evidence appendix
+
+Those are optional strengthening artifacts, not the main missing explanation
+layer anymore.
 
 ## 10. Current Open Questions
 

@@ -34,7 +34,7 @@ If you are another model reading under token pressure, use this routing first.
   read Sections 1, 4, 8.5, 13, and 15.
 - Need the code-to-math mapping:
   read Sections 4, 5, 6, and 6.5, then cross-read
-  `docs/KERNEL_MATH_STATUS_DOSSIER.md`.
+  `docs/KERNEL_MATH_STATUS_DOSSIER.md`, especially Sections 2, 5, and 7.
 - Need only unresolved debt:
   read Sections 9, 12, 13, 13.5, and 14.
 - Need exact live code:
@@ -65,7 +65,9 @@ Use this document in this order:
    files.
 3. Pair this document with `docs/KERNEL_MATH_STATUS_DOSSIER.md`. This file says
    what the kernel is in code; the math dossier says how far that code has been
-   integrated into the formal program.
+   integrated into the formal program, which theorem surfaces are currently
+   active, how those theorems are embodied in code, and where adapter
+   interaction is already constrained by the theorem stack.
 4. Do not treat this dossier as authority. If you think it disagrees with active
    authority, the authority docs win and the disagreement itself is critique
    material.

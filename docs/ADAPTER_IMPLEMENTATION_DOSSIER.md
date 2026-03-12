@@ -45,6 +45,9 @@ If you are another model reading under token pressure, use this routing first.
   read Section 6 for Claude, Section 7 for Gemini, or Section 8 for OpenAI.
 - Need the kernel-to-adapter ownership split:
   read Sections 2, 9, 10, and 11.
+- Need the theorem stack behind the adapters:
+  read Sections 9-12 here, then cross-read
+  `docs/KERNEL_MATH_STATUS_DOSSIER.md`, especially Sections 5 and 7.
 - Need exact bridge or profile code:
   skip to Section 14 and use the appendix map below instead of scanning.
 
@@ -639,6 +642,34 @@ Not yet final:
   reconstruction (this document fills that packaging gap, not the theorem gap)
 - adapter-facing policy/control boundary that is as mathematically explicit as
   the kernel's current best internal boundary
+
+### 10.5 Where Adapters Sit In The Current Theorem Stack
+
+Another agent should read the adapter layer through the theorem stack in
+`docs/KERNEL_MATH_STATUS_DOSSIER.md`, not as an isolated runtime package.
+
+- hard-fact sufficiency / verdict law:
+  fixes the upstream stop/control meaning that adapters are supposed to preserve
+- deficit soundness / canonicality:
+  fixes the kernel-owned requirement/truth/challenge deficit content that
+  adapters may render but must not invent
+- memory sufficiency / bounded control law:
+  fixes the transition/control posture that Gemini and OpenAI assisted bridge
+  into deny / stop / correction / terminal classes
+- projection conservativity:
+  is the precondition for honest adapter theorems because it says witness-only
+  variation should not change claim-bearing kernel meaning before bridges see it
+- adapter preservation:
+  is the direct theorem family for whether each shipped bridge preserves that
+  kernel-owned meaning
+
+So the current honest reading is:
+
+- adapters are downstream of the first four theorem families
+- adapter theorems are only as good as the kernel projection/control surfaces
+  they preserve
+- current local Gemini and OpenAI theorem slices are real, but they do not yet
+  globally close the adapter layer
 
 ## 11. Current Limits Another Agent Should Expect
 
