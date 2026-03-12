@@ -12624,3 +12624,50 @@ well enough.
 - final verdict:
   - `C-S-83` is the honest clean-boundary decision from the post-`C-S-82` state
   - state / object-model structure still wins, and its exact current move is to define the policy boundary for claim-core control rather than force a runtime slice
+
+## 2026-03-12 - Governance: adopt kernel completion workflow authority
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `00aaec1ef53ce29d2f2d7bcc397d41507f7a18d9`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/KERNEL_MATH_MASTER_PLAN.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md`
+- first-principles framing:
+  - `observed`: the true kernel-completion authority stack lives on `codex/kernel-math-method-hardening`; current `main` does not contain `docs/KERNEL_COMPLETION_MASTER_GUIDE.md` or the completion dossiers
+  - `observed`: `AGENTS.md` did not yet name `docs/KERNEL_COMPLETION_MASTER_GUIDE.md` as active kernel-program authority or codify the architect/worker one-seam workflow
+  - `observed`: the guide still labeled itself proposed-only, which would conflict with using it as the live completion charter
+- decision artifact:
+  - updated `AGENTS.md` to add the completion guide to active kernel-program authority and to codify the compact architect/worker workflow
+  - updated `docs/KERNEL_COMPLETION_MASTER_GUIDE.md` to declare active completion authority and carry the compact phase status board
+- exact seam:
+  - land the smallest governance sync that makes the architect/worker completion workflow official without widening into new planning surfaces
+- primitives expected to disappear:
+  - none; governance-only seam
+- commands/tests run:
+  - `git remote -v`
+  - `git status --short --branch`
+  - `git fetch origin`
+  - `git rev-list --left-right --count main...origin/main`
+  - `sed -n ... AGENTS.md docs/KERNEL_COMPLETION_MASTER_GUIDE.md docs/KERNEL_MATH_MASTER_PLAN.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_STATUS_DOSSIER.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md docs/ADAPTER_IMPLEMENTATION_DOSSIER.md`
+  - `git show codex/kernel-math-method-hardening:...`
+- strongest proof:
+  - the completion guide now has an explicit phase status board and no longer contradicts its use as the active completion charter
+  - `AGENTS.md` now ties seam selection, ledger upkeep, expansion limits, and theorem re-closure directly to the completion guide
+- residual defect:
+  - the returned stop object is still not the final explicit kernel object
+  - Phase 1 `A_t` work remains open
+  - later guide phases remain blocked by the unstabilized object model
+- later-phase concern:
+  - do not treat governance adoption as completion of Phase 1 or permission to widen into release or runtime-reconciliation work
+  - do not open `U_t`, `V_t`, identity/social, or adapter expansion before the guide says the kernel ontology is complete
+- final verdict:
+  - the kernel completion workflow is now official on the live campaign branch
+  - Phase 0 is landed and Phase 1 is the next active boundary

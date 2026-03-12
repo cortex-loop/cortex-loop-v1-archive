@@ -1,13 +1,12 @@
 # Kernel Completion Master Guide
 
-Status: proposed completion guide; not current governing authority unless explicitly adopted  
+Status: active completion authority for the kernel-completion campaign
 Date: 2026-03-12  
 Scope: finish the Cortex stop kernel so the live code materially embodies the `H/D/S/M/R/A/C/O` math with minimal residual transport  
 Non-goals: release work, adapter feature expansion by momentum, neural-executive extensions (`U_t`, `V_t`, identity/social layers), or architecture theater before kernel ontology closure
 
-This document is a proposal/synthesis artifact.
-
-Current governing kernel-program authority remains:
+This guide sets completion-phase seam selection and definition of done.
+Use it with the still-active kernel-program surfaces below:
 
 - `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
 - `docs/KERNEL_MATH_NOTE.md`
@@ -18,11 +17,17 @@ Current governing kernel-program authority remains:
 - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
 - `docs/KERNEL_MATH_MASTER_PLAN.md`
 
-Read this guide as:
+## Status Board
 
-- a proposed end-state completion framing
-- a critique/support artifact for future kernel closure work
-- not as silently superseding active authority on its own
+- Phase 0 — Freeze the authority stack: landed
+- Phase 1 — Make `A_t` first-class: active
+- Phase 2 — Make `S_t` and `M_t` first-class: open
+- Phase 3 — Make `C_t` explicit: open
+- Phase 4 — Reduce the evidence boundary to a witness boundary: open
+- Phase 5 — Re-close Gap 1–3 on the stabilized object model: blocked
+- Phase 6 — Close Gap 4 globally: blocked
+- Phase 7 — Audit heuristic support: open
+- Phase 8 — Unify code, spec, tests, and paper: open
 
 ---
 

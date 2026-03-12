@@ -46,7 +46,7 @@ To keep the repository looking professionally maintained:
 
 - Active launch/status authority: `docs/LAUNCH_PLAN.md`, `docs/ALPHA_RELEASE_PLAN.md`, `docs/INSTALL.md`, `docs/ADAPTERS.md`, `docs/ADAPTER_VALIDATION.md`, `docs/CORTEX_REALIZATION_MODEL.md`
 - Parked release-linked plan authority: `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md`
-- Current governing kernel-program authority: `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
+- Current governing kernel-program authority: `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`, `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
 - Current kernel-math technical authority: `docs/KERNEL_MATH_NOTE.md`, `docs/KERNEL_MATH_IMPLEMENTATION_DECISION.md`, `docs/KERNEL_MATH_FIRST_PRINCIPLES_METHOD.md`, `docs/KERNEL_MATH_MASTER_PLAN.md`, `docs/KERNEL_MATH_HARDENING_LEDGER.md`, `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`, `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`, `docs/KERNEL_MATH_PAPER_DRAFT.md`, `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
 - Historical or old-threshold kernel provenance: `docs/KERNEL_MATH_PHASE_C_CLOSURE_CRITERIA.md`, `docs/KERNEL_MATH_SLICE_C-F-74_AUDIT.md`, `docs/KERNEL_MATH_POST_CLOSURE_DISPOSITION.md`, `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md`
 - Maintainer workflow authority: `REPO_WORKFLOW.md`
@@ -71,6 +71,14 @@ To keep the repository looking professionally maintained:
 - Treat the late-phase target as a bounded internal split between canonical kernel state, surviving evidence boundary, and outward projection helpers. That split is representation discipline, not permission to create a second kernel or broader subsystem.
 - In late kernel hardening, prefer slices and plans that make the formal maps explicit: hard-fact extraction `eta`, deficit abstraction `alpha`, stop-signature extraction `sigma`, verdict `nu`, dynamics `rho`, bounded control `pi`, canonical claims `Sigma`, and output/witness projection `Omega`.
 - If the next honest gain is a broader bounded structural or theorem-facing candidate, choose that over another micro-slice.
+
+## Kernel Completion Architect / Worker Workflow
+
+- The architect chooses one exact seam at a time from `docs/KERNEL_COMPLETION_MASTER_GUIDE.md` and locks prior wins unless live repo truth falsifies them.
+- The worker lands one seam or one blocker artifact, not multi-phase cleanup.
+- Every kernel-completion slice must map to the guide status board, keep `docs/KERNEL_MATH_HARDENING_LEDGER.md` current, and re-earn theorem closure after any object-model change.
+- No release, publish, or reconcile work is in scope by default for completion slices.
+- Do not open `U_t`, `V_t`, identity/social expansion, or adapter movement unless the current seam honestly requires it and the guide permits it.
 
 ## Realization model guard
 
