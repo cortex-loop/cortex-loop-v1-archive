@@ -626,6 +626,8 @@ Already strongly integrated:
 - bridge rendering of kernel `stop_stage` / stuck / halt semantics
 - bounded Gemini adapter-preservation theorem surfaces
 - bounded OpenAI assisted adapter-preservation theorem surfaces
+- live Claude validation on the shared adapter harness, but not a dedicated
+  bounded Gap 4 theorem slice
 - current runtime realization status and watchlist tracking
 
 Only partly integrated:
@@ -670,6 +672,9 @@ So the current honest reading is:
   they preserve
 - current local Gemini and OpenAI theorem slices are real, but they do not yet
   globally close the adapter layer
+- Claude currently sits in a different evidence class: the bridge is simpler and
+  live-validated, but it is not yet covered by a dedicated bounded
+  adapter-preservation theorem artifact
 
 ## 11. Current Limits Another Agent Should Expect
 
@@ -677,6 +682,8 @@ If another agent critiques this repo honestly, it should expect these limits:
 
 - Claude is the least bridge-shaped runtime, but it is also thin at startup and
   cannot currently be treated as a rich hook-lifecycle host.
+- Claude's runtime status is stronger than “unproven,” but weaker than “fully
+  theorem-backed”: it is validation-backed rather than Gap-4-theorem-backed.
 - Gemini is the best native humane-support runtime, but it is also the most
   operationally fragile and fastest-moving host surface.
 - OpenAI native is still mostly a post-hoc audit path.
