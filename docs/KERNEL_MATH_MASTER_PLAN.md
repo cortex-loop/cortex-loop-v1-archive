@@ -223,6 +223,7 @@ Current pressure points are:
 - the returned kernel boundary is still not the final minimal `K_t`
 - the evidence/output boundary is still broader than an ultimate minimal witness/output boundary
 - some compression seams may be blocked by policy-state ownership issues rather than by local redundancy
+- current major-area decision note: `C-S-75 — choose canonical deficit algebra next`
 
 ### Compression rule
 

@@ -11967,3 +11967,89 @@ well enough.
     by omitting the empty `StopPathEvidence` envelope
   - the explicit-kernel / returned-object family remains active from this
     smaller boundary
+
+## 2026-03-12 - Decision C-S-75: choose canonical deficit algebra next
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `e35388ec71708135e8191a19dddcc0528e10268e`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
+  - `docs/KERNEL_MATH_MASTER_PLAN.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/KERNEL_MATH_NOTE.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_74_AUDIT.md`
+- first-principles framing:
+  - `observed`: after `C-S-74`, the obvious returned-object micro-slices were
+    already re-earned and did not produce another honest exact winner; surviving
+    challenge/invariant carriers still transport live witness/report content and
+    control-core compression remains blocked by the policy-sensitive
+    `recommend_revert` seam
+  - `observed`: the remaining major-area inventory still ranked evidence /
+    deficit representation, state / object-model structure, and heuristic /
+    policy rationalization as open in `docs/KERNEL_MATH_HARDENING_LEDGER.md:6051-6065`
+  - `observed`: the active note still ranked canonical deficit algebra and
+    richer change relation as the strongest pair, treated smaller kernel object
+    model as downstream, and kept policy/profile compression premature in
+    `docs/KERNEL_MATH_NOTE.md:872-906` and `docs/KERNEL_MATH_NOTE.md:1054-1066`
+- decision artifact:
+  - landed `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_75.md` as the clean-boundary
+    major-area decision artifact after `C-S-74`
+- exact seam:
+  - choose evidence / deficit representation as the next active major area
+  - choose canonical deficit algebra first inside that area, while preserving the
+    already-landed richer objective-gap relation and refusing a broader unified
+    evidence algebra as the lead move
+- primitives expected to disappear:
+  - any assumption that returned-object micro-slices should continue by momentum
+    after `C-S-74`
+  - any assumption that smaller kernel object model or policy/profile
+    compression currently dominates typed deficit representation
+  - any ambiguity about whether minimal evidence algebra should lead before
+    canonical deficit ownership is sharper
+- exact files changed:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_75.md`
+  - `docs/KERNEL_MATH_MASTER_PLAN.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- strongest proof:
+  - typed requirement/truth deficit transport is already live in
+    `cortex/requirements.py:28-33` and `tests/test_requirements.py:75-97`
+  - objective-gap signature building and richer relation are already typed in
+    `cortex/stop_signals.py:57-111` and `cortex/stop_signals.py:244-290`
+  - outward requirement/truth compatibility still serializes gap entries back to
+    string wire format in `cortex/requirements.py:259-290` and
+    `cortex/stop_runtime.py:558-559`
+  - the active note explicitly says canonical deficit algebra currently offers
+    the best ratio of truth preservation, primitive reduction, and bounded risk,
+    while smaller kernel object model is downstream and policy/profile
+    compression is premature in `docs/KERNEL_MATH_NOTE.md:893-906`
+- commands/tests run:
+  - `git branch --show-current`
+  - `git status --short --branch`
+  - `git rev-parse HEAD`
+  - `sed -n ... AGENTS.md docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md docs/KERNEL_MATH_MASTER_PLAN.md docs/KERNEL_MATH_HARDENING_LEDGER.md docs/KERNEL_MATH_FINAL_CORE_PLAN.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_PAPER_DRAFT.md docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md docs/KERNEL_MATH_NOTE.md docs/KERNEL_MATH_SLICE_C_S_74_AUDIT.md`
+  - `sed -n ... cortex/requirements.py cortex/stop_signals.py cortex/stop_runtime.py cortex/stop_policy.py cortex/core.py cortex/graveyard.py cortex/retry.py cortex/executive.py tests/test_requirements.py tests/test_stop_signals.py tests/test_stop_runtime.py tests/test_core.py`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_kernel_density_targets.py`
+  - `git diff --check`
+- residual defect:
+  - this is a decision artifact, not a landed typed deficit implementation
+  - outward requirement/truth compatibility still uses string-encoded
+    `gap_entries`
+  - the returned stop object is still not the final explicit kernel object
+  - heuristic / policy rationalization remains open after this comparison
+- later-phase concern:
+  - do not use this decision to force a broad unified evidence algebra that
+    erases genuinely different evidence predicates
+  - do not reopen object-model compression before the next representation slice
+    removes a real primitive rather than only reorganizing transport
+- final verdict:
+  - `C-S-75` selects evidence / deficit representation as the next major-area
+    winner from the clean post-`C-S-74` boundary
+  - the exact next family is canonical deficit algebra first, with richer
+    change relation preserved and smaller object-model work kept downstream
