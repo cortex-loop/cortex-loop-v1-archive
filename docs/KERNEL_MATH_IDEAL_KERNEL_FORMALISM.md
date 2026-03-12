@@ -440,7 +440,10 @@ The late-phase implication is now sharper:
   are derived from the smaller returned claim core instead of stored inside it;
 - requirement/truth `gap_entries` stored as outward compatibility strings should
   no longer be treated as an internal evidence primitive once they are confined
-  to response serialization;
+  to response serialization, and canonical requirement deficits should no
+  longer be reconstructed from helper/report fallback once explicit typed
+  `RequirementAuditEvaluation.gap_entries` own that requirement-side deficit
+  surface;
 - outward claim-bearing stop fields should no longer be treated as independently
   assembled response/metadata semantics once they share one explicit projection
   from returned `kernel.claims` plus `kernel.transition`;

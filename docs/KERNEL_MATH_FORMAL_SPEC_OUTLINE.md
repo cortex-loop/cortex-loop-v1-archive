@@ -236,17 +236,20 @@ Current bounded proof surface:
   `gap_entries` as authoritative when present, but falls back to the report's
   `missing_categories`, `unverified_categories`, and `uncheckable_categories`
   when typed challenge entries are absent;
-- requirement/truth deficit extraction now also falls back to typed internal
-  report `gap_entries`, and requirement extraction falls back further to
-  `missing_required_ids`, when the parallel helper field is absent;
+- requirement deficit extraction now reads only explicit typed
+  `RequirementAuditEvaluation.gap_entries`, while truth deficit extraction
+  still reads explicit typed `TruthClaimsEvaluation.gap_entries` first and only
+  then falls back to typed internal report `gap_entries` when that explicit
+  truth field is absent;
 - focused tests now prove a report-present challenge surface cannot erase
   canonical challenge deficits merely by omitting typed `gap_entries` while the
   category-level deficit witness still says the obligation is missing,
   unverified, or uncheckable;
-- focused tests now prove report-present requirement/truth surfaces cannot erase
-  canonical deficits merely because `details` or `gap_entries` helper transport
-  is absent when the typed internal report still carries the surviving deficit
-  witness surface;
+- focused tests now prove canonical requirement deficits are owned by explicit
+  typed `RequirementAuditEvaluation.gap_entries` rather than reconstructed from
+  `details["gap_entries"]`, report `gap_entries`, or `missing_required_ids`,
+  while truth surfaces still keep only the narrower typed-report fallback when
+  explicit truth entries are absent;
 - focused tests now prove contract-side canonical deficits are a function only
   of typed structured-stop facts (`structured_stop_violation`,
   `strict_message_fallback_violation`, `stop_fields_fallback_used`, and

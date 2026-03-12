@@ -23,6 +23,7 @@ class RequirementAuditEvaluation(NamedTuple):
     missing: bool
     diagnostics: list[dict[str, Any]]
     warnings: list[str]
+    gap_entries: list[ObjectiveGapEntry]
 
 
 class TruthClaimsEvaluation(NamedTuple):
@@ -44,17 +45,18 @@ def evaluate_requirement_audit_payload(
 ) -> RequirementAuditEvaluation:
     if payload is None:
         if require_requirement_audit:
+            gap_entries = normalize_gap_entries(
+                [
+                    encode_gap_entry(item_id, "missing")
+                    for item_id in required_requirement_ids
+                ]
+                or [encode_gap_entry("__audit__", "missing")]
+            )
             return RequirementAuditEvaluation(
                 report=None,
                 details={
                     "ok": False,
-                    "gap_entries": normalize_gap_entries(
-                        [
-                            encode_gap_entry(item_id, "missing")
-                            for item_id in required_requirement_ids
-                        ]
-                        or [encode_gap_entry("__audit__", "missing")]
-                    ),
+                    "gap_entries": gap_entries,
                 },
                 gap=False,
                 missing=True,
@@ -63,6 +65,7 @@ def evaluate_requirement_audit_payload(
                     "No requirement_audit provided in Stop payload. Include requirement_audit to prove "
                     "prompt requirement coverage with evidence."
                 ],
+                gap_entries=gap_entries,
             )
         return RequirementAuditEvaluation(
             report=None,
@@ -71,6 +74,7 @@ def evaluate_requirement_audit_payload(
             missing=False,
             diagnostics=[],
             warnings=[],
+            gap_entries=[],
         )
 
     details = validate_requirement_audit(
@@ -85,6 +89,7 @@ def evaluate_requirement_audit_payload(
     if gap:
         warnings.append("Requirement audit reported gaps: " + "; ".join(details.get("errors", [])))
     warnings.extend(f"Requirement audit note: {note}" for note in details.get("warnings", []))
+    gap_entries = normalize_gap_entries(details.get("gap_entries"))
     return RequirementAuditEvaluation(
         report=minimal_requirement_audit_report(details),
         details=details,
@@ -92,6 +97,7 @@ def evaluate_requirement_audit_payload(
         missing=False,
         diagnostics=[dict(item) for item in details.get("diagnostics", [])],
         warnings=warnings,
+        gap_entries=gap_entries,
     )
 
 

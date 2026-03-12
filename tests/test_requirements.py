@@ -25,6 +25,7 @@ def test_evaluate_requirement_audit_missing_payload_when_required(tmp_path: Path
         "ok": False,
         "gap_entries": [ObjectiveGapEntry(namespace="R1", gap_kind="missing")],
     }
+    assert result.gap_entries == [ObjectiveGapEntry(namespace="R1", gap_kind="missing")]
     assert result.missing is True
     assert result.gap is False
     assert result.diagnostics[0]["gap_characterization"] == "comprehension_gap"
@@ -93,6 +94,9 @@ def test_evaluate_requirement_audit_payload_keeps_typed_details_and_typed_report
         ObjectiveGapEntry(namespace="R1", gap_kind="evidence_unverified")
     ]
     assert result.report["gap_entries"] == [
+        ObjectiveGapEntry(namespace="R1", gap_kind="evidence_unverified")
+    ]
+    assert result.gap_entries == [
         ObjectiveGapEntry(namespace="R1", gap_kind="evidence_unverified")
     ]
 

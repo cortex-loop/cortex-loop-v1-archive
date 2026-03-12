@@ -277,9 +277,11 @@ The live code is closer to this than it was:
   surfaces can no longer erase canonical challenge deficits merely by omitting
   typed `gap_entries` while still declaring missing, unverified, or
   uncheckable categories
-- requirement/truth deficit canonicality is now tighter: report-present typed
-  requirement/truth deficit witnesses no longer disappear merely because a
-  parallel helper field is absent
+- requirement/truth deficit canonicality is now tighter: requirement deficits
+  are owned by explicit typed `RequirementAuditEvaluation.gap_entries`, while
+  truth deficits remain owned by explicit typed
+  `TruthClaimsEvaluation.gap_entries` with only the narrower typed-report
+  fallback when that explicit truth field is absent
 - contract/invariant deficit canonicality is now tighter as a bounded proof
   surface: contract deficits are fixed only by typed structured-stop facts, and
   invariant deficits are fixed only by typed invariant result statuses rather
