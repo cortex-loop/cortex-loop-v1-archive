@@ -261,6 +261,10 @@ The live code is closer to this than it was:
 - the main outward claim-bearing stop fields are now projected through one
   shared helper over returned `kernel.claims` plus `kernel.transition`, giving a
   first bounded implementation-backed projection-conservativity surface
+- focused runtime tests now also prove that materially different surviving
+  challenge, requirement, truth, and invariant witness surfaces leave that
+  outward claim-bearing stop surface unchanged when the returned kernel claims
+  and transition match
 - post-transition verdict/claim derivation now shares one explicit helper over
   returned hard facts plus transition, and focused tests prove altered
   evidence/deficit bundles do not change canonical claims when those explicit
@@ -331,7 +335,8 @@ This draft is now structurally honest, but it is still missing:
 - explicit proof of deficit soundness
 - explicit proof of memory sufficiency beyond the currently landed bounded
   transition/control proof surface
-- explicit proof of projection conservativity
+- explicit proof of projection conservativity beyond the currently landed
+  bounded witness-surface theorem
 - explicit proof of adapter preservation
 - a smaller live returned stop object that more visibly matches `K_t` plus
   `E_t` and `Omega`

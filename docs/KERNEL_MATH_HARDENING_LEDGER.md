@@ -11375,3 +11375,41 @@ well enough.
     producer shape;
   - the `recommend_revert` ownership issue remains a principled cross-category
     blocker rather than a local theorem seam.
+
+## 2026-03-12 - Slice C-S-68: prove bounded witness-surface conservativity
+
+- branch: `codex/kernel-math-method-hardening`
+- previous landed commit: `6aad961d8b938f565e986bb8b4e14cc375096efa`
+- intent: tighten the strongest remaining bounded Gap-3 seam by proving that
+  materially different surviving witness surfaces do not change the outward
+  claim-bearing stop surface when returned `kernel.claims` plus
+  `kernel.transition` are fixed.
+- observed:
+  - `response_payload(...)` and `close_session_metadata(...)` already shared
+    `_project_stop_claim_surface(...)` over returned `StopPathClaims` plus
+    `StopPathTransition`;
+  - the remaining honest theorem gap was not a missing implementation branch,
+    but the lack of focused proof that changed challenge/requirement/truth/
+    invariant witness carriers could not perturb that claim-bearing outward
+    surface.
+- exact files changed:
+  - `tests/test_stop_runtime.py`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_SLICE_C_S_68_AUDIT.md`
+- strongest proof:
+  - focused `stop_runtime` tests now hold returned `kernel.claims` plus
+    `kernel.transition` fixed while materially changing challenge, requirement,
+    truth, and invariant witness/report carriers;
+  - those tests prove `response_payload(...)` keeps the same outward
+    claim-bearing stop subset while witness-only fields move;
+  - those tests also prove `close_session_metadata(...)` keeps the same outward
+    claim-bearing stop subset while witness diagnostics move.
+- residual defect:
+  - this remains a bounded runtime theorem over the main outward stop claim
+    surface, not a universal proof for every future `Omega(C, E)` producer or
+    adapter surface;
+  - optional-evidence conservativity and full adapter-preservation pressure are
+    still later theorem work unless a narrower contradiction appears first.

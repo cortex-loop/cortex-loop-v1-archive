@@ -171,8 +171,123 @@ def _with_hard_facts(outcome: StopPathOutcome, **changes: Any) -> StopPathOutcom
     return _with_kernel_state(outcome, hard_facts=replace(outcome.kernel.state.hard_facts, **changes))
 
 
+def _with_claims(outcome: StopPathOutcome, **changes: Any) -> StopPathOutcome:
+    return replace(outcome, kernel=replace(outcome.kernel, claims=replace(outcome.kernel.claims, **changes)))
+
+
 def _with_transition(transition: StopPathTransition, **changes: Any) -> StopPathTransition:
     return replace(transition, **changes)
+
+
+def _response_claim_surface(response: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "session_status": response["session_status"],
+        "enforcement_pass": response["enforcement_pass"],
+        "feedback_mode": response["feedback_mode"],
+        "terminate_session": response["terminate_session"],
+        "stop_stage": response["stop_stage"],
+        "objective_gap_state": response["objective_gap_state"],
+        "objective_gap_unchanged_attempts": response["objective_gap_unchanged_attempts"],
+        "objective_gap_reason": response["objective_gap_reason"],
+        "recommend_revert": response["recommend_revert"],
+        "proceed": response["proceed"],
+    }
+
+
+def _metadata_claim_surface(metadata: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "enforcement_pass": metadata["enforcement_pass"],
+        "feedback_mode": metadata["feedback_mode"],
+        "terminate_session": metadata["terminate_session"],
+        "stop_stage": metadata["stop_stage"],
+        "objective_gap_state": metadata["objective_gap_state"],
+        "objective_gap_unchanged_attempts": metadata["objective_gap_unchanged_attempts"],
+        "objective_gap_reason": metadata["objective_gap_reason"],
+    }
+
+
+def _projection_conservativity_outcomes() -> tuple[StopPathOutcome, StopPathOutcome]:
+    base = _with_hard_facts(_sample_stop_outcome(), stuck_declared=False)
+    base = _with_claims(base, session_status="failed_requirements", recommend_revert=True)
+    base = replace(
+        base,
+        kernel=replace(
+            base.kernel,
+            transition=_with_transition(
+                _transition(base),
+                objective_gap_state="stagnant",
+                objective_gap_unchanged_attempts=2,
+            ),
+        ),
+    )
+    shifted = _with_evidence(
+        base,
+        challenge_report=StopPathChallengeEvidence(
+            active_categories=["null_inputs"],
+            custom_paths=["custom/checks.py"],
+            results=[
+                ChallengeCoverage(
+                    category="null_inputs",
+                    covered=True,
+                    evidence={"files": ["tests/test_alt_null_inputs.py"]},
+                )
+            ],
+            diagnostics=[
+                {
+                    "gap_description": "Challenge evidence was re-recorded from a different witness surface.",
+                    "gap_entries": [],
+                }
+            ],
+            config_warnings=["Custom challenge path used."],
+        ),
+        requirement_audit=StopPathRequirementAuditEvidence(
+            report={
+                "ok": False,
+                "item_count": 1,
+                "diagnostics": [{"gap_description": "requirement witness shifted"}],
+                "errors": ["requirement witness changed but the unresolved requirement stayed the same"],
+                "gap_entries": [ObjectiveGapEntry(namespace="REQ-1", gap_kind="fail_declared")],
+                "missing_required_ids": [],
+            },
+            warnings=["Requirement audit used a different witness surface."],
+        ),
+        truth_claims=StopPathTruthClaimsEvidence(
+            report={
+                "ok": False,
+                "modified_files_claimed": ["src/app.py"],
+                "modified_files_verified": [],
+                "modified_files_unverified": ["src/app.py"],
+                "modified_files_uncheckable": [],
+                "tests_ran_claimed": [],
+                "tests_ran_verified": [],
+                "tests_ran_unverified": [],
+                "tests_ran_uncheckable": [],
+                "gap_entries": [
+                    ObjectiveGapEntry(
+                        namespace="modified_files",
+                        detail="src/app.py",
+                        gap_kind="unverified",
+                    )
+                ],
+                "diagnostics": [{"gap_description": "truth witness shifted"}],
+                "errors": ["truth witness changed but the unresolved claim stayed the same"],
+                "warnings": ["Truth witness was rebuilt from another report surface."],
+            }
+        ),
+        invariant_report=StopPathInvariantEvidence(
+            results=[
+                InvariantCaseResult(
+                    test_path="tests/invariants/test_projection_alt.py",
+                    status="pass",
+                    duration_ms=12,
+                    stdout="alternate invariant witness",
+                    stderr="",
+                )
+            ],
+            diagnostics=[],
+        ),
+    )
+    return base, shifted
 
 
 def _sample_stop_claims(
@@ -1645,6 +1760,77 @@ def test_response_payload_and_close_session_metadata_share_claim_projection_surf
         "objective_gap_reason",
     ):
         assert response[field] == metadata[field]
+
+
+def test_response_payload_keeps_claim_surface_when_witness_evidence_changes() -> None:
+    base, shifted = _projection_conservativity_outcomes()
+    stop_contract = replace(_sample_stop_contract(), stuck_declaration=None)
+
+    response = StopPathRunner.response_payload(
+        outcome=base,
+        stop_contract=stop_contract,
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        mode="strict",
+        fail_on_requirement_audit_gap=True,
+        require_requirement_audit=True,
+        challenge_coverage_required=True,
+        required_requirement_ids=["REQ-1"],
+    )
+    shifted_response = StopPathRunner.response_payload(
+        outcome=shifted,
+        stop_contract=stop_contract,
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        mode="strict",
+        fail_on_requirement_audit_gap=True,
+        require_requirement_audit=True,
+        challenge_coverage_required=True,
+        required_requirement_ids=["REQ-1"],
+    )
+
+    assert _response_claim_surface(response) == _response_claim_surface(shifted_response)
+    assert response["challenge_report"] != shifted_response["challenge_report"]
+    assert response["requirement_audit_diagnostics"] != shifted_response["requirement_audit_diagnostics"]
+    assert response["truth_claims_diagnostics"] != shifted_response["truth_claims_diagnostics"]
+    assert response["invariant_report"] != shifted_response["invariant_report"]
+
+
+def test_close_session_metadata_keeps_claim_surface_when_witness_evidence_changes() -> None:
+    base, shifted = _projection_conservativity_outcomes()
+    stop_contract = replace(_sample_stop_contract(), stuck_declaration=None)
+
+    metadata = StopPathRunner.close_session_metadata(
+        outcome=base,
+        stop_contract=stop_contract,
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        mode="strict",
+        fail_on_requirement_audit_gap=True,
+        require_requirement_audit=True,
+        challenge_coverage_required=True,
+        required_requirement_ids=["REQ-1"],
+        required_requirement_ids_source="session",
+        git_snapshot=None,
+        executive_signature=None,
+        executive_record=None,
+    )
+    shifted_metadata = StopPathRunner.close_session_metadata(
+        outcome=shifted,
+        stop_contract=stop_contract,
+        previous_stop_attempt_signature=_sample_previous_stop_attempt_signature(),
+        mode="strict",
+        fail_on_requirement_audit_gap=True,
+        require_requirement_audit=True,
+        challenge_coverage_required=True,
+        required_requirement_ids=["REQ-1"],
+        required_requirement_ids_source="session",
+        git_snapshot=None,
+        executive_signature=None,
+        executive_record=None,
+    )
+
+    assert _metadata_claim_surface(metadata) == _metadata_claim_surface(shifted_metadata)
+    assert metadata["challenge_diagnostics"] != shifted_metadata["challenge_diagnostics"]
+    assert metadata["requirement_audit_diagnostics"] != shifted_metadata["requirement_audit_diagnostics"]
+    assert metadata["truth_claims_diagnostics"] != shifted_metadata["truth_claims_diagnostics"]
 
 
 def test_close_session_metadata_derives_structured_stop_violation_without_internal_field() -> None:

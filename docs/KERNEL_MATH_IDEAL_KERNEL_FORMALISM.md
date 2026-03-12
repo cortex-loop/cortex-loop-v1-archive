@@ -443,6 +443,10 @@ The late-phase implication is now sharper:
 - outward claim-bearing stop fields should no longer be treated as independently
   assembled response/metadata semantics once they share one explicit projection
   from returned `kernel.claims` plus `kernel.transition`;
+- once that shared projection is fixed by returned `kernel.claims` plus
+  `kernel.transition`, changing only the surviving witness/report surfaces
+  should no longer change the claim-bearing outward stop fields; only witness
+  diagnostics, detail, or formatting should move;
 - post-transition canonical-claim derivation should no longer be treated as an
   evidence-sensitive primitive once `run(...)` and `canonical_claims(...)`
   share one explicit verdict helper over returned hard facts plus transition and

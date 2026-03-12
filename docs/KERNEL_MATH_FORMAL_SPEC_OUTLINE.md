@@ -342,8 +342,9 @@ Current bounded proof surface:
   `gap_entries`; outward `challenge_report.gap_entries` is now serialized only
   from `objective_gap_signature["challenges"]` at the response projection edge;
 - focused tests prove those fields stay fixed by the stored returned boundary
-  even when mode/strictness settings or other evidence would otherwise make
-  local recomputation tempting.
+  even when the surviving challenge, requirement, truth, and invariant witness
+  surfaces change materially, and when mode/strictness settings or other
+  evidence would otherwise make local recomputation tempting.
 
 ### 5.5 Adapter Preservation
 
