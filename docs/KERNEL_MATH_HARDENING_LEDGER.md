@@ -14255,3 +14255,97 @@ well enough.
     regeneration slice
   - Phase 8 remains `active`; `docs/KERNEL_COMPLETION_MASTER_GUIDE.md` does not
     change in this slice
+
+## 2026-03-13 - Slice P8-2: sync formal spec to stabilized boundary
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `23466d267805f4ebccfdba79eb986a4b2c22ce42`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+- first-principles framing:
+  - `observed`: the active formal specification still had an early grounding and
+    status block that described a pre-Phase-3 / pre-Phase-5 object model even
+    though the later field-partition and theorem sections already matched the
+    stabilized `StopPathOutcome(kernel, witness)` boundary
+    (`docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:115-192` before this slice,
+    `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:194-464` before this slice)
+  - `observed`: those stale early sections still said `pi(...)` was only
+    partially grounded, `rho(...)` and `Sigma(...)` were only approximated, the
+    returned claim core was effectively just `session_status`, and the theorem
+    families were "not yet live facts" despite later sections and the current
+    status dossier already treating Gap 1-4 and heuristic downstreamness as
+    landed on bounded current surfaces
+    (`docs/KERNEL_MATH_STATUS_DOSSIER.md:181-187`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:807-825`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:852-869`)
+  - `observed`: the honest seam is therefore a bounded formal-spec regeneration,
+    not a runtime change or another carrier-ownership decision
+- decision artifact:
+  - rewrote the formal spec's early grounding block so it now describes explicit
+    hard-fact-only `nu(H_t)`, explicit `rho(H_t, D_t, S_t, M_t) -> (R_t,
+    M_{t+1})`, explicit bounded `pi(...)` on `kernel.action`, explicit
+    `CanonicalClaims = C_t`, and explicit `WitnessBundle`
+    (`docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:115-147`)
+  - replaced the stale "theorem targets, not yet live facts" section with the
+    current bounded theorem and ownership status: landed Gap 1-4 for the current
+    theorem-backed set, native OpenAI explicitly outside that set, and landed
+    downstream heuristic classification
+    (`docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:149-168`)
+  - rewrote the implementation-mismatch paragraph so it no longer treats
+    explicit `C_t` or witness-boundary ownership as open debts; the remaining
+    mismatch is now stated as Phase 8 unification and final-minimal compression
+    only (`docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:170-192`)
+  - left `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md`, and
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md` unchanged because current repo truth
+    already matched the phase/theorem story; the contradiction was isolated to
+    the formal spec's early narrative
+- exact seam:
+  - land Phase 8 / `P8-2` by deleting stale active-authority contradictions from
+    `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md` without widening into runtime
+    edits, paper sync, or a multi-doc sweep
+- primitives expected to disappear:
+  - the formal spec's stale "Sigma is effectively bare `session_status`" story
+  - the formal spec's stale "pi is only partially grounded" story
+  - the formal spec's stale "Gap 1-4 are not yet live facts" story
+  - the formal spec's stale implication that explicit witness-boundary ownership
+    is still an open kernel debt
+- commands/tests run:
+  - `git status --short --branch`
+  - `git rev-parse HEAD`
+  - `nl -ba docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `rg -n ... docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `nl -ba docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_adapter_validation_contract.py`
+  - `git diff --check`
+- strongest proof:
+  - the active formal spec's early grounding/status sections now tell the same
+    stabilized story as the later field-partition and theorem sections: explicit
+    `CanonicalClaims`, explicit `WitnessBundle`, explicit `rho/pi`, landed
+    bounded Gap 1-4 status, and landed heuristic downstreamness
+    (`docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:115-192`)
+  - the later field-partition and theorem sections were already current and now
+    no longer contradict the opening status block
+    (`docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:194-464`)
+- residual defect:
+  - this slice synchronizes the formal spec only; the paper still needs its own
+    Phase 8 unification pass
+  - the live boundary is stabilized but still not final-minimal, and outward
+    compatibility projections still survive at the response edge
+- later-phase concern:
+  - do not treat this authority sync as permission to reopen carrier ownership
+    or theorem status already settled in Phases 1-7
+  - the remaining honest Phase 8 work is cross-surface unification, not another
+    kernel-boundary rewrite by narration
+- final verdict:
+  - Phase 8 / `P8-2` lands on the explicit campaign branch as a bounded
+    formal-spec regeneration slice
+  - Phase 8 remains `active`; `docs/KERNEL_COMPLETION_MASTER_GUIDE.md` does not
+    change in this slice

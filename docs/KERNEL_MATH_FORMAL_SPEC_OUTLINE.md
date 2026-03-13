@@ -115,50 +115,63 @@ It may not add claim-bearing meaning beyond `C`.
 ### 3.1 Canonical Working Semantics Already Grounded In Code
 
 - `alpha_c(E_t)` is grounded in
-  `cortex/stop_signals.py:49`
+  `cortex/stop_signals.py:57`
   via `build_objective_gap_signature(...)`.
 - `sigma_c(E_t)` is grounded in
-  `cortex/stop_signals.py:14`
+  `cortex/stop_signals.py:15`
   via `build_stop_attempt_signature(...)`.
 - `nu(H_t)` is grounded in
-  `cortex/stop_policy.py:25`
+  `cortex/stop_policy.py:78`
   via `compute_stop_boundary_verdict(...)`, which now consumes explicit
   `StopPathHardFacts` carried in `StopPathKernelState`.
-- `pi(c, H_t, D_t, M_t, R_t)` is now partially grounded in
-  `cortex/stop_policy.py:100`
-  via `compute_stop_control_posture(...)`, which consumes the explicit boundary
-  verdict, explicit hard facts, and bounded transition-derived control flags.
-- `rho(H_t, D_t, S_t, M_t)` is approximated by
-  `cortex/stop_signals.py:102`
-  together with the explicit `StopSignature`, `MemoryState`, and
-  `StopPathTransition` carriers built in `cortex/stop_runtime.py`, where
-  `kernel.signature` carries the current `stop_attempt_signature`,
-  `kernel.state.memory` carries current bounded memory, and
-  `kernel.transition` carries `objective_gap_state` plus `next_memory`.
-- `Sigma(H_t, D_t, M_t, R_t, A_t)` is now approximated by
-  `StopPathKernelBoundary(action, claims)` in `cortex/stop_runtime.py`, which
-  now splits bounded control posture into an explicit `ControlAction` carrier
-  while keeping the returned claim core to the bare verdict field
-  `session_status`; progress-state residue stays in `StopPathTransition`.
-- `Omega(C_t, E_t)` is approximated by the projection helpers in
-  `cortex/stop_runtime.py:363`, `cortex/stop_runtime.py:578`,
-  `cortex/core.py:365`, `cortex_ops_cli/gemini_hooks.py:81`, and
+- `rho(H_t, D_t, S_t, M_t)` is grounded in
+  `cortex/stop_signals.py:114` together with
+  `cortex/stop_runtime.py:73`, `cortex/stop_runtime.py:95`, and
+  `cortex/stop_runtime.py:802`, where `kernel.signature` carries the current
+  `StopSignature`, `kernel.state.memory` carries the current `MemoryState`, and
+  `kernel.transition` carries explicit `objective_gap_state` plus `next_memory`
+  as the current bounded `rho(H_t, D_t, S_t, M_t) -> (R_t, M_{t+1})`
+  embodiment.
+- `pi(c, H_t, D_t, M_t, R_t)` is grounded in
+  `cortex/stop_policy.py:97` together with
+  `cortex/stop_runtime.py:130`, where `compute_stop_control_posture(...)`
+  produces the bounded control posture now returned explicitly on
+  `kernel.action`.
+- `Sigma(H_t, D_t, M_t, R_t, A_t)` is grounded in
+  `cortex/stop_runtime.py:100` and `cortex/stop_runtime.py:658`, where
+  `CanonicalClaims` now owns the bounded claim-bearing stop surface returned on
+  `kernel.claims` rather than a one-field `session_status` wrapper.
+- `Omega(C_t, E_t)` is grounded in the projection helpers in
+  `cortex/stop_runtime.py:446`, `cortex/stop_runtime.py:553`,
+  `cortex/stop_runtime.py:773`, `cortex/core.py:365`, and
   `cortex_ops_cli/openai_app_server_bridge.py:460`.
 
-### 3.2 Theorem Targets, Not Yet Live Facts
+### 3.2 Current Bounded Theorem And Ownership Status
 
-These are still theorem-shaped goals, not implementation claims:
+These are now live bounded claims on the current embodied surfaces:
 
-- hard-fact sufficiency for verdicts
-- deficit soundness/canonicality
-- memory sufficiency for bounded control
-- projection conservativity
-- adapter preservation
+- hard-fact sufficiency / verdict law is landed as bounded/local support for the
+  explicit `compute_stop_boundary_verdict(...)` surface and the current embodied
+  producer set
+- deficit soundness / canonicality is landed as bounded/local support for the
+  current typed `alpha_c(E_t)` producer family
+- memory sufficiency / bounded control law is landed as bounded/local support
+  for the current embodied `rho/pi` branch family
+- projection conservativity is landed as bounded/local support for the current
+  shared stop-projection family over `CanonicalClaims + ControlAction +
+  StopPathTransition + WitnessBundle`
+- adapter preservation is landed for the current theorem-backed set: Gemini
+  native, OpenAI assisted, and Claude native; native OpenAI is explicitly
+  outside that closed set on the current evidence base
+- retry and graveyard are now explicitly classified as runtime/product
+  heuristics, while executive support is explicitly classified as
+  witness/output support rather than as open kernel ownership
 
 ### 3.3 Implementation Mismatch Still Open
 
-The live stop-boundary return shape in `cortex/stop_runtime.py` is now more
-structured but still not yet the final semantic object.
+The live stop-boundary return shape in `cortex/stop_runtime.py` now matches the
+stabilized carrier split; the remaining mismatch is no longer carrier
+discovery.
 
 It currently returns:
 
@@ -169,13 +182,14 @@ It currently returns:
   `truth_claims`
 
 So the implementation no longer mixes these as peer top-level fields, and
-`H_t`, `D_t`, the current bounded `S_t` carrier, the returned current `M_t`
-carrier, the first bounded `rho` embodiment, the bounded `A_t` carrier, and
-the main bounded `C_t`-like claim carrier are all now explicit inside the
-returned kernel boundary. But
-`K_t` and `O_t` are still not first-class code objects, `StopPathKernelBoundary`
-is still a boundary carrier rather than the final minimal kernel object, and a
-returned witness bundle still survives beside it.
+`H_t`, `D_t`, `S_t`, `M_t`, `R_t`, `M_{t+1}`, `A_t`, `C_t`, and the surviving
+witness boundary are all explicit on the stabilized returned object model.
+What remains open is the Phase 8 unification and final-minimal compression
+story: `StopPathKernelBoundary` and `StopPathOutcome` are still embodied
+boundary carriers rather than final mathematical object names, outward
+compatibility projections still survive at the response edge, and the active
+spec, tests, and paper still need the same stabilized-boundary story told in
+one voice.
 
 ## 4. Field Partition Table
 
