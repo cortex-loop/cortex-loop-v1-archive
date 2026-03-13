@@ -15265,3 +15265,53 @@ well enough.
   - `S5` is landed
   - native OpenAI remains explicitly outside the current closed theorem-backed
     set on the current evidence base, and the post-guide program is complete
+
+## 2026-03-13 — Proposed final-polish follow-on program
+
+- repo/workflow state:
+  - branch `codex/kernel-math-method-hardening`
+  - manual/non-session branch; no publish/reconcile work
+  - clean tree at slice start
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - the completion guide and the post-guide elegance program are both already
+    closed on current repo truth
+  - the remaining pressure is stricter final-polish pressure around the response
+    edge and final-minimal public quotient, not hidden completion or theorem debt
+  - a new follow-on program should exist only if it starts from real field
+    deletion pressure and keeps operator truth plus theorem-backed adapter needs
+    explicit
+- decision artifact:
+  - add `docs/S_TIER_FINAL_POLISH_PROGRAM.md` as a proposed follow-on program
+    note; do not adopt it as active authority in this slice
+- exact seam:
+  - capture the proposed final-polish program as a repo document and keep prior
+    programs closed
+- primitives expected to disappear:
+  - none in this slice; this is proposal capture only
+- commands/tests run:
+  - `git status --short --branch`
+  - `git log --oneline --decorate -n 5`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - the branch already records the post-guide program as complete in
+    `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md:3-14`,
+    `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md:359-363`
+  - the new proposed guide starts from that closed state and scopes a narrower
+    response-edge minimality program rather than reopening kernel discovery
+- residual defect:
+  - proposed only; not yet adopted as active authority
+- later-phase concern:
+  - if adopted later, the first honest worker seam should be a residue census
+    and ranking artifact rather than direct field deletion by intuition
+- final verdict:
+  - proposed final-polish program note added
+  - no active authority changed in this slice
