@@ -493,6 +493,369 @@ def _sample_previous_stop_attempt_signature() -> dict[str, object]:
     }
 
 
+def _alternate_previous_stop_attempt_signature() -> dict[str, object]:
+    return {
+        "challenge_shape": ["other:covered=False"],
+        "witnessed_commands": ["python -m pytest"],
+        "file_signal": ["src/other.py"],
+    }
+
+
+def _empty_objective_gap_signature() -> dict[str, list[ObjectiveGapEntry]]:
+    return {
+        "contract": [],
+        "challenges": [],
+        "requirements": [],
+        "truth_claims": [],
+        "invariants": [],
+    }
+
+
+def _empty_serialized_objective_gap_signature() -> dict[str, list[str]]:
+    return {
+        "contract": [],
+        "challenges": [],
+        "requirements": [],
+        "truth_claims": [],
+        "invariants": [],
+    }
+
+
+def _memory_theorem_cases() -> tuple[dict[str, Any], ...]:
+    return (
+        {
+            "name": "reduced",
+            "hard_fact_changes": {"requirements_gate_gap": True, "stuck_declared": False},
+            "session_status": "failed_requirements",
+            "previous_signature": {
+                "contract": [],
+                "challenges": [],
+                "requirements": ["REQ-1:missing", "REQ-2:missing"],
+                "truth_claims": [],
+                "invariants": [],
+            },
+            "current_signature": {
+                "contract": [],
+                "challenges": [],
+                "requirements": [ObjectiveGapEntry(namespace="REQ-1", gap_kind="missing")],
+                "truth_claims": [],
+                "invariants": [],
+            },
+            "previous_attempts": 2,
+            "expected_state": "reduced",
+            "expected_attempts": 1,
+            "expected_recommend_revert": True,
+            "expected_stop_stage": "repair",
+            "expected_feedback_mode": "normal",
+            "expected_terminate_session": False,
+        },
+        {
+            "name": "expanded",
+            "hard_fact_changes": {"requirements_gate_gap": True, "stuck_declared": False},
+            "session_status": "failed_requirements",
+            "previous_signature": {
+                "contract": [],
+                "challenges": [],
+                "requirements": ["REQ-1:missing"],
+                "truth_claims": [],
+                "invariants": [],
+            },
+            "current_signature": {
+                "contract": [],
+                "challenges": [],
+                "requirements": [
+                    ObjectiveGapEntry(namespace="REQ-1", gap_kind="missing"),
+                    ObjectiveGapEntry(namespace="REQ-2", gap_kind="missing"),
+                ],
+                "truth_claims": [],
+                "invariants": [],
+            },
+            "previous_attempts": 2,
+            "expected_state": "expanded",
+            "expected_attempts": 1,
+            "expected_recommend_revert": True,
+            "expected_stop_stage": "repair",
+            "expected_feedback_mode": "normal",
+            "expected_terminate_session": False,
+        },
+        {
+            "name": "substituted",
+            "hard_fact_changes": {"requirements_gate_gap": True, "stuck_declared": False},
+            "session_status": "failed_requirements",
+            "previous_signature": {
+                "contract": [],
+                "challenges": [],
+                "requirements": ["REQ-1:missing"],
+                "truth_claims": [],
+                "invariants": [],
+            },
+            "current_signature": {
+                "contract": [],
+                "challenges": [],
+                "requirements": [ObjectiveGapEntry(namespace="REQ-1", gap_kind="fail_declared")],
+                "truth_claims": [],
+                "invariants": [],
+            },
+            "previous_attempts": 2,
+            "expected_state": "substituted",
+            "expected_attempts": 1,
+            "expected_recommend_revert": True,
+            "expected_stop_stage": "repair",
+            "expected_feedback_mode": "normal",
+            "expected_terminate_session": False,
+        },
+        {
+            "name": "stagnant",
+            "hard_fact_changes": {"requirements_gate_gap": True, "stuck_declared": False},
+            "session_status": "failed_requirements",
+            "previous_signature": {
+                "contract": [],
+                "challenges": [],
+                "requirements": ["REQ-1:missing"],
+                "truth_claims": [],
+                "invariants": [],
+            },
+            "current_signature": {
+                "contract": [],
+                "challenges": [],
+                "requirements": [ObjectiveGapEntry(namespace="REQ-1", gap_kind="missing")],
+                "truth_claims": [],
+                "invariants": [],
+            },
+            "previous_attempts": 1,
+            "expected_state": "stagnant",
+            "expected_attempts": 2,
+            "expected_recommend_revert": True,
+            "expected_stop_stage": "reorient",
+            "expected_feedback_mode": "reconsider_approach",
+            "expected_terminate_session": False,
+        },
+        {
+            "name": "terminal_identical_gap",
+            "hard_fact_changes": {"requirements_gate_gap": True, "stuck_declared": False},
+            "session_status": "failed_requirements",
+            "previous_signature": {
+                "contract": [],
+                "challenges": [],
+                "requirements": ["REQ-1:missing"],
+                "truth_claims": [],
+                "invariants": [],
+            },
+            "current_signature": {
+                "contract": [],
+                "challenges": [],
+                "requirements": [ObjectiveGapEntry(namespace="REQ-1", gap_kind="missing")],
+                "truth_claims": [],
+                "invariants": [],
+            },
+            "previous_attempts": 2,
+            "expected_state": "terminal_identical_gap",
+            "expected_attempts": 3,
+            "expected_recommend_revert": True,
+            "expected_stop_stage": "halt",
+            "expected_feedback_mode": "reconsider_approach",
+            "expected_terminate_session": True,
+        },
+        {
+            "name": "completed_reset",
+            "hard_fact_changes": {"requirements_gate_gap": False, "stuck_declared": False},
+            "session_status": "completed",
+            "previous_signature": {
+                "contract": [],
+                "challenges": [],
+                "requirements": ["REQ-1:missing"],
+                "truth_claims": [],
+                "invariants": [],
+            },
+            "current_signature": _empty_objective_gap_signature(),
+            "previous_attempts": 2,
+            "expected_state": None,
+            "expected_attempts": 0,
+            "expected_recommend_revert": False,
+            "expected_stop_stage": None,
+            "expected_feedback_mode": "normal",
+            "expected_terminate_session": False,
+        },
+        {
+            "name": "stuck_reset",
+            "hard_fact_changes": {"requirements_gate_gap": True, "stuck_declared": True},
+            "session_status": "stuck",
+            "previous_signature": {
+                "contract": [],
+                "challenges": [],
+                "requirements": ["REQ-1:missing"],
+                "truth_claims": [],
+                "invariants": [],
+            },
+            "current_signature": {
+                "contract": [],
+                "challenges": [],
+                "requirements": [ObjectiveGapEntry(namespace="REQ-1", gap_kind="missing")],
+                "truth_claims": [],
+                "invariants": [],
+            },
+            "previous_attempts": 2,
+            "expected_state": None,
+            "expected_attempts": 0,
+            "expected_recommend_revert": False,
+            "expected_stop_stage": None,
+            "expected_feedback_mode": "stuck",
+            "expected_terminate_session": False,
+        },
+    )
+
+
+def _memory_theorem_outcome(
+    *,
+    hard_fact_changes: dict[str, Any],
+    previous_signature: dict[str, list[str]],
+    current_signature: dict[str, list[ObjectiveGapEntry]],
+    previous_attempts: int,
+    previous_stop_signature: dict[str, object] | None = None,
+    stop_attempt_signature: dict[str, object] | None = None,
+) -> StopPathOutcome:
+    hard_facts = {
+        "challenge_ok": True,
+        "invariant_ok": True,
+        "invariant_recommend_revert": False,
+        "missing_challenge_coverage": False,
+        "requirements_gate_gap": False,
+        "requirement_audit_missing": False,
+        "contract_gap_kind": None,
+        "stuck_declared": False,
+    }
+    hard_facts.update(hard_fact_changes)
+    outcome = _with_hard_facts(
+        _sample_stop_outcome(),
+        **hard_facts,
+    )
+    outcome = _with_kernel_state(
+        outcome,
+        objective_gap_signature=_copy_objective_gap_signature(current_signature),
+        memory=MemoryState(
+            previous_stop_signature=dict(
+                _sample_previous_stop_attempt_signature()
+                if previous_stop_signature is None
+                else previous_stop_signature
+            ),
+            previous_objective_gap_signature={
+                namespace: list(entries)
+                for namespace, entries in previous_signature.items()
+            },
+            objective_gap_unchanged_attempts=previous_attempts,
+        ),
+    )
+    return _with_signature(
+        outcome,
+        stop_attempt_signature=dict(
+            _sample_stop_signature().stop_attempt_signature
+            if stop_attempt_signature is None
+            else stop_attempt_signature
+        ),
+    )
+
+
+def _memory_theorem_transition(outcome: StopPathOutcome, *, session_status: str) -> StopPathTransition:
+    return _build_stop_path_transition(
+        memory=_memory(outcome),
+        current_objective_gap_signature=_kernel_state(outcome).objective_gap_signature,
+        session_status=session_status,
+        stuck_declared=_hard_facts(outcome).stuck_declared,
+        signature=_signature(outcome),
+    )
+
+
+def _strict_claims_and_action(
+    outcome: StopPathOutcome,
+    transition: StopPathTransition,
+) -> tuple[CanonicalClaims, ControlAction]:
+    return (
+        StopPathRunner.canonical_claims(
+            outcome=outcome,
+            transition=transition,
+            mode="strict",
+            fail_on_missing_challenge_coverage=True,
+            fail_on_requirement_audit_gap=True,
+            require_requirement_audit=True,
+        ),
+        StopPathRunner.canonical_control_action(
+            outcome=outcome,
+            transition=transition,
+            mode="strict",
+            fail_on_missing_challenge_coverage=True,
+            fail_on_requirement_audit_gap=True,
+            require_requirement_audit=True,
+        ),
+    )
+
+
+def _with_unbounded_transition_control_noise(outcome: StopPathOutcome) -> StopPathOutcome:
+    shifted = _with_evidence(
+        outcome,
+        challenge_report=StopPathChallengeEvidence(
+            results=[ChallengeCoverage(category="alt_boundary", covered=False, evidence={"files": ["tests/test_alt.py"]})],
+            diagnostics=[{"gap_description": "alternate challenge witness"}],
+        ),
+        requirement_audit=StopPathRequirementAuditEvidence(
+            report={
+                "ok": False,
+                "errors": ["alternate requirement witness"],
+                "missing_required_ids": ["REQ-9"],
+                "item_count": 0,
+                "pass_count": 0,
+                "fail_count": 0,
+                "diagnostics": [{"gap_description": "alternate requirement witness"}],
+            },
+        ),
+        truth_claims=StopPathTruthClaimsEvidence(
+            report={
+                "ok": False,
+                "modified_files_claimed": ["src/alt.py"],
+                "modified_files_verified": [],
+                "modified_files_unverified": ["src/alt.py"],
+                "modified_files_uncheckable": [],
+                "tests_ran_claimed": [],
+                "tests_ran_verified": [],
+                "tests_ran_unverified": [],
+                "tests_ran_uncheckable": [],
+                "diagnostics": [{"gap_description": "alternate truth witness"}],
+                "errors": ["alternate truth witness"],
+                "warnings": ["alternate truth warning"],
+            },
+        ),
+        invariant_report=StopPathInvariantEvidence(
+            results=[],
+            diagnostics=[{"gap_description": "alternate invariant witness"}],
+        ),
+    )
+    shifted = _with_claims(
+        shifted,
+        session_status="completed",
+        challenge_ok=None,
+        invariant_ok=None,
+        requirements_gate_gap=False,
+        requirement_audit_missing=False,
+        stuck_declared=False,
+        objective_gap_signature=_empty_objective_gap_signature(),
+    )
+    shifted = _with_action(
+        shifted,
+        recommend_revert=True,
+        stop_stage="halt",
+    )
+    return replace(
+        shifted,
+        kernel=replace(
+            shifted.kernel,
+            transition=_with_transition(
+                _transition(shifted),
+                objective_gap_state="expanded",
+                objective_gap_unchanged_attempts=7,
+            ),
+        ),
+    )
+
+
 def _assert_failed_run_keeps_canonical_deficits(
     outcome: StopPathOutcome,
     *,
@@ -2216,6 +2579,182 @@ def test_close_session_metadata_keeps_control_surface_when_previous_stop_signatu
         "objective_gap_reason",
     ):
         assert matching[key] == divergent[key]
+
+
+def test_transition_and_control_are_deterministic_on_stabilized_kernel_inputs() -> None:
+    stop_contract = replace(_sample_stop_contract(), stuck_declaration=None)
+
+    for case in _memory_theorem_cases():
+        base = _memory_theorem_outcome(
+            hard_fact_changes=case["hard_fact_changes"],
+            previous_signature=case["previous_signature"],
+            current_signature=case["current_signature"],
+            previous_attempts=case["previous_attempts"],
+        )
+        shifted = _with_unbounded_transition_control_noise(base)
+
+        left_transition = _memory_theorem_transition(
+            base,
+            session_status=case["session_status"],
+        )
+        right_transition = _memory_theorem_transition(
+            shifted,
+            session_status=case["session_status"],
+        )
+
+        assert left_transition == right_transition, case["name"]
+        assert left_transition.objective_gap_state == case["expected_state"], case["name"]
+        assert (
+            _next_memory(left_transition).objective_gap_unchanged_attempts
+            == case["expected_attempts"]
+        ), case["name"]
+
+        left_claims, left_action = _strict_claims_and_action(base, left_transition)
+        right_claims, right_action = _strict_claims_and_action(shifted, right_transition)
+
+        assert left_action == right_action == ControlAction(
+            recommend_revert=case["expected_recommend_revert"],
+            stop_stage=case["expected_stop_stage"],
+        ), case["name"]
+        assert left_claims == right_claims, case["name"]
+
+        left_response = StopPathRunner.response_payload(
+            outcome=base,
+            transition=left_transition,
+            stop_contract=stop_contract,
+            challenge_coverage_required=True,
+            required_requirement_ids=["REQ-1"],
+            claims=left_claims,
+            action=left_action,
+        )
+        right_response = StopPathRunner.response_payload(
+            outcome=shifted,
+            transition=right_transition,
+            stop_contract=stop_contract,
+            challenge_coverage_required=True,
+            required_requirement_ids=["REQ-1"],
+            claims=right_claims,
+            action=right_action,
+        )
+
+        for key, expected in (
+            ("objective_gap_state", case["expected_state"]),
+            ("objective_gap_unchanged_attempts", case["expected_attempts"]),
+            ("stop_stage", case["expected_stop_stage"]),
+            ("feedback_mode", case["expected_feedback_mode"]),
+            ("terminate_session", case["expected_terminate_session"]),
+            ("recommend_revert", case["expected_recommend_revert"]),
+        ):
+            assert left_response[key] == right_response[key] == expected, (case["name"], key)
+
+
+def test_previous_stop_signature_variation_changes_only_loop_diagnostics_across_branch_family() -> None:
+    stop_contract = replace(_sample_stop_contract(), stuck_declaration=None)
+
+    for case in _memory_theorem_cases():
+        matching = _memory_theorem_outcome(
+            hard_fact_changes=case["hard_fact_changes"],
+            previous_signature=case["previous_signature"],
+            current_signature=case["current_signature"],
+            previous_attempts=case["previous_attempts"],
+            previous_stop_signature=_sample_previous_stop_attempt_signature(),
+        )
+        divergent = _memory_theorem_outcome(
+            hard_fact_changes=case["hard_fact_changes"],
+            previous_signature=case["previous_signature"],
+            current_signature=case["current_signature"],
+            previous_attempts=case["previous_attempts"],
+            previous_stop_signature=_alternate_previous_stop_attempt_signature(),
+        )
+
+        matching_transition = _memory_theorem_transition(
+            matching,
+            session_status=case["session_status"],
+        )
+        divergent_transition = _memory_theorem_transition(
+            divergent,
+            session_status=case["session_status"],
+        )
+
+        assert matching_transition == divergent_transition, case["name"]
+
+        matching_claims, matching_action = _strict_claims_and_action(matching, matching_transition)
+        divergent_claims, divergent_action = _strict_claims_and_action(divergent, divergent_transition)
+
+        assert matching_action == divergent_action == ControlAction(
+            recommend_revert=case["expected_recommend_revert"],
+            stop_stage=case["expected_stop_stage"],
+        ), case["name"]
+        assert matching_claims == divergent_claims, case["name"]
+
+        matching_response = StopPathRunner.response_payload(
+            outcome=matching,
+            transition=matching_transition,
+            stop_contract=stop_contract,
+            challenge_coverage_required=True,
+            required_requirement_ids=["REQ-1"],
+            claims=matching_claims,
+            action=matching_action,
+        )
+        divergent_response = StopPathRunner.response_payload(
+            outcome=divergent,
+            transition=divergent_transition,
+            stop_contract=stop_contract,
+            challenge_coverage_required=True,
+            required_requirement_ids=["REQ-1"],
+            claims=divergent_claims,
+            action=divergent_action,
+        )
+
+        for key, expected in (
+            ("objective_gap_state", case["expected_state"]),
+            ("objective_gap_unchanged_attempts", case["expected_attempts"]),
+            ("stop_stage", case["expected_stop_stage"]),
+            ("feedback_mode", case["expected_feedback_mode"]),
+            ("terminate_session", case["expected_terminate_session"]),
+            ("recommend_revert", case["expected_recommend_revert"]),
+        ):
+            assert matching_response[key] == divergent_response[key] == expected, (case["name"], key)
+
+        matching_metadata = StopPathRunner.close_session_metadata(
+            outcome=matching,
+            transition=matching_transition,
+            stop_contract=stop_contract,
+            challenge_coverage_required=True,
+            required_requirement_ids=["REQ-1"],
+            required_requirement_ids_source="session",
+            git_snapshot=None,
+            executive_signature=None,
+            executive_record=None,
+            claims=matching_claims,
+            action=matching_action,
+        )
+        divergent_metadata = StopPathRunner.close_session_metadata(
+            outcome=divergent,
+            transition=divergent_transition,
+            stop_contract=stop_contract,
+            challenge_coverage_required=True,
+            required_requirement_ids=["REQ-1"],
+            required_requirement_ids_source="session",
+            git_snapshot=None,
+            executive_signature=None,
+            executive_record=None,
+            claims=divergent_claims,
+            action=divergent_action,
+        )
+
+        assert matching_metadata["loop_detected"] is True, case["name"]
+        assert matching_metadata["loop_similarity"] == 1.0, case["name"]
+        assert divergent_metadata["loop_detected"] is False, case["name"]
+        assert divergent_metadata["loop_similarity"] == 0.0, case["name"]
+        for key, expected in (
+            ("objective_gap_state", case["expected_state"]),
+            ("objective_gap_unchanged_attempts", case["expected_attempts"]),
+            ("stop_stage", case["expected_stop_stage"]),
+            ("feedback_mode", case["expected_feedback_mode"]),
+            ("terminate_session", case["expected_terminate_session"]),
+        ):
+            assert matching_metadata[key] == divergent_metadata[key] == expected, (case["name"], key)
 
 
 def test_response_payload_and_close_session_metadata_share_claim_projection_surface() -> None:

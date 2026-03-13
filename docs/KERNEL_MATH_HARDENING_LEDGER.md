@@ -13655,3 +13655,108 @@ well enough.
     theorem re-close over the current embodied producer set
   - Phase 5 remains `active`; `docs/KERNEL_COMPLETION_MASTER_GUIDE.md` does not
     change in this slice
+
+## 2026-03-13 - Slice T3: re-close stop memory sufficiency
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `45f7036b5ebb4454f120a3028102c6bcac7fceef`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - `observed`: the live `rho/pi` embodiment is already explicit on the
+    stabilized returned boundary: `_build_stop_path_transition(...)`,
+    `classify_objective_gap_state(...)`, `StopPathRunner.final_verdict(...)`,
+    and `compute_stop_control_posture(...)` already define the branch family in
+    `cortex/stop_runtime.py:681-756`, `cortex/stop_runtime.py:802-820`,
+    `cortex/stop_signals.py:114-145`, and `cortex/stop_policy.py:97-136`
+  - `observed`: the repo already had branch-local tests for reduced / expanded /
+    substituted / completed / stuck transition behavior and a stagnant-path
+    loop-diagnostic invariance check, but it did not yet re-close the theorem
+    as one stabilized-boundary proof over explicit `H`, `D`, `S`, `M`, `R`,
+    and `A` carriers across the full current branch family
+  - `observed`: no transition/control determinacy bug appeared under that
+    review, so the smallest honest slice was focused theorem tests plus proof
+    documentation rather than a runtime rewrite
+- decision artifact:
+  - added helper fixtures that construct explicit stabilized-boundary
+    theorem cases over returned `kernel.state.memory`, `kernel.signature`,
+    returned `objective_gap_signature`, and returned hard facts
+    (`tests/test_stop_runtime.py:496-835`)
+  - added a focused recomputation theorem test proving that when explicit
+    `H`, `D`, `S`, and `M` match, recomputed transition and bounded control
+    match across reduced / expanded / substituted / stagnant /
+    terminal-identical / completed / stuck branches even if stored witness,
+    claims, action, and transition residue are changed beforehand
+    (`tests/test_stop_runtime.py:2584-2648`)
+  - added a focused prior-stop-signature theorem test proving previous stop
+    signature variation changes only loop similarity/detection while leaving
+    `objective_gap_state`, `next_memory.objective_gap_unchanged_attempts`,
+    `recommend_revert`, `stop_stage`, `feedback_mode`, and
+    `terminate_session` fixed across the same branch family
+    (`tests/test_stop_runtime.py:2651-2738`)
+  - synced the formal outline and status dossier so they now describe the
+    stronger stabilized-boundary `rho/pi` proof surface honestly and no longer
+    claim that `S_t`, `M_t`, and explicit `C_t` sit outside the returned object
+    (`docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:299-336`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:185`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:391-424`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:622-626`)
+- exact seam:
+  - land Phase 5 / `T3` by re-closing the current embodied `rho(H,D,S,M)` and
+    bounded `pi(c,H,D,M,R)` determinacy story on the stabilized returned
+    boundary without widening into projection or adapter work
+- primitives expected to disappear:
+  - no new runtime primitive needed to disappear in this slice
+  - this theorem re-close confirms that prior stop-signature influence remains
+    bounded to loop diagnostics instead of leaking back into transition or
+    control transport
+- commands/tests run:
+  - `git status --short --branch`
+  - `rg -n "_build_stop_path_transition|classify_objective_gap_state|compute_stop_control_posture|objective_gap_state|terminal_identical_gap|stagnant|reduced|expanded|substituted|stop_stage|feedback_mode|terminate_session|recommend_revert"` across the allowed code, test, and doc surfaces
+  - `sed -n ... cortex/stop_runtime.py cortex/stop_signals.py cortex/stop_policy.py tests/test_stop_runtime.py tests/test_stop_policy.py docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `nl -ba cortex/stop_runtime.py cortex/stop_signals.py cortex/stop_policy.py tests/test_stop_runtime.py docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `python3 -m pytest -q tests/test_stop_runtime.py -k "transition_and_control_are_deterministic or previous_stop_signature_variation_changes_only_loop_diagnostics or build_stop_path_transition or close_session_metadata_keeps_control_surface_when_previous_stop_signature_changes"`
+  - `python3 -m pytest -q tests/test_stop_policy.py tests/test_stop_runtime.py`
+  - `python3 -m pytest -q tests/test_core.py -k "stop"`
+  - `python3 -m pytest -q tests/test_kernel_density_targets.py tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - the live transition/control surfaces are explicit in code:
+    `_build_stop_path_transition(...)` builds returned `R_t` and `next_memory`,
+    `classify_objective_gap_state(...)` defines the branch family, and
+    `StopPathRunner.final_verdict(...)` composes that transition residue with
+    `compute_stop_control_posture(...)`
+    (`cortex/stop_runtime.py:681-756`,
+    `cortex/stop_runtime.py:802-820`,
+    `cortex/stop_signals.py:114-145`,
+    `cortex/stop_policy.py:97-136`)
+  - stabilized-boundary recomputation is now proved directly: fixed returned
+    `H`, `D`, `S`, and `M` imply fixed `objective_gap_state`,
+    unchanged-attempt count, `recommend_revert`, `stop_stage`,
+    `feedback_mode`, and `terminate_session` across the current reduced /
+    expanded / substituted / stagnant / terminal-identical / completed / stuck
+    family (`tests/test_stop_runtime.py:2584-2648`)
+  - prior stop-signature variation is now proved to be loop-diagnostic-only:
+    it can change loop similarity/detection while leaving transition and
+    bounded control outputs fixed across that same branch family
+    (`tests/test_stop_runtime.py:2651-2738`)
+- residual defect:
+  - this theorem re-close is bounded/local to the current embodied branch
+    family; it does not prove universal future `rho` / `pi` sufficiency across
+    arbitrary producer or policy families
+- later-phase concern:
+  - Phase 5 remains active because this slice does not re-close the remaining
+    projection-conservativity theorem on the stabilized object model
+  - do not overread this as permission to reopen verdict-law, deficit
+    ownership, witness boundary, or adapter work in the same slice
+- final verdict:
+  - Phase 5 / `T3` lands on the explicit campaign branch as a bounded/local
+    theorem re-close for the current transition/control branch family
+  - Phase 5 remains `active`; `docs/KERNEL_COMPLETION_MASTER_GUIDE.md` does not
+    change in this slice

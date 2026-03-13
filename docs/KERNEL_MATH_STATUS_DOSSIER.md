@@ -182,7 +182,7 @@ So a fresh critic should read the program like this:
 | --- | --- | --- | --- |
 | hard-fact sufficiency / verdict law | preconditioned verdict/control law sitting beneath Gap 2 and current claim projection | explicit hard-fact-only `compute_stop_boundary_verdict(...)` plus stabilized-boundary invariance tests | bounded/local only |
 | deficit soundness / canonicality | Gap 1 | typed-producer-only `build_objective_gap_signature(...)` plus runtime failure-family completeness tests | strong enough locally |
-| memory sufficiency / bounded control law | Gap 2 | `C-S-67` plus transition/projection invariance tests | strong enough locally |
+| memory sufficiency / bounded control law | Gap 2 | stabilized-boundary recomputation plus loop-diagnostic-only prior-stop-signature variation tests | strong enough locally |
 | projection conservativity | Gap 3 | `C-S-69`, `C-S-74`, shared claim-projection tests | strong enough locally, not universal |
 | adapter preservation | Gap 4 | `C-S-70`, `C-S-71`, `C-S-73` | active, locally strong, not globally closed |
 
@@ -367,14 +367,14 @@ Goal:
 Live code embodiment:
 
 - `_build_stop_path_transition(...)` is the embodied transition builder in
-  `cortex/stop_runtime.py:720-736`
+  `cortex/stop_runtime.py`
 - `classify_objective_gap_state(...)` supplies the reduced / expanded /
   substituted / stagnant / terminal-identical classification under that builder
-  in `cortex/stop_signals.py:96-145`
+  in `cortex/stop_signals.py`
 - `compute_stop_control_posture(...)` is the bounded control law in
-  `cortex/stop_policy.py:100-147`
+  `cortex/stop_policy.py`
 - `_project_stop_claim_surface(...)` is the shared outward read of that bounded
-  control posture in `cortex/stop_runtime.py:689-717`
+  control posture in `cortex/stop_runtime.py`
 
 How the theorem is applied in code today:
 
@@ -391,14 +391,16 @@ How the theorem is applied in code today:
 Strongest landed support:
 
 - the active formal theorem target is
-  `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:278-315`
-- `C-S-67` proved the explicit bounded control law in
-  `docs/KERNEL_MATH_SLICE_C_S_67_AUDIT.md:35-45`
-- transition determinacy is exercised across reduced / expanded / substituted /
-  completed / stuck branches in `tests/test_stop_runtime.py:2696-2832`
-- outward projection invariance over changed prior stop signatures is exercised
-  in `tests/test_stop_runtime.py:1688-1744`
-- explicit control-law purity is exercised in `tests/test_stop_policy.py:350-405`
+  `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+- stabilized-boundary recomputation over explicit `H`, `D`, `S`, and `M` is
+  tested across the current reduced / expanded / substituted / stagnant /
+  terminal-identical / completed / stuck branch family in
+  `tests/test_stop_runtime.py`
+- prior stop-signature variation is tested as loop-diagnostic-only residue:
+  it can change loop similarity and loop detection while leaving transition and
+  bounded control outputs fixed in `tests/test_stop_runtime.py`
+- explicit control-law purity over declared policy inputs and hard facts is
+  exercised in `tests/test_stop_policy.py`
 
 How it interacts with adapters:
 
@@ -413,13 +415,18 @@ How it interacts with adapters:
 Honest current status:
 
 - strong enough locally at the current embodied branch family
-- still not final because `S_t`, `M_t`, and explicit `C_t` remain outside the
-  final minimal returned object
+- stronger than the earlier mixed-object story because the theorem now runs
+  directly against the returned `kernel.signature`, `kernel.state.memory`,
+  `kernel.transition`, and `kernel.action` carriers on the stabilized boundary
+- still not a universal closure for arbitrary future branch families or future
+  producer shapes
 
 What it does **not** prove:
 
 - it does not prove universal future `rho` sufficiency across arbitrary new
   producers
+- it does not prove universal future `pi` sufficiency across arbitrary new
+  policy or branch families
 - it does not close the remaining `S_t` / `M_t` / `C_t` object-model questions
 - it does not make the returned stop object final-minimal
 
@@ -613,8 +620,10 @@ This is the shortest audit-grade picture after the fuller inventory above.
     fixed-typed-state invariance tests + runtime failure-family completeness
   - current status: strong enough locally
 - Gap 2 / memory sufficiency:
-  - strongest live support: transition determinacy across reduced / expanded /
-    substituted / completed / stuck branches plus explicit control-law theorem
+  - strongest live support: stabilized-boundary recomputation across reduced /
+    expanded / substituted / stagnant / terminal-identical / completed / stuck
+    plus prior-stop-signature loop-diagnostic invariance and explicit
+    control-law theorem
   - current status: strong enough locally
 - Gap 3 / projection conservativity:
   - strongest live support: shared claim projection, witness-variation

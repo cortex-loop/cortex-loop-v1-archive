@@ -305,11 +305,17 @@ Current bounded proof surface:
   explicit `memory`, the current `StopSignature`, `current_objective_gap_signature`,
   `session_status`, and `stuck_declared`, returning `objective_gap_state` plus
   explicit `next_memory`;
+- focused runtime tests now prove that when the stabilized returned carriers
+  `H`, `D`, `S`, and `M` match, recomputing transition and bounded control from
+  those carriers yields the same `objective_gap_state`,
+  `next_memory.objective_gap_unchanged_attempts`, `recommend_revert`,
+  `stop_stage`, `feedback_mode`, and `terminate_session` even if stored
+  witness, claims, action, or transition residue are changed beforehand;
 - focused runtime tests now prove that when prior gap memory and the current
   gap state match, changing the prior stop-attempt signature can change outward
   loop diagnostics without changing `objective_gap_state`,
-  `objective_gap_unchanged_attempts`, `stop_stage`, `feedback_mode`, or
-  `terminate_session`;
+  `objective_gap_unchanged_attempts`, `recommend_revert`, `stop_stage`,
+  `feedback_mode`, or `terminate_session`;
 - focused transition/runtime tests now also prove this bounded determinacy is
   not limited to the identical-gap escalation branch: changing prior
   stop-attempt signature does not perturb the reduced-gap branch
@@ -319,8 +325,8 @@ Current bounded proof surface:
 - focused transition/runtime tests now also prove the same bounded invariance
   for the `expanded` and `substituted` branches: when bounded prior gap memory
   and current gap state match, changed prior stop-attempt signature does not
-  perturb `objective_gap_state`, unchanged-attempt count, or downstream
-  bounded control posture on those branches;
+  perturb `objective_gap_state`, unchanged-attempt count, `recommend_revert`,
+  or downstream bounded control posture on those branches;
 - focused metadata tests now prove the bounded control surface stays fixed by
   explicit claims plus explicit transition even when prior stop-attempt
   signature changes.
