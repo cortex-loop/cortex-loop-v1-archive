@@ -15324,6 +15324,69 @@ well enough.
   - the final-polish program is now the active follow-on authority and the
     completion guide plus post-guide program both remain clearly finished
 
+## 2026-03-13 - FP-1 outward stop residue census and ranking
+
+- repo/workflow state:
+  - branch `codex/kernel-math-method-hardening`
+  - manual/non-session branch; no publish/reconcile work
+  - clean tree at slice start
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/S_TIER_FINAL_POLISH_PROGRAM.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - `FP-1` is a residue census and ranking slice, not a runtime edit
+  - the ranking had to come from live producers, live consumers, persistence,
+    theorem-backed adapter reads, and focused tests rather than from the older
+    heuristic ordering
+- decision artifact:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_1.md`
+- exact seam:
+  - classify every surviving outward stop field or field-family into one of:
+    canonical public quotient, bridge-required compatibility,
+    operator-required witness/diagnostic, or pure response-edge residue
+  - then rank the next deletion order from current repo truth
+- primitives expected to disappear:
+  - no primitive disappears in `FP-1`
+  - the exact next candidate selected for deletion is outward
+    `objective_gap_unchanged_attempts`
+- commands/tests run:
+  - `git status --short --branch`
+  - `rg -n "objective_gap_unchanged_attempts|enforcement_pass|\\bproceed\\b|feedback_mode|terminate_session|stop_stage|objective_gap_reason|gap_entries|repair_targets|loop_detected|loop_similarity|stuck_declaration|required_requirement_ids_source|challenge_unverified_categories|challenge_uncheckable_categories|stop_source|stop_fields_source|stop_fields_fallback_used|stop_key_normalization_count|strict_message_fallback_violation|contract_diagnostic" cortex/stop_runtime.py cortex/core.py cortex/hooks/_shared.py cortex_ops_cli/gemini_hooks.py cortex_ops_cli/openai_app_server_bridge.py tests/test_stop_runtime.py tests/test_core.py tests/test_hooks.py tests/test_gemini_hooks_bridge.py tests/test_openai_app_server_bridge.py`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - the current outward producer set remains
+    `StopPathRunner.response_payload(...)`,
+    `StopPathRunner.close_session_metadata(...)`, and
+    `_project_stop_claim_surface(...)` in `cortex/stop_runtime.py`, while the
+    bridge/persistence readers remain `cortex/hooks/_shared.py`,
+    `cortex_ops_cli/gemini_hooks.py`,
+    `cortex_ops_cli/openai_app_server_bridge.py`, and the stop-persistence
+    path in `cortex/core.py`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_1.md` now records the full field
+    census and shows that outward `objective_gap_unchanged_attempts` is the
+    only clearly non-quotient scalar whose canonical source already survives on
+    `kernel.transition.next_memory`
+  - the same artifact also records that `enforcement_pass` still ranks ahead
+    of `proceed`, but only as a narrower OpenAI-assisted bridge alias
+    candidate, while `feedback_mode`, `terminate_session`, `stop_stage`,
+    `objective_gap_reason`, and outward requirement/truth `gap_entries` remain
+    outside the early-cut set
+- residual defect:
+  - the response edge still contains real compatibility and diagnostic residue;
+    `FP-1` only ranks it and selects the next cut
+- later-phase concern:
+  - `FP-2` should delete outward `objective_gap_unchanged_attempts` and then
+    immediately re-close the affected bounded theorem surface on the smaller
+    outward stop surface
+- final verdict:
+  - `FP-1` is landed
+  - the ranked deletion order is now explicit and justified from live code and
+    tests rather than intuition
+
 ## 2026-03-13 — Proposed final-polish follow-on program
 
 - repo/workflow state:

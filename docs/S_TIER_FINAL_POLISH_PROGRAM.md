@@ -5,7 +5,9 @@ Status: active follow-on authority after completion-guide and post-guide closeou
 Adoption status:
 
 - `FP-0` is landed on `codex/kernel-math-method-hardening`
-- the next unlanded seam is `FP-1` - residue census / ranking artifact
+- `FP-1` is landed on `codex/kernel-math-method-hardening`
+- the next unlanded seam is `FP-2` - delete outward
+  `objective_gap_unchanged_attempts`
 
 Scope: response-edge minimality, outward compatibility residue reduction,
 final-minimal boundary decision, and bounded theorem re-close on the reduced
@@ -180,6 +182,7 @@ Required artifact columns:
 Exit condition:
 
 - one ranked deletion order is written and justified from live code and tests
+- landed in `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_1.md`
 
 ## 9. Workstream B - First Real Deletion
 
@@ -187,15 +190,13 @@ Recommended first target:
 
 - outward `objective_gap_unchanged_attempts` at the response edge
 
-Why this is the top recommendation:
+Why this remains the top recommendation after `FP-1`:
 
 - it is already projection-only
-- it is not obviously part of the minimal public control quotient
-- it appears lower-risk than `proceed`, `feedback_mode`, or `stop_stage`
+- it is not part of the theorem-backed bridge quotient on current consumers
+- it remains lower-risk than `proceed`, `feedback_mode`, or `stop_stage`
 - it is less semantically dangerous than starting with stringified `gap_entries`
-
-The key word is *appears*. The architect should still require the residue
-artifact before implementation.
+- the residue artifact is now landed and confirms it as the first cut
 
 What this slice must do:
 
@@ -239,16 +240,20 @@ Exit condition:
 Recommended ordering:
 
 1. `enforcement_pass`
-2. one carefully chosen challenge-report compatibility family
-3. only later: `proceed`
-4. later still: `feedback_mode` / `terminate_session`
-5. much later, if ever: requirement/truth outward `gap_entries`
+2. challenge-report context family:
+   `active_categories` / `custom_paths` / `config_warnings`
+3. metadata challenge summary aliases:
+   `challenge_unverified_categories` / `challenge_uncheckable_categories`
+4. only later: `proceed`
+5. later still: `feedback_mode` / `terminate_session`
+6. much later, if ever: requirement/truth outward `gap_entries`
 
 Why `enforcement_pass` is ahead of `proceed`:
 
 - `proceed` is directly useful to current hook bridges
-- `enforcement_pass` looks more like a public convenience alias over
-  `session_status` and the projected control surface
+- `enforcement_pass` is still bridge-read on OpenAI assisted, but its reader
+  set is narrower and its meaning is closer to a public convenience alias over
+  completed-session status than `proceed` is
 
 How to choose the second cut:
 
@@ -390,7 +395,9 @@ Recommended direction:
 - make the first implementation slice outward
   `objective_gap_unchanged_attempts`, not `gap_entries`, not `proceed`, and not
   wrapper renaming
-- put `enforcement_pass` ahead of `proceed` as the second likely candidate
+- keep `enforcement_pass` ahead of `proceed` as the second likely candidate,
+  but only with the explicit bridge-reader caveat now recorded in
+  `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_1.md`
 - touch the top-level wrapper only after the edge has shrunk cleanly
 
 This is the smallest program that improves Cortex by the repo’s own standards,

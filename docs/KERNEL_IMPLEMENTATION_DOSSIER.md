@@ -598,6 +598,22 @@ Projection-only outward compatibility/control fields:
 - outward `objective_gap_unchanged_attempts`
 - outward requirement/truth string `gap_entries`
 
+Current landed `FP-1` residue ranking on the live producer/consumer set:
+
+1. outward `objective_gap_unchanged_attempts`
+2. outward `enforcement_pass`
+3. challenge-report context family:
+   `active_categories` / `custom_paths` / `config_warnings`
+4. metadata challenge summary aliases:
+   `challenge_unverified_categories` / `challenge_uncheckable_categories`
+
+That ordering is now recorded explicitly in
+`docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_1.md`. It means the next honest cut
+is still the outward unchanged-attempt count, while `proceed`,
+`feedback_mode`, `terminate_session`, `stop_stage`, `objective_gap_reason`,
+and outward requirement/truth `gap_entries` remain too load-bearing to be early
+final-polish targets.
+
 This is exactly why the stabilized boundary now reads cleanly:
 
 - claim-bearing public fields come from `kernel.claims`

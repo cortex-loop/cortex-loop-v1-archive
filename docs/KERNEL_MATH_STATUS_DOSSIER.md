@@ -235,6 +235,19 @@ Current landed `S5` judgment in the now-finished post-guide program:
 Any stricter response-edge minimality follow-on work is now governed by
 `docs/S_TIER_FINAL_POLISH_PROGRAM.md`.
 
+Current landed `FP-1` judgment in that active follow-on program:
+
+- keep outward `objective_gap_unchanged_attempts` as the best first deletion
+  target because it is the only clearly non-quotient response-edge scalar
+  whose canonical source already survives on `kernel.transition.next_memory`
+- keep `enforcement_pass` ahead of `proceed`, but only as a narrower later
+  bridge alias candidate rather than as pure residue today
+- keep `feedback_mode`, `terminate_session`, `stop_stage`,
+  `objective_gap_reason`, and outward requirement/truth `gap_entries` out of
+  the early-cut set because they still carry current bridge or operator truth
+- treat challenge-report context fields and metadata challenge summary aliases
+  as later residue candidates after the first scalar cut
+
 So the answer to "did we integrate the entire kernel into the math?" is:
 
 - no, not fully
