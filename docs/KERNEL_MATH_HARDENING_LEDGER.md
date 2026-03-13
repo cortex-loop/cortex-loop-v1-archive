@@ -13556,3 +13556,102 @@ well enough.
     support
   - Phase 5 remains `active`; `docs/KERNEL_COMPLETION_MASTER_GUIDE.md` does not
     change in this slice
+
+## 2026-03-13 - Slice T2: re-close stop deficit soundness
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `5fcc7de5e1f6061d0e18745559adc73b96d1b3f9`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - `observed`: the live `alpha_c(E)` embodiment already sits in one place:
+    `build_objective_gap_signature(...)` delegates canonical deficit ownership
+    to the explicit contract, challenge, requirement, truth, and invariant
+    producers in `cortex/stop_signals.py:57-89`,
+    `cortex/stop_signals.py:202-276`
+  - `observed`: the live runtime already had direct completeness coverage for
+    the current non-`completed`, non-`stuck` failure families, with no
+    synthetic `unknown_stop_failure` repair left in the canonical signature
+    path (`tests/test_stop_runtime.py:2632-2905`)
+  - `observed`: the honest remaining proof gap was invariance on the stabilized
+    producer boundary itself: when typed producer state is fixed, report prose,
+    warnings, diagnostics, and witness-only formatting must not perturb the
+    canonical deficit signature (`tests/test_stop_signals.py:920-1041`)
+- decision artifact:
+  - no producer/runtime bug was found, so this slice landed as tests plus proof
+    documentation rather than widening into unnecessary code edits
+  - added a focused `build_objective_gap_signature(...)` theorem test proving
+    fixed typed producer state yields the same canonical signature even when
+    challenge diagnostics/config warnings/results formatting, requirement/truth
+    report prose, and invariant diagnostics change
+    (`tests/test_stop_signals.py:920-1041`)
+  - re-synced the formal outline so the bounded theorem now explicitly names
+    the fixed-typed-state invariance surface alongside the current direct
+    producer ownership claims
+    (`docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:248-294`)
+  - re-synced the math status dossier so the strongest-support summary now
+    points to the stabilized `alpha_c(E)` implementation, typed-producer proof
+    surfaces, and live runtime failure-family completeness rather than only
+    historical slice narration
+    (`docs/KERNEL_MATH_STATUS_DOSSIER.md:181-184`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:289-347`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:611-614`)
+- exact seam:
+  - land Phase 5 / `T2` by re-closing deficit soundness / canonicality for the
+    current embodied producer family, proving that direct canonical deficits are
+    owned by explicit typed producers and that the live failure families induce
+    canonical deficits without post-`alpha_c(E)` repair
+- primitives expected to disappear:
+  - no new runtime primitive needed to disappear in this slice
+  - this theorem re-close confirms that synthetic post-`alpha_c(E)` repair,
+    especially `unknown_stop_failure`, remains absent rather than silently
+    reintroduced
+- commands/tests run:
+  - `git status --short --branch`
+  - `rg -n "build_objective_gap_signature|gap_entries|failed_challenges|failed_requirements|failed_invariants|failed_stop_contract|missing_challenge_coverage|unknown_stop_failure"` across the allowed code, test, and doc surfaces
+  - `sed -n ... cortex/stop_signals.py cortex/requirements.py tests/test_stop_signals.py tests/test_requirements.py tests/test_stop_runtime.py docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `nl -ba cortex/stop_signals.py tests/test_stop_signals.py tests/test_requirements.py tests/test_stop_runtime.py docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `python3 -m pytest -q tests/test_requirements.py tests/test_stop_signals.py tests/test_stop_runtime.py`
+  - `python3 -m pytest -q tests/test_core.py -k "stop"`
+  - `python3 -m pytest -q tests/test_kernel_density_targets.py tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - canonical deficit ownership is explicit in code: contract, challenge,
+    requirement, truth, and invariant extraction each come from one direct
+    producer surface inside `build_objective_gap_signature(...)`
+    (`cortex/stop_signals.py:57-89`, `cortex/stop_signals.py:202-276`)
+  - typed requirement/truth producer ownership is proved directly by the
+    requirement evaluation tests: typed `gap_entries` are produced explicitly
+    and are not re-imported from nested report strings
+    (`tests/test_requirements.py:14-32`,
+    `tests/test_requirements.py:76-99`,
+    `tests/test_requirements.py:201-287`)
+  - fixed typed producer state now implies fixed canonical signature even under
+    changed challenge/report/invariant prose, warnings, diagnostics, and
+    witness formatting (`tests/test_stop_signals.py:920-1041`)
+  - the live runtime failure families remain complete on the stabilized
+    boundary: strict missing/invalid challenge coverage, failed stop contract,
+    failed challenges, failed requirements, missing required audit, truth gap,
+    and failed invariants each induce direct canonical deficits without
+    synthetic repair (`tests/test_stop_runtime.py:2632-2905`)
+- residual defect:
+  - this theorem re-close is bounded/local to the current embodied producer
+    family; it does not prove universal biconditional completeness for future
+    producer families or future namespaces
+- later-phase concern:
+  - Phase 5 remains active because this slice does not re-close the remaining
+    memory-sufficiency and projection-conservativity theorem surfaces on the
+    stabilized object model
+  - do not overread this as permission to invent new deficit namespaces or
+    re-open claim/witness boundary work in the same slice
+- final verdict:
+  - Phase 5 / `T2` lands on the explicit campaign branch as a bounded/local
+    theorem re-close over the current embodied producer set
+  - Phase 5 remains `active`; `docs/KERNEL_COMPLETION_MASTER_GUIDE.md` does not
+    change in this slice

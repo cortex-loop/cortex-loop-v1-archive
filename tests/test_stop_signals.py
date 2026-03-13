@@ -915,3 +915,142 @@ def test_build_objective_gap_signature_derives_challenge_entries_from_report_cat
         ObjectiveGapEntry(namespace="error_handling", gap_kind="uncheckable"),
         ObjectiveGapEntry(namespace="null_inputs", gap_kind="uncovered"),
     ]
+
+
+def test_build_objective_gap_signature_is_stable_when_typed_producer_state_is_fixed() -> None:
+    left = build_objective_gap_signature(
+        stop_source="native",
+        stop_fields_fallback_used=False,
+        structured_stop_violation=True,
+        strict_message_fallback_violation=False,
+        challenge_report=ChallengeReport(
+            active_categories=["null_inputs", "boundary_values", "error_handling"],
+            custom_paths=["tests/challenges/custom_one.py"],
+            results=[
+                ChallengeCoverage(category="null_inputs", covered=False, evidence={"files": ["tests/test_one.py"]}),
+                ChallengeCoverage(
+                    category="boundary_values",
+                    covered=False,
+                    evidence={"commands": ["pytest -q tests/test_boundary.py"]},
+                ),
+            ],
+            missing_categories=["null_inputs"],
+            unverified_categories=["boundary_values"],
+            uncheckable_categories=["error_handling"],
+            diagnostics=[{"gap_description": "left challenge prose", "gap_entries": ["WRONG:missing"]}],
+            config_warnings=["left challenge warning"],
+            ok=False,
+            gap_entries=[],
+        ),
+        challenge_gap_entries=[ObjectiveGapEntry(namespace="WRONG", gap_kind="missing")],
+        requirement_audit=RequirementAuditEvaluation(
+            report={"ok": False, "gap_entries": ["WRONG:missing"], "errors": ["left requirement prose"]},
+            details={"ok": False, "gap_entries": [ObjectiveGapEntry(namespace="WRONG", gap_kind="missing")]},
+            gap=True,
+            missing=False,
+            diagnostics=[{"gap_description": "left requirement diagnostics"}],
+            warnings=["left requirement warning"],
+            gap_entries=[ObjectiveGapEntry(namespace="REQ-1", gap_kind="evidence_unverified")],
+        ),
+        truth_claims=_truth_claims_evaluation(
+            report={
+                "ok": False,
+                "gap_entries": ["WRONG:missing"],
+                "errors": ["left truth prose"],
+                "warnings": ["left truth warning"],
+            },
+            gap=True,
+            gap_entries=[
+                ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified")
+            ],
+        ),
+        invariant_report=InvariantReport(
+            configured_paths=["tests/invariants/test_gap.py"],
+            results=[
+                InvariantCaseResult(
+                    "tests/invariants/test_gap.py",
+                    "fail",
+                    1,
+                    "left stdout",
+                    "left stderr",
+                )
+            ],
+            diagnostics=[{"message": "left invariant prose"}],
+            ok=False,
+        ),
+    )
+    right = build_objective_gap_signature(
+        stop_source="native",
+        stop_fields_fallback_used=False,
+        structured_stop_violation=True,
+        strict_message_fallback_violation=False,
+        challenge_report=ChallengeReport(
+            active_categories=["error_handling", "boundary_values", "null_inputs"],
+            custom_paths=["tests/challenges/custom_two.py"],
+            results=[
+                ChallengeCoverage(category="error_handling", covered=False, evidence={"raw": "alt-evidence"}),
+                ChallengeCoverage(
+                    category="null_inputs",
+                    covered=False,
+                    evidence={"files": ["tests/test_two.py"]},
+                ),
+            ],
+            missing_categories=["null_inputs"],
+            unverified_categories=["boundary_values"],
+            uncheckable_categories=["error_handling"],
+            diagnostics=[{"gap_description": "right challenge prose", "gap_entries": ["ALSO_WRONG:missing"]}],
+            config_warnings=["right challenge warning"],
+            ok=False,
+            gap_entries=[],
+        ),
+        challenge_gap_entries=[ObjectiveGapEntry(namespace="ALSO_WRONG", gap_kind="missing")],
+        requirement_audit=RequirementAuditEvaluation(
+            report={"ok": False, "gap_entries": ["ALSO_WRONG:missing"], "errors": ["right requirement prose"]},
+            details={"ok": False, "gap_entries": [ObjectiveGapEntry(namespace="ALSO_WRONG", gap_kind="missing")]},
+            gap=True,
+            missing=False,
+            diagnostics=[{"gap_description": "right requirement diagnostics"}],
+            warnings=["right requirement warning"],
+            gap_entries=[ObjectiveGapEntry(namespace="REQ-1", gap_kind="evidence_unverified")],
+        ),
+        truth_claims=_truth_claims_evaluation(
+            report={
+                "ok": False,
+                "gap_entries": ["ALSO_WRONG:missing"],
+                "errors": ["right truth prose"],
+                "warnings": ["right truth warning"],
+            },
+            gap=True,
+            gap_entries=[
+                ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified")
+            ],
+        ),
+        invariant_report=InvariantReport(
+            configured_paths=["tests/invariants/test_gap.py"],
+            results=[
+                InvariantCaseResult(
+                    "tests/invariants/test_gap.py",
+                    "fail",
+                    9,
+                    "right stdout",
+                    "right stderr",
+                )
+            ],
+            diagnostics=[{"message": "right invariant prose"}],
+            ok=False,
+        ),
+    )
+
+    assert left == right == {
+        "contract": [ObjectiveGapEntry(namespace="missing_structured_stop_fields", gap_kind="contract")],
+        "challenges": [
+            ObjectiveGapEntry(namespace="boundary_values", gap_kind="unverified"),
+            ObjectiveGapEntry(namespace="error_handling", gap_kind="uncheckable"),
+            ObjectiveGapEntry(namespace="null_inputs", gap_kind="uncovered"),
+        ],
+        "requirements": [ObjectiveGapEntry(namespace="REQ-1", gap_kind="evidence_unverified")],
+        "truth_claims": [
+            ObjectiveGapEntry(namespace="modified_files", detail="src/app.py", gap_kind="unverified")
+        ],
+        "invariants": [ObjectiveGapEntry(namespace="tests/invariants/test_gap.py", gap_kind="failed")],
+    }

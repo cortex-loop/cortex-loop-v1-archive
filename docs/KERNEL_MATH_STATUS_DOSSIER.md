@@ -181,7 +181,7 @@ So a fresh critic should read the program like this:
 | theorem target | master-plan relation | current strongest landed support | honest current status |
 | --- | --- | --- | --- |
 | hard-fact sufficiency / verdict law | preconditioned verdict/control law sitting beneath Gap 2 and current claim projection | explicit hard-fact-only `compute_stop_boundary_verdict(...)` plus stabilized-boundary invariance tests | bounded/local only |
-| deficit soundness / canonicality | Gap 1 | `C-S-60`, `C-S-76`, `C-S-77`, `C-S-78` | strong enough locally |
+| deficit soundness / canonicality | Gap 1 | typed-producer-only `build_objective_gap_signature(...)` plus runtime failure-family completeness tests | strong enough locally |
 | memory sufficiency / bounded control law | Gap 2 | `C-S-67` plus transition/projection invariance tests | strong enough locally |
 | projection conservativity | Gap 3 | `C-S-69`, `C-S-74`, shared claim-projection tests | strong enough locally, not universal |
 | adapter preservation | Gap 4 | `C-S-70`, `C-S-71`, `C-S-73` | active, locally strong, not globally closed |
@@ -290,10 +290,16 @@ Live code embodiment:
 
 - `build_objective_gap_signature(...)` is the live `alpha_c(E)` embodiment in
   `cortex/stop_signals.py:57-89`
+- contract-side canonical deficit ownership lives in
+  `_contract_gap_entries(...)` in `cortex/stop_signals.py:202-216`
+- challenge-side canonical deficit ownership lives in
+  `_challenge_gap_entries(...)` in `cortex/stop_signals.py:218-242`
 - requirement-side typed deficit ownership lives in
   `RequirementAuditEvaluation.gap_entries` in `cortex/requirements.py:19-27`
 - truth-side typed deficit ownership lives in
   `TruthClaimsEvaluation.gap_entries` in `cortex/requirements.py:29-34`
+- invariant-side canonical deficit ownership lives in
+  `_invariant_gap_entries(...)` in `cortex/stop_signals.py:265-276`
 - canonical requirement extraction now reads only the explicit field in
   `cortex/stop_signals.py:244-252`
 - canonical truth extraction now reads only the explicit field in
@@ -313,22 +319,14 @@ How the theorem is applied in code today:
 Strongest landed support:
 
 - the active formal theorem target is
-  `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:227-277`
-- `C-S-60` proved strict challenge-gate runtime completeness for the current
-  `missing_challenge_coverage` family in
-  `docs/KERNEL_MATH_SLICE_C_S_60_AUDIT.md:32-46`
-- `C-S-76` made requirement-side typed deficit ownership explicit in
-  `docs/KERNEL_MATH_SLICE_C_S_76_AUDIT.md:23-31`
-- `C-S-77` made truth-side typed deficit ownership explicit in
-  `docs/KERNEL_MATH_SLICE_C_S_77_AUDIT.md:24-33`
-- `C-S-78` removed internal report `gap_entries` duplication in
-  `docs/KERNEL_MATH_SLICE_C_S_78_AUDIT.md:24-33`
-- key proof surfaces are:
-  - `tests/test_requirements.py:14-32`
-  - `tests/test_requirements.py:76-100`
-  - `tests/test_requirements.py:203-287`
-  - `tests/test_stop_signals.py:564-729`
-  - `tests/test_stop_runtime.py:2934-2944`
+  `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:242-302`
+- direct typed-producer ownership is tested in
+  `tests/test_requirements.py`
+- direct canonical extraction plus fixed-typed-state invariance under changed
+  prose, warnings, diagnostics, and witness formatting is tested in
+  `tests/test_stop_signals.py`
+- runtime completeness for the live non-`completed`, non-`stuck` failure
+  families is tested in `tests/test_stop_runtime.py`
 
 How it interacts with adapters:
 
@@ -342,9 +340,10 @@ How it interacts with adapters:
 Honest current status:
 
 - strong enough locally at the current embodied producer set
-- stronger than the master-plan top tracker alone suggests, because the later
-  `C-S-76` / `C-S-77` / `C-S-78` slices materially tightened explicit typed
-  ownership after `C-S-60`
+- stronger than the earlier historical tracker story because the current proof
+  surface now sits directly on the stabilized `alpha_c(E)` implementation and
+  current runtime failure-family coverage rather than only on prior slice
+  narration
 - still not a universal biconditional for every future producer family
 
 What it does **not** prove:
@@ -610,9 +609,8 @@ This is the shortest audit-grade picture after the fuller inventory above.
     stabilized-boundary non-`H` invariance tests
   - current status: bounded/local only
 - Gap 1 / deficit soundness:
-  - strongest live support: typed requirement/truth ownership, current runtime
-    completeness for strict challenge and requirement families, no report-fallback
-    canonical extraction
+  - strongest live support: typed-producer-only canonical extraction +
+    fixed-typed-state invariance tests + runtime failure-family completeness
   - current status: strong enough locally
 - Gap 2 / memory sufficiency:
   - strongest live support: transition determinacy across reduced / expanded /

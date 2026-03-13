@@ -264,6 +264,10 @@ Current bounded proof surface:
 - focused tests now also prove canonical truth deficits are owned by explicit
   typed `TruthClaimsEvaluation.gap_entries` rather than reconstructed from
   `truth_claims.report["gap_entries"]` when the explicit truth field is absent;
+- focused tests now also prove that when the current typed producer state is
+  fixed, changing challenge diagnostics/config warnings/results formatting,
+  requirement/truth report prose or warnings, and invariant diagnostics does
+  not perturb the canonical deficit signature;
 - typed requirement/truth `gap_entries` no longer ride inside the nested
   post-run report mappings; outward requirement/truth `gap_entries`
   compatibility is now serialized only from explicit typed post-run evidence
