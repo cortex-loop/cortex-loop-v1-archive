@@ -10,7 +10,9 @@ Adoption status:
 - `FP-3` is landed on `codex/kernel-math-method-hardening`
 - `FP-4` is landed on `codex/kernel-math-method-hardening`
 - `FP-5` is landed on `codex/kernel-math-method-hardening`
-- the next unlanded seam is `FP-6` - compare one challenge-report context reduction seam
+- `FP-6` is landed on `codex/kernel-math-method-hardening`
+- the next unlanded seam is `FP-7` - delete outward
+  `challenge_report["config_warnings"]`
 
 Scope: response-edge minimality, outward compatibility residue reduction,
 final-minimal boundary decision, and bounded theorem re-close on the reduced
@@ -281,9 +283,10 @@ How to choose the second cut:
   `close_session_metadata(...)`, and the OpenAI-assisted bridge no longer
   expose that alias, while the assisted bridge derives completion directly from
   `session_status == "completed"`
-- the next honest pressure is now `FP-6`: compare the challenge-report context
-  family against the blocker-scoped metadata summary aliases and the still
-  load-bearing `proceed` field
+- the next honest pressure is now `FP-7`: delete outward
+  `challenge_report["config_warnings"]`, while blocker-scoped metadata summary
+  aliases and the still load-bearing `proceed` field remain out of scope for
+  that cut
 
 ## 12. Workstream E - Report/Witness Residue Reduction
 
@@ -314,6 +317,18 @@ Rule:
 
 - delete only one report-expansion family at a time, and only if
   diagnostics/results still make the remaining report truthful and useful
+
+Landed `FP-6` decision:
+
+- the exact winning next cut is outward `challenge_report["config_warnings"]`
+- `custom_paths` and `active_categories` are later deletions, not the next cut
+- derived `ok` and `missing_categories` are blocker-scoped because they remain
+  behaviorally or persistently load-bearing on the current theorem-backed
+  runtime / executive set
+- derived `unverified_categories` and `uncheckable_categories` are
+  blocker-scoped for now because the current non-executive metadata surface
+  still persists them as structured summaries
+- the landed artifact is `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_6.md`
 
 ## 13. Workstream F - Final-Minimal Boundary Decision
 
@@ -386,10 +401,11 @@ Do not:
 5. `FP-4` - second residue comparison: prefer `enforcement_pass` over `proceed`
 6. `FP-5` - delete outward `enforcement_pass`
 7. `FP-6` - compare one challenge-report context reduction seam
-8. `FP-7` - final-minimal boundary decision artifact
-9. `FP-8` - only if earned, land one top-level compression or explicit blocker
-   note
-10. `FP-9` - optional stronger theorem statement and packet sync
+8. `FP-7` - delete outward `challenge_report["config_warnings"]`
+9. `FP-8` - final-minimal boundary decision artifact
+10. `FP-9` - only if earned, land one top-level compression or explicit
+    blocker note
+11. `FP-10` - optional stronger theorem statement and packet sync
 
 ## 17. Definition Of Done
 

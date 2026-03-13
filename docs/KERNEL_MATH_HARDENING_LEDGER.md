@@ -15706,3 +15706,83 @@ well enough.
     OpenAI-assisted bridge output
   - OpenAI assisted now derives the completed-session decision directly from
     surviving `session_status`
+
+## 2026-03-13 - FP-6 challenge-report residue comparison
+
+- repo/workflow state:
+  - branch `codex/kernel-math-method-hardening`
+  - manual/non-session branch; no publish/reconcile work
+  - clean tree at slice start
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/S_TIER_FINAL_POLISH_PROGRAM.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - `FP-6` is a report/witness residue comparison slice, not a runtime edit
+  - after `FP-5`, the next honest move had to compare the individual
+    challenge-report context fields against live producers, consumers,
+    persistence, and theorem-backed adapter reads rather than treating the
+    entire challenge-report context family as one undifferentiated later cut
+- decision artifact:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_6.md`
+- exact seam:
+  - compare `active_categories`, `custom_paths`, `config_warnings`, derived
+    `ok`, and the derived category summary lists
+    (`missing_categories`, `unverified_categories`,
+    `uncheckable_categories`), then choose one exact `FP-7` target or one
+    exact blocker
+- primitives expected to disappear:
+  - no primitive disappears in `FP-6`
+  - the exact next target selected for deletion is outward
+    `challenge_report["config_warnings"]`
+- commands/tests run:
+  - `git status --short --branch`
+  - `rg -n "active_categories|custom_paths|config_warnings|missing_categories|unverified_categories|uncheckable_categories|challenge_report\\[\\\"ok\\\"|challenge_report\\[\\\"missing_categories\\\"|challenge_unverified_categories|challenge_uncheckable_categories" cortex tests`
+  - `nl -ba cortex/stop_runtime.py | sed -n '480,1250p'`
+  - `nl -ba cortex/core.py | sed -n '380,430p'`
+  - `nl -ba cortex/executive.py | sed -n '150,230p'`
+  - `nl -ba cortex_ops_cli/gemini_hooks.py | sed -n '190,225p'`
+  - `nl -ba tests/test_core.py | sed -n '1098,1130p'`
+  - `nl -ba tests/test_core.py | sed -n '2950,2985p'`
+  - `nl -ba tests/test_stop_runtime.py | sed -n '3990,4025p'`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - observed: `config_warnings` is produced only by
+    `_serialize_challenge_report(...)` through
+    `_derived_challenge_config_warnings(...)` in
+    `cortex/stop_runtime.py:1180-1205` and `cortex/stop_runtime.py:1073-1106`,
+    has no theorem-backed adapter reader, no persistence reader, and the same
+    warnings already survive at top-level `warnings` through
+    `_derived_stop_warnings(...)` in `cortex/stop_runtime.py:956-967`
+  - observed: `active_categories` and `custom_paths` are likewise
+    non-behavioral and non-persistent, but they still carry the clearest
+    report-local explanation of configured challenge scope and custom source
+    context in `cortex/stop_runtime.py:1191-1197`, with outward assertions in
+    `tests/test_stop_runtime.py:4006-4010`
+  - observed: derived `ok` is still behaviorally load-bearing for the
+    theorem-backed Gemini runtime in `cortex_ops_cli/gemini_hooks.py:198-200`
+  - observed: derived `missing_categories` is still behaviorally load-bearing
+    for Gemini retry reasoning in `cortex_ops_cli/gemini_hooks.py:210-215` and
+    still load-bearing for executive stop persistence in
+    `cortex/executive.py:176-217`
+  - observed: derived `unverified_categories` and `uncheckable_categories`
+    remain on the non-executive metadata surface in
+    `cortex/stop_runtime.py:503-508` and are still asserted in
+    `tests/test_core.py:2967-2980` and `tests/test_stop_runtime.py:4017-4018`
+- residual defect:
+  - none inside `FP-6`; the comparison is now explicit and internally
+    consistent
+- later-phase concern:
+  - `FP-7` should delete outward `challenge_report["config_warnings"]` and
+    then re-close the reduced challenge-report projection story on that smaller
+    report surface
+- final verdict:
+  - `FP-6` is landed
+  - `config_warnings` wins the challenge-report comparison because it is the
+    only candidate already duplicated at another surviving outward surface
+  - `active_categories` and `custom_paths` are later deletions
+  - derived `ok`, `missing_categories`, `unverified_categories`, and
+    `uncheckable_categories` remain blocker-scoped for now

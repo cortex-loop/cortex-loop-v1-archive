@@ -594,27 +594,34 @@ Projection-only outward compatibility/control fields:
 - `proceed`
 - outward requirement/truth string `gap_entries`
 
-Current landed `FP-5` residue reduction on the live producer/consumer set:
+Current landed `FP-6` residue comparison on the live producer/consumer set:
 
 1. outward `objective_gap_unchanged_attempts` is now removed from the response
    edge
 2. outward `enforcement_pass` is now removed from `response_payload(...)`,
    `close_session_metadata(...)`, and OpenAI-assisted bridge output
-3. challenge-report context family is now the next comparison target:
-   `active_categories` / `custom_paths` / `config_warnings`
-4. metadata challenge summary aliases are now blocker-scoped for the current
+3. the exact next report-side cut is now outward
+   `challenge_report["config_warnings"]`
+4. `active_categories` and `custom_paths` are now later challenge-report
+   reductions, not the next cut
+5. metadata challenge summary aliases are now blocker-scoped for the current
    non-executive metadata surface:
    `challenge_unverified_categories` / `challenge_uncheckable_categories`
+6. derived `ok` and `missing_categories` remain blocker-scoped because they are
+   still behaviorally or persistently load-bearing on the current theorem-
+   backed runtime / executive set
 
 That ordering is now recorded in
 `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_1.md` and
-`docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_4.md`. The reduced-surface theorem
-re-close is already landed as `FP-3`, `FP-5` now proves the completed-session
-alias can disappear without changing the theorem-backed quotient, and the next
-honest pressure is `FP-6`: compare the challenge-report context family, while
-`proceed`, `feedback_mode`, `terminate_session`, `stop_stage`,
-`objective_gap_reason`, and outward requirement/truth `gap_entries` remain too
-load-bearing to be early final-polish targets.
+`docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_4.md`; the exact challenge-report
+winner is now recorded in `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_6.md`. The
+reduced-surface theorem re-close is already landed as `FP-3`, `FP-5` proved
+the completed-session alias can disappear without changing the theorem-backed
+quotient, and the next honest pressure is now `FP-7`: delete outward
+`challenge_report["config_warnings"]` while `proceed`, `feedback_mode`,
+`terminate_session`, `stop_stage`, `objective_gap_reason`, and outward
+requirement/truth `gap_entries` remain too load-bearing to be early
+final-polish targets.
 
 This is exactly why the stabilized boundary now reads cleanly:
 
