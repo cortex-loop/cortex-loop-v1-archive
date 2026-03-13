@@ -426,7 +426,7 @@ Goal:
 
 - if canonical claim-bearing meaning `C` is fixed, outward rendered meaning
   `Omega(C, E)` should keep the same claim-bearing surface even when witnesses,
-  diagnostics, or optional evidence carriers change
+  diagnostics, or optional witness carriers change
 
 Live code embodiment:
 
@@ -436,16 +436,16 @@ Live code embodiment:
   in `cortex/stop_runtime.py:407-500`
 - both share `_project_stop_claim_surface(...)` in
   `cortex/stop_runtime.py:654-682`
-- optional evidence omission is handled in `_build_stop_path_evidence(...)` in
-  `cortex/stop_runtime.py:714-730`
+- optional witness omission is handled in `_build_witness_bundle(...)` in
+  `cortex/stop_runtime.py:835-854`
 
 How the theorem is applied in code today:
 
 - the outward claim-bearing fields are now projected from returned
   `kernel.claims`, returned `kernel.action`, and `kernel.transition`
-- requirement/truth evidence can be omitted without changing the claim surface
+- requirement/truth witness carriers can be omitted without changing the claim surface
   when only witness carriers disappear
-- the whole evidence envelope can now disappear when no witness surface
+- the whole witness bundle can now disappear when no witness surface
   survives, without changing outward claim-bearing meaning
 
 Strongest landed support:
@@ -486,7 +486,8 @@ Honest current status:
 What it does **not** prove:
 
 - it does not globally close `Omega`
-- it does not prove every evidence carrier is purely witness-only
+- it does not by itself prove every future witness/output carrier will remain
+  conservative as the boundary evolves
 - it does not by itself prove adapter preservation; it only makes that theorem
   honest to attempt
 
@@ -838,8 +839,8 @@ The current honest status is:
 - the object-model is explicit but not final-minimal
 - the math is materially cleaner and more elegant than before, but not yet fully
   elegant in the strong sense
-- Phase 1, Phase 2, and Phase 3 are landed, while Phase 4 is now the next
-  structural boundary
+- Phase 1, Phase 2, Phase 3, and Phase 4 are landed, while Phase 5 is now the
+  next active theorem boundary
 
 The cleanest one-line summary is:
 

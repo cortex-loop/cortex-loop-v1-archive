@@ -14,7 +14,6 @@ from cortex.stop_runtime import (
     CanonicalClaims,
     MemoryState,
     StopPathChallengeEvidence,
-    StopPathEvidence,
     StopPathHardFacts,
     StopPathInvariantEvidence,
     StopPathKernelBoundary,
@@ -25,6 +24,7 @@ from cortex.stop_runtime import (
     StopSignature,
     StopPathTruthClaimsEvidence,
     StopPathTransition,
+    WitnessBundle,
     _build_stop_path_transition,
     _build_repair_targets,
     _serialize_invariant_report,
@@ -111,7 +111,7 @@ def _sample_stop_outcome() -> StopPathOutcome:
             action=action,
             claims=claims,
         ),
-        evidence=StopPathEvidence(
+        witness=WitnessBundle(
             challenge_report=challenge_report,
             invariant_report=invariant_report,
             requirement_audit=StopPathRequirementAuditEvidence(
@@ -245,8 +245,8 @@ def _action(outcome: StopPathOutcome) -> ControlAction:
     return outcome.kernel.action
 
 
-def _evidence(outcome: StopPathOutcome) -> StopPathEvidence | None:
-    return outcome.evidence
+def _evidence(outcome: StopPathOutcome) -> WitnessBundle | None:
+    return outcome.witness
 
 
 def _hard_facts(outcome: StopPathOutcome) -> StopPathHardFacts:
@@ -254,13 +254,13 @@ def _hard_facts(outcome: StopPathOutcome) -> StopPathHardFacts:
 
 
 def _with_evidence(outcome: StopPathOutcome, **changes: Any) -> StopPathOutcome:
-    evidence = outcome.evidence or StopPathEvidence(
+    witness = outcome.witness or WitnessBundle(
         challenge_report=None,
         invariant_report=None,
         requirement_audit=None,
         truth_claims=None,
     )
-    return replace(outcome, evidence=replace(evidence, **changes))
+    return replace(outcome, witness=replace(witness, **changes))
 
 
 def _with_kernel_state(outcome: StopPathOutcome, **changes: Any) -> StopPathOutcome:
@@ -442,7 +442,7 @@ def _optional_evidence_conservativity_outcomes() -> tuple[StopPathOutcome, StopP
     return present, omitted
 
 
-def _empty_evidence_envelope_outcomes() -> tuple[StopPathOutcome, StopPathOutcome]:
+def _empty_witness_bundle_outcomes() -> tuple[StopPathOutcome, StopPathOutcome]:
     explicit_empty = _with_evidence(
         _sample_stop_outcome(),
         challenge_report=None,
@@ -450,7 +450,7 @@ def _empty_evidence_envelope_outcomes() -> tuple[StopPathOutcome, StopPathOutcom
         requirement_audit=None,
         truth_claims=None,
     )
-    return explicit_empty, replace(explicit_empty, evidence=None)
+    return explicit_empty, replace(explicit_empty, witness=None)
 
 
 def _sample_stop_claims(
@@ -2267,8 +2267,8 @@ def test_close_session_metadata_keeps_claim_surface_when_optional_evidence_is_om
     assert present_metadata["truth_claims_diagnostics"] != omitted_metadata["truth_claims_diagnostics"]
 
 
-def test_response_payload_matches_when_empty_evidence_envelope_is_omitted() -> None:
-    explicit_empty, omitted = _empty_evidence_envelope_outcomes()
+def test_response_payload_matches_when_empty_witness_bundle_is_omitted() -> None:
+    explicit_empty, omitted = _empty_witness_bundle_outcomes()
     stop_contract = replace(_sample_stop_contract(), stuck_declaration=None)
 
     explicit_response = StopPathRunner.response_payload(
@@ -2293,8 +2293,8 @@ def test_response_payload_matches_when_empty_evidence_envelope_is_omitted() -> N
     assert explicit_response == omitted_response
 
 
-def test_close_session_metadata_matches_when_empty_evidence_envelope_is_omitted() -> None:
-    explicit_empty, omitted = _empty_evidence_envelope_outcomes()
+def test_close_session_metadata_matches_when_empty_witness_bundle_is_omitted() -> None:
+    explicit_empty, omitted = _empty_witness_bundle_outcomes()
     stop_contract = replace(_sample_stop_contract(), stuck_declaration=None)
 
     explicit_metadata = StopPathRunner.close_session_metadata(
@@ -2887,7 +2887,7 @@ def test_run_omits_post_run_requirement_missing(kernel) -> None:
     ]
 
 
-def test_run_omits_empty_requirement_and_truth_evidence_carriers(kernel) -> None:
+def test_run_omits_empty_requirement_and_truth_witness_carriers(kernel) -> None:
     kernel.on_session_start(
         {"session_id": "sess-stop-run-empty-evidence", "objective": "Check empty evidence carrier transport"}
     )
@@ -2929,7 +2929,7 @@ def test_run_omits_empty_requirement_and_truth_evidence_carriers(kernel) -> None
     assert response["truth_claims_gap"] is False
 
 
-def test_run_omits_whole_evidence_envelope_when_no_witness_surface_survives(kernel) -> None:
+def test_run_omits_whole_witness_bundle_when_no_witness_surface_survives(kernel) -> None:
     kernel.on_session_start(
         {"session_id": "sess-stop-run-no-evidence-envelope", "objective": "Check empty evidence envelope transport"}
     )
@@ -2947,7 +2947,7 @@ def test_run_omits_whole_evidence_envelope_when_no_witness_surface_survives(kern
         ),
     )
 
-    assert outcome.evidence is None
+    assert outcome.witness is None
 
     response = StopPathRunner.response_payload(
         outcome=outcome,

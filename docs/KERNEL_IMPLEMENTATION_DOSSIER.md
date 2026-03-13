@@ -1,11 +1,11 @@
 # Kernel Implementation Dossier
 
-Status: critique-support synthesis for the live kernel snapshot on `codex/kernel-math-method-hardening` after Phase 2 / M2 signature-memory hardening
+Status: critique-support synthesis for the live kernel snapshot on `codex/kernel-math-method-hardening` after Phase 4 / W2 witness-boundary rename
 
 Documentation packaging note:
 
 - the kernel source snapshot in this dossier matches the live runtime boundary
-  after Phase 2 / M2 signature-memory hardening on
+  after Phase 4 / W2 witness-boundary rename on
   `codex/kernel-math-method-hardening`
 - the hardening ledger remains the audit-grade per-slice provenance surface
 
@@ -190,16 +190,16 @@ projected outward.
 
 ## 4. The Live Returned Boundary
 
-The current returned stop object is in `cortex/stop_runtime.py:60-112`.
+The current returned stop object is in `cortex/stop_runtime.py:82-136`.
 
 It is:
 
-- `StopPathOutcome(kernel, evidence)`
+- `StopPathOutcome(kernel, witness)`
 
 Where:
 
 - `kernel` is a `StopPathKernelBoundary(state, signature, transition, action, claims)`
-- `evidence` is optional `StopPathEvidence(...)`
+- `witness` is optional `WitnessBundle(...)`
 
 The current kernel carrier is therefore already split into:
 
@@ -209,7 +209,7 @@ The current kernel carrier is therefore already split into:
 - `kernel.action`
 - `kernel.claims`
 
-And the current evidence carrier is separate and optional.
+And the current witness carrier is separate and optional.
 
 This is already much stronger than the older mixed-boundary runtime, but the
 formal docs still say it is explicit rather than final-minimal
@@ -302,9 +302,9 @@ Interpretation:
 - bounded revert posture and bounded stop stage now live on the returned kernel
   boundary rather than inside claim-core transport or transition-only
   projection logic
-### 5.6 `StopPathEvidence`
+### 5.6 `WitnessBundle`
 
-Defined in `cortex/stop_runtime.py:65-68`.
+Defined in `cortex/stop_runtime.py:83-85`.
 
 Current optional carriers:
 
@@ -315,10 +315,10 @@ Current optional carriers:
 
 Important late-phase improvement already landed:
 
-- `StopPathOutcome.evidence` is absent when all four carriers are absent
-  (`cortex/stop_runtime.py:714-733`)
+- `StopPathOutcome.witness` is absent when all four carriers are absent
+  (`cortex/stop_runtime.py:835-854`)
 
-So the empty top-level evidence envelope is already gone.
+So the empty top-level witness bundle is already gone.
 
 ## 6. How The Stop Kernel Is Computed
 
@@ -511,7 +511,7 @@ Hard facts and deficits:
 
 Evidence / witness transport:
 
-- the optional carriers inside `StopPathEvidence`
+- the optional carriers inside `WitnessBundle`
 
 Projection-only outward compatibility/control fields:
 
@@ -1127,12 +1127,12 @@ class CortexKernel:
             list(stop_contract.required_requirement_ids),
         )
         stop_kernel_state = stop_kernel.state
-        stop_evidence = stop_outcome.evidence
+        stop_witness = stop_outcome.witness
         stop_claims = stop_kernel.claims
-        requirement_audit = None if stop_evidence is None else stop_evidence.requirement_audit
-        truth_claims = None if stop_evidence is None else stop_evidence.truth_claims
-        challenge_report = None if stop_evidence is None else stop_evidence.challenge_report
-        invariant_report = None if stop_evidence is None else stop_evidence.invariant_report
+        requirement_audit = None if stop_witness is None else stop_witness.requirement_audit
+        truth_claims = None if stop_witness is None else stop_witness.truth_claims
+        challenge_report = None if stop_witness is None else stop_witness.challenge_report
+        invariant_report = None if stop_witness is None else stop_witness.invariant_report
         requirements_gate_gap = stop_kernel_state.hard_facts.requirements_gate_gap
         executive_record, executive_signature = (None, None)
         if self.ctx.genome.executive.enabled:
@@ -1607,7 +1607,7 @@ class StopPathKernelState:
 
 
 @dataclass(slots=True)
-class StopPathEvidence:
+class WitnessBundle:
     challenge_report: StopPathChallengeEvidence | None; invariant_report: StopPathInvariantEvidence | None  # noqa: E702
     requirement_audit: StopPathRequirementAuditEvidence | None; truth_claims: StopPathTruthClaimsEvidence | None  # noqa: E702
 
@@ -1659,7 +1659,7 @@ class StopPathKernelBoundary:
 
 @dataclass(slots=True)
 class StopPathOutcome:
-    kernel: StopPathKernelBoundary; evidence: StopPathEvidence | None  # noqa: E702
+    kernel: StopPathKernelBoundary; witness: WitnessBundle | None  # noqa: E702
 
 
 class StopPathRunner:
@@ -1904,7 +1904,7 @@ class StopPathRunner:
                 action=verdict.control_action,
                 claims=claims,
             ),
-            evidence=_build_stop_path_evidence(
+            witness=_build_witness_bundle(
                 challenge_report=post_run_challenge_report,
                 invariant_report=post_run_invariant_report,
                 requirement_audit=post_run_requirement_audit,
@@ -1922,8 +1922,8 @@ class StopPathRunner:
     ) -> list[str]:
         kernel = outcome.kernel
         kernel_state = kernel.state
-        evidence = outcome.evidence
-        challenge_report, invariant_report, requirement_audit, truth_claims = _evidence_carriers(evidence)
+        witness = outcome.witness
+        challenge_report, invariant_report, requirement_audit, truth_claims = _witness_carriers(witness)
         use_stored_claims = transition is None and claims is None
         transition = transition or kernel.transition
         claims = claims or (
@@ -1964,8 +1964,8 @@ class StopPathRunner:
     ) -> dict[str, Any]:
         kernel = outcome.kernel
         kernel_state = kernel.state
-        evidence = outcome.evidence
-        challenge_report, invariant_report, requirement_audit, truth_claims = _evidence_carriers(evidence)
+        witness = outcome.witness
+        challenge_report, invariant_report, requirement_audit, truth_claims = _witness_carriers(witness)
         use_stored_claims = transition is None and claims is None
         transition = transition or kernel.transition
         claims = claims or (
@@ -2061,8 +2061,8 @@ class StopPathRunner:
     ) -> dict[str, Any]:
         kernel = outcome.kernel
         kernel_state = kernel.state
-        evidence = outcome.evidence
-        challenge_report, invariant_report, requirement_audit, truth_claims = _evidence_carriers(evidence)
+        witness = outcome.witness
+        challenge_report, invariant_report, requirement_audit, truth_claims = _witness_carriers(witness)
         use_stored_claims = transition is None and claims is None
         transition = transition or kernel.transition
         claims = claims or (
@@ -2291,13 +2291,13 @@ def _build_stop_path_claims(
     )
 
 
-def _build_stop_path_evidence(
+def _build_witness_bundle(
     *,
     challenge_report: StopPathChallengeEvidence | None,
     invariant_report: StopPathInvariantEvidence | None,
     requirement_audit: StopPathRequirementAuditEvidence | None,
     truth_claims: StopPathTruthClaimsEvidence | None,
-) -> StopPathEvidence | None:
+) -> WitnessBundle | None:
     if (
         challenge_report is None
         and invariant_report is None
@@ -2305,7 +2305,7 @@ def _build_stop_path_evidence(
         and truth_claims is None
     ):
         return None
-    return StopPathEvidence(
+    return WitnessBundle(
         challenge_report=challenge_report,
         invariant_report=invariant_report,
         requirement_audit=requirement_audit,
@@ -2313,8 +2313,8 @@ def _build_stop_path_evidence(
     )
 
 
-def _evidence_carriers(
-    evidence: StopPathEvidence | None,
+def _witness_carriers(
+    witness: WitnessBundle | None,
 ) -> tuple[
     StopPathChallengeEvidence | None,
     StopPathInvariantEvidence | None,
@@ -2391,7 +2391,7 @@ def _derived_terminate_session(stop_stage: str | None) -> bool:
 def _derived_stop_warnings(
     *,
     kernel_state: StopPathKernelState,
-    evidence: StopPathEvidence | None,
+    witness: WitnessBundle | None,
     transition: StopPathTransition,
     objective_gap_state: str | None,
     session_status: str,
@@ -2404,7 +2404,7 @@ def _derived_stop_warnings(
     required_requirement_ids_source: str,
 ) -> list[str]:
     warnings = list(stop_contract.warnings)
-    challenge_report, invariant_report, requirement_audit, truth_claims = _evidence_carriers(evidence)
+    challenge_report, invariant_report, requirement_audit, truth_claims = _witness_carriers(witness)
 
     if mode == "strict" and stop_contract.stop_source == "message_fallback":
         warnings.append(
@@ -2750,8 +2750,8 @@ def _derived_repair_targets(
     challenge_diagnostics: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
     kernel_state = outcome.kernel.state
-    challenge_report, invariant_report, requirement_audit, truth_claims = _evidence_carriers(
-        outcome.evidence
+    challenge_report, invariant_report, requirement_audit, truth_claims = _witness_carriers(
+        outcome.witness
     )
     return _build_repair_targets(
         stop_stage=stop_stage,

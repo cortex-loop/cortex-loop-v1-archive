@@ -13340,3 +13340,119 @@ well enough.
     pruning slice
   - Phase 4 remains `active` because `StopPathEvidence` is not yet fully
     witness-only and the rename is still deferred by `C-S-86`
+
+## 2026-03-13 - Slice W2: rename stop witness boundary
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `4031d72270d4be716a8d720b765c9d4354fc312e`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_86.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - `observed`: after `W1`, the live returned boundary no longer carried the
+    non-witness residue that had justified the old top-level evidence name, so
+    the next honest Phase 4 seam was deleting the stale boundary primitive
+    rather than pruning another field family by momentum
+    (`cortex/stop_runtime.py:82-136`,
+    `docs/KERNEL_COMPLETION_MASTER_GUIDE.md:85-104`)
+  - `observed`: the surviving top-level mismatch was pure boundary naming and
+    helper vocabulary: live runtime still returned `StopPathOutcome(...,
+    evidence)` and still routed readers through `_build_stop_path_evidence(...)`
+    / `_evidence_carriers(...)` even though the surviving carrier held only
+    witness-bearing report/result surfaces (`cortex/stop_runtime.py:374-403`,
+    `cortex/stop_runtime.py:835-876`, `cortex/stop_runtime.py:1476-1485`)
+  - `observed`: the smallest honest move was therefore a bounded top-level
+    rename plus reader rewiring, not a wider nested witness-taxonomy rewrite;
+    the prompt's do-not-drift rule explicitly rejected reopening per-carrier
+    class names unless the live code required it
+- decision artifact:
+  - renamed the returned top-level carrier from `StopPathEvidence` to
+    `WitnessBundle`, renamed `StopPathOutcome.evidence` to `witness`, and
+    updated `run(...)` to build `witness=_build_witness_bundle(...)`
+    (`cortex/stop_runtime.py:82-136`, `cortex/stop_runtime.py:374-387`,
+    `cortex/stop_runtime.py:835-854`)
+  - renamed direct carrier helper names from evidence-shaped to witness-shaped:
+    `_build_witness_bundle(...)` and `_witness_carriers(...)`, and rewired the
+    warnings, metadata, payload, and repair-target readers to consume
+    `outcome.witness` (`cortex/stop_runtime.py:391-455`,
+    `cortex/stop_runtime.py:552-623`, `cortex/stop_runtime.py:835-876`,
+    `cortex/stop_runtime.py:939-959`, `cortex/stop_runtime.py:1476-1485`)
+  - rewired the core stop path to read `stop_outcome.witness` for executive
+    stop persistence and close-session projection inputs (`cortex/core.py:389-423`)
+  - updated focused runtime tests so the sample outcome, empty-bundle
+    conservativity fixtures, and no-surviving-witness assertions now exercise
+    the `witness` boundary directly (`tests/test_stop_runtime.py:93-134`,
+    `tests/test_stop_runtime.py:248-263`,
+    `tests/test_stop_runtime.py:2270-2327`,
+    `tests/test_stop_runtime.py:2890-2950`)
+  - synced the active current-truth docs so the guide, formal outline, math
+    status dossier, and implementation dossier now describe the live witness
+    boundary and Phase 4 status truthfully
+    (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:20-27`,
+    `docs/KERNEL_COMPLETION_MASTER_GUIDE.md:85-104`,
+    `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:163-205`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:431-449`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:836-843`,
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:3-9`,
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:193-321`)
+- exact seam:
+  - land Phase 4 / `W2` by deleting the stale top-level `StopPathEvidence` /
+    `outcome.evidence` primitive, renaming the live boundary to
+    `WitnessBundle` / `outcome.witness`, renaming the direct top-level carrier
+    helpers, and syncing the active docs to the live witness-only boundary
+- primitives expected to disappear:
+  - `StopPathEvidence`
+  - `StopPathOutcome.evidence`
+  - `_build_stop_path_evidence(...)`
+  - `_evidence_carriers(...)`
+  - direct `stop_outcome.evidence` / `outcome.evidence` readers in runtime and core
+- commands/tests run:
+  - `git status --short --branch`
+  - `rg -n "StopPathEvidence|\\.evidence\\b|_build_stop_path_evidence|_evidence_carriers|evidence"` across the allowed runtime, test, and doc surfaces
+  - `sed -n ... cortex/stop_runtime.py cortex/core.py tests/test_stop_runtime.py docs/KERNEL_COMPLETION_MASTER_GUIDE.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_STATUS_DOSSIER.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `nl -ba cortex/stop_runtime.py cortex/core.py tests/test_stop_runtime.py docs/KERNEL_COMPLETION_MASTER_GUIDE.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_STATUS_DOSSIER.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `python3 -m pytest -q tests/test_stop_runtime.py`
+  - `python3 -m pytest -q tests/test_core.py -k "stop or requirement_audit or truth_claims or warnings"`
+  - `python3 -m pytest -q tests/test_kernel_density_targets.py tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - the top-level returned boundary now materially uses witness naming only:
+    `StopPathOutcome` stores `witness: WitnessBundle | None`, and `run(...)`
+    builds that carrier directly without any parallel `evidence` transport
+    (`cortex/stop_runtime.py:82-136`, `cortex/stop_runtime.py:374-387`)
+  - the runtime readers that define the public boundary now read
+    `outcome.witness` rather than the deleted primitive: warnings, metadata,
+    payload, and repair-target projection all flow through
+    `_witness_carriers(...)` (`cortex/stop_runtime.py:391-455`,
+    `cortex/stop_runtime.py:552-623`, `cortex/stop_runtime.py:835-876`,
+    `cortex/stop_runtime.py:939-959`, `cortex/stop_runtime.py:1476-1485`)
+  - the core stop-persistence path now follows the same returned witness
+    boundary and no longer reads `stop_outcome.evidence`
+    (`cortex/core.py:389-423`)
+  - focused tests now prove the seam directly: sample outcomes construct
+    `WitnessBundle`, empty explicit versus omitted witness bundles still
+    project identically, and runs with no surviving witness surface now return
+    `outcome.witness is None` (`tests/test_stop_runtime.py:93-134`,
+    `tests/test_stop_runtime.py:2270-2327`,
+    `tests/test_stop_runtime.py:2890-2950`)
+- residual defect:
+  - no additional Phase 4 witness-boundary defect remains in the returned
+    top-level carrier after this seam; the remaining open work is theorem
+    re-close on the stabilized object model, not another witness-ownership fix
+- later-phase concern:
+  - Phase 5 should now lead: re-close Gap 1-3 against the stabilized
+    `K_t / A_t / C_t / W_t` boundary instead of widening Phase 4 by momentum
+  - do not use this rename as permission to reopen nested witness-taxonomy
+    renames, adapter closure, theorem claims, or release work in the same slice
+- final verdict:
+  - Phase 4 / `W2` lands on the explicit campaign branch as the honest
+    top-level witness-boundary rename after `W1`
+  - Phase 4 is now `landed`, and `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+    correctly advances Phase 5 to `active`

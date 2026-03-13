@@ -386,12 +386,12 @@ class CortexKernel:
             _as_string_list(stop_session_metadata.get("required_requirement_ids")),
             list(stop_contract.required_requirement_ids),
         )
-        stop_evidence = stop_outcome.evidence
+        stop_witness = stop_outcome.witness
         stop_claims = stop_kernel.claims
-        requirement_audit = None if stop_evidence is None else stop_evidence.requirement_audit
-        truth_claims = None if stop_evidence is None else stop_evidence.truth_claims
-        challenge_report = None if stop_evidence is None else stop_evidence.challenge_report
-        invariant_report = None if stop_evidence is None else stop_evidence.invariant_report
+        requirement_audit = None if stop_witness is None else stop_witness.requirement_audit
+        truth_claims = None if stop_witness is None else stop_witness.truth_claims
+        challenge_report = None if stop_witness is None else stop_witness.challenge_report
+        invariant_report = None if stop_witness is None else stop_witness.invariant_report
         executive_record, executive_signature = (None, None)
         if self.ctx.genome.executive.enabled:
             executive_record, executive_signature = record_stop_failure_event(

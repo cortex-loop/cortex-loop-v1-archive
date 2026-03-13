@@ -23,8 +23,8 @@ Use it with the still-active kernel-program surfaces below:
 - Phase 1 — Make `A_t` first-class: landed
 - Phase 2 — Make `S_t` and `M_t` first-class: landed
 - Phase 3 — Make `C_t` explicit: landed
-- Phase 4 — Reduce the evidence boundary to a witness boundary: active
-- Phase 5 — Re-close Gap 1–3 on the stabilized object model: blocked
+- Phase 4 — Reduce the evidence boundary to a witness boundary: landed
+- Phase 5 — Re-close Gap 1–3 on the stabilized object model: active
 - Phase 6 — Close Gap 4 globally: blocked
 - Phase 7 — Audit heuristic support: open
 - Phase 8 — Unify code, spec, tests, and paper: open
@@ -86,21 +86,22 @@ This guide therefore adds four required completion moves beyond the prior plan:
 
 The live system already returns an explicit boundary:
 
-- `StopPathOutcome(kernel, evidence)`
+- `StopPathOutcome(kernel, witness)`
 - `kernel = StopPathKernelBoundary(state, signature, transition, action, claims)`
 - `state = (hard_facts, objective_gap_signature, memory)`
 - `signature = StopSignature(stop_attempt_signature)`
 - `memory = MemoryState(previous_stop_signature, previous_objective_gap_signature, objective_gap_unchanged_attempts)`
 - `transition = (objective_gap_state, next_memory)`
 - `action = (recommend_revert, stop_stage)`
-- `claims = (session_status)`
+- `claims = CanonicalClaims(session_status, contract_gap_kind, challenge_ok, challenge_coverage_missing, invariant_ok, requirements_gate_gap, requirement_audit_missing, stuck_declared, objective_gap_signature)`
+- `witness = WitnessBundle(challenge_report, invariant_report, requirement_audit, truth_claims) | None`
 
 This is real progress, but it is not yet final-minimal. The returned boundary now owns bounded revert posture and stop stage inside an explicit `A_t` carrier, but the code is still not at the final `K_t` / `C_t` form.
 
 The most important current mismatch is:
 
-- `C_t` is still represented by a tiny implementation-shaped claim core rather than an explicit canonical semantic object
-- the returned evidence boundary is still broader than an ultimate witness-only boundary. 
+- Gap 1–3 have not yet been re-earned against the stabilized `K_t / A_t / C_t / W_t` object model
+- adapter global closure remains downstream of that theorem re-close.
 
 ---
 
@@ -221,19 +222,19 @@ There is one explicit `C_t` object, and all claim-bearing output is derived from
 ### Phase 4 — Reduce the evidence boundary to a witness boundary
 
 #### Goal
-Turn `StopPathEvidence` into an honest witness bundle.
+Turn the returned stop witness boundary into an honest witness bundle.
 
 #### Required moves
-- audit every surviving field in the evidence carrier;
+- audit every surviving field in the witness carrier;
 - move any `H`, `D`, `S`, `M`, `R`, `A`, or `C` field inward;
 - keep only witness-bearing report/result/detail carriers outward;
 - rename to `WitnessBundle` once the name is honest.
 
 #### Important clarification
-The empty top-level evidence envelope is already gone. The unresolved work is not “delete evidence because the envelope exists.” The unresolved work is “make every surviving evidence carrier truly witness-only.” 
+The empty top-level evidence envelope is already gone. The unresolved work was not “delete evidence because the envelope exists.” The unresolved work was “make every surviving evidence carrier truly witness-only.”
 
 #### Exit condition
-Every surviving returned evidence field is witness-bearing only.
+Every surviving returned witness field is witness-bearing only.
 
 **Do not do**
 - delete the returned evidence/witness boundary prematurely;
@@ -343,7 +344,7 @@ The kernel refactor is done only when all of the following are true:
 - `M_t` is first-class;
 - `K_t = (H_t, D_t, M_t)` is materially representable in code;
 - `C_t` is explicit and is the only claim-bearing semantic export;
-- the returned evidence boundary is witness-only;
+- the returned witness boundary is witness-only;
 - Gap 1–3 are re-earned against the stabilized object model;
 - Gap 4 is globally closed for every runtime still inside the supported theorem-backed set;
 - retry/graveyard/executive are either formally owned or explicitly downstream;
@@ -381,15 +382,16 @@ Recommended landing order:
 5. `M3` — redefine transition as `TransitionResult(R_t, M_{t+1})`  
 6. `C1` — introduce `CanonicalClaims`  
 7. `C2` — rewire payload/metadata to consume `C_t`  
-8. `W1` — witness-only evidence audit and rename  
-9. `T1` — re-close hard-fact sufficiency  
-10. `T2` — re-close deficit soundness  
-11. `T3` — re-close `rho/pi` sufficiency  
-12. `T4` — re-close projection conservativity  
-13. `G4-1` — Claude theorem slice  
-14. `G4-2` — OpenAI native theorem-back or de-scope decision  
-15. `H1` — heuristic audit  
-16. `D1` — document/spec/paper unification
+8. `W1` — prune non-witness residue from the returned boundary
+9. `W2` — rename the returned witness boundary
+10. `T1` — re-close hard-fact sufficiency
+11. `T2` — re-close deficit soundness
+12. `T3` — re-close `rho/pi` sufficiency
+13. `T4` — re-close projection conservativity
+14. `G4-1` — Claude theorem slice
+15. `G4-2` — OpenAI native theorem-back or de-scope decision
+16. `H1` — heuristic audit
+17. `D1` — document/spec/paper unification
 
 Each slice must obey the one-seam rule. 
 

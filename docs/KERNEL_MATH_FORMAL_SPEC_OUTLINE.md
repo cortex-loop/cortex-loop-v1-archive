@@ -164,7 +164,7 @@ It currently returns:
 
 - `kernel`, an explicit returned boundary carrier containing
   `state`, `signature`, `transition`, `action`, and `claims`
-- `evidence`, carrying broad report/result bundles such as
+- `witness`, carrying witness-bearing report/result bundles such as
   `challenge_report`, `invariant_report`, `requirement_audit`, and
   `truth_claims`
 
@@ -174,8 +174,8 @@ carrier, the first bounded `rho` embodiment, the bounded `A_t` carrier, and
 the main bounded `C_t`-like claim carrier are all now explicit inside the
 returned kernel boundary. But
 `K_t` and `O_t` are still not first-class code objects, `StopPathKernelBoundary`
-is still a boundary carrier rather than the final minimal kernel object, and
-broad evidence bundles still survive beside it.
+is still a boundary carrier rather than the final minimal kernel object, and a
+returned witness bundle still survives beside it.
 
 ## 4. Field Partition Table
 
@@ -202,7 +202,7 @@ broad evidence bundles still survive beside it.
 | returned `kernel.transition.next_memory` | `StopPathTransition` | `M_{t+1}` | `rho(H, D, S, M)` | yes | grounded inside explicit transition result |
 | returned explicit control action (`recommend_revert`, `stop_stage`) | `kernel.action` | `A` | `pi(c, H, D, M, R)` | yes | returned bounded explicit control carrier |
 | returned explicit canonical stop claims (`session_status`, public hard-fact summaries, `objective_gap_signature`) | `kernel.claims` | `C` | `Sigma(H, D, M, R, A)` | yes | returned bounded explicit claim carrier |
-| returned `evidence.challenge_report`, `evidence.invariant_report`, `evidence.requirement_audit`, `evidence.truth_claims` | `StopPathEvidence` | `E` / `W` | raw evidence plus witness shaping | no | broad return packaging remains, but `StopPathOutcome.evidence` is now absent when no surviving witness carrier remains; when present, returned challenge evidence keeps only `results` plus `diagnostics`, returned requirement evidence keeps only `report` plus typed `gap_entries`, returned truth evidence keeps only `report` plus typed `gap_entries`, and returned invariant evidence keeps only `results` plus the no-results `diagnostics` fallback |
+| returned `witness.challenge_report`, `witness.invariant_report`, `witness.requirement_audit`, `witness.truth_claims` | `WitnessBundle` | `W` | witness shaping from raw evidence | no | returned witness packaging remains beside the explicit kernel boundary, but `StopPathOutcome.witness` is absent when no surviving witness carrier remains; when present, returned challenge witness keeps only `results` plus `diagnostics`, returned requirement witness keeps only `report` plus typed `gap_entries`, returned truth witness keeps only `report` plus typed `gap_entries`, and returned invariant witness keeps only `results` plus the no-results `diagnostics` fallback |
 | outward `objective_gap_state` | metadata / response claim | `C` via `R` | shared stop-claim projection over `StopPathTransition` | no | boundary projection from explicit transition |
 | outward `objective_gap_unchanged_attempts` | metadata / response claim | `C` via `M_{t+1}` | shared stop-claim projection over `StopPathTransition.next_memory` | no | boundary projection from explicit next-memory carrier |
 | outward `objective_gap_reason` | metadata / response claim | `W` via `R` | shared stop-claim projection over `StopPathTransition` | no | boundary projection from explicit transition |
@@ -339,27 +339,27 @@ The strongest currently landed bounded support for this theorem is:
 - the main outward claim-bearing stop fields now share one explicit projection
   surface over returned `kernel.claims`, returned `kernel.action`, and
   objective-gap residue from `kernel.transition`;
-- returned requirement/truth evidence no longer carries post-run
+- returned requirement/truth witness no longer carries post-run
   `RequirementAuditEvaluation` / `TruthClaimsEvaluation` scaffolding fields,
-  and returned invariant evidence no longer carries post-run `InvariantReport`
+  and returned invariant witness no longer carries post-run `InvariantReport`
   compatibility fields such as synthetic `configured_paths`, `ok`,
   `had_errors`, or `recommend_revert` transport beyond what still survives in
   the returned report, warning, or result witness surface.
-- returned requirement/truth evidence no longer crosses as empty shell carriers
+- returned requirement/truth witness no longer crosses as empty shell carriers
   when no report or warning witness survives; in that case the carrier is
   absent and outward `requirement_audit_report` / `truth_claims_report`
   compatibility remains a `None` projection only.
-- returned challenge evidence no longer carries config context or warning
+- returned challenge witness no longer carries config context or warning
   residue such as `active_categories`, `custom_paths`, or `config_warnings`;
   outward challenge report compatibility now re-derives that public context
   from live challenge config plus surviving challenge results at projection
   time.
-- returned requirement evidence no longer carries a separate warning vector;
+- returned requirement witness no longer carries a separate warning vector;
   missing-audit continuity now survives via typed `gap_entries` even when
   `report` is absent, and outward requirement warning text is re-derived from
   the surviving report, Stop payload, and explicit current stop signature.
 - when no challenge, invariant, requirement, or truth witness carrier survives,
-  `StopPathOutcome.evidence` is now absent entirely rather than crossing the
+  `StopPathOutcome.witness` is now absent entirely rather than crossing the
   returned boundary as an empty top-level envelope.
 
 Current bounded proof surface:
