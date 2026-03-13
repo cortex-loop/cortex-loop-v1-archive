@@ -26,8 +26,8 @@ Use it with the still-active kernel-program surfaces below:
 - Phase 4 — Reduce the evidence boundary to a witness boundary: landed
 - Phase 5 — Re-close Gap 1–3 on the stabilized object model: landed
 - Phase 6 — Close Gap 4 globally: landed
-- Phase 7 — Audit heuristic support: active
-- Phase 8 — Unify code, spec, tests, and paper: open
+- Phase 7 — Audit heuristic support: landed
+- Phase 8 — Unify code, spec, tests, and paper: active
 
 ---
 
@@ -320,6 +320,13 @@ Each support layer is explicitly classified as:
 - witness/output support,
 - runtime/product heuristic,
 - or deleted.
+
+Current repo truth after `H1`:
+
+- retry: runtime/product heuristic
+- graveyard: runtime/product heuristic
+- executive support: witness/output support
+- no audited support layer deserves mathematical ownership now.
 
 ---
 

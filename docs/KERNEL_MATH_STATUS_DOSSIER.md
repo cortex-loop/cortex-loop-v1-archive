@@ -1,11 +1,11 @@
 # Kernel Math Status Dossier
 
-Status: critique-support synthesis for the live kernel snapshot on `codex/kernel-math-method-hardening` after Phase 2 / M2 signature-memory hardening
+Status: critique-support synthesis for the live kernel snapshot on `codex/kernel-math-method-hardening` after Phase 7 / H1 heuristic-support classification
 
 Documentation packaging note:
 
 - the mathematical status summarized here matches the live kernel boundary after
-  Phase 2 / M2 signature-memory hardening on
+  Phase 7 / H1 heuristic-support classification on
   `codex/kernel-math-method-hardening`
 - the hardening ledger remains the audit-grade provenance surface for exact
   slice-by-slice semantics
@@ -811,14 +811,18 @@ assisted, and Claude native, while native OpenAI is explicitly outside that
 closed set on the current evidence base rather than being silently treated as
 closed.
 
-### 10.4 Heuristic Compression
+### 10.4 Heuristic Support Classification
 
-Are retry budgets, graveyard weighting, and executive memory still correctly
-treated as transparent support heuristics, or is one of them now ripe for a
-bounded mathematical ownership cleanup?
+That ownership question is now explicit rather than implicit.
 
-Current authority says "probably not yet," but that is still an open critique
-question.
+- retry is classified as runtime/product heuristic support
+- graveyard is classified as runtime/product heuristic support
+- executive support is classified as witness/output support
+- no audited support layer currently earns mathematical kernel ownership
+
+The current repo truth is that later tuning of retry budgets, graveyard
+weighting, or executive-memory heuristics is product/runtime calibration, not an
+open kernel-ownership ambiguity.
 
 ## 11. What Another Agent Should Critique
 
@@ -849,17 +853,17 @@ The current honest status is:
 
 - the kernel is substantially integrated into a real mathematical program
 - the code and active math are largely aligned at the current bounded boundary
-- the theorem story is locally strong but not globally closed
+- the theorem story is bounded/local but closed enough for the current
+  theorem-backed set
 - the object-model is explicit but not final-minimal
 - the math is materially cleaner and more elegant than before, but not yet fully
   elegant in the strong sense
-- Phase 1, Phase 2, Phase 3, Phase 4, Phase 5, and Phase 6 are landed, while
-  Phase 7 is now the next active theorem boundary
+- Phase 1, Phase 2, Phase 3, Phase 4, Phase 5, Phase 6, and Phase 7 are landed,
+  while Phase 8 is now the next active unification boundary
 
 The cleanest one-line summary is:
 
 - Cortex now has a serious, explicit mathematical kernel with clear formal maps,
-  bounded local theorems, and a live returned boundary whose claim-bearing
-  output now matches the theory through explicit `C_t`, but it is still not the
-  final minimal kernel object because adapter global closure and later
-  code/spec unification remain open.
+  bounded local theorems, an explicit theorem-backed adapter set, and explicitly
+  downstream heuristic support, but the campaign still has Phase 8
+  code/spec/test/paper unification left before the story is fully aligned.

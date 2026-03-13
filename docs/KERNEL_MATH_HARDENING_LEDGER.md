@@ -14060,3 +14060,97 @@ well enough.
     decision artifact for native OpenAI
   - Phase 6 is now `landed`; `docs/KERNEL_COMPLETION_MASTER_GUIDE.md` now marks
     Phase 7 `active`
+
+## 2026-03-13 - Slice H1: classify heuristic support surfaces
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `6f3398c4135936398a9c7ae6885028e8c5011dda`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+- first-principles framing:
+  - `observed`: the Phase 7 exit condition in
+    `docs/KERNEL_COMPLETION_MASTER_GUIDE.md:317-329` is now a bounded
+    classification question, not a mandate to formalize retry, graveyard, or
+    executive support by momentum
+  - `observed`: the live implementation dossier already treats session-start
+    executive injection, graveyard context/warnings, and post-tool retry as
+    downstream support around the stop kernel rather than stop truth itself
+    (`docs/KERNEL_IMPLEMENTATION_DOSSIER.md:154-175`,
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:592-604`)
+  - `observed`: retry, graveyard, and executive layers still run on hand-set
+    runtime knobs and store-backed support state in `cortex/retry.py:10-25`,
+    `cortex/graveyard.py:121-133`, and `cortex/executive.py:149-159`, so moving
+    them into kernel math now would not delete a live kernel primitive
+- decision artifact:
+  - landed `docs/KERNEL_MATH_NEXT_SLICE_DECISION_H1.md` to make the downstream
+    classifications explicit: retry is runtime/product heuristic, graveyard is
+    runtime/product heuristic, executive support is witness/output support, and
+    none currently deserves mathematical kernel ownership
+    (`docs/KERNEL_MATH_NEXT_SLICE_DECISION_H1.md:1-85`)
+  - updated the completion guide to mark Phase 7 landed, Phase 8 active, and
+    record the explicit H1 classifications
+    (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:22-30`,
+    `docs/KERNEL_COMPLETION_MASTER_GUIDE.md:304-329`)
+  - updated the status dossier so the heuristic-support question is now resolved
+    rather than implicit, and so the current branch status now points at Phase 8
+    unification rather than Phase 7 audit
+    (`docs/KERNEL_MATH_STATUS_DOSSIER.md:3-10`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:814-825`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:852-869`)
+- exact seam:
+  - land Phase 7 / `H1` by classifying retry, graveyard, and executive support
+    from live repo truth, without editing runtime code or narrating new kernel
+    ownership that the current code does not earn
+- primitives expected to disappear:
+  - no live runtime primitive needed to disappear in this slice
+  - this slice removes the remaining implicit-open ownership question for retry,
+    graveyard, and executive support from the active campaign authority
+- commands/tests run:
+  - `git status --short --branch`
+  - `rg -n "Phase 7|heuristic|retry|graveyard|executive support|H1"` across the
+    allowed authority and dossier surfaces
+  - `nl -ba docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `nl -ba docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `nl -ba docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `nl -ba cortex/retry.py`
+  - `nl -ba cortex/graveyard.py`
+  - `nl -ba cortex/executive.py`
+  - `nl -ba cortex/core.py`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_adapter_validation_contract.py`
+  - `git diff --check`
+- strongest proof:
+  - retry meaning remains downstream of the stop kernel because the live retry
+    verdict is computed from failure payloads, retry budgets, and store state in
+    `cortex/retry.py:46-143`, then consumed only by `PostToolUse` warning and
+    `proceed` shaping in `cortex/core.py:293-360`
+  - graveyard meaning remains downstream because it is a token-overlap,
+    thresholded store search in `cortex/graveyard.py:90-149` whose outputs are
+    used only for session-start context blocks and post-tool warnings in
+    `cortex/core.py:170-220` and `cortex/core.py:297-303`
+  - executive support remains downstream because session-start humane injection
+    happens in `cortex/core.py:137-220`, while stop-time executive recording only
+    occurs after explicit stop `claims` and `witness` already exist in
+    `cortex/core.py:395-420`; the learned-memory layer itself is decay/injection
+    support in `cortex/executive.py:120-159` and `cortex/executive.py:250-297`
+- residual defect:
+  - the audited support layers are now explicitly classified, but their internal
+    knobs remain hand-set heuristics and are not mathematically compressed
+  - Phase 8 still has to align code, spec, tests, and paper on the stabilized
+    boundary and on this downstream-support story
+- later-phase concern:
+  - do not reopen these support layers as kernel-owned by narration alone; any
+    future formalization would need a real primitive deletion or sharper
+    canonical ownership gain
+  - avoid turning Phase 8 unification into a backdoor retry/graveyard/executive
+    redesign
+- final verdict:
+  - Phase 7 / `H1` lands on the explicit campaign branch as a bounded heuristic
+    classification artifact
+  - Phase 7 is now `landed`; `docs/KERNEL_COMPLETION_MASTER_GUIDE.md` now marks
+    Phase 8 `active`
