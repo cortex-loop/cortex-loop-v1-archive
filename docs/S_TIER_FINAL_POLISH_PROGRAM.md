@@ -1,6 +1,11 @@
 # S-Tier Final Polish Program
 
-Status: proposed follow-on authority after completion-guide and post-guide closeout
+Status: active follow-on authority after completion-guide and post-guide closeout
+
+Adoption status:
+
+- `FP-0` is landed on `codex/kernel-math-method-hardening`
+- the next unlanded seam is `FP-1` - residue census / ranking artifact
 
 Scope: response-edge minimality, outward compatibility residue reduction,
 final-minimal boundary decision, and bounded theorem re-close on the reduced

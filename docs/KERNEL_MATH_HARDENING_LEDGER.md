@@ -15266,6 +15266,64 @@ well enough.
   - native OpenAI remains explicitly outside the current closed theorem-backed
     set on the current evidence base, and the post-guide program is complete
 
+## 2026-03-13 - FP-0 final-polish authority adoption
+
+- repo/workflow state:
+  - branch `codex/kernel-math-method-hardening`
+  - manual/non-session branch; no publish/reconcile work
+  - clean tree at slice start
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/S_TIER_FINAL_POLISH_PROGRAM.md`
+  - `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - the completion guide and the post-guide elegance program are both already
+    landed and explicitly finished
+  - any remaining response-edge minimality pressure therefore needed a new
+    follow-on authority rather than a vague extension of a closed program
+- decision artifact:
+  - no standalone note; direct authority sync was sufficient
+- exact seam:
+  - adopt `docs/S_TIER_FINAL_POLISH_PROGRAM.md` as the active follow-on
+    authority while keeping the completion guide and post-guide program clearly
+    closed
+- primitives expected to disappear:
+  - none; this is an authority adoption slice only
+- commands/tests run:
+  - `git status --short --branch`
+  - `rg -n "POST_GUIDE_S_TIER_ELEGANCE_PROGRAM|S_TIER_FINAL_POLISH_PROGRAM|active follow-on authority|post-guide|final-polish|finished" AGENTS.md docs/KERNEL_MATH_STATUS_DOSSIER.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md docs/KERNEL_COMPLETION_MASTER_GUIDE.md docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md docs/S_TIER_FINAL_POLISH_PROGRAM.md docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - `AGENTS.md` now records `docs/S_TIER_FINAL_POLISH_PROGRAM.md` as the
+    active follow-on authority and keeps
+    `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md` as landed provenance in
+    `AGENTS.md:49-51`
+  - `docs/S_TIER_FINAL_POLISH_PROGRAM.md` now marks itself active and records
+    `FP-0` as landed with `FP-1` as the next unlanded seam in
+    `docs/S_TIER_FINAL_POLISH_PROGRAM.md:3-8`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md` and
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md` now point to the final-polish
+    guide as active authority while keeping the post-guide program explicitly
+    closed in `docs/KERNEL_MATH_STATUS_DOSSIER.md:22-35`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:212-215`,
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:17-32`, and
+    `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md:3-4`
+- residual defect:
+  - none inside this authority-adoption seam; runtime, theorem, adapter, and
+    boundary truth remain unchanged
+- later-phase concern:
+  - the next honest follow-on seam is `FP-1`, a response-edge residue census /
+    ranking artifact, unless live repo truth later makes a different smaller
+    candidate dominant
+- final verdict:
+  - `FP-0` is landed
+  - the final-polish program is now the active follow-on authority and the
+    completion guide plus post-guide program both remain clearly finished
+
 ## 2026-03-13 — Proposed final-polish follow-on program
 
 - repo/workflow state:

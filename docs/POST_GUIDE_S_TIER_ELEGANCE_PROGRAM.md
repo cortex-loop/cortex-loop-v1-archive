@@ -1,6 +1,7 @@
 # Post-Guide S-Tier Elegance Program
 
-Status: landed post-guide follow-on authority after completion-guide closeout
+Status: landed closed follow-on authority after completion-guide closeout;
+active follow-on work is now governed by `docs/S_TIER_FINAL_POLISH_PROGRAM.md`
 
 Adoption status:
 

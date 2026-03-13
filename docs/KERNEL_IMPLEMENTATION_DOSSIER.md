@@ -17,6 +17,7 @@ It is not new governing authority.
 Active authority remains:
 
 - `AGENTS.md`
+- `docs/S_TIER_FINAL_POLISH_PROGRAM.md`
 - `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
 - `docs/KERNEL_MATH_MASTER_PLAN.md`
 - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
@@ -25,6 +26,10 @@ Active authority remains:
 - `docs/KERNEL_MATH_PAPER_DRAFT.md`
 - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
 - `docs/KERNEL_MATH_NOTE.md`
+
+Landed prior follow-on provenance:
+
+- `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`
 
 This dossier exists to let another agent critique the kernel as it currently is,
 without having to reconstruct the live boundary from many scattered files.

@@ -21,7 +21,7 @@ Active authority remains:
 
 - `AGENTS.md`
 - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
-- `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`
+- `docs/S_TIER_FINAL_POLISH_PROGRAM.md`
 - `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
 - `docs/KERNEL_MATH_MASTER_PLAN.md`
 - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
@@ -30,6 +30,10 @@ Active authority remains:
 - `docs/KERNEL_MATH_PAPER_DRAFT.md`
 - `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
 - `docs/KERNEL_MATH_NOTE.md`
+
+Landed prior follow-on provenance:
+
+- `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`
 
 This dossier exists to let another agent critique the math program, theorem
 status, structural compression pressure, and current stop state without
@@ -207,10 +211,10 @@ The remaining pressure is:
 
 Those are now critique/future-work pressures outside the current completion
 guide finish line, not open carrier or theorem blockers.
-They are now governed by `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`, not
-treated as unfinished completion debt.
+They are now governed by `docs/S_TIER_FINAL_POLISH_PROGRAM.md`, not treated as
+unfinished completion debt.
 
-Current `S5` judgment in that post-guide program:
+Current landed `S5` judgment in the now-finished post-guide program:
 
 - keep `StopPathOutcome(kernel, witness)` as the current top-level embodiment
 - keep the current `kernel.action` / `kernel.claims` / `kernel.transition`
@@ -227,6 +231,9 @@ Current `S5` judgment in that post-guide program:
   evidence base
 - treat the post-guide program itself as complete; any further pressure is
   future product/runtime evolution, not another required elegance seam
+
+Any stricter response-edge minimality follow-on work is now governed by
+`docs/S_TIER_FINAL_POLISH_PROGRAM.md`.
 
 So the answer to "did we integrate the entire kernel into the math?" is:
 
@@ -670,7 +677,7 @@ This means:
 - the kernel-completion campaign finish line is earned
 - the branch is still not mathematically final-minimal or elegance-closed
 - that follow-on work now lives under
-  `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`
+  `docs/S_TIER_FINAL_POLISH_PROGRAM.md`
 
 The later host invariant consistency fix did not change that stop state. It
 improved operational validation integrity only.
