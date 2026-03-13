@@ -15436,3 +15436,69 @@ well enough.
 - final verdict:
   - proposed final-polish program note added
   - no active authority changed in this slice
+
+## 2026-03-13 - FP-2 outward unchanged-gap residue deletion
+
+- repo/workflow state:
+  - branch `codex/kernel-math-method-hardening`
+  - manual/non-session branch; no publish/reconcile work
+  - clean tree at slice start
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/S_TIER_FINAL_POLISH_PROGRAM.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - `FP-2` is a bounded response-edge deletion, not a kernel-memory or
+    transition rewrite
+  - the only honest target was outward
+    `objective_gap_unchanged_attempts` because the canonical unchanged-gap
+    count already survives on `kernel.transition.next_memory` and inside
+    serialized session `memory`
+- decision artifact:
+  - no new standalone note; `FP-1` already selected the exact target and the
+    remaining work was implementation plus proof
+- exact seam:
+  - remove outward `objective_gap_unchanged_attempts` from
+    `StopPathRunner.response_payload(...)`,
+    `StopPathRunner.close_session_metadata(...)`, and passive assisted bridge
+    forwarding while leaving `MemoryState` and `transition.next_memory`
+    untouched
+- primitives expected to disappear:
+  - outward `objective_gap_unchanged_attempts`
+- commands/tests run:
+  - `git status --short --branch`
+  - `rg -n "objective_gap_unchanged_attempts" cortex tests docs/S_TIER_FINAL_POLISH_PROGRAM.md docs/KERNEL_MATH_STATUS_DOSSIER.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `python3 -m pytest -q tests/test_stop_runtime.py`
+  - `python3 -m pytest -q tests/test_core.py -k "objective_gap_unchanged_attempts or stop or loop_similarity"`
+  - `python3 -m pytest -q tests/test_adapters.py -k "openai or assisted"`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - `cortex/stop_runtime.py` no longer emits outward
+    `objective_gap_unchanged_attempts` from `response_payload(...)`,
+    `close_session_metadata(...)`, or `_project_stop_claim_surface(...)`,
+    while `_build_stop_path_transition(...)` still stores the unchanged-gap
+    count on `transition.next_memory` and `_serialize_memory_state(...)`
+    still persists it in nested session `memory`
+  - `cortex_ops_cli/openai_app_server_bridge.py` no longer forwards the field
+    through the assisted App Server stop surface because it was passive
+    compatibility residue, not part of the theorem-backed control quotient
+  - focused runtime/core tests now prove the field is absent from public stop
+    payloads and metadata while loop detection, terminal-identical behavior,
+    and persisted unchanged-gap memory remain intact through
+    `kernel.transition.next_memory` and serialized session `memory`
+- residual defect:
+  - none inside `FP-2`; the outward count is removed without weakening
+    claim-bearing stop meaning, bounded control meaning, or internal memory
+    semantics
+- later-phase concern:
+  - `FP-3` should re-close projection conservativity over the smaller outward
+    stop surface after this deletion
+- final verdict:
+  - `FP-2` is landed
+  - outward `objective_gap_unchanged_attempts` is now removed from the public
+    stop surface, while unchanged-gap memory survives only on explicit
+    internal carriers

@@ -549,7 +549,6 @@ That helper currently derives:
 - `terminate_session`
 - `stop_stage`
 - `objective_gap_state`
-- `objective_gap_unchanged_attempts`
 - `objective_gap_reason`
 - `recommend_revert`
 - `proceed`
@@ -595,21 +594,22 @@ Projection-only outward compatibility/control fields:
 - `terminate_session`
 - `proceed`
 - `enforcement_pass`
-- outward `objective_gap_unchanged_attempts`
 - outward requirement/truth string `gap_entries`
 
-Current landed `FP-1` residue ranking on the live producer/consumer set:
+Current landed `FP-2` final-polish result on the live producer/consumer set:
 
-1. outward `objective_gap_unchanged_attempts`
-2. outward `enforcement_pass`
+1. outward `objective_gap_unchanged_attempts` is now removed from the response
+   edge
+2. outward `enforcement_pass` is now the next likely candidate
 3. challenge-report context family:
    `active_categories` / `custom_paths` / `config_warnings`
 4. metadata challenge summary aliases:
    `challenge_unverified_categories` / `challenge_uncheckable_categories`
 
-That ordering is now recorded explicitly in
-`docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_1.md`. It means the next honest cut
-is still the outward unchanged-attempt count, while `proceed`,
+That ordering is now recorded in
+`docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_1.md` and reflected by the landed
+`FP-2` implementation. The next honest pressure is the `FP-3` theorem re-close
+on the smaller outward surface, while `proceed`,
 `feedback_mode`, `terminate_session`, `stop_stage`, `objective_gap_reason`,
 and outward requirement/truth `gap_entries` remain too load-bearing to be early
 final-polish targets.
@@ -650,7 +650,6 @@ Partly integrated:
 Explicitly scoped as residue rather than active first-order debt:
 
 - outward requirement/truth string `gap_entries` compatibility wire
-- outward `objective_gap_unchanged_attempts` compatibility projection
 
 Still outside this dossier and better handled by a separate packet:
 
@@ -2167,7 +2166,6 @@ class StopPathRunner:
             "loop_detected": _derived_loop_detected(loop_similarity),
             "loop_similarity": loop_similarity,
             "objective_gap_state": claim_projection["objective_gap_state"],
-            "objective_gap_unchanged_attempts": claim_projection["objective_gap_unchanged_attempts"],
             "objective_gap_signature": serialize_objective_gap_signature(claims.objective_gap_signature),
             "objective_gap_reason": claim_projection["objective_gap_reason"],
             "repair_targets": repair_targets,
@@ -2272,7 +2270,6 @@ class StopPathRunner:
             "loop_detected": _derived_loop_detected(loop_similarity),
             "loop_similarity": loop_similarity,
             "objective_gap_state": claim_projection["objective_gap_state"],
-            "objective_gap_unchanged_attempts": claim_projection["objective_gap_unchanged_attempts"],
             "objective_gap_signature": serialize_objective_gap_signature(claims.objective_gap_signature),
             "objective_gap_reason": claim_projection["objective_gap_reason"],
             "repair_targets": repair_targets,
@@ -2414,7 +2411,6 @@ def _project_stop_claim_surface(
         "terminate_session": terminate_session,
         "stop_stage": stop_stage,
         "objective_gap_state": transition.objective_gap_state,
-        "objective_gap_unchanged_attempts": transition.next_memory.objective_gap_unchanged_attempts,
         "objective_gap_reason": objective_gap_reason_for_state(transition.objective_gap_state),
         "recommend_revert": action.recommend_revert,
         "proceed": _derived_stop_response_proceed(

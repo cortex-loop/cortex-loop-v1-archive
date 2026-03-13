@@ -533,7 +533,6 @@ class StopPathRunner:
             "loop_detected": _derived_loop_detected(loop_similarity),
             "loop_similarity": loop_similarity,
             "objective_gap_state": claim_projection["objective_gap_state"],
-            "objective_gap_unchanged_attempts": claim_projection["objective_gap_unchanged_attempts"],
             "objective_gap_signature": serialize_objective_gap_signature(claims.objective_gap_signature),
             "objective_gap_reason": claim_projection["objective_gap_reason"],
             "repair_targets": repair_targets,
@@ -638,7 +637,6 @@ class StopPathRunner:
             "loop_detected": _derived_loop_detected(loop_similarity),
             "loop_similarity": loop_similarity,
             "objective_gap_state": claim_projection["objective_gap_state"],
-            "objective_gap_unchanged_attempts": claim_projection["objective_gap_unchanged_attempts"],
             "objective_gap_signature": serialize_objective_gap_signature(claims.objective_gap_signature),
             "objective_gap_reason": claim_projection["objective_gap_reason"],
             "repair_targets": repair_targets,
@@ -780,7 +778,6 @@ def _project_stop_claim_surface(
         "terminate_session": terminate_session,
         "stop_stage": stop_stage,
         "objective_gap_state": transition.objective_gap_state,
-        "objective_gap_unchanged_attempts": transition.next_memory.objective_gap_unchanged_attempts,
         "objective_gap_reason": objective_gap_reason_for_state(transition.objective_gap_state),
         "recommend_revert": action.recommend_revert,
         "proceed": _derived_stop_response_proceed(

@@ -220,7 +220,6 @@ code/spec/tests/paper packet now tells the same stabilized-boundary story.
 | returned explicit canonical stop claims (`session_status`, public hard-fact summaries, `objective_gap_signature`) | `kernel.claims` | `C` | `Sigma(H, D, M, R, A)` | yes | returned bounded explicit claim carrier |
 | returned `witness.challenge_report`, `witness.invariant_report`, `witness.requirement_audit`, `witness.truth_claims` | `WitnessBundle` | `W` | witness shaping from raw evidence | no | returned witness packaging remains beside the explicit kernel boundary, but `StopPathOutcome.witness` is absent when no surviving witness carrier remains; when present, returned challenge witness keeps only `results` plus `diagnostics`, returned requirement witness keeps only `report` plus typed `gap_entries`, returned truth witness keeps only `report` plus typed `gap_entries`, and returned invariant witness keeps only `results` plus the no-results `diagnostics` fallback |
 | outward `objective_gap_state` | metadata / response claim | `C` via `R` | shared stop-claim projection over `StopPathTransition` | no | boundary projection from explicit transition |
-| outward `objective_gap_unchanged_attempts` | metadata / response claim | `C` via `M_{t+1}` | shared stop-claim projection over `StopPathTransition.next_memory` | no | boundary projection from explicit next-memory carrier |
 | outward `objective_gap_reason` | metadata / response claim | `W` via `R` | shared stop-claim projection over `StopPathTransition` | no | boundary projection from explicit transition |
 | session status / recommend_revert / stop_stage | response/metadata projections | `C` / `A` | shared stop-claim projection over `CanonicalClaims` plus `ControlAction` | no | boundary projection from explicit returned claims and control carriers |
 | outward `feedback_mode` / `terminate_session` / `proceed` / `enforcement_pass` | response/metadata projection | `A` / `C` | shared stop-claim projection over `CanonicalClaims` plus `ControlAction` | no | boundary projection from explicit claims plus control |
@@ -330,8 +329,8 @@ Current bounded proof surface:
 - focused runtime tests now prove that when prior gap memory and the current
   gap state match, changing the prior stop-attempt signature can change outward
   loop diagnostics without changing `objective_gap_state`,
-  `objective_gap_unchanged_attempts`, `recommend_revert`, `stop_stage`,
-  `feedback_mode`, or `terminate_session`;
+  `next_memory.objective_gap_unchanged_attempts`, `recommend_revert`,
+  `stop_stage`, `feedback_mode`, or `terminate_session`;
 - focused transition/runtime tests now also prove this bounded determinacy is
   not limited to the identical-gap escalation branch: changing prior
   stop-attempt signature does not perturb the reduced-gap branch
@@ -405,8 +404,9 @@ Current bounded proof surface:
   diagnostics and warning derivations still read the current signature only
   from `transition.next_memory.previous_stop_signature` rather than from mixed
   transition residue or a separate returned signature carrier;
-- outward `objective_gap_unchanged_attempts` compatibility now projects only
-  from `transition.next_memory` rather than from a bare transition scalar;
+- outward `objective_gap_unchanged_attempts` no longer crosses the response
+  edge; unchanged-gap memory survives only on `transition.next_memory` and in
+  serialized session `memory`;
 - the returned `CanonicalClaims` carrier now stores `session_status`, the
   selected public hard-fact summaries, and the explicit public canonical deficit
   surface `objective_gap_signature`, while `ControlAction` stores the explicit

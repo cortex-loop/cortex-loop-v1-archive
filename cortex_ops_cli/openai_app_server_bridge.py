@@ -48,7 +48,6 @@ _STOP_RESULT_FORWARD_KEYS = (
     "terminate_session",
     "stop_stage",
     "objective_gap_state",
-    "objective_gap_unchanged_attempts",
     "objective_gap_signature",
     "objective_gap_reason",
     "repair_targets",

@@ -6,8 +6,9 @@ Adoption status:
 
 - `FP-0` is landed on `codex/kernel-math-method-hardening`
 - `FP-1` is landed on `codex/kernel-math-method-hardening`
-- the next unlanded seam is `FP-2` - delete outward
-  `objective_gap_unchanged_attempts`
+- `FP-2` is landed on `codex/kernel-math-method-hardening`
+- the next unlanded seam is `FP-3` - re-close projection conservativity /
+  hook contract on the reduced outward surface
 
 Scope: response-edge minimality, outward compatibility residue reduction,
 final-minimal boundary decision, and bounded theorem re-close on the reduced
@@ -186,23 +187,23 @@ Exit condition:
 
 ## 9. Workstream B - First Real Deletion
 
-Recommended first target:
+Landed first target:
 
 - outward `objective_gap_unchanged_attempts` at the response edge
 
-Why this remains the top recommendation after `FP-1`:
+Why `FP-2` was the right first cut:
 
 - it is already projection-only
 - it is not part of the theorem-backed bridge quotient on current consumers
 - it remains lower-risk than `proceed`, `feedback_mode`, or `stop_stage`
 - it is less semantically dangerous than starting with stringified `gap_entries`
-- the residue artifact is now landed and confirms it as the first cut
+- the residue artifact landed in `FP-1` and the implementation slice removed
+  the outward field without touching internal memory or bridge quotient logic
 
 What this slice must do:
 
 - remove outward `objective_gap_unchanged_attempts` from response payload and
-  close-session metadata if the residue artifact confirms no protected consumer
-  needs it
+  close-session metadata
 - preserve internal memory/update semantics
 - preserve any operator-visible explanation that actually matters
 - re-close the affected tests
@@ -355,8 +356,7 @@ Do not:
 
 1. `FP-0` - create this program note and keep previous programs closed
 2. `FP-1` - residue census / ranking artifact
-3. `FP-2` - delete outward `objective_gap_unchanged_attempts` if the artifact
-   confirms it
+3. `FP-2` - delete outward `objective_gap_unchanged_attempts`
 4. `FP-3` - re-close projection conservativity / hook contract on the reduced
    surface
 5. `FP-4` - second residue comparison: prefer `enforcement_pass` over `proceed`

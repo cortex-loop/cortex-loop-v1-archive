@@ -15,6 +15,20 @@ from cortex.invariants import InvariantReport
 from cortex.repomap import RepoMapArtifact, RepoMapRunResult
 
 
+def _session_metadata(kernel: CortexKernel, session_id: str) -> dict[str, Any]:
+    with kernel.ctx.store.connection() as conn:
+        row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            (session_id,),
+        ).fetchone()
+    assert row is not None
+    return json.loads(row["metadata_json"])
+
+
+def _session_memory_attempts(kernel: CortexKernel, session_id: str) -> int:
+    return int(_session_metadata(kernel, session_id)["memory"]["objective_gap_unchanged_attempts"])
+
+
 def test_on_session_start_returns_structure_and_records_session(kernel: CortexKernel) -> None:
     result = kernel.on_session_start(
         {"session_id": "sess-core", "objective": "Add validation", "target_files": ["src/api.py"]}
@@ -642,7 +656,6 @@ def test_on_stop_executive_record_keeps_claim_surface_when_witness_content_chang
             "terminate_session": stop["terminate_session"],
             "stop_stage": stop["stop_stage"],
             "objective_gap_state": stop["objective_gap_state"],
-            "objective_gap_unchanged_attempts": stop["objective_gap_unchanged_attempts"],
             "objective_gap_reason": stop["objective_gap_reason"],
             "recommend_revert": stop["recommend_revert"],
             "proceed": stop["proceed"],
@@ -1287,7 +1300,8 @@ def test_on_stop_contract_only_retries_escalate_without_loop_signal(kernel: Cort
     assert second["loop_similarity"] is None
     assert second["feedback_mode"] == "reconsider_approach"
     assert second["objective_gap_state"] == "stagnant"
-    assert second["objective_gap_unchanged_attempts"] == 2
+    assert "objective_gap_unchanged_attempts" not in second
+    assert _session_memory_attempts(kernel, "sess-stop-loop") == 2
     assert second["terminate_session"] is False
     assert second["stop_stage"] == "reorient"
     assert any("identical across failed stops" in warning for warning in second["warnings"])
@@ -1317,7 +1331,8 @@ def test_on_stop_detects_looped_stop_attempts_when_structural_signal_repeats(ker
     assert second["feedback_mode"] == "reconsider_approach"
     assert second["loop_similarity"] == 1.0
     assert second["objective_gap_state"] == "stagnant"
-    assert second["objective_gap_unchanged_attempts"] == 2
+    assert "objective_gap_unchanged_attempts" not in second
+    assert _session_memory_attempts(kernel, "sess-stop-loop-shape") == 2
     assert second["terminate_session"] is False
     assert second["stop_stage"] == "reorient"
     assert any("identical across failed stops" in warning for warning in second["warnings"])
@@ -1356,7 +1371,10 @@ def test_on_stop_gap_transition_ignores_previous_stop_signature_when_bounded_gap
     first_a = kernel.on_stop(payload_a)
     first_b = kernel.on_stop(payload_b)
     assert first_a["objective_gap_signature"] == first_b["objective_gap_signature"]
-    assert first_a["objective_gap_unchanged_attempts"] == first_b["objective_gap_unchanged_attempts"] == 1
+    assert "objective_gap_unchanged_attempts" not in first_a
+    assert "objective_gap_unchanged_attempts" not in first_b
+    assert _session_memory_attempts(kernel, payload_a["session_id"]) == 1
+    assert _session_memory_attempts(kernel, payload_b["session_id"]) == 1
 
     with kernel.ctx.store.connection() as conn:
         row = conn.execute(
@@ -1384,7 +1402,10 @@ def test_on_stop_gap_transition_ignores_previous_stop_signature_when_bounded_gap
     assert second_b["loop_similarity"] == 0.0
     assert second_a["objective_gap_signature"] == second_b["objective_gap_signature"]
     assert second_a["objective_gap_state"] == second_b["objective_gap_state"] == "stagnant"
-    assert second_a["objective_gap_unchanged_attempts"] == second_b["objective_gap_unchanged_attempts"] == 2
+    assert "objective_gap_unchanged_attempts" not in second_a
+    assert "objective_gap_unchanged_attempts" not in second_b
+    assert _session_memory_attempts(kernel, payload_a["session_id"]) == 2
+    assert _session_memory_attempts(kernel, payload_b["session_id"]) == 2
     assert second_a["stop_stage"] == second_b["stop_stage"] == "reorient"
     assert second_a["terminate_session"] is False
     assert second_b["terminate_session"] is False
@@ -1426,7 +1447,10 @@ def test_on_stop_reduced_gap_transition_ignores_previous_stop_signature_when_bou
     first_a = kernel.on_stop(payload_a)
     first_b = kernel.on_stop(payload_b)
     assert first_a["objective_gap_signature"] == first_b["objective_gap_signature"]
-    assert first_a["objective_gap_unchanged_attempts"] == first_b["objective_gap_unchanged_attempts"] == 1
+    assert "objective_gap_unchanged_attempts" not in first_a
+    assert "objective_gap_unchanged_attempts" not in first_b
+    assert _session_memory_attempts(kernel, payload_a["session_id"]) == 1
+    assert _session_memory_attempts(kernel, payload_b["session_id"]) == 1
 
     with kernel.ctx.store.connection() as conn:
         row = conn.execute(
@@ -1467,7 +1491,10 @@ def test_on_stop_reduced_gap_transition_ignores_previous_stop_signature_when_bou
     assert second_b["loop_similarity"] == 0.0
     assert second_a["objective_gap_signature"] == second_b["objective_gap_signature"]
     assert second_a["objective_gap_state"] == second_b["objective_gap_state"] == "reduced"
-    assert second_a["objective_gap_unchanged_attempts"] == second_b["objective_gap_unchanged_attempts"] == 1
+    assert "objective_gap_unchanged_attempts" not in second_a
+    assert "objective_gap_unchanged_attempts" not in second_b
+    assert _session_memory_attempts(kernel, payload_a["session_id"]) == 1
+    assert _session_memory_attempts(kernel, payload_b["session_id"]) == 1
     assert second_a["stop_stage"] == second_b["stop_stage"] == "repair"
     assert second_a["terminate_session"] is False
     assert second_b["terminate_session"] is False
@@ -1528,7 +1555,10 @@ def test_on_stop_expanded_gap_transition_ignores_previous_stop_signature_when_bo
     first_a = kernel.on_stop(payload_a)
     first_b = kernel.on_stop(payload_b)
     assert first_a["objective_gap_signature"] == first_b["objective_gap_signature"]
-    assert first_a["objective_gap_unchanged_attempts"] == first_b["objective_gap_unchanged_attempts"] == 1
+    assert "objective_gap_unchanged_attempts" not in first_a
+    assert "objective_gap_unchanged_attempts" not in first_b
+    assert _session_memory_attempts(kernel, payload_a["session_id"]) == 1
+    assert _session_memory_attempts(kernel, payload_b["session_id"]) == 1
 
     with kernel.ctx.store.connection() as conn:
         row = conn.execute(
@@ -1569,7 +1599,10 @@ def test_on_stop_expanded_gap_transition_ignores_previous_stop_signature_when_bo
     assert second_b["loop_similarity"] == 0.0
     assert second_a["objective_gap_signature"] == second_b["objective_gap_signature"]
     assert second_a["objective_gap_state"] == second_b["objective_gap_state"] == "expanded"
-    assert second_a["objective_gap_unchanged_attempts"] == second_b["objective_gap_unchanged_attempts"] == 1
+    assert "objective_gap_unchanged_attempts" not in second_a
+    assert "objective_gap_unchanged_attempts" not in second_b
+    assert _session_memory_attempts(kernel, payload_a["session_id"]) == 1
+    assert _session_memory_attempts(kernel, payload_b["session_id"]) == 1
     assert second_a["stop_stage"] == second_b["stop_stage"] == "repair"
     assert second_a["terminate_session"] is False
     assert second_b["terminate_session"] is False
@@ -1624,7 +1657,10 @@ def test_on_stop_substituted_gap_transition_ignores_previous_stop_signature_when
     first_a = kernel.on_stop(payload_a)
     first_b = kernel.on_stop(payload_b)
     assert first_a["objective_gap_signature"] == first_b["objective_gap_signature"]
-    assert first_a["objective_gap_unchanged_attempts"] == first_b["objective_gap_unchanged_attempts"] == 1
+    assert "objective_gap_unchanged_attempts" not in first_a
+    assert "objective_gap_unchanged_attempts" not in first_b
+    assert _session_memory_attempts(kernel, payload_a["session_id"]) == 1
+    assert _session_memory_attempts(kernel, payload_b["session_id"]) == 1
 
     with kernel.ctx.store.connection() as conn:
         row = conn.execute(
@@ -1665,7 +1701,10 @@ def test_on_stop_substituted_gap_transition_ignores_previous_stop_signature_when
     assert second_b["loop_similarity"] == 0.0
     assert second_a["objective_gap_signature"] == second_b["objective_gap_signature"]
     assert second_a["objective_gap_state"] == second_b["objective_gap_state"] == "substituted"
-    assert second_a["objective_gap_unchanged_attempts"] == second_b["objective_gap_unchanged_attempts"] == 1
+    assert "objective_gap_unchanged_attempts" not in second_a
+    assert "objective_gap_unchanged_attempts" not in second_b
+    assert _session_memory_attempts(kernel, payload_a["session_id"]) == 1
+    assert _session_memory_attempts(kernel, payload_b["session_id"]) == 1
     assert second_a["stop_stage"] == second_b["stop_stage"] == "repair"
     assert second_a["terminate_session"] is False
     assert second_b["terminate_session"] is False
@@ -1690,19 +1729,26 @@ def test_on_stop_escalates_to_terminal_identical_gap_after_third_unchanged_objec
         },
     }
     first = kernel.on_stop(stop_payload)
-    second = kernel.on_stop(stop_payload)
-    third = kernel.on_stop(stop_payload)
 
     assert first["objective_gap_state"] == "observed"
-    assert first["objective_gap_unchanged_attempts"] == 1
+    assert "objective_gap_unchanged_attempts" not in first
+    assert _session_memory_attempts(kernel, "sess-stop-terminal-identical") == 1
     assert first["terminate_session"] is False
     assert first["stop_stage"] == "repair"
+
+    second = kernel.on_stop(stop_payload)
+
     assert second["objective_gap_state"] == "stagnant"
-    assert second["objective_gap_unchanged_attempts"] == 2
+    assert "objective_gap_unchanged_attempts" not in second
+    assert _session_memory_attempts(kernel, "sess-stop-terminal-identical") == 2
     assert second["terminate_session"] is False
     assert second["stop_stage"] == "reorient"
+
+    third = kernel.on_stop(stop_payload)
+
     assert third["objective_gap_state"] == "terminal_identical_gap"
-    assert third["objective_gap_unchanged_attempts"] == 3
+    assert "objective_gap_unchanged_attempts" not in third
+    assert _session_memory_attempts(kernel, "sess-stop-terminal-identical") == 3
     assert third["terminate_session"] is True
     assert third["stop_stage"] == "halt"
     assert any("bounded terminal control is triggered" in warning for warning in third["warnings"])
@@ -1844,7 +1890,8 @@ def test_on_stop_does_not_escalate_when_objective_gap_changes_even_if_local_patt
     assert first["loop_detected"] is False
     assert second["loop_detected"] is True
     assert second["objective_gap_state"] == "reduced"
-    assert second["objective_gap_unchanged_attempts"] == 1
+    assert "objective_gap_unchanged_attempts" not in second
+    assert _session_memory_attempts(kernel, "sess-stop-gap-change") == 1
     assert second["terminate_session"] is False
     assert second["stop_stage"] == "repair"
     assert first["objective_gap_signature"] != second["objective_gap_signature"]
@@ -1881,16 +1928,11 @@ def test_on_stop_completed_resets_unchanged_objective_gap_state(kernel: CortexKe
     )
 
     assert completed["session_status"] == "completed"
-    assert completed["objective_gap_unchanged_attempts"] == 0
+    assert "objective_gap_unchanged_attempts" not in completed
     assert completed["terminate_session"] is False
     assert completed["stop_stage"] is None
-    with kernel.ctx.store.connection() as conn:
-        row = conn.execute(
-            "SELECT metadata_json FROM sessions WHERE session_id = ?",
-            ("sess-stop-reset-complete",),
-        ).fetchone()
-    metadata = json.loads(row["metadata_json"])
-    assert metadata["objective_gap_unchanged_attempts"] == 0
+    metadata = _session_metadata(kernel, "sess-stop-reset-complete")
+    assert metadata["memory"]["objective_gap_unchanged_attempts"] == 0
 
 
 def test_on_stop_completed_reset_ignores_previous_stop_signature_when_bounded_gap_memory_matches(
@@ -1925,7 +1967,10 @@ def test_on_stop_completed_reset_ignores_previous_stop_signature_when_bounded_ga
     first_a = kernel.on_stop(payload_a)
     first_b = kernel.on_stop(payload_b)
     assert first_a["objective_gap_signature"] == first_b["objective_gap_signature"]
-    assert first_a["objective_gap_unchanged_attempts"] == first_b["objective_gap_unchanged_attempts"] == 1
+    assert "objective_gap_unchanged_attempts" not in first_a
+    assert "objective_gap_unchanged_attempts" not in first_b
+    assert _session_memory_attempts(kernel, payload_a["session_id"]) == 1
+    assert _session_memory_attempts(kernel, payload_b["session_id"]) == 1
 
     with kernel.ctx.store.connection() as conn:
         row = conn.execute(
@@ -1958,7 +2003,10 @@ def test_on_stop_completed_reset_ignores_previous_stop_signature_when_bounded_ga
     assert completed_a["session_status"] == completed_b["session_status"] == "completed"
     assert completed_a["objective_gap_state"] is None
     assert completed_b["objective_gap_state"] is None
-    assert completed_a["objective_gap_unchanged_attempts"] == completed_b["objective_gap_unchanged_attempts"] == 0
+    assert "objective_gap_unchanged_attempts" not in completed_a
+    assert "objective_gap_unchanged_attempts" not in completed_b
+    assert _session_memory_attempts(kernel, payload_a["session_id"]) == 0
+    assert _session_memory_attempts(kernel, payload_b["session_id"]) == 0
     assert completed_a["stop_stage"] is None
     assert completed_b["stop_stage"] is None
     assert completed_a["terminate_session"] is False
@@ -2525,7 +2573,7 @@ def test_on_stop_stuck_declaration_becomes_session_verdict(kernel: CortexKernel,
     assert stop["stuck_declared"] is True
     assert stop["feedback_mode"] == "stuck"
     assert stop["objective_gap_state"] is None
-    assert stop["objective_gap_unchanged_attempts"] == 0
+    assert "objective_gap_unchanged_attempts" not in stop
     assert stop["terminate_session"] is False
     assert stop["stop_stage"] is None
     assert stop["recommend_revert"] is False
@@ -2539,7 +2587,7 @@ def test_on_stop_stuck_declaration_becomes_session_verdict(kernel: CortexKernel,
     metadata = json.loads(row["metadata_json"])
     assert metadata["stuck_declared"] is True
     assert metadata["feedback_mode"] == "stuck"
-    assert metadata["objective_gap_unchanged_attempts"] == 0
+    assert metadata["memory"]["objective_gap_unchanged_attempts"] == 0
 
 
 def test_on_stop_truth_claims_unverified_warn_only_in_advisory_mode(

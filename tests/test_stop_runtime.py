@@ -314,7 +314,6 @@ def _response_claim_surface(response: dict[str, Any]) -> dict[str, Any]:
         "terminate_session": response["terminate_session"],
         "stop_stage": response["stop_stage"],
         "objective_gap_state": response["objective_gap_state"],
-        "objective_gap_unchanged_attempts": response["objective_gap_unchanged_attempts"],
         "objective_gap_reason": response["objective_gap_reason"],
         "recommend_revert": response["recommend_revert"],
         "proceed": response["proceed"],
@@ -328,7 +327,6 @@ def _metadata_claim_surface(metadata: dict[str, Any]) -> dict[str, Any]:
         "terminate_session": metadata["terminate_session"],
         "stop_stage": metadata["stop_stage"],
         "objective_gap_state": metadata["objective_gap_state"],
-        "objective_gap_unchanged_attempts": metadata["objective_gap_unchanged_attempts"],
         "objective_gap_reason": metadata["objective_gap_reason"],
     }
 
@@ -1400,17 +1398,13 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert metadata["loop_detected"] is True
     assert metadata["loop_similarity"] == 1.0
     assert metadata["objective_gap_state"] is None
-    assert metadata["objective_gap_unchanged_attempts"] == 0
+    assert "objective_gap_unchanged_attempts" not in metadata
     assert "stop_attempt_signature" not in metadata
     assert metadata["memory"] == {
         "previous_stop_signature": _current_stop_attempt_signature(outcome),
         "previous_objective_gap_signature": {},
         "objective_gap_unchanged_attempts": 0,
     }
-    assert (
-        metadata["objective_gap_unchanged_attempts"]
-        == metadata["memory"]["objective_gap_unchanged_attempts"]
-    )
     assert metadata["objective_gap_signature"] == {
         "contract": [],
         "challenges": [],
@@ -2005,7 +1999,7 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     assert response["loop_detected"] is True
     assert response["loop_similarity"] == 1.0
     assert response["objective_gap_state"] is None
-    assert response["objective_gap_unchanged_attempts"] == 0
+    assert "objective_gap_unchanged_attempts" not in response
     assert response["objective_gap_signature"] == {
         "contract": [],
         "challenges": [],
@@ -2415,7 +2409,7 @@ def test_response_payload_reads_stored_claim_surface_even_when_runtime_flags_wou
     assert response["terminate_session"] is False
     assert response["stop_stage"] is None
     assert response["objective_gap_state"] == "reduced"
-    assert response["objective_gap_unchanged_attempts"] == 1
+    assert "objective_gap_unchanged_attempts" not in response
     assert response["objective_gap_reason"] == (
         "Unresolved objective gap strictly shrank; continue only if the remaining gap is now the real blocker."
     )
@@ -2518,7 +2512,7 @@ def test_close_session_metadata_reads_explicit_canonical_claims_without_local_re
     assert metadata["terminate_session"] is True
     assert metadata["stop_stage"] == "halt"
     assert metadata["objective_gap_state"] == "terminal_identical_gap"
-    assert metadata["objective_gap_unchanged_attempts"] == 3
+    assert "objective_gap_unchanged_attempts" not in metadata
     assert metadata["objective_gap_reason"] == (
         "Unresolved objective gap is identical across 3+ failed stops; bounded terminal control is triggered because the same gap remains unresolved."
     )
@@ -2581,7 +2575,6 @@ def test_close_session_metadata_keeps_control_surface_when_previous_stop_signatu
         "terminate_session",
         "stop_stage",
         "objective_gap_state",
-        "objective_gap_unchanged_attempts",
         "objective_gap_reason",
     ):
         assert matching[key] == divergent[key]
@@ -2645,13 +2638,14 @@ def test_transition_and_control_are_deterministic_on_stabilized_kernel_inputs() 
 
         for key, expected in (
             ("objective_gap_state", case["expected_state"]),
-            ("objective_gap_unchanged_attempts", case["expected_attempts"]),
             ("stop_stage", case["expected_stop_stage"]),
             ("feedback_mode", case["expected_feedback_mode"]),
             ("terminate_session", case["expected_terminate_session"]),
             ("recommend_revert", case["expected_recommend_revert"]),
         ):
             assert left_response[key] == right_response[key] == expected, (case["name"], key)
+        assert "objective_gap_unchanged_attempts" not in left_response, case["name"]
+        assert "objective_gap_unchanged_attempts" not in right_response, case["name"]
 
 
 def test_previous_stop_signature_variation_changes_only_loop_diagnostics_across_branch_family() -> None:
@@ -2714,13 +2708,14 @@ def test_previous_stop_signature_variation_changes_only_loop_diagnostics_across_
 
         for key, expected in (
             ("objective_gap_state", case["expected_state"]),
-            ("objective_gap_unchanged_attempts", case["expected_attempts"]),
             ("stop_stage", case["expected_stop_stage"]),
             ("feedback_mode", case["expected_feedback_mode"]),
             ("terminate_session", case["expected_terminate_session"]),
             ("recommend_revert", case["expected_recommend_revert"]),
         ):
             assert matching_response[key] == divergent_response[key] == expected, (case["name"], key)
+        assert "objective_gap_unchanged_attempts" not in matching_response, case["name"]
+        assert "objective_gap_unchanged_attempts" not in divergent_response, case["name"]
 
         matching_metadata = StopPathRunner.close_session_metadata(
             outcome=matching,
@@ -2755,12 +2750,13 @@ def test_previous_stop_signature_variation_changes_only_loop_diagnostics_across_
         assert divergent_metadata["loop_similarity"] == 0.0, case["name"]
         for key, expected in (
             ("objective_gap_state", case["expected_state"]),
-            ("objective_gap_unchanged_attempts", case["expected_attempts"]),
             ("stop_stage", case["expected_stop_stage"]),
             ("feedback_mode", case["expected_feedback_mode"]),
             ("terminate_session", case["expected_terminate_session"]),
         ):
             assert matching_metadata[key] == divergent_metadata[key] == expected, (case["name"], key)
+        assert "objective_gap_unchanged_attempts" not in matching_metadata, case["name"]
+        assert "objective_gap_unchanged_attempts" not in divergent_metadata, case["name"]
 
 
 def test_response_payload_and_close_session_metadata_share_claim_projection_surface() -> None:
@@ -2803,10 +2799,11 @@ def test_response_payload_and_close_session_metadata_share_claim_projection_surf
         "terminate_session",
         "stop_stage",
         "objective_gap_state",
-        "objective_gap_unchanged_attempts",
         "objective_gap_reason",
     ):
         assert response[field] == metadata[field]
+    assert "objective_gap_unchanged_attempts" not in response
+    assert "objective_gap_unchanged_attempts" not in metadata
 
 
 def test_response_payload_keeps_claim_surface_when_witness_evidence_changes() -> None:
@@ -4048,7 +4045,7 @@ def test_response_payload_reads_explicit_canonical_claims_without_local_rederiva
     assert response["terminate_session"] is True
     assert response["stop_stage"] == "halt"
     assert response["objective_gap_state"] == "terminal_identical_gap"
-    assert response["objective_gap_unchanged_attempts"] == 3
+    assert "objective_gap_unchanged_attempts" not in response
     assert response["objective_gap_reason"] == (
         "Unresolved objective gap is identical across 3+ failed stops; bounded terminal control is triggered because the same gap remains unresolved."
     )

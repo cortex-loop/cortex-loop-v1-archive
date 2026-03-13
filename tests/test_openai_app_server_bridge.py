@@ -1784,7 +1784,6 @@ def test_run_mode_preserves_stuck_stop_semantics(
                     "terminate_session": False,
                     "stop_stage": None,
                     "objective_gap_state": None,
-                    "objective_gap_unchanged_attempts": 0,
                     "objective_gap_reason": "",
                     "stuck_declared": True,
                     "stuck_declaration": {
@@ -1837,7 +1836,7 @@ def test_run_mode_preserves_stuck_stop_semantics(
     assert out["terminate_session"] is False
     assert out["stop_stage"] is None
     assert out["objective_gap_state"] is None
-    assert out["objective_gap_unchanged_attempts"] == 0
+    assert "objective_gap_unchanged_attempts" not in out
     assert out["stuck_declared"] is True
     assert out["stuck_declaration"]["check"] == "truth_claims"
     assert out["warnings"] == ["Truth claims reported gaps: src/claimed.py was not observed."]
@@ -1916,7 +1915,6 @@ def test_run_mode_preserves_reconsider_approach_feedback(
                     "terminate_session": True,
                     "stop_stage": "halt",
                     "objective_gap_state": "terminal_identical_gap",
-                    "objective_gap_unchanged_attempts": 3,
                     "objective_gap_reason": (
                         "Unresolved objective gap is unchanged across 3+ failed stops; reassess the goal, "
                         "mechanism, and whether the current path is actually solving the task."
@@ -1970,7 +1968,7 @@ def test_run_mode_preserves_reconsider_approach_feedback(
     assert out["terminate_session"] is True
     assert out["stop_stage"] == "halt"
     assert out["objective_gap_state"] == "terminal_identical_gap"
-    assert out["objective_gap_unchanged_attempts"] == 3
+    assert "objective_gap_unchanged_attempts" not in out
     assert out["requirement_audit_gap"] is True
     assert out["truth_claims_gap"] is False
     assert out["requirements_gate_gap"] is True
