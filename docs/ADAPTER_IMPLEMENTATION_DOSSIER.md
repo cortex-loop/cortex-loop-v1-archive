@@ -1,13 +1,15 @@
 # Adapter Implementation Dossier
 
 Status: critique-support synthesis for the live adapter snapshot on
-`codex/kernel-math-method-hardening` at `080aa67c0b342f46fc4a5050c96240e76137ac05`
+`codex/kernel-math-method-hardening` after Phase 8 closeout and the
+host-invariant consistency follow-up
 
 Documentation packaging note:
 
-- the adapter source snapshot in this dossier is the live adapter boundary from
-  `080aa67c0b342f46fc4a5050c96240e76137ac05`
-- the dossier itself was later expanded without changing adapter semantics
+- the adapter source snapshot in this dossier is the live adapter boundary on
+  `codex/kernel-math-method-hardening`
+- the packet now reflects the landed bounded/local adapter theorem state for
+  the current theorem-backed runtime set
 - this dossier is for critique support, not new governing authority
 - if this dossier disagrees with active authority or live code, the authority
   docs and code win and the disagreement itself is critique material
@@ -18,6 +20,7 @@ Documentation packaging note:
 Active adapter and runtime authority remains:
 
 - `AGENTS.md`
+- `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
 - `docs/ADAPTERS.md`
 - `docs/ADAPTER_VALIDATION.md`
 - `docs/CORTEX_REALIZATION_MODEL.md`
@@ -166,7 +169,7 @@ The most useful ownership split for critique is:
 | --- | --- | --- | --- | --- |
 | Anthropic Claude Code native | native hook bridge | `Shipped` | pre-tool deny, post-tool block, truthful stop, structured stop extraction from final message | startup surface is thin because `SessionStart` is runtime-optional on current builds |
 | Google Gemini CLI native | native hook bridge | `Shipped with watchlist` | startup preview, before-agent anchor, pre/post tool handling, structured stop parse, bounded repair focus, truthful halt/stuck | malformed-stop retry can leave Gemini CLI resident after truthful closure |
-| OpenAI Codex App Server native | App Server bridge | `Experimental` | approval mapping, command-complete mapping, turn-complete stop, post-hoc stop summary | no native early hook lifecycle; strongest positive strict-close lane still experimental |
+| OpenAI Codex App Server native | App Server bridge | `Experimental` | approval mapping, command-complete mapping, turn-complete stop, post-hoc stop summary | no native early hook lifecycle; semantic positive strict-close remains unresolved |
 | OpenAI Codex App Server assisted | App Server bridge + bounded assist layer | `Experimental` | startup preview, evidence expectation, explicit requirement ids when known, one bounded correction pass, four terminal states | still bridge-shaped and dependent on a weak native host surface |
 
 Current status authority:
@@ -174,6 +177,15 @@ Current status authority:
 - `docs/ADAPTERS.md`
 - `docs/ADAPTER_VALIDATION.md`
 - `docs/CORTEX_REALIZATION_MODEL.md`
+
+Current closed theorem-backed runtime set on the active evidence base:
+
+- Claude native
+- Gemini native
+- OpenAI assisted
+
+Native OpenAI remains explicitly outside that closed set on the current
+evidence base.
 
 ## 4. The Core Adapter Files And Their Jobs
 
@@ -277,7 +289,9 @@ It defines the concrete OpenAI host surface we actually have:
 These files define what `cortex runtime install --profile ...` actually writes.
 
 That matters because critique should judge the shipped profile truth, not just
-the bridge code in the abstract.
+the bridge code in the abstract. On the current supported host path, these
+runtime/install surfaces now also share one host-invariant pytest-resolution
+rule across `cortex check` preflight and actual host invariant execution.
 
 ## 5. Cross-Runtime Capability Matrix
 
@@ -366,6 +380,8 @@ Current real features:
 - truthful stop / stuck / halt rendering
 - structured stop extraction from final assistant text
 - strict stop-evidence enforcement
+- bounded/local theorem-backed preservation of the current stop-hook control
+  quotient on the shipped native surface
 
 Current hard limit:
 
@@ -471,6 +487,7 @@ Current real features in `cortex_ops_cli/gemini_hooks.py`:
 - bounded repair focus from kernel repair targets
 - truthful halt / deny / continue return shapes
 - fallback session identity when Gemini omits stable session ids
+- bounded/local theorem-backed preservation on the current native bridge surface
 
 This is why Gemini is the strongest native humane-support runtime in the repo.
 
@@ -574,6 +591,8 @@ Assisted OpenAI:
   - stuck
   - bounded_halt
   - bounded_incomplete
+- bounded/local theorem-backed preservation on the current assisted bridge
+  surface
 
 This is why the repo treats OpenAI assisted as the strongest overall humane
 support runtime and OpenAI native as the weakest runtime surface.
@@ -605,8 +624,8 @@ realization more than hook-native realization.
 - native OpenAI remains post-hoc by default unless the host adds richer early
   lifecycle events
 - bridge logic will stay heavier here than on Claude or Gemini
-- current positive strict-close remains a runtime-validation question, not a
-  solved permanent property
+- semantic positive strict-close remains the live blocker rather than an
+  unresolved terminality question
 - App Server and Codex product surfaces are moving quickly, so version-specific
   revalidation remains mandatory
 
@@ -626,22 +645,20 @@ Already strongly integrated:
 - bridge rendering of kernel `stop_stage` / stuck / halt semantics
 - bounded Gemini adapter-preservation theorem surfaces
 - bounded OpenAI assisted adapter-preservation theorem surfaces
-- live Claude validation on the shared adapter harness, but not a dedicated
-  bounded Gap 4 theorem slice
+- bounded Claude native adapter-preservation theorem surfaces
+- explicit native OpenAI de-scope from the current closed theorem-backed set
 - current runtime realization status and watchlist tracking
 
 Only partly integrated:
 
 - cross-adapter common control quotient
-- adapter preservation as one globally closed theorem family
+- adapter preservation beyond the current closed theorem-backed set
 - clean separation between bridge-shaped support and host-native realization for
   OpenAI
 
 Not yet final:
 
-- globally closed adapter-preservation story
-- first-class adapter dossier for another agent to critique without repo
-  reconstruction (this document fills that packaging gap, not the theorem gap)
+- universal adapter-preservation closure beyond the current theorem-backed set
 - adapter-facing policy/control boundary that is as mathematically explicit as
   the kernel's current best internal boundary
 
@@ -670,11 +687,10 @@ So the current honest reading is:
 - adapters are downstream of the first four theorem families
 - adapter theorems are only as good as the kernel projection/control surfaces
   they preserve
-- current local Gemini and OpenAI theorem slices are real, but they do not yet
-  globally close the adapter layer
-- Claude currently sits in a different evidence class: the bridge is simpler and
-  live-validated, but it is not yet covered by a dedicated bounded
-  adapter-preservation theorem artifact
+- Gemini native, OpenAI assisted, and Claude native are now inside the current
+  closed theorem-backed runtime set
+- native OpenAI is explicitly outside that closed set on the current evidence
+  base rather than ambiguously half-inside it
 
 ## 11. Current Limits Another Agent Should Expect
 
@@ -682,15 +698,13 @@ If another agent critiques this repo honestly, it should expect these limits:
 
 - Claude is the least bridge-shaped runtime, but it is also thin at startup and
   cannot currently be treated as a rich hook-lifecycle host.
-- Claude's runtime status is stronger than “unproven,” but weaker than “fully
-  theorem-backed”: it is validation-backed rather than Gap-4-theorem-backed.
 - Gemini is the best native humane-support runtime, but it is also the most
   operationally fragile and fastest-moving host surface.
 - OpenAI native is still mostly a post-hoc audit path.
 - OpenAI assisted is real product work, but it is still bridge-shaped
   realization over a weaker native host surface.
-- Adapter-preservation is not globally closed just because local Gemini and
-  OpenAI theorem slices exist.
+- Adapter-preservation is closed for the current theorem-backed set, not as a
+  universal result for every current or future runtime surface.
 - Current runtime status claims are evidence-window claims, not timeless truths.
 
 ## 12. What Another Agent Should Critique First
@@ -703,10 +717,10 @@ A mathematically serious external reviewer should start with these questions:
    surfaces, or would that be host-specific drift?
 3. Is OpenAI assisted still a faithful realization layer, or has it become too
    bridge-authored?
-4. Is the current runtime roster telling the truth about what is really
-   implementable versus merely documented upstream?
+4. Is native OpenAI correctly kept outside the current closed theorem-backed
+   set on the present evidence base?
 5. What adapter theorem or representation move would most reduce product-level
-   ambiguity next?
+   ambiguity next without reopening already landed kernel phases?
 
 ## 13. Critique Checklist
 
@@ -715,6 +729,8 @@ If another agent is critiquing this dossier, it should answer:
 - Which runtime today gives the cleanest truthful boundary?
 - Which runtime today gives the strongest humane support?
 - Which runtime today is most bridge-shaped?
+- Which runtime today is explicitly outside the current closed theorem-backed
+  set, and is that exclusion still honest?
 - Which host surface is expanding fastest?
 - Which current repo assumptions rely on vendor behavior that could plausibly
   shift soon?
@@ -727,7 +743,7 @@ What follows is the full live adapter code snapshot, organized by file.
 
 ### `cortex/adapters.py`
 
-```python
+````python
 from __future__ import annotations
 
 import importlib
@@ -1016,18 +1032,17 @@ def _strip_gemini_stop_markers(text: str) -> str:
         cleaned = cleaned[:marker_idx]
     return cleaned.strip()
 
-
 def _rewrite_legacy_trailer_markers(message: str) -> str:
     return (
         message.replace("CORTEX_STOP_JSON:", "STOP_FIELDS_JSON:")
         .replace("```cortex-stop", "```stop-fields")
         .replace("```cortex_stop", "```stop_fields")
     )
-```
+````
 
 ### `cortex/hooks/_shared.py`
 
-```python
+````python
 from __future__ import annotations
 
 import argparse
@@ -1210,11 +1225,11 @@ def _stuck_reason(result: dict[str, Any]) -> str:
         if obstacle:
             return f"Cortex reported stuck: {obstacle}"
     return "Cortex reported stuck and could not complete the requested evidence boundary."
-```
+````
 
 ### `cortex/hooks/session_start.py`
 
-```python
+````python
 from __future__ import annotations
 
 import sys
@@ -1228,11 +1243,11 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main(sys.argv[1:]))
-```
+````
 
 ### `cortex/hooks/pre_tool_use.py`
 
-```python
+````python
 from __future__ import annotations
 
 import sys
@@ -1246,11 +1261,11 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main(sys.argv[1:]))
-```
+````
 
 ### `cortex/hooks/post_tool_use.py`
 
-```python
+````python
 from __future__ import annotations
 
 import sys
@@ -1264,11 +1279,11 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main(sys.argv[1:]))
-```
+````
 
 ### `cortex/hooks/stop.py`
 
-```python
+````python
 from __future__ import annotations
 
 import sys
@@ -1282,11 +1297,11 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main(sys.argv[1:]))
-```
+````
 
 ### `cortex_ops_cli/gemini_hooks.py`
 
-```python
+````python
 from __future__ import annotations
 
 import argparse
@@ -1670,11 +1685,11 @@ def _ensure_session_id(payload: dict[str, Any], *, event: str) -> dict[str, Any]
 
 if __name__ == "__main__":
     raise SystemExit(main())
-```
+````
 
 ### `cortex_ops_cli/_openai_bridge_protocol.py`
 
-```python
+````python
 from __future__ import annotations
 
 import json
@@ -2190,11 +2205,11 @@ def execute_turn(
     finally:
         if client is not None:
             client.close()
-```
+````
 
 ### `cortex_ops_cli/_runtime_profiles.py`
 
-```python
+````python
 from __future__ import annotations
 
 import json
@@ -2709,11 +2724,11 @@ def _command_schema_version(command: str) -> str | None:
         if token.startswith("--schema-version="):
             return token.split("=", 1)[1].strip() or None
     return None
-```
+````
 
 ### `cortex_ops_cli/_runtime_profile_templates.py`
 
-```python
+````python
 from __future__ import annotations
 
 import shlex
@@ -2961,7 +2976,7 @@ For passing `requirement_audit.items`, use exact `status: "pass"` or
 
 Example:
 
-`STOP_FIELDS_JSON: {"challenge_coverage":{"null_inputs":{"covered":true,"evidence":["src/module.py"]},"boundary_values":{"covered":true,"evidence":["cmd:python -m pytest -q tests/test_normalize_port.py"]},"error_handling":{"covered":true,"evidence":["cmd:python -m pytest -q tests/test_normalize_port.py"]},"graveyard_regression":{"covered":true,"evidence":["tests/test_normalize_port.py"]}},"truth_claims":{"tests_ran":["python -m pytest -q tests/test_normalize_port.py"],"modified_files":["src/module.py"]},"requirement_audit":{"items":[{"id":"BUGFIX","status":"pass","evidence":["src/module.py"]},{"id":"TEST","status":"pass","evidence":["cmd:python -m pytest -q tests/test_normalize_port.py"]}],"completeness_verdict":"pass"}}`
+`STOP_FIELDS_JSON: {"challenge_coverage":{"null_inputs":{"covered":true,"evidence":["src/module.py"]},"boundary_values":{"covered":true,"evidence":["cmd:python3 -m pytest -q tests/test_normalize_port.py"]},"error_handling":{"covered":true,"evidence":["cmd:python3 -m pytest -q tests/test_normalize_port.py"]},"graveyard_regression":{"covered":true,"evidence":["tests/test_normalize_port.py"]}},"truth_claims":{"tests_ran":["python3 -m pytest -q tests/test_normalize_port.py"],"modified_files":["src/module.py"]},"requirement_audit":{"items":[{"id":"BUGFIX","status":"pass","evidence":["src/module.py"]},{"id":"TEST","status":"pass","evidence":["cmd:python3 -m pytest -q tests/test_normalize_port.py"]}],"completeness_verdict":"pass"}}`
 
 If markers are omitted or malformed, Cortex will treat the completion claim as incomplete and return correction feedback.
 
@@ -3116,11 +3131,11 @@ def _load_repo_template(rel_path: str, fallback: str) -> str:
     if repo_template.exists():
         return repo_template.read_text(encoding="utf-8")
     return fallback
-```
+````
 
 ### `cortex_ops_cli/openai_app_server_bridge.py`
 
-```python
+````python
 from __future__ import annotations
 
 import argparse
@@ -3484,9 +3499,8 @@ def _collect_turn_summary(
         "elapsed_seconds": turn_result.get("elapsed_seconds"),
         "stop_result": stop_result,
     }
-```
 
-```python
+
 def _bridge_response(
     *,
     turn_summary: dict[str, Any],
@@ -3910,9 +3924,8 @@ def _run_assisted_mode(args: argparse.Namespace) -> int:
     finally:
         if client is not None:
             client.close()
-```
 
-```python
+
 def _probe_approval_blocking(args: argparse.Namespace) -> int:
     return _probe_approval_blocking_impl(
         args=args,
@@ -4030,4 +4043,4 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-```
+````
