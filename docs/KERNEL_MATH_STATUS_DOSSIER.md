@@ -542,9 +542,9 @@ Strongest landed support:
   `tests/test_openai_app_server_bridge.py:1380-1657`
 - `C-S-73` then defined the shared adapter control core plus runtime-specific
   residue in `docs/KERNEL_MATH_NEXT_SLICE_DECISION_C_S_73.md:95-186`
-- there is still no dedicated bounded Gap 4 theorem artifact for Claude native;
-  current Claude confidence comes from its narrower host surface and live
-  validation evidence rather than a separate adapter-preservation proof slice
+- focused Claude native theorem tests now live in `tests/test_hooks.py`
+- Claude native is now theorem-backed locally on its current stop-hook surface;
+  the remaining open-set issue is OpenAI native rather than Claude
 
 How it interacts with adapters:
 
@@ -564,17 +564,16 @@ How it interacts with adapters:
 Honest current status:
 
 - active and locally strong
-- stronger than “adapter tests exist,” because there are now two bounded bridge
-  theorems and one shared-core decision
-- local theorem strength is not uniform across all shipped runtimes: Gemini and
-  OpenAI assisted are theorem-backed locally, while Claude is currently
-  validation-backed without a dedicated adapter theorem artifact
+- stronger than “adapter tests exist,” because there are now three bounded
+  bridge theorems and one shared-core decision
+- local theorem strength is now uniform across the shipped bounded bridges under
+  active closure: Gemini, OpenAI assisted, and Claude native are theorem-backed
+  locally on their current host surfaces
 - still not globally closed across all shipped adapter/runtime surfaces
 
 What it does **not** prove:
 
 - it does not prove native OpenAI preservation
-- it does not prove Claude native preservation as a dedicated bounded theorem
 - it does not prove universal shared cross-adapter preservation for every bridge
   path
 - it does not mean the adapter layer is fully mathematically minimal
@@ -630,8 +629,8 @@ This is the shortest audit-grade picture after the fuller inventory above.
   - current status: strong enough locally
 - Gap 4 / adapter preservation:
   - strongest live support: Gemini bounded theorem, OpenAI assisted bounded
-    theorem, shared adapter control core decision, and Claude live validation
-    without a dedicated theorem slice
+    theorem, Claude native bounded theorem, and the shared adapter control core
+    decision
   - current status: active, not globally closed
 
 ## 6. Structural Compression Program And Current Status

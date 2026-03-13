@@ -437,8 +437,18 @@ Current bounded proof surface:
   warnings, repair targets, objective-gap prose, diagnostic detail, or stuck
   narrative detail does not change whether one bounded correction pass is
   attempted or which assisted terminal state is emitted;
+- the Claude native `Stop` bridge in `cortex/hooks/_shared.py` now also has a
+  bounded adapter-preservation seam at its native stop quotient: accepted
+  completion emits empty output, truthful stuck emits terminal
+  `continue=false`, terminal halt emits terminal `continue=false`, and
+  nonterminal correction pressure emits blocked completion;
+- focused tests now prove that when the Claude-native stop/control surface is
+  fixed, changing only witness-bearing warnings, repair-target detail, or
+  witness/report prose does not change that Claude control quotient;
 - those tests do not freeze reason strings or `systemMessage` detail; those
   remain witness-bearing output;
+- the Claude-native tests also do not freeze `stopReason` phrasing; only the
+  bounded terminal-vs-block-vs-empty quotient is held fixed;
 - those tests also do not freeze the assisted prompt phrasing itself; prompt
   detail remains witness-bearing output shaped from kernel-owned stop data.
 - the next honest shared reading is now explicit: beneath those two local

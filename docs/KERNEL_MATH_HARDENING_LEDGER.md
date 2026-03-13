@@ -13866,3 +13866,99 @@ well enough.
     theorem re-close for the current shared stop projection family
   - Phase 5 is now `landed`; `docs/KERNEL_COMPLETION_MASTER_GUIDE.md` now marks
     Phase 6 `active`
+
+## 2026-03-13 - Slice G4-1: theorem-back Claude stop preservation
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `980cc632bb63764bd4d821e24f0f04640754f882`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - `observed`: the Claude native stop bridge is concentrated in
+    `cortex/hooks/_shared.py`, where `_format_hook_output(...)` already maps the
+    stabilized stop surface into three host-visible classes: empty accepted
+    completion, terminal `continue=false`, and blocked completion
+    (`cortex/hooks/_shared.py:80-104`)
+  - `observed`: that bridge quotient is already driven by explicit bounded
+    kernel-owned fields (`proceed`, `stuck_declared` / `feedback_mode`,
+    `stop_stage`), while warnings and other witness-bearing detail only feed the
+    reason string through `_primary_reason(...)` / `_stop_reason(...)`
+    (`cortex/hooks/_shared.py:124-159`, `cortex/hooks/_shared.py:162-182`)
+  - `observed`: the repo already had Claude native validation tests for stuck,
+    halt, and blocked stop cases in `tests/test_hooks.py`, but it did not yet
+    have a dedicated bounded theorem slice proving that witness-bearing warning,
+    repair-target, and report-prose variation cannot change the Claude native
+    control quotient when the bounded kernel-owned inputs are fixed
+  - `observed`: no bridge dependence bug appeared under that review, so the
+    smallest honest slice was focused theorem tests plus proof documentation
+- decision artifact:
+  - added a direct helper around `_format_hook_output(...)` for the Claude
+    native stop schema in `tests/test_hooks.py:17-22`
+  - added a focused accepted-completion theorem case proving witness-bearing
+    warning/report noise cannot perturb empty Claude stop output when bounded
+    stop meaning is fixed (`tests/test_hooks.py:438-480`)
+  - added focused truthful-stuck, terminal-halt, and nonterminal
+    correction-pressure theorem cases proving witness-bearing warning,
+    repair-target, and witness/report-prose variation cannot change the Claude
+    native output class on those lanes (`tests/test_hooks.py:483-587`)
+  - updated the formal outline so the active Gap 4 theorem surface now includes
+    the Claude native `Stop` quotient in
+    `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:422-448`
+  - updated the status dossier so it no longer describes Claude as
+    validation-backed only, and now records Claude native as locally
+    theorem-backed while keeping Gap 4 globally open for OpenAI native in
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:533-579` and
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:631-635`
+- exact seam:
+  - land Phase 6 / `G4-1` by proving the Claude native `Stop` bridge preserves
+    the shared adapter control quotient on the stabilized `A_t/C_t/R_t`
+    boundary without widening into OpenAI native or broader runtime-doc work
+- primitives expected to disappear:
+  - no live runtime primitive needed to disappear in this slice
+  - this theorem slice removes the remaining “Claude is validation-backed only”
+    claim from the active theorem docs
+- commands/tests run:
+  - `git status --short --branch`
+  - `rg -n "continue=false|Stop|repair|reorient|stuck|warnings|repair_targets|_shared|Claude|claude"` across the allowed code, test, and doc surfaces
+  - `sed -n ... cortex/hooks/_shared.py tests/test_hooks.py tests/test_adapters.py docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `nl -ba cortex/hooks/_shared.py tests/test_hooks.py docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `python3 -m pytest -q tests/test_hooks.py -k "claude_native or claude_boundary_evidence"`
+  - `python3 -m pytest -q tests/test_adapters.py -k "claude"`
+  - `python3 -m pytest -q tests/test_hooks.py`
+  - `python3 -m pytest -q tests/test_adapters.py -k "claude"`
+  - `python3 -m pytest -q tests/test_kernel_density_targets.py tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - the Claude native stop bridge quotient is explicit in code:
+    `_format_hook_output(...)` maps stuck and halt to terminal
+    `continue=false`, `proceed=true` to empty output, and remaining nonterminal
+    stop pressure to blocked completion (`cortex/hooks/_shared.py:80-104`)
+  - the reason-selection helpers remain downstream of that quotient and only
+    read witness-bearing warning/prose surfaces for `reason` / `stopReason`
+    detail (`cortex/hooks/_shared.py:124-159`)
+  - focused theorem tests now prove accepted completion, truthful stuck,
+    terminal halt, and nonterminal correction pressure keep the same Claude
+    native output class when only witness-bearing warnings, repair-target
+    detail, or report prose change (`tests/test_hooks.py:438-587`)
+  - adapter normalization coverage for Claude remained intact without new
+    changes (`tests/test_adapters.py`)
+- residual defect:
+  - this theorem re-close is bounded/local to the current Claude native stop
+    hook surface; it does not prove universal adapter preservation for every
+    future Claude bridge path or for OpenAI native
+- later-phase concern:
+  - Phase 6 remains active because the closed-set question for OpenAI native is
+    still unresolved
+  - do not overread Claude’s local theorem closure as permission to raise
+    realization claims or to treat host-specific humane support as kernel truth
+- final verdict:
+  - Phase 6 / `G4-1` lands on the explicit campaign branch as a bounded/local
+    Claude native adapter-preservation theorem slice
+  - Phase 6 remains `active`; `docs/KERNEL_COMPLETION_MASTER_GUIDE.md` does not
+    change in this slice

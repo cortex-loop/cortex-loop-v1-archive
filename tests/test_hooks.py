@@ -14,6 +14,14 @@ from cortex.hooks import post_tool_use, pre_tool_use, session_start, stop
 from cortex.hooks import _shared as shared_hooks
 
 
+def _claude_native_stop_output(result: dict[str, object]) -> dict[str, object]:
+    return shared_hooks._format_hook_output(
+        hook_name="Stop",
+        result=result,
+        schema_version=shared_hooks.HOOK_SCHEMA_NATIVE,
+    )
+
+
 def _enable_strict_stop_contract(root: Path) -> None:
     cfg_path = root / "cortex.toml"
     text = cfg_path.read_text(encoding="utf-8")
@@ -425,6 +433,172 @@ def test_stop_claude_native_prefers_challenge_gap_reason_over_informational_warn
         "decision": "block",
         "reason": "Missing challenge coverage for categories: null_inputs, boundary_values",
     }
+
+
+def test_stop_claude_native_accepts_completion_despite_witness_noise() -> None:
+    base = {
+        "proceed": True,
+        "session_status": "completed",
+        "feedback_mode": "normal",
+        "warnings": [],
+        "repair_targets": [],
+        "challenge_report": {"ok": True, "diagnostics": []},
+        "requirement_audit_report": {"ok": True, "diagnostics": [], "errors": []},
+        "truth_claims_report": {"ok": True, "diagnostics": [], "errors": [], "warnings": []},
+        "invariant_report": {"ok": True, "diagnostics": [], "results": []},
+    }
+    shifted = {
+        **base,
+        "warnings": [
+            "Truth claims note: witness wording changed after payload compaction.",
+            "Requirement audit note: witness report was re-rendered.",
+        ],
+        "repair_targets": ["src/alternate.py:12"],
+        "challenge_report": {
+            "ok": True,
+            "diagnostics": [{"gap_description": "alternate challenge witness"}],
+        },
+        "requirement_audit_report": {
+            "ok": True,
+            "diagnostics": [{"gap_description": "alternate requirement witness"}],
+            "errors": ["requirement witness changed"],
+        },
+        "truth_claims_report": {
+            "ok": True,
+            "diagnostics": [{"gap_description": "alternate truth witness"}],
+            "errors": ["truth witness changed"],
+            "warnings": ["Truth witness was rebuilt from another report surface."],
+        },
+        "invariant_report": {
+            "ok": True,
+            "diagnostics": [{"gap_description": "alternate invariant witness"}],
+            "results": [],
+        },
+    }
+
+    assert _claude_native_stop_output(base) == {}
+    assert _claude_native_stop_output(shifted) == {}
+
+
+def test_stop_claude_native_stuck_class_ignores_witness_noise() -> None:
+    base = {
+        "proceed": False,
+        "feedback_mode": "stuck",
+        "stuck_declared": True,
+        "stuck_declaration": {
+            "check": "truth_claims",
+            "obstacle": "session-scoped delta does not show the claimed file",
+        },
+        "warnings": [
+            "Truth claims reported gaps: truth_claims.modified_files not observed in repository changes: src/claimed.py"
+        ],
+        "repair_targets": ["src/claimed.py:1"],
+        "truth_claims_report": {"diagnostics": [{"gap_description": "truth witness"}]},
+    }
+    shifted = {
+        **base,
+        "warnings": [
+            "Truth claims note: witness report was rebuilt from another tool surface.",
+            "Requirement audit note: unrelated witness detail changed.",
+        ],
+        "repair_targets": ["src/claimed.py:99", "tests/test_truth_alt.py:3"],
+        "truth_claims_report": {
+            "diagnostics": [{"gap_description": "alternate truth witness"}],
+            "errors": ["truth witness changed but the unresolved claim stayed the same"],
+            "warnings": ["Truth witness was rebuilt from another report surface."],
+        },
+    }
+
+    assert _claude_native_stop_output(base)["continue"] is False
+    assert _claude_native_stop_output(shifted)["continue"] is False
+
+
+@pytest.mark.parametrize(
+    ("stop_stage", "objective_gap_state"),
+    [("repair", "expanded"), ("reorient", "stagnant")],
+)
+def test_stop_claude_native_nonterminal_correction_class_ignores_witness_noise(
+    stop_stage: str,
+    objective_gap_state: str,
+) -> None:
+    base = {
+        "proceed": False,
+        "stop_stage": stop_stage,
+        "terminate_session": False,
+        "feedback_mode": "normal",
+        "objective_gap_state": objective_gap_state,
+        "objective_gap_reason": f"{objective_gap_state} objective gap remained unresolved.",
+        "warnings": [
+            "Truth claims reported gaps: truth_claims.modified_files not observed in repository changes: src/claimed.py"
+        ],
+        "repair_targets": ["src/claimed.py:1"],
+        "challenge_report": {"ok": False, "diagnostics": [{"gap_description": "challenge witness"}]},
+        "requirement_audit_report": {"ok": False, "diagnostics": [{"gap_description": "requirement witness"}]},
+        "truth_claims_report": {"ok": False, "diagnostics": [{"gap_description": "truth witness"}]},
+    }
+    shifted = {
+        **base,
+        "warnings": [
+            "Truth claims note: witness wording changed.",
+            "Requirement audit note: witness report was re-rendered.",
+        ],
+        "repair_targets": ["src/alt.py:8", "tests/test_alt.py:21"],
+        "challenge_report": {
+            "ok": False,
+            "diagnostics": [{"gap_description": "alternate challenge witness"}],
+        },
+        "requirement_audit_report": {
+            "ok": False,
+            "diagnostics": [{"gap_description": "alternate requirement witness"}],
+            "errors": ["requirement witness changed"],
+        },
+        "truth_claims_report": {
+            "ok": False,
+            "diagnostics": [{"gap_description": "alternate truth witness"}],
+            "errors": ["truth witness changed"],
+            "warnings": ["Truth witness was rebuilt from another report surface."],
+        },
+        "objective_gap_reason": f"{objective_gap_state} gap prose was rewritten from another witness surface.",
+    }
+
+    assert _claude_native_stop_output(base)["decision"] == "block"
+    assert _claude_native_stop_output(shifted)["decision"] == "block"
+
+
+def test_stop_claude_native_terminal_halt_class_ignores_witness_noise() -> None:
+    base = {
+        "proceed": False,
+        "terminate_session": True,
+        "stop_stage": "halt",
+        "feedback_mode": "reconsider_approach",
+        "objective_gap_state": "terminal_identical_gap",
+        "objective_gap_reason": (
+            "Unresolved objective gap is identical across 3+ failed stops; bounded terminal control is triggered."
+        ),
+        "warnings": [
+            "Stop attempt is highly similar to the previous failed Stop; consider a different approach."
+        ],
+        "repair_targets": ["src/app.py:1"],
+        "challenge_report": {"ok": False, "diagnostics": [{"gap_description": "challenge witness"}]},
+    }
+    shifted = {
+        **base,
+        "warnings": [
+            "Using challenge_coverage from payload.stop_fields.",
+            "Truth claims note: witness prose changed.",
+        ],
+        "repair_targets": ["src/alt.py:3", "tests/test_terminal_alt.py:7"],
+        "challenge_report": {
+            "ok": False,
+            "diagnostics": [{"gap_description": "alternate challenge witness"}],
+        },
+        "objective_gap_reason": (
+            "Unresolved objective gap remained terminal-identical after another failed stop."
+        ),
+    }
+
+    assert _claude_native_stop_output(base)["continue"] is False
+    assert _claude_native_stop_output(shifted)["continue"] is False
 
 
 def test_claude_boundary_evidence_survives_missing_session_start(
