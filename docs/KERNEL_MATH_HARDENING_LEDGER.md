@@ -14911,3 +14911,69 @@ well enough.
 - final verdict:
   - `S0` is landed and the post-guide elegance program is now active authority
     without reopening the completion guide
+
+## 2026-03-13 - S1 final-minimal kernel object decision
+
+- repo/workflow state:
+  - branch `codex/kernel-math-method-hardening`
+  - manual/non-session branch; no publish/reconcile work
+  - clean tree at slice start
+  - no runtime or kernel code touched in this slice
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - the first honest post-guide move is to decide which surviving returned
+    boundary primitive least earns its existence
+  - a real `S1` decision must compare wrapper shape, signature survival, and
+    `A_t/C_t/R_t` compression directly and then choose one exact next move
+- decision artifact:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_S1.md`
+- exact seam:
+  - decide whether the first post-guide returned-boundary compression should
+    target top-level wrapper shape, returned `kernel.signature`, or the current
+    returned `kernel.action` / `kernel.claims` / `kernel.transition` split
+- primitives expected to disappear:
+  - ambiguity about the first post-guide boundary deletion target
+  - the still-open treatment of top-level wrapper reduction and
+    `A_t/C_t/R_t` compression as equally likely first moves
+- commands/tests run:
+  - `git status --short --branch`
+  - `sed -n ... docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`
+  - `sed -n ... docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `sed -n ... docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `rg -n ... docs/KERNEL_IMPLEMENTATION_DOSSIER.md docs/KERNEL_MATH_STATUS_DOSSIER.md docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `rg -n ... cortex/stop_runtime.py cortex/stop_policy.py`
+  - `nl -ba cortex/stop_runtime.py | sed -n ...`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - `StopSignature` is returned separately on
+    `cortex/stop_runtime.py:89-91` and
+    `cortex/stop_runtime.py:129-137`, but the same current signature is copied
+    into returned `transition.next_memory.previous_stop_signature` in
+    `cortex/stop_runtime.py:802-819`
+  - the separate returned signature is then consumed only by response-edge
+    projection paths in `cortex/stop_runtime.py:405-434`,
+    `cortex/stop_runtime.py:457-488`, and
+    `cortex/stop_runtime.py:565-593`
+  - no comparable redundancy exists at the top-level wrapper or in the current
+    returned `kernel.action` / `kernel.claims` / `kernel.transition` split,
+    whose distinct ownership remains explicit in
+    `cortex/stop_runtime.py:773-839`
+- residual defect:
+  - the returned boundary is still not final-minimal
+  - the exact `S2` implementation still needs to decide the cleanest
+    projection path for outward current-signature compatibility after the
+    returned `kernel.signature` field is removed
+- later-phase concern:
+  - `S2` should remain one exact returned-boundary compression slice that
+    deletes `kernel.signature`; it should not widen into response-edge residue
+    work or theorem strengthening yet
+- final verdict:
+  - `S1` is landed
+  - the next honest move is an `S2` deletion slice removing returned
+    `kernel.signature`, not a blocker artifact

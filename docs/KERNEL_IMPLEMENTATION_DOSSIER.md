@@ -758,18 +758,20 @@ If another agent only skims one thing in this dossier, it should be this:
   requirement/truth string wire, which is intentionally scoped as compatibility
   residue under the current program
 - the most likely place to under-criticize incorrectly is the remaining
-  final-minimal compression pressure around the still uncollapsed top-level
-  transport shape
+  final-minimal compression pressure around the surviving returned
+  `kernel.signature` carrier rather than the already-accepted top-level wrapper
+  or the current `kernel.action` / `kernel.claims` / `kernel.transition` split
 
 ## 14. Questions For An External Critic
 
 If another agent is critiquing this kernel, the most useful questions are:
 
 1. Is the current returned boundary the smallest honest live kernel boundary, or
-   is one stronger top-level transport reduction already visible?
-2. Is the current split between returned `kernel.action`, returned
-   `kernel.claims`, and returned `kernel.transition` the smallest honest
-   `A_t` / `C_t` boundary, or is one stronger compression already visible?
+   does `S1` correctly treat returned `kernel.signature` as the first exact
+   compression target instead of pushing top-level wrapper reduction first?
+2. Does `S1` correctly leave the current returned `kernel.action`, returned
+   `kernel.claims`, and returned `kernel.transition` split intact as the
+   smallest honest `A_t` / `C_t` boundary?
 3. Is the current projection split between returned claims/action/transition
    and outward control summaries mathematically clean enough, or is there one
    stronger reduction available in the remaining response-edge compatibility

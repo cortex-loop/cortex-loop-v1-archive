@@ -5,8 +5,8 @@ Status: active post-guide follow-on authority after completion-guide closeout
 Adoption status:
 
 - `S0` is landed on `codex/kernel-math-method-hardening`
-- the next unlanded seam is `S1` - final-minimal kernel object decision
-  artifact
+- `S1` is landed on `codex/kernel-math-method-hardening`
+- the next unlanded seam is `S2` - one exact returned-boundary compression
 
 Scope: final-minimal kernel compression, response-edge compatibility reduction,
 bounded theorem strengthening, and runtime-set truth maintenance after
@@ -104,6 +104,18 @@ Candidate seams to compare:
    - is the current split between returned `kernel.action`, `kernel.claims`,
      and `kernel.transition` already the smallest honest `A_t/C_t/R_t`
      boundary, or is one stronger compression visible?
+
+Current `S1` judgment:
+
+- `StopPathOutcome(kernel, witness)` remains the smallest honest top-level
+  embodiment for now
+- returned `kernel.signature` does not earn continued kernel-carried survival
+  after `rho(H, D, S, M)` has already produced returned `transition` and
+  `next_memory`
+- the current `kernel.action` / `kernel.claims` / `kernel.transition` split
+  remains the smallest honest `A_t/C_t/R_t` boundary
+- `S2` should delete returned `kernel.signature`, not reopen wrapper shape or
+  `A_t/C_t/R_t` ownership
 
 Exit condition:
 

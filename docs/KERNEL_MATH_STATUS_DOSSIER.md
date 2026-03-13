@@ -211,6 +211,14 @@ guide finish line, not open carrier or theorem blockers.
 They are now governed by `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`, not
 treated as unfinished completion debt.
 
+Current `S1` judgment in that post-guide program:
+
+- keep `StopPathOutcome(kernel, witness)` as the current top-level embodiment
+- keep the current `kernel.action` / `kernel.claims` / `kernel.transition`
+  split
+- treat returned `kernel.signature` as the first exact returned-boundary
+  compression target for `S2`
+
 So the answer to "did we integrate the entire kernel into the math?" is:
 
 - no, not fully
@@ -685,8 +693,11 @@ The best remaining questions are now narrower and harder.
 
 ### 10.1 Final-Minimal Kernel Object
 
-What is the smallest honest final returned kernel object once the current
-embodied carrier names are no longer needed?
+`S1` now answers the first comparison:
+
+- top-level wrapper reduction: not yet
+- `A_t/C_t/R_t` compression: not yet
+- returned `kernel.signature`: first exact `S2` deletion target
 
 ### 10.2 Response-Edge Compatibility Residue
 
