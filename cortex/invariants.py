@@ -1,14 +1,12 @@
 from __future__ import annotations
 
-import importlib.util
 import os
 import shutil
 import subprocess
-import sys
 import time
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
-from collections.abc import Mapping
 from typing import Any, Iterable
 
 from .genome import HooksConfig, InvariantsConfig
@@ -70,6 +68,88 @@ class InvariantReport:
             "had_errors": _derived_invariant_had_errors(self.results),
             "recommend_revert": self.recommend_revert,
         }
+
+
+@dataclass(slots=True)
+class HostPytestResolution:
+    command_prefix: list[str] | None
+    configured_pytest_bin: str
+    fallback_display: str | None = None
+    error_message: str | None = None
+
+    @property
+    def ok_message(self) -> str:
+        return f"Invariant host pytest runner available: {self.configured_pytest_bin}"
+
+    @property
+    def warning_message(self) -> str | None:
+        if self.command_prefix is None or self.fallback_display is None:
+            return None
+        return (
+            f"invariants.pytest_bin='{self.configured_pytest_bin}' is unavailable; "
+            f"host mode will fallback to '{self.fallback_display}' when invariants run"
+        )
+
+
+def resolve_host_pytest(
+    *,
+    repo_root: Path,
+    pytest_bin: str,
+    which: Callable[[str], str | None] = shutil.which,
+    run_exec: Callable[..., Any] = subprocess.run,
+) -> HostPytestResolution:
+    configured = str(pytest_bin).strip() or "pytest"
+    configured_path = Path(configured).expanduser()
+    if configured_path.is_absolute() and configured_path.exists():
+        return HostPytestResolution(command_prefix=[str(configured_path)], configured_pytest_bin=configured)
+    if any(sep in configured for sep in ("/", "\\")):
+        repo_relative = (repo_root / configured_path).resolve()
+        if repo_relative.exists():
+            return HostPytestResolution(
+                command_prefix=[str(repo_relative)],
+                configured_pytest_bin=configured,
+            )
+        if configured_path.exists():
+            return HostPytestResolution(
+                command_prefix=[str(configured_path.resolve())],
+                configured_pytest_bin=configured,
+            )
+    elif which(configured):
+        return HostPytestResolution(command_prefix=[configured], configured_pytest_bin=configured)
+
+    attempted_fallbacks: list[str] = []
+    for interpreter in ("python3", "python"):
+        interpreter_path = which(interpreter)
+        if interpreter_path is None:
+            continue
+        attempted_fallbacks.append(f"{interpreter} -m pytest")
+        try:
+            proc = run_exec(
+                [interpreter_path, "-c", "import pytest"],
+                cwd=repo_root,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        except (FileNotFoundError, OSError):
+            continue
+        if proc.returncode == 0:
+            return HostPytestResolution(
+                command_prefix=[interpreter_path, "-m", "pytest"],
+                configured_pytest_bin=configured,
+                fallback_display=f"{interpreter} -m pytest",
+            )
+
+    attempted_display = ", ".join(attempted_fallbacks or ["python3 -m pytest", "python -m pytest"])
+    return HostPytestResolution(
+        command_prefix=None,
+        configured_pytest_bin=configured,
+        error_message=(
+            "invariants.execution_mode='host' but pytest is unavailable "
+            f"(configured pytest_bin='{configured}' not found and no usable fallback found; "
+            f"tried {attempted_display})"
+        ),
+    )
 
 
 class InvariantRunner:
@@ -243,23 +323,15 @@ class InvariantRunner:
         ]
 
     def _host_pytest_command(self, *, path: Path, extra_args: list[str]) -> list[str]:
-        configured = str(self.config.pytest_bin).strip() or "pytest"
-        configured_path = Path(configured).expanduser()
-        if configured_path.is_absolute() and configured_path.exists():
-            return [str(configured_path), str(path), *extra_args]
-        if any(sep in configured for sep in ("/", "\\")):
-            repo_relative = (self.repo_root / configured_path).resolve()
-            if repo_relative.exists():
-                return [str(repo_relative), str(path), *extra_args]
-            if configured_path.exists():
-                return [str(configured_path.resolve()), str(path), *extra_args]
-        elif shutil.which(configured):
-            return [configured, str(path), *extra_args]
-        if importlib.util.find_spec("pytest") is not None:
-            return [sys.executable, "-m", "pytest", str(path), *extra_args]
-        raise ValueError(
-            f"Configured pytest_bin '{configured}' is unavailable and fallback 'python -m pytest' is not installed."
+        resolution = resolve_host_pytest(
+            repo_root=self.repo_root,
+            pytest_bin=self.config.pytest_bin,
+            which=shutil.which,
+            run_exec=subprocess.run,
         )
+        if resolution.command_prefix is None:
+            raise ValueError(resolution.error_message or "Host pytest resolution failed.")
+        return [*resolution.command_prefix, str(path), *extra_args]
 
     def _container_suite_path(self, path: Path, suite_path: str) -> str:
         try:

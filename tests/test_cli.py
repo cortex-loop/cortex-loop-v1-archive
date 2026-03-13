@@ -862,13 +862,23 @@ def test_check_warns_when_host_pytest_bin_missing_but_module_fallback_available(
     text = text.replace('execution_mode = "container"', 'execution_mode = "host"', 1)
     cfg_path.write_text(text, encoding="utf-8")
 
-    monkeypatch.setattr(cortex_cli.shutil, "which", lambda _name: None)
-    monkeypatch.setattr(cortex_cli.importlib.util, "find_spec", lambda name: object() if name == "pytest" else None)
+    def _fake_which(name: str) -> str | None:
+        if name == "python3":
+            return "/usr/bin/python3"
+        return None
+
+    def _fake_run(cmd: list[str], *args: object, **kwargs: object) -> object:
+        if cmd == ["/usr/bin/python3", "-c", "import pytest"]:
+            return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+        return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+    monkeypatch.setattr(cortex_cli.shutil, "which", _fake_which)
+    monkeypatch.setattr(cortex_cli.subprocess, "run", _fake_run)
 
     rc = cortex_cli.main(["check", "--root", str(root)])
     out = capsys.readouterr().out
     assert rc == 0
-    assert "invariants.pytest_bin='pytest' is unavailable; host mode will fallback to 'python -m pytest'" in out
+    assert "invariants.pytest_bin='pytest' is unavailable; host mode will fallback to 'python3 -m pytest'" in out
 
 
 def test_check_errors_when_host_pytest_is_unavailable(
@@ -884,12 +894,12 @@ def test_check_errors_when_host_pytest_is_unavailable(
     cfg_path.write_text(text, encoding="utf-8")
 
     monkeypatch.setattr(cortex_cli.shutil, "which", lambda _name: None)
-    monkeypatch.setattr(cortex_cli.importlib.util, "find_spec", lambda _name: None)
 
     rc = cortex_cli.main(["check", "--root", str(root)])
     out = capsys.readouterr().out
     assert rc == 1
     assert "invariants.execution_mode='host' but pytest is unavailable" in out
+    assert "python3 -m pytest" in out
 
 
 def test_check_warns_on_db_schema_version_mismatch(tmp_path: Path, capsys) -> None:

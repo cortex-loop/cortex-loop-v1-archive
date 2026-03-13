@@ -13,6 +13,7 @@ from typing import Any
 from cortex import __version__
 from cortex.adapters import load_adapter
 from cortex.genome import GENOME_SCHEMA_VERSION, load_genome
+from cortex.invariants import resolve_host_pytest
 from cortex.store import DB_SCHEMA_VERSION
 from cortex_ops_cli._runtime_profiles import (
     CLAUDE_ADAPTER_ALIASES,
@@ -162,7 +163,7 @@ def collect_check_report(
             warn=warn,
             err=err,
             which=which,
-            find_spec=find_spec,
+            run_exec=run_exec,
         )
 
         if genome.repomap.enabled:
@@ -284,6 +285,8 @@ def collect_check_report(
     check_data["summary"] = {"ok": len(ok), "warnings": len(warn), "errors": len(err)}
     check_data["status"] = "ok" if not err else "error"
     return check_data
+
+
 def pack_temporal_protocol_summary(*, root: Path, pack_paths: list[str]) -> dict[str, list[str]]:
     patterns: list[str] = []
     for raw_path in pack_paths:
@@ -373,7 +376,7 @@ def _check_invariant_execution_mode(
     warn: list[str],
     err: list[str],
     which: Callable[[str], str | None],
-    find_spec: Callable[[str], object | None],
+    run_exec: Callable[..., Any],
 ) -> None:
     trust_profile = str(
         getattr(getattr(genome, "project", object()), "trust_profile", "trusted")
@@ -393,27 +396,18 @@ def _check_invariant_execution_mode(
             )
             return
         pytest_bin = str(genome.invariants.pytest_bin).strip() or "pytest"
-        pytest_path = Path(pytest_bin).expanduser()
-        has_configured_bin = False
-        if pytest_path.is_absolute():
-            has_configured_bin = pytest_path.exists()
-        elif any(sep in pytest_bin for sep in ("/", "\\")):
-            has_configured_bin = (root / pytest_path).exists() or pytest_path.exists()
+        resolution = resolve_host_pytest(
+            repo_root=root,
+            pytest_bin=pytest_bin,
+            which=which,
+            run_exec=run_exec,
+        )
+        if resolution.command_prefix is None:
+            err.append(resolution.error_message or "Host pytest resolution failed.")
+        elif resolution.warning_message is not None:
+            warn.append(resolution.warning_message)
         else:
-            has_configured_bin = which(pytest_bin) is not None
-
-        if has_configured_bin:
-            ok.append(f"Invariant host pytest runner available: {pytest_bin}")
-        elif find_spec("pytest") is not None:
-            warn.append(
-                f"invariants.pytest_bin='{pytest_bin}' is unavailable; host mode will fallback "
-                "to 'python -m pytest' when invariants run"
-            )
-        else:
-            err.append(
-                f"invariants.execution_mode='host' but pytest is unavailable "
-                f"(configured pytest_bin='{pytest_bin}' not found and python -m pytest not installed)"
-            )
+            ok.append(resolution.ok_message)
         warn.append(
             "invariants.execution_mode='host' runs tests on the host machine; use only for "
             "trusted repositories (switch to execution_mode='container' for stronger isolation)"

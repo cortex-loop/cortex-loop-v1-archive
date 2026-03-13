@@ -1,9 +1,7 @@
 from __future__ import annotations
 
-import subprocess
 import shutil
-import sys
-import importlib.util
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -228,13 +226,20 @@ def test_runner_host_mode_falls_back_to_python_module_pytest(
     test_file.write_text("def test_ok():\n    assert 1 == 1\n", encoding="utf-8")
     runner, _ = _runner(tmp_path, pytest_bin)
     runner.config.suite_paths = [str(test_file.relative_to(tmp_path))]
+    runner.config.execution_mode = "host"
     runner.config.pytest_bin = "missing-pytest-binary"
 
-    monkeypatch.setattr(shutil, "which", lambda _name: None)
-    monkeypatch.setattr(importlib.util, "find_spec", lambda name: object() if name == "pytest" else None)
+    def _fake_which(name: str) -> str | None:
+        if name == "python3":
+            return "/usr/bin/python3"
+        return None
+
+    monkeypatch.setattr(shutil, "which", _fake_which)
     observed: dict[str, object] = {}
 
     def _fake_run(cmd, **kwargs):  # noqa: ANN001
+        if cmd == ["/usr/bin/python3", "-c", "import pytest"]:
+            return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
         observed["cmd"] = cmd
         observed["cwd"] = kwargs.get("cwd")
         observed["env"] = kwargs.get("env")
@@ -246,7 +251,7 @@ def test_runner_host_mode_falls_back_to_python_module_pytest(
     assert report.ok is True
     cmd = observed["cmd"]
     assert isinstance(cmd, list)
-    assert cmd[:3] == [sys.executable, "-m", "pytest"]
+    assert cmd[:3] == ["/usr/bin/python3", "-m", "pytest"]
     env = observed.get("env")
     assert isinstance(env, dict)
     assert env["CORTEX_SESSION_ID"] == "sess-1"
@@ -261,15 +266,16 @@ def test_runner_host_mode_errors_when_pytest_unavailable(
     test_file.write_text("def test_ok():\n    assert 1 == 1\n", encoding="utf-8")
     runner, _ = _runner(tmp_path, pytest_bin)
     runner.config.suite_paths = [str(test_file.relative_to(tmp_path))]
+    runner.config.execution_mode = "host"
     runner.config.pytest_bin = "missing-pytest-binary"
 
     monkeypatch.setattr(shutil, "which", lambda _name: None)
-    monkeypatch.setattr(importlib.util, "find_spec", lambda _name: None)
 
     report = runner.run("sess-1", extra_pytest_args=["-q"])
     assert report.ok is False
     assert report.results[0].status == "error"
-    assert "python -m pytest" in report.results[0].stderr
+    assert "no usable fallback found" in report.results[0].stderr
+    assert "python3 -m pytest" in report.results[0].stderr
 
 
 def test_runner_blocks_host_mode_for_untrusted_profile(tmp_path: Path, pytest_bin: str) -> None:
