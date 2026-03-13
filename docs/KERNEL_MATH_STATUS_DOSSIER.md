@@ -142,11 +142,10 @@ Current explicit carriers in code:
 - `MemoryState` in `cortex/stop_runtime.py:73`
 - `StopPathKernelState` in `cortex/stop_runtime.py:79`
 - `WitnessBundle` in `cortex/stop_runtime.py:84`
-- `StopSignature` in `cortex/stop_runtime.py:90`
-- `StopPathTransition` in `cortex/stop_runtime.py:95`
+- `StopPathTransition` in `cortex/stop_runtime.py:90`
 - `CanonicalClaims` in `cortex/stop_runtime.py:100`
-- `StopPathKernelBoundary` in `cortex/stop_runtime.py:130`
-- `StopPathOutcome(kernel, witness)` in `cortex/stop_runtime.py:136`
+- `StopPathKernelBoundary` in `cortex/stop_runtime.py:125`
+- `StopPathOutcome(kernel, witness)` in `cortex/stop_runtime.py:130`
 
 Current explicit maps and builders in code:
 
@@ -175,7 +174,7 @@ Already materially integrated:
 
 - explicit hard-fact carrier
 - explicit typed deficit carrier
-- explicit stop-attempt signature carrier
+- explicit stop-attempt signature survival through returned `next_memory`
 - explicit current and next memory carriers
 - explicit transition residue carrier
 - explicit returned control carrier
@@ -211,13 +210,14 @@ guide finish line, not open carrier or theorem blockers.
 They are now governed by `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`, not
 treated as unfinished completion debt.
 
-Current `S1` judgment in that post-guide program:
+Current `S2` judgment in that post-guide program:
 
 - keep `StopPathOutcome(kernel, witness)` as the current top-level embodiment
 - keep the current `kernel.action` / `kernel.claims` / `kernel.transition`
   split
-- treat returned `kernel.signature` as the first exact returned-boundary
-  compression target for `S2`
+- treat the now-deleted returned `kernel.signature` as a completed exact
+  returned-boundary compression
+- treat `S3` response-edge residue reduction as the next honest pressure
 
 So the answer to "did we integrate the entire kernel into the math?" is:
 
@@ -693,11 +693,12 @@ The best remaining questions are now narrower and harder.
 
 ### 10.1 Final-Minimal Kernel Object
 
-`S1` now answers the first comparison:
+`S2` now resolves the first exact returned-boundary compression:
 
 - top-level wrapper reduction: not yet
 - `A_t/C_t/R_t` compression: not yet
-- returned `kernel.signature`: first exact `S2` deletion target
+- returned `kernel.signature`: deleted; current signature now survives through
+  `kernel.transition.next_memory.previous_stop_signature`
 
 ### 10.2 Response-Edge Compatibility Residue
 

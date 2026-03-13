@@ -126,12 +126,13 @@ It may not add claim-bearing meaning beyond `C`.
   `StopPathHardFacts` carried in `StopPathKernelState`.
 - `rho(H_t, D_t, S_t, M_t)` is grounded in
   `cortex/stop_signals.py:114` together with
-  `cortex/stop_runtime.py:73`, `cortex/stop_runtime.py:95`, and
-  `cortex/stop_runtime.py:802`, where `kernel.signature` carries the current
-  `StopSignature`, `kernel.state.memory` carries the current `MemoryState`, and
-  `kernel.transition` carries explicit `objective_gap_state` plus `next_memory`
-  as the current bounded `rho(H_t, D_t, S_t, M_t) -> (R_t, M_{t+1})`
-  embodiment.
+  `cortex/stop_runtime.py:73`, `cortex/stop_runtime.py:90`, and
+  `cortex/stop_runtime.py:796`, where `kernel.state.memory` carries the
+  current `MemoryState`, `kernel.transition` carries explicit
+  `objective_gap_state` plus `next_memory`, and the current stop-attempt
+  signature survives after `rho(...)` through
+  `kernel.transition.next_memory.previous_stop_signature` as the current
+  bounded `rho(H_t, D_t, S_t, M_t) -> (R_t, M_{t+1})` embodiment.
 - `pi(c, H_t, D_t, M_t, R_t)` is grounded in
   `cortex/stop_policy.py:97` together with
   `cortex/stop_runtime.py:130`, where `compute_stop_control_posture(...)`
@@ -176,14 +177,16 @@ discovery.
 It currently returns:
 
 - `kernel`, an explicit returned boundary carrier containing
-  `state`, `signature`, `transition`, `action`, and `claims`
+  `state`, `transition`, `action`, and `claims`
 - `witness`, carrying witness-bearing report/result bundles such as
   `challenge_report`, `invariant_report`, `requirement_audit`, and
   `truth_claims`
 
 So the implementation no longer mixes these as peer top-level fields, and
-`H_t`, `D_t`, `S_t`, `M_t`, `R_t`, `M_{t+1}`, `A_t`, `C_t`, and the surviving
-witness boundary are all explicit on the stabilized returned object model.
+`H_t`, `D_t`, `M_t`, `R_t`, `M_{t+1}`, `A_t`, `C_t`, and the surviving witness
+boundary are all explicit on the stabilized returned object model, while the
+current `S_t` now survives through `transition.next_memory.previous_stop_signature`
+rather than a separate returned kernel carrier.
 What remains outside the current completion-guide finish line is final-minimal
 compression: `StopPathKernelBoundary` and `StopPathOutcome` are still embodied
 boundary carriers rather than final mathematical object names, and outward
@@ -205,12 +208,11 @@ code/spec/tests/paper packet now tells the same stabilized-boundary story.
 | invariant gate status and revert advice | `kernel.state.hard_facts.invariant_ok` and `kernel.state.hard_facts.invariant_recommend_revert` | `H` | `eta_c(E)` | yes | explicit |
 | stuck declaration presence | stop contract | `H` | `eta_c(E)` | yes | grounded |
 | objective gap signature | `objective_gap_signature` | `D` | `alpha_c(E)` | yes | grounded |
-| current stop-attempt signature | `kernel.signature.stop_attempt_signature` | `S` | `sigma_c(E)` | yes | explicit returned signature carrier |
+| current stop-attempt signature | `kernel.transition.next_memory.previous_stop_signature` | `S` | `sigma_c(E)` after `rho(H, D, S, M)` | yes | explicit surviving signature source on returned next-memory |
 | current memory (`previous_stop_signature`, `previous_objective_gap_signature`, `objective_gap_unchanged_attempts`) | `kernel.state.memory` | `M` | persisted memory | yes | explicit returned memory carrier |
 | returned `kernel.state.hard_facts` | `StopPathKernelState` | `H` | `eta_c(E)` | yes | grounded and explicit |
 | returned `kernel.state.objective_gap_signature` | `StopPathKernelState` | `D` | `alpha_c(E)` | yes | grounded inside explicit kernel state |
 | returned `kernel.state.memory` | `MemoryState` | `M` | persisted memory | yes | grounded inside explicit kernel state |
-| returned `kernel.signature` | `StopSignature` | `S` | `sigma_c(E)` | yes | grounded inside explicit returned signature carrier |
 | returned `kernel.transition.objective_gap_state` | `StopPathTransition` | `R` | `rho(H, D, S, M)` | yes | grounded inside explicit transition |
 | returned `kernel.transition.next_memory` | `StopPathTransition` | `M_{t+1}` | `rho(H, D, S, M)` | yes | grounded inside explicit transition result |
 | returned explicit control action (`recommend_revert`, `stop_stage`) | `kernel.action` | `A` | `pi(c, H, D, M, R)` | yes | returned bounded explicit control carrier |
@@ -315,9 +317,9 @@ and the bounded control output depends only on `(H, D, M, R)`.
 Current bounded proof surface:
 
 - `_build_stop_path_transition(...)` now builds the live `rho` carrier from
-  explicit `memory`, the current `StopSignature`, `current_objective_gap_signature`,
-  `session_status`, and `stuck_declared`, returning `objective_gap_state` plus
-  explicit `next_memory`;
+  explicit `memory`, the current stop-attempt signature,
+  `current_objective_gap_signature`, `session_status`, and `stuck_declared`,
+  returning `objective_gap_state` plus explicit `next_memory`;
 - focused runtime tests now prove that when the stabilized returned carriers
   `H`, `D`, `S`, and `M` match, recomputing transition and bounded control from
   those carriers yields the same `objective_gap_state`,
@@ -398,8 +400,9 @@ Current bounded proof surface:
   `objective_gap_signature` now project from returned `CanonicalClaims` in
   `response_payload(...)`, `close_session_metadata(...)`, and the bridge-facing
   executive stop persistence path rather than from raw returned `kernel.state`;
-- outward `stop_attempt_signature` compatibility now projects only from the
-  returned `StopSignature` carrier rather than from mixed transition residue;
+- outward `stop_attempt_signature` compatibility now projects only from
+  `transition.next_memory.previous_stop_signature` rather than from mixed
+  transition residue or a separate returned signature carrier;
 - outward `objective_gap_unchanged_attempts` compatibility now projects only
   from `transition.next_memory` rather than from a bare transition scalar;
 - the returned `CanonicalClaims` carrier now stores `session_status`, the

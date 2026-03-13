@@ -222,9 +222,8 @@ It is:
 
 Where:
 
-- `kernel` is `StopPathKernelBoundary(state, signature, transition, action, claims)`
+- `kernel` is `StopPathKernelBoundary(state, transition, action, claims)`
 - `state` is `StopPathKernelState(hard_facts, objective_gap_signature, memory)`
-- `signature` is `StopSignature(stop_attempt_signature)`
 - `transition` is `StopPathTransition(objective_gap_state, next_memory)`
 - `action` is `ControlAction(recommend_revert, stop_stage)`
 - `claims` is `CanonicalClaims(session_status, contract_gap_kind, challenge_ok, challenge_coverage_missing, invariant_ok, requirements_gate_gap, requirement_audit_missing, stuck_declared, objective_gap_signature)`
@@ -233,12 +232,14 @@ Where:
 The current kernel carrier is therefore already split into:
 
 - `kernel.state`
-- `kernel.signature`
 - `kernel.transition`
 - `kernel.action`
 - `kernel.claims`
 
-And the current witness carrier is separate and optional.
+And the current witness carrier is separate and optional. Current
+`stop_attempt_signature` compatibility now survives through
+`kernel.transition.next_memory.previous_stop_signature` rather than a separate
+returned kernel slot.
 
 This boundary is explicit and stabilized through the current guide finish line.
 The packet-level unification debt is now closed too: the implementation
@@ -264,18 +265,15 @@ Interpretation:
 - `objective_gap_signature` is the explicit returned canonical deficit carrier
 - `memory` is the explicit returned current-memory carrier
 
-### 5.2 `StopSignature`
-
-Defined in `cortex/stop_runtime.py:90-91`.
-
-Current fields:
-
-- `stop_attempt_signature`
+### 5.2 Surviving Current Stop-Attempt Signature
 
 Interpretation:
 
-- explicit returned `S_t` carrier
-- current stop signature is no longer mixed into transition residue
+- current `S_t` no longer survives as a separate returned kernel carrier
+- current stop signature now survives through
+  `kernel.transition.next_memory.previous_stop_signature`
+- outward `stop_attempt_signature` compatibility and loop diagnostics project
+  from that surviving next-memory field
 
 ### 5.3 `StopPathTransition`
 
@@ -393,9 +391,10 @@ This is the shortest bridge between the live code and the formal program.
     `cortex/stop_runtime.py:296-306`
   - status: explicit and locally theorem-backed on the embodied producer set
 - `sigma_c(E_t) -> S_t`
-  - live embodiment: explicit stop-attempt signature stored on `kernel.signature`
+  - live embodiment: current stop-attempt signature survives on
+    `kernel.transition.next_memory.previous_stop_signature`
   - main surfaces: `cortex/stop_signals.py:15-54`, `cortex/stop_runtime.py:289-295`,
-    `cortex/stop_runtime.py:336-337`
+    `cortex/stop_runtime.py:336-343`, `cortex/stop_runtime.py:802-819`
   - status: explicit and materially integrated
 - `nu(H_t) -> B_t`
   - live embodiment: hard-fact-only `compute_stop_boundary_verdict(...)`
@@ -570,7 +569,7 @@ Control transport:
 
 Transition residue / bounded dynamics support:
 
-- `kernel.signature.stop_attempt_signature`
+- `kernel.transition.next_memory.previous_stop_signature`
 - `kernel.transition.objective_gap_state`
 - `kernel.transition.next_memory`
 
@@ -758,24 +757,22 @@ If another agent only skims one thing in this dossier, it should be this:
   requirement/truth string wire, which is intentionally scoped as compatibility
   residue under the current program
 - the most likely place to under-criticize incorrectly is the remaining
-  final-minimal compression pressure around the surviving returned
-  `kernel.signature` carrier rather than the already-accepted top-level wrapper
-  or the current `kernel.action` / `kernel.claims` / `kernel.transition` split
+  final-minimal compression pressure around the remaining response-edge
+  compatibility residue rather than the already-accepted top-level wrapper or
+  the current `kernel.action` / `kernel.claims` / `kernel.transition` split
 
 ## 14. Questions For An External Critic
 
 If another agent is critiquing this kernel, the most useful questions are:
 
 1. Is the current returned boundary the smallest honest live kernel boundary, or
-   does `S1` correctly treat returned `kernel.signature` as the first exact
-   compression target instead of pushing top-level wrapper reduction first?
-2. Does `S1` correctly leave the current returned `kernel.action`, returned
+   did `S2` correctly remove the returned signature carrier while keeping the
+   current top-level wrapper intact?
+2. Does `S2` correctly leave the current returned `kernel.action`, returned
    `kernel.claims`, and returned `kernel.transition` split intact as the
    smallest honest `A_t` / `C_t` boundary?
-3. Is the current projection split between returned claims/action/transition
-   and outward control summaries mathematically clean enough, or is there one
-   stronger reduction available in the remaining response-edge compatibility
-   residue?
+3. Which exact remaining response-edge compatibility field is now the cleanest
+   `S3` target without weakening operator-facing truth?
 4. Are the heuristic support layers still correctly downstream, or do any of
    them still carry kernel meaning they should not?
 5. Is the current adapter-preservation story strong enough to treat bridges as
@@ -1703,11 +1700,6 @@ class WitnessBundle:
 
 
 @dataclass(slots=True)
-class StopSignature:
-    stop_attempt_signature: dict[str, Any]
-
-
-@dataclass(slots=True)
 class StopPathTransition:
     objective_gap_state: str | None; next_memory: MemoryState  # noqa: E702
 
@@ -1744,8 +1736,7 @@ class StopPathInvariantEvidence:
 
 @dataclass(slots=True)
 class StopPathKernelBoundary:
-    state: StopPathKernelState; signature: StopSignature; transition: StopPathTransition  # noqa: E702
-    action: ControlAction; claims: CanonicalClaims  # noqa: E702
+    state: StopPathKernelState; transition: StopPathTransition; action: ControlAction; claims: CanonicalClaims  # noqa: E702
 
 
 @dataclass(slots=True)
@@ -1949,13 +1940,12 @@ class StopPathRunner:
             objective_gap_signature=objective_gap_signature,
             memory=memory,
         )
-        signature = StopSignature(stop_attempt_signature=stop_attempt_signature)
         transition = _build_stop_path_transition(
             memory=memory,
             current_objective_gap_signature=objective_gap_signature,
             session_status=boundary_verdict.session_status,
             stuck_declared=hard_facts.stuck_declared,
-            signature=signature,
+            stop_attempt_signature=stop_attempt_signature,
         )
         verdict = StopPathRunner.final_verdict_from_boundary(
             boundary_verdict=boundary_verdict,
@@ -1994,7 +1984,6 @@ class StopPathRunner:
         return StopPathOutcome(
             kernel=StopPathKernelBoundary(
                 state=kernel_state,
-                signature=signature,
                 transition=transition,
                 action=verdict.control_action,
                 claims=claims,
@@ -2018,11 +2007,11 @@ class StopPathRunner:
     ) -> list[str]:
         kernel = outcome.kernel
         kernel_state = kernel.state
-        signature = kernel.signature
         witness = outcome.witness
         challenge_report, invariant_report, requirement_audit, truth_claims = _witness_carriers(witness)
         use_stored_claims = transition is None and claims is None
         transition = transition or kernel.transition
+        current_stop_attempt_signature = _current_stop_attempt_signature(transition)
         claims = claims or (
             kernel.claims
             if use_stored_claims
@@ -2037,7 +2026,7 @@ class StopPathRunner:
         )
         loop_similarity = _derived_loop_similarity(
             previous_stop_attempt_signature=kernel_state.memory.previous_stop_signature,
-            stop_attempt_signature=signature.stop_attempt_signature,
+            stop_attempt_signature=current_stop_attempt_signature,
         )
         return _derived_stop_warnings(
             witness=witness,
@@ -2047,7 +2036,7 @@ class StopPathRunner:
             objective_gap_signature=claims.objective_gap_signature,
             challenge_ok=claims.challenge_ok,
             requirement_audit_missing=claims.requirement_audit_missing,
-            stop_attempt_signature=signature.stop_attempt_signature,
+            stop_attempt_signature=current_stop_attempt_signature,
             stop_contract=stop_contract,
             loop_similarity=loop_similarity,
             mode=mode,
@@ -2070,13 +2059,13 @@ class StopPathRunner:
     ) -> dict[str, Any]:
         kernel = outcome.kernel
         kernel_state = kernel.state
-        signature = kernel.signature
         witness = outcome.witness
         challenge_report, invariant_report, requirement_audit, truth_claims = _witness_carriers(witness)
         use_stored_transition = transition is None
         use_stored_claim_surface = claims is None or claims is kernel.claims
         use_stored_control_surface = use_stored_transition and action is None and use_stored_claim_surface
         transition = kernel.transition if use_stored_transition else transition
+        current_stop_attempt_signature = _current_stop_attempt_signature(transition)
         claims = (kernel.claims if claims is None else claims) if use_stored_control_surface else claims or StopPathRunner.canonical_claims(
             outcome=outcome,
             transition=transition,
@@ -2101,7 +2090,7 @@ class StopPathRunner:
         requirements_gate_gap = claims.requirements_gate_gap
         loop_similarity = _derived_loop_similarity(
             previous_stop_attempt_signature=kernel_state.memory.previous_stop_signature,
-            stop_attempt_signature=signature.stop_attempt_signature,
+            stop_attempt_signature=current_stop_attempt_signature,
         )
         challenge_ok = claims.challenge_ok
         invariant_ok = claims.invariant_ok
@@ -2154,7 +2143,7 @@ class StopPathRunner:
             "terminate_session": claim_projection["terminate_session"],
             "stop_stage": claim_projection["stop_stage"],
             "memory": _serialize_memory_state(transition.next_memory),
-            "stop_attempt_signature": signature.stop_attempt_signature, "loop_detected": _derived_loop_detected(loop_similarity),
+            "stop_attempt_signature": current_stop_attempt_signature, "loop_detected": _derived_loop_detected(loop_similarity),
             "loop_similarity": loop_similarity,
             "objective_gap_state": claim_projection["objective_gap_state"],
             "objective_gap_unchanged_attempts": claim_projection["objective_gap_unchanged_attempts"],
@@ -2178,13 +2167,13 @@ class StopPathRunner:
     ) -> dict[str, Any]:
         kernel = outcome.kernel
         kernel_state = kernel.state
-        signature = kernel.signature
         witness = outcome.witness
         challenge_report, invariant_report, requirement_audit, truth_claims = _witness_carriers(witness)
         use_stored_transition = transition is None
         use_stored_claim_surface = claims is None or claims is kernel.claims
         use_stored_control_surface = use_stored_transition and action is None and use_stored_claim_surface
         transition = kernel.transition if use_stored_transition else transition
+        current_stop_attempt_signature = _current_stop_attempt_signature(transition)
         claims = (kernel.claims if claims is None else claims) if use_stored_control_surface else claims or StopPathRunner.canonical_claims(
             outcome=outcome,
             transition=transition,
@@ -2206,7 +2195,7 @@ class StopPathRunner:
         stuck_declaration = stop_contract.stuck_declaration
         loop_similarity = _derived_loop_similarity(
             previous_stop_attempt_signature=kernel_state.memory.previous_stop_signature,
-            stop_attempt_signature=signature.stop_attempt_signature,
+            stop_attempt_signature=current_stop_attempt_signature,
         )
         effective_challenge_diagnostics = _derived_challenge_diagnostics(
             challenge_report=challenge_report,
@@ -2259,7 +2248,7 @@ class StopPathRunner:
             "feedback_mode": claim_projection["feedback_mode"],
             "terminate_session": claim_projection["terminate_session"],
             "stop_stage": claim_projection["stop_stage"],
-            "stop_attempt_signature": signature.stop_attempt_signature, "loop_detected": _derived_loop_detected(loop_similarity),
+            "stop_attempt_signature": current_stop_attempt_signature, "loop_detected": _derived_loop_detected(loop_similarity),
             "loop_similarity": loop_similarity,
             "objective_gap_state": claim_projection["objective_gap_state"],
             "objective_gap_unchanged_attempts": claim_projection["objective_gap_unchanged_attempts"],
@@ -2417,7 +2406,7 @@ def _project_stop_claim_surface(
 
 def _build_stop_path_transition(
     *, memory: MemoryState, current_objective_gap_signature: dict[str, list[ObjectiveGapEntry]], session_status: str,
-    stuck_declared: bool, signature: StopSignature,
+    stuck_declared: bool, stop_attempt_signature: Mapping[str, Any],
 ) -> StopPathTransition:
     objective_gap_state, objective_gap_unchanged_attempts = classify_objective_gap_state(
         previous_signature=memory.previous_objective_gap_signature,
@@ -2429,7 +2418,7 @@ def _build_stop_path_transition(
     return StopPathTransition(
         objective_gap_state=objective_gap_state,
         next_memory=MemoryState(
-            previous_stop_signature=dict(signature.stop_attempt_signature),
+            previous_stop_signature=dict(stop_attempt_signature),
             previous_objective_gap_signature=serialize_objective_gap_signature(current_objective_gap_signature),
             objective_gap_unchanged_attempts=objective_gap_unchanged_attempts,
         ),
@@ -3073,6 +3062,10 @@ def _derived_loop_similarity(
     stop_attempt_signature: Mapping[str, Any],
 ) -> float | None:
     return stop_attempt_similarity(previous_stop_attempt_signature, stop_attempt_signature)
+
+
+def _current_stop_attempt_signature(transition: StopPathTransition) -> dict[str, Any]:
+    return dict(transition.next_memory.previous_stop_signature or {})
 
 
 def _load_memory_state(session_meta: Mapping[str, Any]) -> MemoryState:

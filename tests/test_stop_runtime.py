@@ -21,7 +21,6 @@ from cortex.stop_runtime import (
     StopPathOutcome,
     StopPathRequirementAuditEvidence,
     StopPathRunner,
-    StopSignature,
     StopPathTruthClaimsEvidence,
     StopPathTransition,
     WitnessBundle,
@@ -58,9 +57,9 @@ def _sample_stop_contract() -> StopContract:
 
 
 def _sample_stop_outcome() -> StopPathOutcome:
-    signature = _sample_stop_signature()
+    stop_attempt_signature = _sample_stop_attempt_signature()
     memory = _sample_memory_state()
-    transition = _sample_stop_transition()
+    transition = _sample_stop_transition(stop_attempt_signature=stop_attempt_signature)
     objective_gap_signature = _sample_objective_gap_signature()
     action = ControlAction(
         recommend_revert=False,
@@ -106,7 +105,6 @@ def _sample_stop_outcome() -> StopPathOutcome:
                 objective_gap_signature=objective_gap_signature,
                 memory=memory,
             ),
-            signature=signature,
             transition=transition,
             action=action,
             claims=claims,
@@ -134,14 +132,12 @@ def _sample_stop_outcome() -> StopPathOutcome:
     )
 
 
-def _sample_stop_signature() -> StopSignature:
-    return StopSignature(
-        stop_attempt_signature={
-            "challenge_shape": ["null_inputs:covered=True"],
-            "witnessed_commands": ["pytest -q"],
-            "file_signal": ["src/app.py"],
-        }
-    )
+def _sample_stop_attempt_signature() -> dict[str, object]:
+    return {
+        "challenge_shape": ["null_inputs:covered=True"],
+        "witnessed_commands": ["pytest -q"],
+        "file_signal": ["src/app.py"],
+    }
 
 
 def _sample_objective_gap_signature() -> dict[str, list[ObjectiveGapEntry]]:
@@ -206,11 +202,18 @@ def _sample_memory_state() -> MemoryState:
     )
 
 
-def _sample_stop_transition() -> StopPathTransition:
+def _sample_stop_transition(
+    *,
+    stop_attempt_signature: dict[str, object] | None = None,
+) -> StopPathTransition:
     return StopPathTransition(
         objective_gap_state=None,
         next_memory=MemoryState(
-            previous_stop_signature=_sample_stop_signature().stop_attempt_signature,
+            previous_stop_signature=(
+                _sample_stop_attempt_signature()
+                if stop_attempt_signature is None
+                else dict(stop_attempt_signature)
+            ),
             previous_objective_gap_signature={},
             objective_gap_unchanged_attempts=0,
         ),
@@ -233,8 +236,8 @@ def _next_memory(transition: StopPathTransition) -> MemoryState:
     return transition.next_memory
 
 
-def _signature(outcome: StopPathOutcome) -> StopSignature:
-    return outcome.kernel.signature
+def _current_stop_attempt_signature(outcome: StopPathOutcome) -> dict[str, object] | None:
+    return outcome.kernel.transition.next_memory.previous_stop_signature
 
 
 def _claims(outcome: StopPathOutcome) -> CanonicalClaims:
@@ -287,8 +290,10 @@ def _with_action(outcome: StopPathOutcome, **changes: Any) -> StopPathOutcome:
     return replace(outcome, kernel=replace(outcome.kernel, action=replace(outcome.kernel.action, **changes)))
 
 
-def _with_signature(outcome: StopPathOutcome, **changes: Any) -> StopPathOutcome:
-    return replace(outcome, kernel=replace(outcome.kernel, signature=replace(outcome.kernel.signature, **changes)))
+def _with_current_stop_attempt_signature(outcome: StopPathOutcome, *, stop_attempt_signature: dict[str, object] | None) -> StopPathOutcome:
+    transition = outcome.kernel.transition
+    next_memory = replace(transition.next_memory, previous_stop_signature=stop_attempt_signature)
+    return replace(outcome, kernel=replace(outcome.kernel, transition=replace(transition, next_memory=next_memory)))
 
 
 def _with_transition(transition: StopPathTransition, **changes: Any) -> StopPathTransition:
@@ -745,10 +750,10 @@ def _memory_theorem_outcome(
             objective_gap_unchanged_attempts=previous_attempts,
         ),
     )
-    return _with_signature(
+    return _with_current_stop_attempt_signature(
         outcome,
         stop_attempt_signature=dict(
-            _sample_stop_signature().stop_attempt_signature
+            _sample_stop_attempt_signature()
             if stop_attempt_signature is None
             else stop_attempt_signature
         ),
@@ -761,7 +766,7 @@ def _memory_theorem_transition(outcome: StopPathOutcome, *, session_status: str)
         current_objective_gap_signature=_kernel_state(outcome).objective_gap_signature,
         session_status=session_status,
         stuck_declared=_hard_facts(outcome).stuck_declared,
-        signature=_signature(outcome),
+        stop_attempt_signature=_current_stop_attempt_signature(outcome) or {},
     )
 
 
@@ -1397,7 +1402,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert metadata["objective_gap_state"] is None
     assert metadata["objective_gap_unchanged_attempts"] == 0
     assert metadata["memory"] == {
-        "previous_stop_signature": _signature(outcome).stop_attempt_signature,
+        "previous_stop_signature": _current_stop_attempt_signature(outcome),
         "previous_objective_gap_signature": {},
         "objective_gap_unchanged_attempts": 0,
     }
@@ -3661,12 +3666,12 @@ def test_run_omits_post_run_stop_attempt_signature_transport(kernel) -> None:
         payload={},
         stop_contract=_sample_stop_contract(),
     )
-    signature = _signature(outcome)
     transition = _transition(outcome)
 
     assert not hasattr(outcome, "stop_attempt_signature")
     assert outcome.kernel.claims is _claims(outcome)
-    assert signature.stop_attempt_signature == {
+    assert not hasattr(outcome.kernel, "signature")
+    assert _current_stop_attempt_signature(outcome) == {
         "challenge_shape": ["null_inputs:covered=True"],
         "witnessed_commands": [],
         "file_signal": ["src/app.py"],
@@ -3696,9 +3701,9 @@ def test_run_returns_explicit_objective_gap_transition(kernel) -> None:
     assert not hasattr(_claims(outcome), "stop_stage")
 
 
-def test_response_payload_projects_stop_attempt_signature_from_kernel_signature() -> None:
+def test_response_payload_projects_stop_attempt_signature_from_transition_next_memory() -> None:
     outcome = _with_memory(
-        _with_signature(
+        _with_current_stop_attempt_signature(
             _sample_stop_outcome(),
             stop_attempt_signature={
                 "challenge_shape": ["looped:covered=False"],
@@ -3736,7 +3741,7 @@ def test_build_stop_path_transition_reduced_branch_reads_only_objective_gap_hist
         current_objective_gap_signature=current_signature,
         session_status="failed_challenges",
         stuck_declared=False,
-        signature=_sample_stop_signature(),
+        stop_attempt_signature=_sample_stop_attempt_signature(),
     )
 
     assert transition.objective_gap_state == "reduced"
@@ -3756,7 +3761,7 @@ def test_build_stop_path_transition_expanded_branch_reads_only_objective_gap_his
         current_objective_gap_signature=current_signature,
         session_status="failed_requirements",
         stuck_declared=False,
-        signature=_sample_stop_signature(),
+        stop_attempt_signature=_sample_stop_attempt_signature(),
     )
 
     assert transition.objective_gap_state == "expanded"
@@ -3776,7 +3781,7 @@ def test_build_stop_path_transition_substituted_branch_reads_only_objective_gap_
         current_objective_gap_signature=current_signature,
         session_status="failed_requirements",
         stuck_declared=False,
-        signature=_sample_stop_signature(),
+        stop_attempt_signature=_sample_stop_attempt_signature(),
     )
 
     assert transition.objective_gap_state == "substituted"
@@ -3795,7 +3800,7 @@ def test_build_stop_path_transition_completed_branch_resets_memory() -> None:
         current_objective_gap_signature={},
         session_status="completed",
         stuck_declared=False,
-        signature=_sample_stop_signature(),
+        stop_attempt_signature=_sample_stop_attempt_signature(),
     )
 
     assert transition.objective_gap_state is None
@@ -3814,7 +3819,7 @@ def test_build_stop_path_transition_stuck_branch_resets_memory() -> None:
         current_objective_gap_signature=signature,
         session_status="failed_requirements",
         stuck_declared=True,
-        signature=_sample_stop_signature(),
+        stop_attempt_signature=_sample_stop_attempt_signature(),
     )
 
     assert transition.objective_gap_state is None

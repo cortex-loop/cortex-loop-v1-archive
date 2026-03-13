@@ -87,11 +87,6 @@ class WitnessBundle:
 
 
 @dataclass(slots=True)
-class StopSignature:
-    stop_attempt_signature: dict[str, Any]
-
-
-@dataclass(slots=True)
 class StopPathTransition:
     objective_gap_state: str | None; next_memory: MemoryState  # noqa: E702
 
@@ -128,8 +123,7 @@ class StopPathInvariantEvidence:
 
 @dataclass(slots=True)
 class StopPathKernelBoundary:
-    state: StopPathKernelState; signature: StopSignature; transition: StopPathTransition  # noqa: E702
-    action: ControlAction; claims: CanonicalClaims  # noqa: E702
+    state: StopPathKernelState; transition: StopPathTransition; action: ControlAction; claims: CanonicalClaims  # noqa: E702
 
 
 @dataclass(slots=True)
@@ -333,13 +327,12 @@ class StopPathRunner:
             objective_gap_signature=objective_gap_signature,
             memory=memory,
         )
-        signature = StopSignature(stop_attempt_signature=stop_attempt_signature)
         transition = _build_stop_path_transition(
             memory=memory,
             current_objective_gap_signature=objective_gap_signature,
             session_status=boundary_verdict.session_status,
             stuck_declared=hard_facts.stuck_declared,
-            signature=signature,
+            stop_attempt_signature=stop_attempt_signature,
         )
         verdict = StopPathRunner.final_verdict_from_boundary(
             boundary_verdict=boundary_verdict,
@@ -378,7 +371,6 @@ class StopPathRunner:
         return StopPathOutcome(
             kernel=StopPathKernelBoundary(
                 state=kernel_state,
-                signature=signature,
                 transition=transition,
                 action=verdict.control_action,
                 claims=claims,
@@ -402,11 +394,11 @@ class StopPathRunner:
     ) -> list[str]:
         kernel = outcome.kernel
         kernel_state = kernel.state
-        signature = kernel.signature
         witness = outcome.witness
         challenge_report, invariant_report, requirement_audit, truth_claims = _witness_carriers(witness)
         use_stored_claims = transition is None and claims is None
         transition = transition or kernel.transition
+        current_stop_attempt_signature = _current_stop_attempt_signature(transition)
         claims = claims or (
             kernel.claims
             if use_stored_claims
@@ -421,7 +413,7 @@ class StopPathRunner:
         )
         loop_similarity = _derived_loop_similarity(
             previous_stop_attempt_signature=kernel_state.memory.previous_stop_signature,
-            stop_attempt_signature=signature.stop_attempt_signature,
+            stop_attempt_signature=current_stop_attempt_signature,
         )
         return _derived_stop_warnings(
             witness=witness,
@@ -431,7 +423,7 @@ class StopPathRunner:
             objective_gap_signature=claims.objective_gap_signature,
             challenge_ok=claims.challenge_ok,
             requirement_audit_missing=claims.requirement_audit_missing,
-            stop_attempt_signature=signature.stop_attempt_signature,
+            stop_attempt_signature=current_stop_attempt_signature,
             stop_contract=stop_contract,
             loop_similarity=loop_similarity,
             mode=mode,
@@ -454,13 +446,13 @@ class StopPathRunner:
     ) -> dict[str, Any]:
         kernel = outcome.kernel
         kernel_state = kernel.state
-        signature = kernel.signature
         witness = outcome.witness
         challenge_report, invariant_report, requirement_audit, truth_claims = _witness_carriers(witness)
         use_stored_transition = transition is None
         use_stored_claim_surface = claims is None or claims is kernel.claims
         use_stored_control_surface = use_stored_transition and action is None and use_stored_claim_surface
         transition = kernel.transition if use_stored_transition else transition
+        current_stop_attempt_signature = _current_stop_attempt_signature(transition)
         claims = (kernel.claims if claims is None else claims) if use_stored_control_surface else claims or StopPathRunner.canonical_claims(
             outcome=outcome,
             transition=transition,
@@ -485,7 +477,7 @@ class StopPathRunner:
         requirements_gate_gap = claims.requirements_gate_gap
         loop_similarity = _derived_loop_similarity(
             previous_stop_attempt_signature=kernel_state.memory.previous_stop_signature,
-            stop_attempt_signature=signature.stop_attempt_signature,
+            stop_attempt_signature=current_stop_attempt_signature,
         )
         challenge_ok = claims.challenge_ok
         invariant_ok = claims.invariant_ok
@@ -538,7 +530,7 @@ class StopPathRunner:
             "terminate_session": claim_projection["terminate_session"],
             "stop_stage": claim_projection["stop_stage"],
             "memory": _serialize_memory_state(transition.next_memory),
-            "stop_attempt_signature": signature.stop_attempt_signature, "loop_detected": _derived_loop_detected(loop_similarity),
+            "stop_attempt_signature": current_stop_attempt_signature, "loop_detected": _derived_loop_detected(loop_similarity),
             "loop_similarity": loop_similarity,
             "objective_gap_state": claim_projection["objective_gap_state"],
             "objective_gap_unchanged_attempts": claim_projection["objective_gap_unchanged_attempts"],
@@ -562,13 +554,13 @@ class StopPathRunner:
     ) -> dict[str, Any]:
         kernel = outcome.kernel
         kernel_state = kernel.state
-        signature = kernel.signature
         witness = outcome.witness
         challenge_report, invariant_report, requirement_audit, truth_claims = _witness_carriers(witness)
         use_stored_transition = transition is None
         use_stored_claim_surface = claims is None or claims is kernel.claims
         use_stored_control_surface = use_stored_transition and action is None and use_stored_claim_surface
         transition = kernel.transition if use_stored_transition else transition
+        current_stop_attempt_signature = _current_stop_attempt_signature(transition)
         claims = (kernel.claims if claims is None else claims) if use_stored_control_surface else claims or StopPathRunner.canonical_claims(
             outcome=outcome,
             transition=transition,
@@ -590,7 +582,7 @@ class StopPathRunner:
         stuck_declaration = stop_contract.stuck_declaration
         loop_similarity = _derived_loop_similarity(
             previous_stop_attempt_signature=kernel_state.memory.previous_stop_signature,
-            stop_attempt_signature=signature.stop_attempt_signature,
+            stop_attempt_signature=current_stop_attempt_signature,
         )
         effective_challenge_diagnostics = _derived_challenge_diagnostics(
             challenge_report=challenge_report,
@@ -643,7 +635,7 @@ class StopPathRunner:
             "feedback_mode": claim_projection["feedback_mode"],
             "terminate_session": claim_projection["terminate_session"],
             "stop_stage": claim_projection["stop_stage"],
-            "stop_attempt_signature": signature.stop_attempt_signature, "loop_detected": _derived_loop_detected(loop_similarity),
+            "stop_attempt_signature": current_stop_attempt_signature, "loop_detected": _derived_loop_detected(loop_similarity),
             "loop_similarity": loop_similarity,
             "objective_gap_state": claim_projection["objective_gap_state"],
             "objective_gap_unchanged_attempts": claim_projection["objective_gap_unchanged_attempts"],
@@ -801,7 +793,7 @@ def _project_stop_claim_surface(
 
 def _build_stop_path_transition(
     *, memory: MemoryState, current_objective_gap_signature: dict[str, list[ObjectiveGapEntry]], session_status: str,
-    stuck_declared: bool, signature: StopSignature,
+    stuck_declared: bool, stop_attempt_signature: Mapping[str, Any],
 ) -> StopPathTransition:
     objective_gap_state, objective_gap_unchanged_attempts = classify_objective_gap_state(
         previous_signature=memory.previous_objective_gap_signature,
@@ -813,7 +805,7 @@ def _build_stop_path_transition(
     return StopPathTransition(
         objective_gap_state=objective_gap_state,
         next_memory=MemoryState(
-            previous_stop_signature=dict(signature.stop_attempt_signature),
+            previous_stop_signature=dict(stop_attempt_signature),
             previous_objective_gap_signature=serialize_objective_gap_signature(current_objective_gap_signature),
             objective_gap_unchanged_attempts=objective_gap_unchanged_attempts,
         ),
@@ -1457,6 +1449,10 @@ def _derived_loop_similarity(
     stop_attempt_signature: Mapping[str, Any],
 ) -> float | None:
     return stop_attempt_similarity(previous_stop_attempt_signature, stop_attempt_signature)
+
+
+def _current_stop_attempt_signature(transition: StopPathTransition) -> dict[str, Any]:
+    return dict(transition.next_memory.previous_stop_signature or {})
 
 
 def _load_memory_state(session_meta: Mapping[str, Any]) -> MemoryState:

@@ -6,7 +6,8 @@ Adoption status:
 
 - `S0` is landed on `codex/kernel-math-method-hardening`
 - `S1` is landed on `codex/kernel-math-method-hardening`
-- the next unlanded seam is `S2` - one exact returned-boundary compression
+- `S2` is landed on `codex/kernel-math-method-hardening`
+- the next unlanded seam is `S3` - one exact response-edge residue reduction
 
 Scope: final-minimal kernel compression, response-edge compatibility reduction,
 bounded theorem strengthening, and runtime-set truth maintenance after
@@ -25,8 +26,11 @@ Non-goals:
 The current state is:
 
 - `StopPathOutcome(kernel, witness)` is the stabilized live boundary
-- `kernel` already carries explicit `state`, `signature`, `transition`,
-  `action`, and `claims`
+- `kernel` already carries explicit `state`, `transition`, `action`, and
+  `claims`
+- the current stop-attempt signature now survives through
+  `kernel.transition.next_memory.previous_stop_signature` rather than a
+  separate returned kernel carrier
 - `witness` is already separate and optional
 - `H_t`, `D_t`, `S_t`, `M_t`, `R_t`, `A_t`, `C_t`, and witness packaging are
   explicit in code and docs
@@ -116,6 +120,16 @@ Current `S1` judgment:
   remains the smallest honest `A_t/C_t/R_t` boundary
 - `S2` should delete returned `kernel.signature`, not reopen wrapper shape or
   `A_t/C_t/R_t` ownership
+
+Current `S2` result:
+
+- returned `kernel.signature` is now gone
+- `StopSignature` no longer survives as a returned kernel-owned carrier
+- outward `stop_attempt_signature` compatibility and loop diagnostics now read
+  the current signature from
+  `kernel.transition.next_memory.previous_stop_signature`
+- the next honest pressure is now `S3`: one exact response-edge residue
+  reduction
 
 Exit condition:
 

@@ -14977,3 +14977,81 @@ well enough.
   - `S1` is landed
   - the next honest move is an `S2` deletion slice removing returned
     `kernel.signature`, not a blocker artifact
+
+## 2026-03-13 - S2 returned stop-signature carrier deletion
+
+- repo/workflow state:
+  - branch `codex/kernel-math-method-hardening`
+  - manual/non-session branch; no publish/reconcile work
+  - clean tree at slice start
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+- first-principles framing:
+  - `S1` already fixed the first honest post-guide compression target, so `S2`
+    had to delete one real returned primitive rather than rename or relocate it
+  - the smallest honest deletion is returned `kernel.signature`, provided
+    current stop-signature compatibility survives through an already-returned
+    carrier
+- decision artifact:
+  - no new blocker note; live repo truth was already unambiguous from `S1`
+- exact seam:
+  - delete returned `StopPathKernelBoundary.signature` / `StopSignature`
+    without changing the top-level `StopPathOutcome(kernel, witness)` wrapper
+- primitives expected to disappear:
+  - returned `kernel.signature`
+  - returned `StopSignature`
+  - direct outward projection reads of current signature from `kernel.signature`
+- commands/tests run:
+  - `git status --short --branch`
+  - `rg -n "kernel\\.signature|StopSignature|stop_attempt_signature|previous_stop_signature|next_memory" cortex/stop_runtime.py tests/test_stop_runtime.py tests/test_core.py docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md docs/KERNEL_MATH_STATUS_DOSSIER.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md docs/KERNEL_MATH_HARDENING_LEDGER.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `python3 -m pytest -q tests/test_stop_runtime.py`
+  - `python3 -m pytest -q tests/test_core.py -k "stop_attempt_signature or loop_similarity or stop"`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - the live returned boundary is now `StopPathKernelBoundary(state, transition,
+    action, claims)` with no returned `signature` field in
+    `cortex/stop_runtime.py:125-131`
+  - `run(...)` now builds the current stop-attempt signature once, passes it
+    directly into `_build_stop_path_transition(...)`, and returns only
+    `state`, `transition`, `action`, and `claims` on the kernel boundary in
+    `cortex/stop_runtime.py:283-377`
+  - `_build_stop_path_transition(...)` now stores that current signature only
+    in `transition.next_memory.previous_stop_signature`, making
+    `next_memory` the surviving explicit carrier in
+    `cortex/stop_runtime.py:794-812`
+  - `response_warnings(...)`, `close_session_metadata(...)`, and
+    `response_payload(...)` now all derive current-signature compatibility and
+    loop diagnostics from `_current_stop_attempt_signature(transition)` rather
+    than from `kernel.signature` in `cortex/stop_runtime.py:393-638` and
+    `cortex/stop_runtime.py:1454-1455`
+  - focused runtime tests now prove the deleted carrier boundary directly:
+    `tests/test_stop_runtime.py:59-110` builds sample outcomes with current
+    signature only in `transition.next_memory.previous_stop_signature`,
+    `tests/test_stop_runtime.py:3659-3728` proves `run(...)` returns no
+    `kernel.signature` and that outward `stop_attempt_signature` projects from
+    `transition.next_memory`, and `tests/test_stop_runtime.py:3731-3825`
+    proves `_build_stop_path_transition(...)` still carries current signature
+    through its surviving argument and next-memory output across the current
+    branch family
+- residual defect:
+  - the top-level wrapper and the current `kernel.action` /
+    `kernel.claims` / `kernel.transition` split still survive, so the boundary
+    is smaller but not yet final-minimal
+  - outward compatibility residue such as `stop_attempt_signature`,
+    `objective_gap_unchanged_attempts`, and control-summary projections still
+    remains at the response edge
+- later-phase concern:
+  - the next honest move is `S3`, one exact response-edge residue reduction;
+    this slice should not be mistaken for permission to reopen top-level
+    wrapper reduction or `A_t/C_t/R_t` compression without a fresh decision
+- final verdict:
+  - `S2` is landed
+  - current stop-attempt signature compatibility now survives only through the
+    returned transition/next-memory carrier, not through a separate returned
+    kernel slot
