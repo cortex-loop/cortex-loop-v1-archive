@@ -701,8 +701,12 @@ def test_on_stop_executive_record_keeps_claim_surface_when_witness_content_chang
     )
     assert "stop_attempt_signature" not in base_stop
     assert "stop_attempt_signature" not in shifted_stop
+    assert "objective_gap_unchanged_attempts" not in base_stop
+    assert "objective_gap_unchanged_attempts" not in shifted_stop
     assert "stop_attempt_signature" not in captured[base_session_id]
     assert "stop_attempt_signature" not in captured[shifted_session_id]
+    assert "objective_gap_unchanged_attempts" not in captured[base_session_id]
+    assert "objective_gap_unchanged_attempts" not in captured[shifted_session_id]
     assert captured[base_session_id]["challenge_report"] != captured[shifted_session_id]["challenge_report"]
     assert captured[base_session_id]["requirement_audit_report"] != captured[shifted_session_id]["requirement_audit_report"]
     assert captured[base_session_id]["truth_claims_report"] != captured[shifted_session_id]["truth_claims_report"]

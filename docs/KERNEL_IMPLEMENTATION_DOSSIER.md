@@ -608,8 +608,9 @@ Current landed `FP-2` final-polish result on the live producer/consumer set:
 
 That ordering is now recorded in
 `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_1.md` and reflected by the landed
-`FP-2` implementation. The next honest pressure is the `FP-3` theorem re-close
-on the smaller outward surface, while `proceed`,
+`FP-2` implementation. The reduced-surface theorem re-close is now landed as
+`FP-3`, so the next honest pressure is the `FP-4` residue comparison between
+`enforcement_pass` and `proceed`, while `proceed`,
 `feedback_mode`, `terminate_session`, `stop_stage`, `objective_gap_reason`,
 and outward requirement/truth `gap_entries` remain too load-bearing to be early
 final-polish targets.

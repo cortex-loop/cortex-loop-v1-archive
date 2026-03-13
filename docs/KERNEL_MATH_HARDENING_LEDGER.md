@@ -15502,3 +15502,70 @@ well enough.
   - outward `objective_gap_unchanged_attempts` is now removed from the public
     stop surface, while unchanged-gap memory survives only on explicit
     internal carriers
+
+## 2026-03-13 - FP-3 reduced-surface projection conservativity / hook contract re-close
+
+- repo/workflow state:
+  - branch `codex/kernel-math-method-hardening`
+  - manual/non-session branch; no publish/reconcile work
+  - clean tree at slice start
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/S_TIER_FINAL_POLISH_PROGRAM.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - `FP-3` is a bounded theorem/contract re-close after the `FP-2` outward
+    cut, not a new ownership or adapter-runtime slice
+  - the exact question was whether removing outward
+    `objective_gap_unchanged_attempts` left any hidden dependence in the
+    shared projection family or in the theorem-backed hook/bridge quotient
+- decision artifact:
+  - no standalone note; the current code already earned the reduced-surface
+    claim, so the remaining work was focused proof plus authority sync
+- exact seam:
+  - re-prove reduced-surface projection conservativity across
+    `response_payload(...)`, `close_session_metadata(...)`, optional/empty
+    witness omission, and executive stop persistence, then re-prove the
+    affected Claude native hook and OpenAI-assisted bridge contracts after the
+    outward scalar deletion
+- primitives expected to disappear:
+  - none; this is a theorem/contract slice
+- commands/tests run:
+  - `git status --short --branch`
+  - `rg -n "FP-3|projection conservativity|objective_gap_unchanged_attempts|reconsider_approach_feedback|stuck_stop_semantics|close_session_metadata|response_payload|share_claim_projection_surface|witness omission|explicit-empty witness|conservativity|hook contract" docs/S_TIER_FINAL_POLISH_PROGRAM.md docs/KERNEL_MATH_STATUS_DOSSIER.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md tests/test_stop_runtime.py tests/test_core.py tests/test_openai_app_server_bridge.py tests/test_hooks.py`
+  - `python3 -m pytest -q tests/test_stop_runtime.py`
+  - `python3 -m pytest -q tests/test_core.py -k "objective_gap_unchanged_attempts or stop or loop_similarity"`
+  - `python3 -m pytest -q tests/test_openai_app_server_bridge.py -k "stuck_stop_semantics or reconsider_approach_feedback or stop"`
+  - `python3 -m pytest -q tests/test_hooks.py -k "stop"`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - focused runtime tests now explicitly prove the reduced response/metadata
+    surface stays fixed on returned `CanonicalClaims`, `ControlAction`, and
+    `StopPathTransition` even after the outward unchanged-gap scalar is gone,
+    across witness variation, optional witness omission, and explicit-empty
+    witness omission
+  - the executive stop-persistence theorem test in `tests/test_core.py` now
+    explicitly proves both returned and persisted stop records keep the same
+    claim-bearing subset and do not reintroduce outward
+    `objective_gap_unchanged_attempts`
+  - `tests/test_openai_app_server_bridge.py` now proves OpenAI-assisted keeps
+    the same bounded halt control quotient on the smaller outward surface even
+    when witness detail changes or a legacy caller still includes the removed
+    field, and `tests/test_hooks.py` now proves the same for Claude native
+    hook output classification
+- residual defect:
+  - none inside `FP-3`; the reduced-surface theorem and affected hook/bridge
+    contract are now re-closed at the same bounded/local bar as the earlier
+    conservativity result
+- later-phase concern:
+  - `FP-4` should reopen residue comparison on the smaller outward surface and
+    decide whether `enforcement_pass` still beats `proceed` as the next cut
+- final verdict:
+  - `FP-3` is landed
+  - reduced-surface projection conservativity and the affected hook/bridge
+    contract are re-closed after `FP-2` without runtime or adapter code
+    changes

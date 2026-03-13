@@ -431,6 +431,11 @@ Current bounded proof surface:
   only witness-bearing report detail changes persisted witness reports, but not
   the persisted claim-bearing subset derived from canonical claims and explicit
   transition/control carriers.
+- focused hook/bridge tests now also prove the reduced outward stop contract is
+  stable after deletion of outward `objective_gap_unchanged_attempts`: Claude
+  native keeps the same hook outcome class and OpenAI assisted keeps the same
+  bounded control quotient even when witness detail changes or a legacy caller
+  still includes the removed field.
 
 ### 5.5 Adapter Preservation
 

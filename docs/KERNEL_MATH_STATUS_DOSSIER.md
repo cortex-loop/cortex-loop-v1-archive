@@ -235,18 +235,20 @@ Current landed `S5` judgment in the now-finished post-guide program:
 Any stricter response-edge minimality follow-on work is now governed by
 `docs/S_TIER_FINAL_POLISH_PROGRAM.md`.
 
-Current landed `FP-2` judgment in that active follow-on program:
+Current landed `FP-3` judgment in that active follow-on program:
 
-- outward `objective_gap_unchanged_attempts` is now removed from response
-  payload and session-close metadata
-- unchanged-gap memory still survives only on `kernel.transition.next_memory`
-  and inside serialized session `memory`, so the public stop meaning and
-  bounded control quotient stay unchanged
-- `enforcement_pass` remains the next likely outward candidate ahead of
-  `proceed`, but only as a narrower later bridge alias candidate rather than
-  as pure residue today
-- the next honest pressure is `FP-3`, one bounded theorem re-close over the
-  smaller outward stop surface
+- reduced-surface projection conservativity is now re-closed after removal of
+  outward `objective_gap_unchanged_attempts`
+- fixed returned `CanonicalClaims`, `ControlAction`, and
+  `StopPathTransition` still keep the same claim-bearing outward stop meaning
+  across response payload, session-close metadata, optional/empty witness
+  omission, and executive stop persistence
+- theorem-backed adapter contracts stay stable on the smaller surface:
+  Claude native keeps the same hook output class, and OpenAI assisted keeps
+  the same bounded control quotient even when witness detail changes or a
+  legacy caller still includes the removed field
+- the next honest pressure is `FP-4`, one second residue comparison between
+  outward `enforcement_pass` and `proceed`
 
 So the answer to "did we integrate the entire kernel into the math?" is:
 

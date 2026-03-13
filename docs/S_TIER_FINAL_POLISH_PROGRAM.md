@@ -7,8 +7,9 @@ Adoption status:
 - `FP-0` is landed on `codex/kernel-math-method-hardening`
 - `FP-1` is landed on `codex/kernel-math-method-hardening`
 - `FP-2` is landed on `codex/kernel-math-method-hardening`
-- the next unlanded seam is `FP-3` - re-close projection conservativity /
-  hook contract on the reduced outward surface
+- `FP-3` is landed on `codex/kernel-math-method-hardening`
+- the next unlanded seam is `FP-4` - second residue comparison: prefer
+  `enforcement_pass` over `proceed`
 
 Scope: response-edge minimality, outward compatibility residue reduction,
 final-minimal boundary decision, and bounded theorem re-close on the reduced
@@ -216,8 +217,21 @@ What this slice must not do:
 
 ## 10. Workstream C - Theorem Re-Close After First Cut
 
-After the first deletion, immediately re-close the most affected theorem
-surface.
+Landed theorem re-close after the first deletion:
+
+- reduced-surface projection conservativity / hook contract
+
+What `FP-3` re-earned:
+
+- fixed returned `CanonicalClaims`, `ControlAction`, and `StopPathTransition`
+  still imply fixed claim-bearing outward stop meaning on the smaller response
+  edge
+- theorem-backed adapters and shared hook/output contracts keep the same
+  bounded control class even when witness-bearing detail changes or a legacy
+  caller still carries the removed outward
+  `objective_gap_unchanged_attempts` field
+- the claim remains bounded/local for the current shared projection family and
+  theorem-backed runtime set rather than universal `Omega` closure
 
 Preferred target:
 

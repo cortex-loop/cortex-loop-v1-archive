@@ -30,6 +30,19 @@ def _assisted_control_class(payload: dict[str, object]) -> tuple[bool, int, str]
     )
 
 
+def _assisted_stop_surface(payload: dict[str, object]) -> dict[str, object]:
+    return {
+        "enforcement_pass": bool(payload.get("enforcement_pass")),
+        "proceed": bool(payload.get("proceed")),
+        "feedback_mode": payload.get("feedback_mode"),
+        "terminate_session": bool(payload.get("terminate_session")),
+        "stop_stage": payload.get("stop_stage"),
+        "objective_gap_state": payload.get("objective_gap_state"),
+        "stuck_declared": bool(payload.get("stuck_declared")),
+        "assisted_terminal_state": payload.get("assisted_terminal_state"),
+    }
+
+
 def _assisted_turn_result(*, turn_id: str, text: str) -> dict[str, object]:
     return {
         "thread_id": "thread-assisted",
@@ -1517,6 +1530,62 @@ def test_run_assisted_mode_preserves_bounded_halt_control_state_under_witness_va
     assert first_output["warnings"] != second_output["warnings"]
     assert len(first_prompts) == 1
     assert len(second_prompts) == 1
+
+
+def test_run_assisted_mode_ignores_removed_unchanged_gap_field_in_bounded_halt_surface(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    halt_base = {
+        "enforcement_pass": False,
+        "proceed": False,
+        "feedback_mode": "terminal_halt",
+        "terminate_session": True,
+        "stop_stage": "halt",
+        "objective_gap_state": "terminal_identical_gap",
+        "stuck_declared": False,
+    }
+
+    legacy_output, legacy_prompts, _legacy_calls = _run_assisted_output(
+        monkeypatch,
+        capsys,
+        tmp_path,
+        stop_results=[
+            {
+                **halt_base,
+                "objective_gap_unchanged_attempts": 3,
+                "objective_gap_reason": "The unsupported completion loop is already terminal.",
+                "warnings": ["Do not start a corrective pass."],
+            }
+        ],
+        turn_results=[_assisted_turn_result(turn_id="turn-1", text="First attempt")],
+    )
+    reduced_output, reduced_prompts, _reduced_calls = _run_assisted_output(
+        monkeypatch,
+        capsys,
+        tmp_path,
+        stop_results=[
+            {
+                **halt_base,
+                "objective_gap_reason": "The unsupported completion path is still terminal after a different witness narrative.",
+                "warnings": ["Terminal control still applies after a different witness bundle."],
+                "challenge_diagnostics": [
+                    {"gap_description": "Challenge coverage still does not support the completion claim."}
+                ],
+            }
+        ],
+        turn_results=[_assisted_turn_result(turn_id="turn-1", text="First attempt")],
+    )
+
+    expected = (False, 1, bridge.ASSISTED_TERMINAL_STATE_BOUNDED_HALT)
+    assert _assisted_control_class(legacy_output) == expected
+    assert _assisted_control_class(reduced_output) == expected
+    assert _assisted_stop_surface(legacy_output) == _assisted_stop_surface(reduced_output)
+    assert "objective_gap_unchanged_attempts" not in legacy_output
+    assert "objective_gap_unchanged_attempts" not in reduced_output
+    assert legacy_output["objective_gap_reason"] != reduced_output["objective_gap_reason"]
+    assert legacy_output["warnings"] != reduced_output["warnings"]
+    assert len(legacy_prompts) == 1
+    assert len(reduced_prompts) == 1
 
 
 def test_run_assisted_mode_preserves_bounded_incomplete_control_state_under_witness_variation(

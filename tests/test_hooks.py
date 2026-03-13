@@ -601,6 +601,28 @@ def test_stop_claude_native_terminal_halt_class_ignores_witness_noise() -> None:
     assert _claude_native_stop_output(shifted)["continue"] is False
 
 
+def test_stop_claude_native_terminal_halt_class_ignores_removed_unchanged_gap_field() -> None:
+    base = {
+        "proceed": False,
+        "terminate_session": True,
+        "stop_stage": "halt",
+        "feedback_mode": "reconsider_approach",
+        "objective_gap_state": "terminal_identical_gap",
+        "objective_gap_reason": (
+            "Unresolved objective gap is identical across 3+ failed stops; bounded terminal control is triggered."
+        ),
+        "warnings": [
+            "Stop attempt is highly similar to the previous failed Stop; consider a different approach."
+        ],
+    }
+    with_legacy_field = {
+        **base,
+        "objective_gap_unchanged_attempts": 3,
+    }
+
+    assert _claude_native_stop_output(base) == _claude_native_stop_output(with_legacy_field)
+
+
 def test_claude_boundary_evidence_survives_missing_session_start(
     tmp_project: Path,
     monkeypatch,
