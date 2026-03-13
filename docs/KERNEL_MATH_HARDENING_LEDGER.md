@@ -13962,3 +13962,101 @@ well enough.
     Claude native adapter-preservation theorem slice
   - Phase 6 remains `active`; `docs/KERNEL_COMPLETION_MASTER_GUIDE.md` does not
     change in this slice
+
+## 2026-03-13 - Slice G4-2: decide native OpenAI closed-set status
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `6cb7013d01607f2133ccbfb942a0b0cb5a6ed58d`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/ADAPTERS.md`
+  - `docs/ADAPTER_VALIDATION.md`
+  - `docs/CORTEX_REALIZATION_MODEL.md`
+  - `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md`
+- first-principles framing:
+  - `observed`: after `G4-1`, the only remaining Gap 4 ambiguity was not Claude,
+    Gemini, or OpenAI assisted, but whether native OpenAI should remain inside
+    the theorem-backed closed set without a dedicated native theorem slice
+  - `observed`: the active public runtime docs already agree that native OpenAI
+    remains `Experimental` on the 2026-03-09 evidence base because positive
+    strict close still fails semantically at the challenge gate after terminality
+    is proven (`docs/ADAPTERS.md:107-112`,
+    `docs/ADAPTER_VALIDATION.md:223`,
+    `docs/CORTEX_REALIZATION_MODEL.md:238-266`,
+    `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md:3102-3108`)
+  - `observed`: no new native OpenAI theorem artifact or stronger committed
+    runtime evidence exists in the repo, so keeping native OpenAI inside the
+    closed theorem-backed set would overclaim current repo truth
+- decision artifact:
+  - landed `docs/KERNEL_MATH_NEXT_SLICE_DECISION_G4_2.md` to make the native
+    OpenAI choice explicit: native OpenAI remains outside the current closed
+    theorem-backed set, while Gemini native, OpenAI assisted, and Claude native
+    remain inside it (`docs/KERNEL_MATH_NEXT_SLICE_DECISION_G4_2.md:1-78`)
+  - updated the completion guide to correct the stale Claude line, mark Phase 6
+    landed, mark Phase 7 active, and state that the Phase 6 exit condition is
+    now earned by explicitly excluding native OpenAI from the current closed set
+    on the 2026-03-09 evidence base
+    (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:20-29`,
+    `docs/KERNEL_COMPLETION_MASTER_GUIDE.md:274-296`)
+  - updated the status dossier so Gap 4 now records as landed for the current
+    theorem-backed set, the native OpenAI de-scope decision is explicit, and
+    Phase 7 is the next active theorem boundary
+    (`docs/KERNEL_MATH_STATUS_DOSSIER.md:181-187`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:533-580`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:633-637`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:805-812`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:848-857`)
+  - left `docs/ADAPTERS.md`, `docs/ADAPTER_VALIDATION.md`,
+    `docs/CORTEX_REALIZATION_MODEL.md`, and
+    `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md` unchanged because they already
+    matched the de-scope decision rather than contradicting it
+- exact seam:
+  - land Phase 6 / `G4-2` by deciding whether native OpenAI is inside or outside
+    the current closed theorem-backed set on current repo truth, without editing
+    runtime code or narrating a native theorem that the repo does not earn
+- primitives expected to disappear:
+  - no live runtime primitive needed to disappear in this slice
+  - this decision removes the remaining implicit-open native OpenAI status from
+    the active kernel-program authority
+- commands/tests run:
+  - `git status --short --branch`
+  - `rg -n "OpenAI native|Experimental|positive strict close|closed theorem-backed set|Phase 6|Phase 7"` across the allowed authority and public runtime docs
+  - `nl -ba docs/KERNEL_COMPLETION_MASTER_GUIDE.md docs/KERNEL_MATH_STATUS_DOSSIER.md docs/ADAPTERS.md docs/ADAPTER_VALIDATION.md docs/CORTEX_REALIZATION_MODEL.md docs/ADAPTER_IMPLEMENTATION_DOSSIER.md`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_adapter_validation_contract.py`
+  - `git diff --check`
+- strongest proof:
+  - the public runtime docs already agree on the blocker story: native OpenAI is
+    still `Experimental`, terminality is proven, but positive strict close still
+    fails semantically at the challenge gate on the 2026-03-09 evidence base
+    (`docs/ADAPTERS.md:107-112`,
+    `docs/ADAPTER_VALIDATION.md:223`,
+    `docs/CORTEX_REALIZATION_MODEL.md:254-266`,
+    `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md:3102-3108`)
+  - the new decision note therefore does not invent new runtime truth; it
+    simply makes the closed-set boundary explicit and aligns the active kernel
+    guide and status dossier with the already-published runtime evidence
+    (`docs/KERNEL_MATH_NEXT_SLICE_DECISION_G4_2.md:11-78`,
+    `docs/KERNEL_COMPLETION_MASTER_GUIDE.md:274-296`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:533-580`)
+- residual defect:
+  - this slice does not theorem-back native OpenAI; it only makes the de-scope
+    boundary explicit on current evidence
+  - the future closed-set question would need either a dedicated native OpenAI
+    theorem slice or stronger committed runtime evidence that falsifies the
+    current positive-strict-close blocker
+- later-phase concern:
+  - Phase 7 is now the next active boundary because the current theorem-backed
+    closed set is explicit and Gap 4 is no longer carrying hidden native OpenAI
+    ambiguity
+  - do not overread this decision as permission to raise native OpenAI public
+    status or realization claims without new runtime evidence
+- final verdict:
+  - Phase 6 / `G4-2` lands on the explicit campaign branch as a de-scope
+    decision artifact for native OpenAI
+  - Phase 6 is now `landed`; `docs/KERNEL_COMPLETION_MASTER_GUIDE.md` now marks
+    Phase 7 `active`

@@ -184,7 +184,7 @@ So a fresh critic should read the program like this:
 | deficit soundness / canonicality | Gap 1 | typed-producer-only `build_objective_gap_signature(...)` plus runtime failure-family completeness tests | strong enough locally |
 | memory sufficiency / bounded control law | Gap 2 | stabilized-boundary recomputation plus loop-diagnostic-only prior-stop-signature variation tests | strong enough locally |
 | projection conservativity | Gap 3 | shared claim-projection tests, optional/empty witness omission tests, and executive stop-persistence conservativity tests | strong enough locally |
-| adapter preservation | Gap 4 | `C-S-70`, `C-S-71`, `C-S-73` | active, locally strong, not globally closed |
+| adapter preservation | Gap 4 | Gemini bounded theorem, OpenAI assisted bounded theorem, Claude native bounded theorem, and native OpenAI closed-set de-scope decision | landed for current theorem-backed set |
 
 Honesty note on tracker granularity:
 
@@ -545,6 +545,9 @@ Strongest landed support:
 - focused Claude native theorem tests now live in `tests/test_hooks.py`
 - Claude native is now theorem-backed locally on its current stop-hook surface;
   the remaining open-set issue is OpenAI native rather than Claude
+- `docs/KERNEL_MATH_NEXT_SLICE_DECISION_G4_2.md` now makes the native OpenAI
+  decision explicit: it remains outside the current closed theorem-backed set on
+  the 2026-03-09 evidence base rather than being theorem-backed by narration
 
 How it interacts with adapters:
 
@@ -563,13 +566,13 @@ How it interacts with adapters:
 
 Honest current status:
 
-- active and locally strong
+- landed for the current closed theorem-backed set
 - stronger than “adapter tests exist,” because there are now three bounded
   bridge theorems and one shared-core decision
 - local theorem strength is now uniform across the shipped bounded bridges under
   active closure: Gemini, OpenAI assisted, and Claude native are theorem-backed
   locally on their current host surfaces
-- still not globally closed across all shipped adapter/runtime surfaces
+- native OpenAI is explicitly outside that closed set on current repo truth
 
 What it does **not** prove:
 
@@ -629,9 +632,9 @@ This is the shortest audit-grade picture after the fuller inventory above.
   - current status: strong enough locally
 - Gap 4 / adapter preservation:
   - strongest live support: Gemini bounded theorem, OpenAI assisted bounded
-    theorem, Claude native bounded theorem, and the shared adapter control core
-    decision
-  - current status: active, not globally closed
+    theorem, Claude native bounded theorem, the shared adapter control core
+    decision, and explicit native OpenAI de-scope from the current closed set
+  - current status: landed for the current theorem-backed set
 
 ## 6. Structural Compression Program And Current Status
 
@@ -801,10 +804,12 @@ final one.
 
 ### 10.3 Adapter Completion
 
-Gap 4 is still active.
+Gap 4 is landed for the current theorem-backed set.
 
-There are real bounded adapter-preservation theorems, but no global closure of
-adapter-preservation debt yet.
+There are real bounded adapter-preservation theorems for Gemini native, OpenAI
+assisted, and Claude native, while native OpenAI is explicitly outside that
+closed set on the current evidence base rather than being silently treated as
+closed.
 
 ### 10.4 Heuristic Compression
 
@@ -848,8 +853,8 @@ The current honest status is:
 - the object-model is explicit but not final-minimal
 - the math is materially cleaner and more elegant than before, but not yet fully
   elegant in the strong sense
-- Phase 1, Phase 2, Phase 3, Phase 4, and Phase 5 are landed, while Phase 6 is
-  now the next active theorem boundary
+- Phase 1, Phase 2, Phase 3, Phase 4, Phase 5, and Phase 6 are landed, while
+  Phase 7 is now the next active theorem boundary
 
 The cleanest one-line summary is:
 

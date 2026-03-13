@@ -25,8 +25,8 @@ Use it with the still-active kernel-program surfaces below:
 - Phase 3 — Make `C_t` explicit: landed
 - Phase 4 — Reduce the evidence boundary to a witness boundary: landed
 - Phase 5 — Re-close Gap 1–3 on the stabilized object model: landed
-- Phase 6 — Close Gap 4 globally: active
-- Phase 7 — Audit heuristic support: open
+- Phase 6 — Close Gap 4 globally: landed
+- Phase 7 — Audit heuristic support: active
 - Phase 8 — Unify code, spec, tests, and paper: open
 
 ---
@@ -284,12 +284,16 @@ Make adapter preservation true for every runtime you still want to call “shipp
 
 #### Current reality to preserve
 - Gemini and OpenAI assisted are locally theorem-backed;
-- Claude is currently validation-backed;
+- Claude is now locally theorem-backed;
 - OpenAI native remains weak/experimental;
-- the adapter layer is not yet globally closed. 
+- native OpenAI is outside the current closed theorem-backed set on the current evidence base.
 
 #### Exit condition
 Every runtime classified as part of the closed realization set is theorem-backed on the stabilized kernel boundary.
+
+That condition is now earned by explicitly keeping native OpenAI outside the
+current closed set on the 2026-03-09 evidence base while preserving its public
+`Experimental` status.
 
 **Do not do**
 - close adapters against a transient kernel surface;
