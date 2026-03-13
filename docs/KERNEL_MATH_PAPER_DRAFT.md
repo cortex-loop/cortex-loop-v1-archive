@@ -1,6 +1,6 @@
 # Toward A Humane Completion-Boundary Kernel
 
-Draft date: 2026-03-11
+Draft date: 2026-03-13
 
 ## Abstract
 
@@ -28,7 +28,7 @@ This draft adopts the following working semantics:
 The draft is intentionally explicit about three levels:
 
 - canonical working semantics
-- theorem targets
+- bounded theorem status
 - implementation mismatch
 
 The key claim is not that the live code already matches this perfectly. The
@@ -45,14 +45,23 @@ What is claimed now:
 - the live code is better modeled by `H/D/S/M` than by `B/D/M` alone;
 - humane and adapter-facing behavior should be projection from canonical claims
   plus evidence, not a second hidden truth layer;
-- the current draft is good enough to guide kernel completion.
+- hard-fact sufficiency, deficit soundness, memory sufficiency, and projection
+  conservativity are all landed as bounded/local theorems on the current
+  embodied producer and projection families;
+- adapter preservation is landed for the current theorem-backed set: Gemini
+  native, OpenAI assisted, and Claude native, with native OpenAI explicitly
+  outside that closed set on current evidence;
+- retry and graveyard are runtime/product heuristics, while executive support
+  is witness/output support rather than open kernel-owned semantics.
 
 What is not yet claimed:
 
-- abstraction soundness is proved;
-- memory sufficiency is proved;
-- projection conservativity is proved;
-- the implementation has fully reached the target object.
+- universal theorem closure for every future producer, projection shape, or
+  runtime host;
+- that native OpenAI belongs inside the closed theorem-backed set on the
+  current evidence base;
+- that the implementation has already reached the final-minimal kernel object or
+  that this draft is the finished paper.
 
 ## 2. Mission As Mathematical Constraint
 
@@ -131,23 +140,23 @@ The crucial shift is that the kernel object is no longer modeled as
 
 ### 4.2 Live Implementation Mismatch
 
-The live stop-boundary return shape in `cortex/stop_runtime.py:61` is now more
-structured but still not yet the final semantic object.
+The live stop-boundary return shape in `cortex/stop_runtime.py` now matches the
+stabilized carrier split, but it is still not yet the final semantic object.
 
 It currently returns:
 
 - `kernel`, a returned boundary carrier containing explicit
-  `state`, `transition`, and `claims`
-- `evidence` carrying broad report/result bundles such as
+  `state`, `signature`, `transition`, `action`, and `claims`
+- `witness`, an optional returned witness carrier containing
   `challenge_report`, `invariant_report`, `requirement_audit`, and
   `truth_claims`
 
-So the draft is now claiming first bounded `H_t` embodiment, first bounded
-`rho` embodiment, and first bounded `C_t`-like embodiment, but not full
-semantic closure. `K_t` and `O_t` are still not first-class code objects,
-`StopPathKernelBoundary` is still only a bounded returned kernel boundary
-rather than the final semantic kernel object, and broad evidence bundles still
-survive beside it.
+So the draft is now claiming explicit embodied carriers for `H_t`, `D_t`,
+`S_t`, `M_t`, `R_t`, `M_{t+1}`, `A_t`, `C_t`, and the surviving witness
+boundary on `StopPathOutcome(kernel, witness)`, not a smaller verdict/control
+core with mixed transport still hidden in peer fields. What remains open is
+final-minimal compression and presentation unification, not discovery of where
+the semantic carriers live.
 
 ## 5. Closed Factorization
 
@@ -195,7 +204,7 @@ This is the key philosophy theorem target:
 ## 7. Field Partition
 
 The active field partition is now defined in
-`docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:140`.
+`docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`.
 
 The important live split is:
 
@@ -209,18 +218,25 @@ The important live split is:
 - verdict and public semantic claims -> `C`
 - diagnostics/warnings/repair targets/adapters -> `W` / `Omega`
 
-## 8. Theorem Targets
+## 8. Current Theorem Status On The Stabilized Boundary
 
-The draft is only mature if these become explicit theorem targets:
+The current bounded/local theorem status is:
 
-1. hard-fact sufficiency for verdicts
-2. deficit soundness / canonicality
-3. memory sufficiency for bounded control
-4. projection conservativity
-5. adapter preservation
+1. hard-fact sufficiency / verdict law: landed as bounded/local support for the
+   explicit `nu(H_t)` helper and current embodied producer set
+2. deficit soundness / canonicality: landed as bounded/local support for the
+   current typed `alpha_c(E_t)` producer family
+3. memory sufficiency / bounded control law: landed as bounded/local support
+   for the current embodied `rho/pi` branch family
+4. projection conservativity: landed as bounded/local support for the shared
+   stop-projection family over `CanonicalClaims + ControlAction +
+   StopPathTransition + WitnessBundle`
+5. adapter preservation: landed for the current theorem-backed set, namely
+   Gemini native, OpenAI assisted, and Claude native, with native OpenAI
+   explicitly outside that closed set on current evidence
 
 These are stated formally in
-`docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:168`.
+`docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`.
 
 ## 9. Worked Interpretation Of The Philosophy
 
@@ -244,32 +260,32 @@ The live code is closer to this than it was:
   transported
 - the returned transition now carries explicit progress/memory-update residue
   rather than forcing payload and metadata builders to re-derive that relation
-- the returned claim carrier now concentrates the irreducible bounded
-  verdict/control core (`session_status`, `recommend_revert`)
-  rather than storing overlapping terminal/control compatibility summaries
+- the returned boundary now stores bounded control posture on explicit
+  `kernel.action`, while the returned claim carrier now stores explicit
+  `CanonicalClaims` rather than a smaller verdict/control core
 - the returned claim carrier no longer duplicates transition residue;
   `objective_gap_state` / `objective_gap_unchanged_attempts` stay in
   `kernel.transition`, and outward `objective_gap_reason` is projected from that
   explicit transition rather than stored as a second claim copy
 - outward `stop_stage`, `feedback_mode`, `terminate_session`, `proceed`, and
-  `enforcement_pass` are now projected from that smaller returned claim core
-  plus explicit transition state rather than stored as separate returned claim
-  fields
-- requirement/truth evidence now preserves explicit typed `gap_entries` only on
-  the post-run evidence carriers rather than duplicating them inside nested
+  `enforcement_pass` are now projected from explicit returned claims, action,
+  and transition state rather than stored as separate returned claim fields
+- requirement/truth witness now preserves explicit typed `gap_entries` only on
+  the post-run witness carriers rather than duplicating them inside nested
   report mappings, while the outward response surface serializes those entries
   only at the projection edge for compatibility
 - the main outward claim-bearing stop fields are now projected through one
-  shared helper over returned `kernel.claims` plus `kernel.transition`, giving a
-  first bounded implementation-backed projection-conservativity surface
+  shared helper over returned `kernel.claims`, `kernel.action`, and
+  `kernel.transition`, giving an explicit bounded
+  implementation-backed projection-conservativity surface
 - focused runtime tests now also prove that materially different surviving
   challenge, requirement, truth, and invariant witness surfaces leave that
   outward claim-bearing stop surface unchanged when the returned kernel claims
-  and transition match
+  plus action and transition match
 - focused runtime tests now also prove that omitting returned
   `requirement_audit` / `truth_claims` carriers leaves that same outward
-  claim-bearing stop surface unchanged when the returned kernel claims and
-  transition match
+  claim-bearing stop surface unchanged when the returned kernel claims, action,
+  and transition match
 - post-transition verdict/claim derivation now shares one explicit helper over
   returned hard facts plus transition, and focused tests prove altered
   evidence/deficit bundles do not change canonical claims when those explicit
@@ -286,7 +302,7 @@ The live code is closer to this than it was:
   no longer carry typed `gap_entries`, and outward
   `requirement_audit_report["gap_entries"]` /
   `truth_claims_report["gap_entries"]` are projected only from explicit typed
-  post-run evidence fields
+  post-run witness fields
 - contract/invariant deficit canonicality is now tighter as a bounded proof
   surface: contract deficits are fixed only by typed structured-stop facts, and
   invariant deficits are fixed only by typed invariant result statuses rather
@@ -302,27 +318,27 @@ The live code is closer to this than it was:
   completeness proof surface: missing challenge coverage and the current
   invalid-shape sibling case each induce direct canonical challenge deficits
   without post-`alpha_c(E)` repair
-- returned challenge evidence no longer keeps canonical challenge `gap_entries`
-  as a post-run evidence primitive; outward `challenge_report.gap_entries`
+- returned challenge witness no longer keeps canonical challenge `gap_entries`
+  as a post-run witness primitive; outward `challenge_report.gap_entries`
   compatibility is now serialized only from canonical challenge deficits at the
   response edge
-- returned challenge evidence no longer keeps derived summary fields
+- returned challenge witness no longer keeps derived summary fields
   (`missing_categories`, `unverified_categories`, `uncheckable_categories`,
-  `ok`) as post-run evidence primitives; those now stay outward-only
+  `ok`) as post-run witness primitives; those now stay outward-only
   compatibility projections from surviving challenge results plus explicit hard
   facts
-- returned requirement/truth evidence no longer keeps the broader post-run
+- returned requirement/truth witness no longer keeps the broader post-run
   `RequirementAuditEvaluation` / `TruthClaimsEvaluation` object scaffolding,
-  and returned invariant evidence no longer keeps the broader post-run
+  and returned invariant witness no longer keeps the broader post-run
   `InvariantReport` compatibility scaffold; only the surviving
-  report/warning/result witness surface remains in the returned evidence
+  report/warning/result witness surface remains in the returned witness
   boundary
-- returned requirement/truth evidence no longer crosses as empty shells when
+- returned requirement/truth witness no longer crosses as empty shells when
   no surviving witness/report surface exists; outward
   `requirement_audit_report` / `truth_claims_report` compatibility now stays
   `None` at the projection edge instead of crossing as a no-op carrier
 - when no challenge, invariant, requirement, or truth witness carrier survives,
-  `StopPathOutcome.evidence` is now omitted entirely instead of crossing as an
+  `StopPathOutcome.witness` is now omitted entirely instead of crossing as an
   empty top-level boundary envelope
 - bounded `rho / pi` proof support is now tighter: when prior gap memory and
   the current gap state match, changing only the prior stop-attempt signature
@@ -349,7 +365,13 @@ The live code is closer to this than it was:
   objective-gap prose, diagnostic detail, or stuck narrative detail does not
   change whether the bridge triggers one bounded correction pass or which
   assisted terminal state it emits; only prompt/warning/detail wording may move
-- those two local adapter theorems now support one shared adapter control core
+- the Claude native `Stop` bridge now also has a bounded adapter-preservation
+  theorem surface: when the Claude-native stop/control surface is fixed,
+  changing only witness-bearing warnings, repair-target detail, or
+  witness/report prose does not change whether Claude emits empty output,
+  blocked completion, or terminal `continue=false`; only reason and phrasing
+  detail may move
+- those three local adapter theorems now support one shared adapter control core
   at accepted completion, truthful stuck, terminal halt, and nonterminal
   correction pressure with the kernel-owned `repair` / `reorient` distinction
   preserved inside that nonterminal core
@@ -360,6 +382,9 @@ The live code is closer to this than it was:
 - OpenAI assisted `bounded_incomplete` is the clearest example of that residue:
   it names shared nonterminal correction pressure after the assisted runtime's
   one bounded correction pass has already been spent
+- native OpenAI is not currently part of that closed theorem-backed set; on the
+  current evidence base it remains explicitly outside the set rather than being
+  silently treated as closed
 
 But the returned stop object is still not yet the explicit kernel object.
 
@@ -367,17 +392,14 @@ But the returned stop object is still not yet the explicit kernel object.
 
 This draft is now structurally honest, but it is still missing:
 
-- explicit proof of hard-fact sufficiency beyond the currently landed
-  hard-fact/transition proof surface
-- explicit proof of deficit soundness
-- explicit proof of memory sufficiency beyond the currently landed bounded
-  transition/control proof surface
-- explicit proof of projection conservativity beyond the currently landed
-  bounded witness-surface and requirement/truth optional-carrier theorems
-- explicit proof of adapter preservation beyond the currently landed bounded
-  Gemini `AfterAgent` and OpenAI assisted control-state theorems
+- universal theorems beyond the currently landed bounded/local proof surfaces
+  for the embodied producer, transition/control, projection, and adapter
+  families
+- a theorem-backed native OpenAI closure story on new evidence, rather than the
+  current explicit de-scope decision
 - a smaller live returned stop object that more visibly matches `K_t` plus
-  `E_t` and `Omega`
+  witness projection and `Omega`
+- a finished paper presentation rather than an implementation-synchronized draft
 
 So this is now a good mathematical scaffold and a good kernel-completion
 scaffold. It is not yet the final paper.

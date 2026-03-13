@@ -14349,3 +14349,115 @@ well enough.
     formal-spec regeneration slice
   - Phase 8 remains `active`; `docs/KERNEL_COMPLETION_MASTER_GUIDE.md` does not
     change in this slice
+
+## 2026-03-13 - Slice P8-3: sync paper draft to stabilized boundary
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `5fed9f9dad4f6f15f6573c2e0276f01fb8d4f28e`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+- first-principles framing:
+  - `observed`: the paper draft still described a pre-closure theorem story and
+    a superseded returned boundary, including future-theorem language for
+    memory sufficiency, projection conservativity, and adapter preservation, a
+    returned `evidence` carrier, and a smaller claim/control core still shaped
+    around `session_status` plus `recommend_revert`
+    (`docs/KERNEL_MATH_PAPER_DRAFT.md:28-64`,
+    `docs/KERNEL_MATH_PAPER_DRAFT.md:141-159`,
+    `docs/KERNEL_MATH_PAPER_DRAFT.md:221-239`,
+    `docs/KERNEL_MATH_PAPER_DRAFT.md:255-387` before this slice)
+  - `observed`: active authority already settled the stabilized boundary and
+    bounded theorem state elsewhere: the formal spec and status dossier now
+    describe explicit `CanonicalClaims`, explicit `WitnessBundle`, landed
+    bounded/local Gap 1-4 status, Claude-native theorem backing, native OpenAI
+    de-scope, and explicit downstream heuristic classification
+    (`docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:115-192`,
+    `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:230-465`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:181-187`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:807-825`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:852-869`)
+  - `observed`: the honest seam is therefore a bounded paper-sync slice, not a
+    runtime edit or renewed theorem/ownership decision
+- decision artifact:
+  - rewrote the paper's claim-discipline and theorem-status framing so it now
+    records bounded/local landed hard-fact sufficiency, deficit soundness,
+    memory sufficiency, and projection conservativity, plus landed adapter
+    preservation for the current theorem-backed set with native OpenAI
+    explicitly outside that set
+    (`docs/KERNEL_MATH_PAPER_DRAFT.md:28-64`,
+    `docs/KERNEL_MATH_PAPER_DRAFT.md:221-239`)
+  - rewrote the returned-boundary narrative so it now describes
+    `StopPathOutcome(kernel, witness)` with explicit `state`, `signature`,
+    `transition`, `action`, and `claims`, and no longer narrates a returned
+    `evidence` carrier or a smaller verdict/control claim core
+    (`docs/KERNEL_MATH_PAPER_DRAFT.md:141-159`,
+    `docs/KERNEL_MATH_PAPER_DRAFT.md:255-342`)
+  - extended the adapter-preservation story to include Claude native and the
+    explicit native-OpenAI de-scope decision, rather than stopping at Gemini and
+    OpenAI assisted (`docs/KERNEL_MATH_PAPER_DRAFT.md:356-387`)
+  - rewrote the paper's remaining-open list so it now names universal-theorem
+    ambitions, native-OpenAI future evidence, final-minimal compression, and
+    paper polish rather than falsely implying that the bounded/local theorem
+    surfaces themselves are still unlanded
+    (`docs/KERNEL_MATH_PAPER_DRAFT.md:392-402`)
+- exact seam:
+  - land Phase 8 / `P8-3` by deleting the paper draft's stale pre-closure
+    theorem story and superseded boundary story without widening into runtime
+    edits or a broader documentation sweep
+- primitives expected to disappear:
+  - the paper's stale returned `evidence` boundary story
+  - the paper's stale smaller claim-control core carrying `recommend_revert`
+  - the paper's stale "memory sufficiency / projection conservativity / adapter
+    preservation are still merely future theorem targets" story
+  - the paper's stale adapter story that stopped before Claude-native theorem
+    backing and native-OpenAI explicit de-scope
+- commands/tests run:
+  - `git status --short --branch`
+  - `rg -n ... docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `nl -ba docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `nl -ba docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `nl -ba docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `nl -ba docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_adapter_validation_contract.py`
+  - `git diff --check`
+- strongest proof:
+  - the paper now matches the stabilized boundary and bounded theorem story
+    already stated in active authority: explicit `StopPathOutcome(kernel,
+    witness)`, explicit `CanonicalClaims`, explicit `WitnessBundle`, landed
+    bounded/local Gap 1-3, landed Gap 4 for the current theorem-backed set, and
+    explicit downstream heuristic classification
+    (`docs/KERNEL_MATH_PAPER_DRAFT.md:43-64`,
+    `docs/KERNEL_MATH_PAPER_DRAFT.md:141-159`,
+    `docs/KERNEL_MATH_PAPER_DRAFT.md:221-239`,
+    `docs/KERNEL_MATH_PAPER_DRAFT.md:255-402`)
+  - the remaining contradiction is now isolated to the implementation dossier's
+    still-open packet-level Phase 8 framing, which was outside this slice's
+    allowed touch surfaces (`docs/KERNEL_IMPLEMENTATION_DOSSIER.md:223-226`,
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:418-421`,
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:695-751`)
+- residual defect:
+  - full four-surface Phase 8 closure is not yet re-recorded because the
+    implementation dossier still explicitly says the code/spec/tests/paper
+    packet is not yet fully aligned, and that surface was out of scope here
+  - the live boundary is stabilized but still not final-minimal, and outward
+    compatibility projections still survive at the response edge
+- later-phase concern:
+  - do not treat this paper sync as permission to reopen kernel-boundary,
+    theorem, adapter, or heuristic ownership decisions already settled in
+    Phases 1-7
+  - the next honest closeout move is a narrow final unification/status sweep if
+    the campaign wants to mark Phase 8 landed, not another boundary rewrite
+- final verdict:
+  - Phase 8 / `P8-3` lands on the explicit campaign branch as a bounded
+    paper-regeneration slice
+  - Phase 8 remains `active`; `docs/KERNEL_COMPLETION_MASTER_GUIDE.md` does not
+    change in this slice because full four-surface agreement is not yet
+    re-recorded
