@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 
 @dataclass(slots=True)
@@ -13,6 +13,8 @@ class StopPathHardFacts:
     requirement_audit_missing: bool
     contract_gap_kind: str | None
     stuck_declared: bool
+    requirements_boundary_failure: bool = False
+    challenge_boundary_status: str | None = None
 
     @property
     def structured_stop_violation(self) -> bool: return self.contract_gap_kind is not None
@@ -54,10 +56,15 @@ def compute_stop_outcome(
     reconsider_required: bool = False,
     terminate_session: bool = False,
 ) -> StopVerdict:
-    boundary_verdict = compute_stop_boundary_verdict(
+    boundary_hard_facts = _boundary_hard_facts(
         mode=mode,
-        fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage, fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
-        require_requirement_audit=require_requirement_audit, hard_facts=hard_facts,
+        fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
+        fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
+        require_requirement_audit=require_requirement_audit,
+        hard_facts=hard_facts,
+    )
+    boundary_verdict = compute_stop_boundary_verdict(
+        hard_facts=boundary_hard_facts,
     )
     return StopVerdict(session_status=boundary_verdict.session_status, control_action=compute_stop_control_posture(
         boundary_verdict=boundary_verdict,
@@ -70,33 +77,17 @@ def compute_stop_outcome(
 
 def compute_stop_boundary_verdict(
     *,
-    mode: str,
-    fail_on_missing_challenge_coverage: bool,
-    fail_on_requirement_audit_gap: bool,
-    require_requirement_audit: bool,
     hard_facts: StopPathHardFacts,
 ) -> StopBoundaryVerdict:
-    strict_mode = mode == "strict"
-    strict_challenge_gate = strict_mode and fail_on_missing_challenge_coverage
-    requirement_audit_violation = _requirement_audit_violation(
-        strict_mode=strict_mode,
-        fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
-        requirements_gate_gap=hard_facts.requirements_gate_gap,
-        requirement_audit_missing=hard_facts.requirement_audit_missing,
-        require_requirement_audit=require_requirement_audit,
-    )
-
     base_status = "completed"
     if hard_facts.invariant_ok is False:
         base_status = "failed_invariants"
     elif hard_facts.structured_stop_violation:
         base_status = "failed_stop_contract"
-    elif requirement_audit_violation:
+    elif hard_facts.requirements_boundary_failure:
         base_status = "failed_requirements"
-    elif hard_facts.challenge_ok is False:
-        base_status = "failed_challenges"
-    elif hard_facts.missing_challenge_coverage and strict_challenge_gate:
-        base_status = "missing_challenge_coverage"
+    elif hard_facts.challenge_boundary_status is not None:
+        base_status = hard_facts.challenge_boundary_status
 
     if base_status != "completed" and hard_facts.stuck_declared:
         return StopBoundaryVerdict(session_status="stuck")
@@ -166,6 +157,34 @@ def _requirement_audit_violation(
         strict_mode
         and fail_on_requirement_audit_gap
         and (requirements_gate_gap or (requirement_audit_missing and require_requirement_audit))
+    )
+
+
+def _boundary_hard_facts(
+    *,
+    mode: str,
+    fail_on_missing_challenge_coverage: bool,
+    fail_on_requirement_audit_gap: bool,
+    require_requirement_audit: bool,
+    hard_facts: StopPathHardFacts,
+) -> StopPathHardFacts:
+    strict_mode = mode == "strict"
+    strict_challenge_gate = strict_mode and fail_on_missing_challenge_coverage
+    challenge_boundary_status = None
+    if hard_facts.challenge_ok is False:
+        challenge_boundary_status = "failed_challenges"
+    elif hard_facts.missing_challenge_coverage and strict_challenge_gate:
+        challenge_boundary_status = "missing_challenge_coverage"
+    return replace(
+        hard_facts,
+        requirements_boundary_failure=_requirement_audit_violation(
+            strict_mode=strict_mode,
+            fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
+            requirements_gate_gap=hard_facts.requirements_gate_gap,
+            requirement_audit_missing=hard_facts.requirement_audit_missing,
+            require_requirement_audit=require_requirement_audit,
+        ),
+        challenge_boundary_status=challenge_boundary_status,
     )
 
 

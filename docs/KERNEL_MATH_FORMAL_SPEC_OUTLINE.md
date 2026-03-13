@@ -222,19 +222,22 @@ If `eta_c(e) = eta_c(e')`, then `nu(eta_c(e)) = nu(eta_c(e'))`.
 Current bounded proof surface:
 
 - `compute_stop_boundary_verdict(...)` now separates the current boundary
-  verdict surface from the bounded control posture in
-  `cortex/stop_policy.py:65-97`;
+  verdict surface from the bounded control posture and now consumes only
+  explicit `StopPathHardFacts` in `cortex/stop_policy.py`;
 - `StopPathRunner.final_verdict(...)` and
-  `StopPathRunner.final_verdict_from_boundary(...)` now compose that boundary
-  verdict with bounded transition-derived control posture in
-  `cortex/stop_runtime.py:625-672`;
-- focused tests now prove that when hard facts and the canonical deficit
-  surface match, changing witness/evidence bundles does not change the returned
-  canonical stop claims, while changing `objective_gap_signature` does.
+  `compute_stop_outcome(...)` now project the policy-conditioned boundary gate
+  facts into `StopPathHardFacts` before composing that boundary verdict with
+  bounded control posture in `cortex/stop_runtime.py` and
+  `cortex/stop_policy.py`;
+- focused tests now prove identical explicit hard facts yield identical
+  boundary verdicts, the boundary-verdict surface no longer accepts policy
+  inputs directly, and changing witness content, canonical deficits, memory,
+  transition residue, or stored control posture does not change the boundary
+  verdict when returned hard facts stay fixed.
 
-This is still weaker than a full proof that the whole live stop verdict path is
-fixed by `H` alone, because the current claim surface now explicitly depends on
-the bounded canonical deficit surface `D`.
+This is still bounded/local rather than universal theorem closure: it proves the
+current explicit boundary-verdict helper and the current embodied producer set,
+not every future producer automatically.
 
 ### 5.2 Deficit Soundness / Canonicality
 

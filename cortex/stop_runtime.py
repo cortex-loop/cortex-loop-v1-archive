@@ -49,6 +49,7 @@ from .stop_policy import (
     StopBoundaryVerdict,
     StopPathHardFacts,
     StopVerdict,
+    _boundary_hard_facts,
     compute_stop_boundary_verdict,
     compute_stop_control_posture,
 )
@@ -316,11 +317,14 @@ class StopPathRunner:
             ),
             stuck_declared=stop_contract.stuck_declaration is not None,
         )
-        boundary_verdict = compute_stop_boundary_verdict(
+        hard_facts = _boundary_hard_facts(
             mode=self.genome.hooks.mode,
+            hard_facts=hard_facts,
             fail_on_missing_challenge_coverage=self.genome.hooks.fail_on_missing_challenge_coverage,
             fail_on_requirement_audit_gap=self.genome.hooks.fail_on_requirement_audit_gap,
             require_requirement_audit=self.genome.hooks.require_requirement_audit,
+        )
+        boundary_verdict = compute_stop_boundary_verdict(
             hard_facts=hard_facts,
         )
         memory = _load_memory_state(session_meta)
@@ -705,12 +709,15 @@ class StopPathRunner:
         fail_on_requirement_audit_gap: bool = False,
         require_requirement_audit: bool = False,
     ) -> StopVerdict:
-        boundary_verdict = compute_stop_boundary_verdict(
+        boundary_hard_facts = _boundary_hard_facts(
             mode=mode,
             fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
             fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
             require_requirement_audit=require_requirement_audit,
             hard_facts=hard_facts,
+        )
+        boundary_verdict = compute_stop_boundary_verdict(
+            hard_facts=boundary_hard_facts,
         )
         return StopPathRunner.final_verdict_from_boundary(
             boundary_verdict=boundary_verdict,

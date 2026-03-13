@@ -9,7 +9,7 @@ from cortex.challenges import ChallengeCoverage
 from cortex.invariants import InvariantCaseResult, InvariantReport
 from cortex.objective_gap_entries import ObjectiveGapEntry
 from cortex.stop_contract import StopContract
-from cortex.stop_policy import ControlAction, StopBoundaryVerdict
+from cortex.stop_policy import ControlAction, StopBoundaryVerdict, compute_stop_boundary_verdict
 from cortex.stop_runtime import (
     CanonicalClaims,
     MemoryState,
@@ -273,6 +273,10 @@ def _with_memory(outcome: StopPathOutcome, **changes: Any) -> StopPathOutcome:
 
 def _with_hard_facts(outcome: StopPathOutcome, **changes: Any) -> StopPathOutcome:
     return _with_kernel_state(outcome, hard_facts=replace(outcome.kernel.state.hard_facts, **changes))
+
+
+def _boundary_verdict(outcome: StopPathOutcome) -> StopBoundaryVerdict:
+    return compute_stop_boundary_verdict(hard_facts=_hard_facts(outcome))
 
 
 def _with_claims(outcome: StopPathOutcome, **changes: Any) -> StopPathOutcome:
@@ -709,6 +713,8 @@ def test_run_separates_boundary_verdict_from_control_projection(monkeypatch) -> 
         call_order.append("boundary")
         assert kwargs["hard_facts"].challenge_ok is None
         assert kwargs["hard_facts"].invariant_ok is None
+        assert "mode" not in kwargs
+        assert "fail_on_missing_challenge_coverage" not in kwargs
         return boundary_verdict
 
     def fake_control_posture(**kwargs: Any) -> ControlAction:
@@ -814,6 +820,140 @@ def test_response_warnings_reads_explicit_canonical_claims_without_local_rederiv
         "Truth claims reported gaps: src/app.py was not observed.",
         "Unresolved objective gap is identical across failed stops; local activity is not reducing the real gap.",
     ]
+
+
+def test_boundary_verdict_ignores_non_h_surfaces_on_stabilized_boundary() -> None:
+    base = _with_hard_facts(
+        _sample_stop_outcome(),
+        challenge_ok=False,
+        invariant_ok=True,
+        invariant_recommend_revert=False,
+        missing_challenge_coverage=False,
+        requirements_gate_gap=False,
+        requirement_audit_missing=False,
+        contract_gap_kind=None,
+        stuck_declared=False,
+        requirements_boundary_failure=False,
+        challenge_boundary_status="failed_challenges",
+    )
+    shifted = _with_evidence(
+        base,
+        challenge_report=StopPathChallengeEvidence(
+            results=[ChallengeCoverage(category="boundary_values", covered=False, evidence={"files": ["tests/test_alt.py"]})],
+            diagnostics=[{"gap_description": "alternate witness"}],
+        ),
+        requirement_audit=StopPathRequirementAuditEvidence(
+            report={
+                "ok": False,
+                "errors": ["alternate requirement witness"],
+                "gap_entries": [ObjectiveGapEntry(namespace="REQ-9", gap_kind="missing")],
+                "missing_required_ids": ["REQ-9"],
+                "item_count": 0,
+                "pass_count": 0,
+                "fail_count": 0,
+                "diagnostics": [{"gap_description": "alternate requirement witness"}],
+            },
+        ),
+        truth_claims=StopPathTruthClaimsEvidence(
+            report={
+                "ok": False,
+                "modified_files_claimed": ["src/alt.py"],
+                "modified_files_verified": [],
+                "modified_files_unverified": ["src/alt.py"],
+                "modified_files_uncheckable": [],
+                "tests_ran_claimed": [],
+                "tests_ran_verified": [],
+                "tests_ran_unverified": [],
+                "tests_ran_uncheckable": [],
+                "gap_entries": [
+                    ObjectiveGapEntry(
+                        namespace="modified_files",
+                        detail="src/alt.py",
+                        gap_kind="unverified",
+                    )
+                ],
+                "diagnostics": [{"gap_description": "alternate truth witness"}],
+                "errors": ["alternate truth witness"],
+                "warnings": [],
+            },
+        ),
+        invariant_report=StopPathInvariantEvidence(
+            results=[],
+            diagnostics=[{"gap_description": "alternate invariant witness"}],
+        ),
+    )
+    shifted = _with_kernel_state(
+        shifted,
+        objective_gap_signature={
+            "contract": [],
+            "challenges": [ObjectiveGapEntry(namespace="boundary_values", gap_kind="uncovered")],
+            "requirements": [ObjectiveGapEntry(namespace="REQ-9", gap_kind="missing")],
+            "truth_claims": [
+                ObjectiveGapEntry(
+                    namespace="modified_files",
+                    detail="src/alt.py",
+                    gap_kind="unverified",
+                )
+            ],
+            "invariants": [ObjectiveGapEntry(namespace="tests/invariants/test_alt.py", gap_kind="failed")],
+        },
+    )
+    shifted = _with_memory(
+        shifted,
+        previous_stop_signature={"challenge_shape": ["alt:covered=False"]},
+        previous_objective_gap_signature={"requirements": ["REQ-9:missing"]},
+        objective_gap_unchanged_attempts=3,
+    )
+    shifted = replace(
+        shifted,
+        kernel=replace(
+            shifted.kernel,
+            transition=_with_transition(
+                _transition(shifted),
+                objective_gap_state="terminal_identical_gap",
+                objective_gap_unchanged_attempts=3,
+            ),
+            action=ControlAction(recommend_revert=True, stop_stage="halt"),
+        ),
+    )
+
+    assert _hard_facts(base) == _hard_facts(shifted)
+    assert _boundary_verdict(base) == _boundary_verdict(shifted) == StopBoundaryVerdict(
+        session_status="failed_challenges"
+    )
+
+
+def test_run_stores_boundary_complete_hard_facts_for_advisory_requirement_gap(kernel) -> None:
+    kernel.ctx.genome.hooks.mode = "advisory"
+    kernel.ctx.genome.hooks.fail_on_requirement_audit_gap = True
+    kernel.on_session_start(
+        {"session_id": "sess-stop-boundary-h-facts", "objective": "Check advisory boundary hard facts"}
+    )
+
+    outcome = kernel.stop_path.run(
+        session_id="sess-stop-boundary-h-facts",
+        payload={"run_invariants": False},
+        stop_contract=replace(
+            _sample_stop_contract(),
+            challenge_coverage={
+                "null_inputs": True,
+                "boundary_values": True,
+                "error_handling": True,
+                "graveyard_regression": True,
+            },
+            requirement_audit={
+                "items": [{"id": "REQ-1", "status": "pass", "evidence": []}],
+                "completeness_verdict": "pass",
+            },
+            truth_claims=None,
+            stuck_declaration=None,
+        ),
+    )
+
+    assert _hard_facts(outcome).requirements_gate_gap is True
+    assert _hard_facts(outcome).requirements_boundary_failure is False
+    assert _claims(outcome).session_status == "completed"
+    assert _boundary_verdict(outcome) == StopBoundaryVerdict(session_status="completed")
 
 
 def test_close_session_metadata_preserves_stop_runtime_context() -> None:

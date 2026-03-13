@@ -13456,3 +13456,103 @@ well enough.
     top-level witness-boundary rename after `W1`
   - Phase 4 is now `landed`, and `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
     correctly advances Phase 5 to `active`
+
+## 2026-03-13 - Slice T1: re-close stop hard-fact sufficiency
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `c50dbc20399ba3e3b3a3804d4267c43b9551cdd1`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - `observed`: the live theorem blocker was real: the boundary-verdict helper
+    still consumed `mode` and policy gates directly, so the embodied verdict
+    surface was not yet an honest `nu(H)` on explicit `StopPathHardFacts`
+    (`cortex/stop_policy.py:49-95` before this slice; fixed at
+    `cortex/stop_policy.py:49-95`, `cortex/stop_policy.py:163-188`)
+  - `observed`: the smallest honest repair was not a broader theorem harness or
+    another boundary redesign; it was projecting the policy-conditioned
+    boundary-gate facts into explicit hard facts, then making
+    `compute_stop_boundary_verdict(...)` consume only that hard-fact carrier
+    (`cortex/stop_policy.py:7-18`, `cortex/stop_policy.py:78-95`,
+    `cortex/stop_policy.py:163-188`)
+  - `observed`: this keeps the earlier Phase 1 verdict/control split intact
+    while tightening the verdict surface to the exact theorem target on the
+    stabilized `kernel` / `witness` boundary (`cortex/stop_runtime.py:307-353`,
+    `cortex/stop_runtime.py:703-756`)
+- decision artifact:
+  - extended `StopPathHardFacts` with explicit boundary-gate facts
+    `requirements_boundary_failure` and `challenge_boundary_status`, then
+    rewrote `compute_stop_boundary_verdict(...)` to depend only on those hard
+    facts (`cortex/stop_policy.py:7-18`, `cortex/stop_policy.py:78-95`)
+  - added `_boundary_hard_facts(...)` to compute the current strict/advisory
+    boundary gate projection from policy inputs plus raw hard facts, and used
+    that projection before calling the boundary-verdict helper in both the
+    compatibility wrapper and the shared runtime producer path
+    (`cortex/stop_policy.py:49-75`, `cortex/stop_policy.py:163-188`,
+    `cortex/stop_runtime.py:320-353`, `cortex/stop_runtime.py:712-730`)
+  - added focused theorem tests proving direct hard-fact determinacy, rejection
+    of non-`H` inputs on the verdict surface, stabilized-boundary non-`H`
+    invariance, and producer-path storage of boundary-complete hard facts in the
+    advisory requirement-gap case (`tests/test_stop_policy.py:47-95`,
+    `tests/test_stop_runtime.py:278-280`, `tests/test_stop_runtime.py:704-718`,
+    `tests/test_stop_runtime.py:825-956`)
+  - synced the formal proof-surface docs so they now describe the stronger
+    embodied theorem honestly as bounded/local hard-fact-only verdict closure,
+    not a broader `C_t` or `Omega(C, E)` collapse
+    (`docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:222-240`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:181-187`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:203-279`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:608-611`)
+- exact seam:
+  - land Phase 5 / `T1` by re-closing hard-fact sufficiency / verdict
+    determinacy on the stabilized returned boundary so the live verdict surface
+    is fixed by explicit `StopPathHardFacts` alone
+- primitives expected to disappear:
+  - direct boundary-verdict dependence on `mode`
+  - direct boundary-verdict dependence on
+    `fail_on_missing_challenge_coverage`
+  - direct boundary-verdict dependence on
+    `fail_on_requirement_audit_gap`
+  - direct boundary-verdict dependence on `require_requirement_audit`
+- commands/tests run:
+  - `git status --short --branch`
+  - `rg -n "compute_stop_boundary_verdict|StopPathHardFacts|final_verdict|hard-fact sufficiency|verdict law" cortex/stop_policy.py cortex/stop_runtime.py tests/test_stop_policy.py tests/test_stop_runtime.py docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `sed -n ... cortex/stop_policy.py cortex/stop_runtime.py tests/test_stop_policy.py tests/test_stop_runtime.py docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `nl -ba cortex/stop_policy.py cortex/stop_runtime.py tests/test_stop_policy.py tests/test_stop_runtime.py docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `python3 -m pytest -q tests/test_stop_policy.py tests/test_stop_runtime.py`
+  - `python3 -m pytest -q tests/test_core.py -k "stop"`
+  - `python3 -m pytest -q tests/test_kernel_density_targets.py tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - direct determinacy is now explicit in code: identical `StopPathHardFacts`
+    yield identical `StopBoundaryVerdict`, and the verdict helper rejects
+    policy/config inputs entirely (`tests/test_stop_policy.py:57-95`)
+  - stabilized-boundary invariance now holds at runtime shape: changing witness
+    content, canonical deficits, memory, transition residue, and stored control
+    posture does not change the boundary verdict when returned hard facts are
+    fixed (`tests/test_stop_runtime.py:825-923`)
+  - the current producer path now stores boundary-complete hard facts on the
+    returned kernel: in advisory mode a requirement gap can remain present on
+    public hard facts while the stored boundary-gate field keeps the verdict
+    correctly `completed` (`tests/test_stop_runtime.py:926-956`)
+- residual defect:
+  - this theorem re-close is bounded/local, not universal: it proves the
+    current verdict helper and current embodied producer path, not that every
+    future producer will preserve hard-fact sufficiency automatically
+- later-phase concern:
+  - Phase 5 remains active because this slice does not re-close the remaining
+    Gap 1/2/3 theorem surfaces on the stabilized object model
+  - do not overread this as permission to collapse `C_t`, outward projections,
+    or witness serialization into `H_t` alone
+- final verdict:
+  - Phase 5 / `T1` lands on the explicit campaign branch with an honest
+    hard-fact-only verdict surface and implementation-backed bounded theorem
+    support
+  - Phase 5 remains `active`; `docs/KERNEL_COMPLETION_MASTER_GUIDE.md` does not
+    change in this slice

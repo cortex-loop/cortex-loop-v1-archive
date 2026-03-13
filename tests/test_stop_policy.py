@@ -46,16 +46,52 @@ def _sample_hard_facts(**changes: object) -> StopPathHardFacts:
 
 def test_compute_stop_boundary_verdict_is_control_free() -> None:
     boundary_verdict = compute_stop_boundary_verdict(
-        mode="strict",
-        fail_on_missing_challenge_coverage=False,
-        fail_on_requirement_audit_gap=False,
-        require_requirement_audit=False,
         hard_facts=_sample_hard_facts(contract_gap_kind="missing_structured_stop_fields"),
     )
 
     assert boundary_verdict.session_status == "failed_stop_contract"
     assert not hasattr(boundary_verdict, "recommend_revert")
     assert not hasattr(boundary_verdict, "stop_stage")
+
+
+def test_compute_stop_boundary_verdict_accepts_only_explicit_hard_facts() -> None:
+    with pytest.raises(TypeError):
+        compute_stop_boundary_verdict(  # type: ignore[call-arg]
+            mode="strict",
+            hard_facts=_sample_hard_facts(),
+        )
+
+
+@pytest.mark.parametrize(
+    ("hard_fact_changes", "expected_status"),
+    [
+        ({}, "completed"),
+        ({"invariant_ok": False}, "failed_invariants"),
+        ({"contract_gap_kind": "missing_structured_stop_fields"}, "failed_stop_contract"),
+        ({"requirements_boundary_failure": True}, "failed_requirements"),
+        ({"challenge_boundary_status": "failed_challenges"}, "failed_challenges"),
+        ({"challenge_boundary_status": "missing_challenge_coverage"}, "missing_challenge_coverage"),
+        (
+            {
+                "requirements_boundary_failure": True,
+                "stuck_declared": True,
+            },
+            "stuck",
+        ),
+    ],
+)
+def test_compute_stop_boundary_verdict_is_deterministic_on_explicit_hard_facts(
+    hard_fact_changes: dict[str, object],
+    expected_status: str,
+) -> None:
+    left = compute_stop_boundary_verdict(
+        hard_facts=_sample_hard_facts(**hard_fact_changes),
+    )
+    right = compute_stop_boundary_verdict(
+        hard_facts=_sample_hard_facts(**hard_fact_changes),
+    )
+
+    assert left == right == StopBoundaryVerdict(session_status=expected_status)
 
 
 def test_compute_stop_control_posture_uses_boundary_verdict_for_control_projection() -> None:

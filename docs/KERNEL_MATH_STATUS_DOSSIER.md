@@ -180,7 +180,7 @@ So a fresh critic should read the program like this:
 
 | theorem target | master-plan relation | current strongest landed support | honest current status |
 | --- | --- | --- | --- |
-| hard-fact sufficiency / verdict law | preconditioned verdict/control law sitting beneath Gap 2 and current claim projection | shared `final_verdict(...)` / `canonical_claims(...)` surface plus explicit control-law tests | bounded/local only |
+| hard-fact sufficiency / verdict law | preconditioned verdict/control law sitting beneath Gap 2 and current claim projection | explicit hard-fact-only `compute_stop_boundary_verdict(...)` plus stabilized-boundary invariance tests | bounded/local only |
 | deficit soundness / canonicality | Gap 1 | `C-S-60`, `C-S-76`, `C-S-77`, `C-S-78` | strong enough locally |
 | memory sufficiency / bounded control law | Gap 2 | `C-S-67` plus transition/projection invariance tests | strong enough locally |
 | projection conservativity | Gap 3 | `C-S-69`, `C-S-74`, shared claim-projection tests | strong enough locally, not universal |
@@ -202,25 +202,27 @@ Goal:
 
 - if the hard-fact extraction `eta_c(E)` is fixed, the hard verdict law `nu(H)`
   should be fixed
-- in the current implementation-shaped boundary, the stronger live question is:
-  when hard facts and bounded transition match, do the returned canonical claims
-  stay fixed?
+- in the current stabilized boundary, the live theorem question is:
+  when explicit returned hard facts are fixed, is the boundary verdict fixed
+  even as `D`, `S`, `M`, `R`, `A`, and witness content vary?
 
 Live code embodiment:
 
 - `StopPathHardFacts` is the explicit hard-fact carrier in
   `cortex/stop_policy.py:7-33`
 - `compute_stop_boundary_verdict(...)` is the explicit current verdict surface
-  in `cortex/stop_policy.py:65-97`
+  in `cortex/stop_policy.py`, and it now consumes only explicit
+  `StopPathHardFacts`
 - `compute_stop_control_posture(...)` is the bounded current control surface in
   `cortex/stop_policy.py:100-147`
 - `StopPathRunner.final_verdict(...)` is the shared verdict helper in
-  `cortex/stop_runtime.py:625-650`
-- `StopPathRunner.run(...)` now computes hard facts, then boundary verdict,
-  then transition, then returned `action` plus returned verdict claims in
   `cortex/stop_runtime.py`
-- `_build_stop_path_claims(...)` stores only `session_status` in
-  `cortex/stop_runtime.py`
+- `StopPathRunner.run(...)` now computes explicit hard facts, projects the
+  policy-conditioned boundary gate facts into that returned hard-fact carrier,
+  then computes the boundary verdict, transition, returned `action`, and
+  returned verdict claims in `cortex/stop_runtime.py`
+- `_build_stop_path_claims(...)` now stores the bounded canonical claim carrier
+  in `cortex/stop_runtime.py`
 - `_project_stop_claim_surface(...)` now reads `recommend_revert` and
   `stop_stage` from returned `kernel.action`, then derives `feedback_mode`,
   `terminate_session`, `enforcement_pass`, and `proceed` from returned claims,
@@ -230,22 +232,24 @@ How the theorem is applied in code today:
 
 - Cortex no longer carries an overlapping stop-claim blob directly on the
   outcome object
-- the runtime now computes the current boundary verdict once before transition,
-  derives bounded control posture from that verdict plus the stored transition,
-  stores the smaller claim core, and projects the rest from that stored
-  boundary
+- the runtime now stores the policy-conditioned boundary gate facts on the
+  explicit returned hard-fact carrier, computes the boundary verdict once from
+  that carrier before transition, derives bounded control posture from that
+  verdict plus the stored transition, stores the returned claim core, and
+  projects the rest from that stored boundary
 - this means the live verdict law is not just a private helper; it is the
   upstream determinant of the returned claim core
 
 Strongest landed support:
 
 - the active formal theorem target is `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:209-225`
-- explicit claim-core embodiment is tested in
-  `tests/test_stop_runtime.py:357-379`
-- bounded invariance when hard facts and transition match is tested in
-  `tests/test_stop_runtime.py:381-428`
-- explicit bounded control law over declared policy inputs and hard facts is
-  tested in `tests/test_stop_policy.py:350-405`
+- direct hard-fact-only boundary determinacy is tested in
+  `tests/test_stop_policy.py`
+- stabilized-boundary invariance under witness/deficit/memory/transition/action
+  variation with fixed hard facts is tested in `tests/test_stop_runtime.py`
+- the current producer path proves advisory requirement gaps can remain public
+  hard facts while the stored boundary hard facts still fix the same advisory
+  boundary verdict in `tests/test_stop_runtime.py`
 
 How it interacts with adapters:
 
@@ -260,16 +264,16 @@ How it interacts with adapters:
 Honest current status:
 
 - bounded and real, but not full closure
-- stronger than a raw verdict enum because the runtime now stores and projects a
-  bounded claim core
+- stronger than the earlier split because the boundary-verdict helper itself is
+  now hard-fact-only on the stabilized returned boundary
 - weaker than a full proof that all live claim-bearing meaning is a function of
   `H` alone, because the current claim surface still depends on bounded
-  transition residue and explicit policy/control inputs
+  transition residue, explicit policy/control inputs, and later `C_t` / `W_t`
+  projection layers
 
 What it does **not** prove:
 
-- it does not prove the final ideal `nu(H)` story with no residual dependence on
-  `R` or `A`
+- it does not prove that `C_t` or outward `Omega(C, E)` collapse to `H` alone
 - it does not prove that all future producers will preserve the same hard-fact
   sufficiency boundary automatically
 
@@ -602,8 +606,8 @@ inventory should be read.
 This is the shortest audit-grade picture after the fuller inventory above.
 
 - hard-fact sufficiency / verdict law:
-  - strongest live support: shared verdict helper + explicit claim-core storage +
-    explicit control-law tests
+  - strongest live support: explicit hard-fact-only boundary verdict helper +
+    stabilized-boundary non-`H` invariance tests
   - current status: bounded/local only
 - Gap 1 / deficit soundness:
   - strongest live support: typed requirement/truth ownership, current runtime
