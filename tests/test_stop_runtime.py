@@ -309,7 +309,6 @@ def _with_transition(transition: StopPathTransition, **changes: Any) -> StopPath
 def _response_claim_surface(response: dict[str, Any]) -> dict[str, Any]:
     return {
         "session_status": response["session_status"],
-        "enforcement_pass": response["enforcement_pass"],
         "feedback_mode": response["feedback_mode"],
         "terminate_session": response["terminate_session"],
         "stop_stage": response["stop_stage"],
@@ -322,7 +321,6 @@ def _response_claim_surface(response: dict[str, Any]) -> dict[str, Any]:
 
 def _metadata_claim_surface(metadata: dict[str, Any]) -> dict[str, Any]:
     return {
-        "enforcement_pass": metadata["enforcement_pass"],
         "feedback_mode": metadata["feedback_mode"],
         "terminate_session": metadata["terminate_session"],
         "stop_stage": metadata["stop_stage"],
@@ -1368,7 +1366,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
         ObjectiveGapEntry(namespace="null_inputs", gap_kind="uncovered")
     ]
     assert metadata["hook"] == "Stop"
-    assert metadata["enforcement_pass"] is False
+    assert "enforcement_pass" not in metadata
     assert metadata["challenge_diagnostics"] == [
         {
             "gap_description": "challenge",
@@ -1981,7 +1979,7 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     assert not hasattr(outcome, "loop_similarity")
     assert not hasattr(outcome, "recommend_revert")
     assert not hasattr(outcome, "warnings")
-    assert response["enforcement_pass"] is False
+    assert "enforcement_pass" not in response
     assert response["challenge_report"]["ok"] is True
     assert response["requirement_audit_gap"] is True
     assert response["truth_claims_gap"] is True
@@ -2218,7 +2216,7 @@ def test_response_payload_derives_enforcement_pass_without_internal_field() -> N
     assert not hasattr(outcome, "objective_gap_unchanged_attempts")
     assert not hasattr(outcome, "terminate_session")
     assert response["session_status"] == "completed"
-    assert response["enforcement_pass"] is True
+    assert "enforcement_pass" not in response
     assert response["feedback_mode"] == "normal"
 
 
@@ -2404,7 +2402,7 @@ def test_response_payload_reads_stored_claim_surface_even_when_runtime_flags_wou
         "truth_claims": [],
         "invariants": [],
     }
-    assert response["enforcement_pass"] is True
+    assert "enforcement_pass" not in response
     assert response["feedback_mode"] == "normal"
     assert response["terminate_session"] is False
     assert response["stop_stage"] is None
@@ -2507,7 +2505,7 @@ def test_close_session_metadata_reads_explicit_canonical_claims_without_local_re
         "truth_claims": [],
         "invariants": ["tests/invariants/test_example.py:failed"],
     }
-    assert metadata["enforcement_pass"] is False
+    assert "enforcement_pass" not in metadata
     assert metadata["feedback_mode"] == "reconsider_approach"
     assert metadata["terminate_session"] is True
     assert metadata["stop_stage"] == "halt"
@@ -2570,7 +2568,6 @@ def test_close_session_metadata_keeps_control_surface_when_previous_stop_signatu
     assert divergent["loop_detected"] is False
     assert divergent["loop_similarity"] == 0.0
     for key in (
-        "enforcement_pass",
         "feedback_mode",
         "terminate_session",
         "stop_stage",
@@ -2794,7 +2791,6 @@ def test_response_payload_and_close_session_metadata_share_claim_projection_surf
     )
 
     for field in (
-        "enforcement_pass",
         "feedback_mode",
         "terminate_session",
         "stop_stage",
@@ -4052,7 +4048,7 @@ def test_response_payload_reads_explicit_canonical_claims_without_local_rederiva
     )
 
     assert response["session_status"] == "failed_requirements"
-    assert response["enforcement_pass"] is False
+    assert "enforcement_pass" not in response
     assert response["feedback_mode"] == "reconsider_approach"
     assert response["terminate_session"] is True
     assert response["stop_stage"] == "halt"

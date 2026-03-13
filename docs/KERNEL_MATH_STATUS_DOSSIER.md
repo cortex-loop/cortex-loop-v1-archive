@@ -235,16 +235,19 @@ Current landed `S5` judgment in the now-finished post-guide program:
 Any stricter response-edge minimality follow-on work is now governed by
 `docs/S_TIER_FINAL_POLISH_PROGRAM.md`.
 
-Current landed `FP-4` judgment in that active follow-on program:
+Current landed `FP-5` judgment in that active follow-on program:
 
-- the second-cut comparison is now explicit in
-  `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_4.md`
-- outward `enforcement_pass` remains the exact winning next deletion target
-  because it is only a narrow bridge-read alias over completed-session status
+- the second-cut comparison is explicit in
+  `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_4.md`, and the selected cut is now
+  landed
+- outward `enforcement_pass` is gone from `response_payload(...)`,
+  `close_session_metadata(...)`, and assisted bridge output
+- OpenAI assisted now derives the same completed-session decision directly from
+  `session_status == "completed"`
 - `proceed` remains blocker-scoped because it is still behaviorally load-bearing
   for theorem-backed hook/runtime control
-- challenge-report context fields are later report-surface candidates, while
-  metadata `challenge_unverified_categories` /
+- challenge-report context fields are now the next honest report-surface
+  comparison candidates, while metadata `challenge_unverified_categories` /
   `challenge_uncheckable_categories` remain blocker-scoped until the
   non-executive session-close replacement question is answered
 

@@ -222,7 +222,7 @@ code/spec/tests/paper packet now tells the same stabilized-boundary story.
 | outward `objective_gap_state` | metadata / response claim | `C` via `R` | shared stop-claim projection over `StopPathTransition` | no | boundary projection from explicit transition |
 | outward `objective_gap_reason` | metadata / response claim | `W` via `R` | shared stop-claim projection over `StopPathTransition` | no | boundary projection from explicit transition |
 | session status / recommend_revert / stop_stage | response/metadata projections | `C` / `A` | shared stop-claim projection over `CanonicalClaims` plus `ControlAction` | no | boundary projection from explicit returned claims and control carriers |
-| outward `feedback_mode` / `terminate_session` / `proceed` / `enforcement_pass` | response/metadata projection | `A` / `C` | shared stop-claim projection over `CanonicalClaims` plus `ControlAction` | no | boundary projection from explicit claims plus control |
+| outward `feedback_mode` / `terminate_session` / `proceed` | response/metadata projection | `A` / `C` | shared stop-claim projection over `CanonicalClaims` plus `ControlAction` | no | boundary projection from explicit claims plus control |
 | diagnostics, warnings, repair targets | stop runtime projections | `W` | `Omega(C, E)` | no | boundary projection from explicit claims plus evidence |
 | outward `challenge_report.gap_entries` | response payload compatibility | `W` via `D` | serialization from canonical challenge deficits in `objective_gap_signature` | no | outward compatibility only |
 | outward `requirement_audit_report.gap_entries` / `truth_claims_report.gap_entries` | response payload compatibility | `W` | serialization from explicit typed requirement/truth evidence `gap_entries` at the response edge | no | outward compatibility only |
@@ -411,9 +411,11 @@ Current bounded proof surface:
   selected public hard-fact summaries, and the explicit public canonical deficit
   surface `objective_gap_signature`, while `ControlAction` stores the explicit
   bounded control posture `recommend_revert` and `stop_stage`;
-- `feedback_mode`, `terminate_session`, `proceed`, and `enforcement_pass`
-  remain derived inside that shared projection rather than carried as
-  overlapping claim state;
+- `feedback_mode`, `terminate_session`, and `proceed` remain derived inside
+  that shared projection rather than carried as overlapping claim state;
+- completed-session behavior for OpenAI assisted is now derived directly from
+  outward `session_status == "completed"` rather than from a second outward
+  completion alias;
 - returned challenge evidence no longer carries canonical challenge
   `gap_entries`; outward `challenge_report.gap_entries` is now serialized only
   from `objective_gap_signature["challenges"]` at the response projection edge;

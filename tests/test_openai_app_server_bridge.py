@@ -18,7 +18,7 @@ class _FakeKernel:
         if event == "pre_tool_use":
             return {"proceed": payload.get("tool_name") != "file_change"}
         if event == "stop":
-            return {"enforcement_pass": True}
+            return {"session_status": "completed"}
         return {"proceed": True}
 
 
@@ -32,7 +32,7 @@ def _assisted_control_class(payload: dict[str, object]) -> tuple[bool, int, str]
 
 def _assisted_stop_surface(payload: dict[str, object]) -> dict[str, object]:
     return {
-        "enforcement_pass": bool(payload.get("enforcement_pass")),
+        "session_status": payload.get("session_status"),
         "proceed": bool(payload.get("proceed")),
         "feedback_mode": payload.get("feedback_mode"),
         "terminate_session": bool(payload.get("terminate_session")),
@@ -351,7 +351,7 @@ def test_run_assisted_mode_uses_session_start_context_and_one_bounded_correction
                         "requirement_audit_diagnostics": ["TEST still lacks repo-verifiable evidence."],
                     }
                 return {
-                    "enforcement_pass": True,
+                    "session_status": "completed",
                     "proceed": True,
                     "feedback_mode": "normal",
                     "terminate_session": False,
@@ -522,7 +522,7 @@ def test_run_assisted_mode_does_not_infer_requirement_ids_from_prompt(
                     "warnings": [],
                 }
             if event == "stop":
-                return {"enforcement_pass": True, "proceed": True, "feedback_mode": "normal", "stop_stage": None}
+                return {"session_status": "completed", "proceed": True, "feedback_mode": "normal", "stop_stage": None}
             return {"proceed": True}
 
     class _FakeClient:
@@ -612,7 +612,7 @@ def test_run_assisted_mode_uses_profile_required_requirement_ids_when_cli_ids_ab
                     "warnings": [],
                 }
             if event == "stop":
-                return {"enforcement_pass": True, "proceed": True, "feedback_mode": "normal", "stop_stage": None}
+                return {"session_status": "completed", "proceed": True, "feedback_mode": "normal", "stop_stage": None}
             return {"proceed": True}
 
     class _FakeClient:
@@ -1094,7 +1094,7 @@ def test_run_assisted_mode_stops_after_bounded_failed_correction(
     assert out["runtime_mode"] == bridge.RUNTIME_MODE_ASSISTED
     assert out["turn_attempt_count"] == 2
     assert out["correction_triggered"] is True
-    assert out["enforcement_pass"] is False
+    assert "enforcement_pass" not in out
     assert out["assisted_terminal_state"] == bridge.ASSISTED_TERMINAL_STATE_BOUNDED_HALT
     assert len(prompts) == 2
     assert [event for event, _payload in fake_kernel.calls].count("stop") == 2
@@ -1204,7 +1204,7 @@ def test_run_assisted_mode_reports_bounded_incomplete_when_second_failure_substi
     assert out["runtime_mode"] == bridge.RUNTIME_MODE_ASSISTED
     assert out["turn_attempt_count"] == 2
     assert out["correction_triggered"] is True
-    assert out["enforcement_pass"] is False
+    assert "enforcement_pass" not in out
     assert out["assisted_terminal_state"] == bridge.ASSISTED_TERMINAL_STATE_BOUNDED_INCOMPLETE
     assert out["objective_gap_state"] == "substituted"
     assert out["stop_stage"] == "repair"
@@ -1403,7 +1403,8 @@ def test_run_assisted_mode_preserves_completed_control_state_under_witness_varia
         "stuck_declared": False,
     }
     completed_base = {
-        "enforcement_pass": True,
+        "session_status": "completed",
+        "enforcement_pass": False,
         "proceed": True,
         "feedback_mode": "normal",
         "terminate_session": False,
@@ -1734,7 +1735,9 @@ def test_run_mode_parses_stop_fields_trailer_and_passes_to_stop(
             self.calls.append((event, dict(payload)))
             if event == "stop":
                 has_stop_fields = isinstance(payload.get("stop_fields"), dict)
-                return {"enforcement_pass": has_stop_fields}
+                return {
+                    "session_status": "completed" if has_stop_fields else "needs_retry",
+                }
             return {"proceed": True}
 
     fake_kernel = _StrictKernel()
@@ -1775,7 +1778,8 @@ def test_run_mode_parses_stop_fields_trailer_and_passes_to_stop(
     stop_calls = [entry for entry in fake_kernel.calls if entry[0] == "stop"]
 
     assert rc == 0
-    assert out["enforcement_pass"] is True
+    assert out["session_status"] == "completed"
+    assert "enforcement_pass" not in out
     assert out["stop_fields_present"] is True
     assert out["stop_fields_parse_error"] == ""
     assert out["stop_fields_source"] == "payload.stop_fields"
@@ -1791,7 +1795,9 @@ def test_run_mode_marks_parse_error_when_stop_trailer_is_malformed(
             self.calls.append((event, dict(payload)))
             if event == "stop":
                 has_stop_fields = isinstance(payload.get("stop_fields"), dict)
-                return {"enforcement_pass": has_stop_fields}
+                return {
+                    "session_status": "completed" if has_stop_fields else "needs_retry",
+                }
             return {"proceed": True}
 
     fake_kernel = _StrictKernel()
@@ -1827,7 +1833,8 @@ def test_run_mode_marks_parse_error_when_stop_trailer_is_malformed(
     stop_calls = [entry for entry in fake_kernel.calls if entry[0] == "stop"]
 
     assert rc == 0
-    assert out["enforcement_pass"] is False
+    assert out["session_status"] == "needs_retry"
+    assert "enforcement_pass" not in out
     assert out["stop_fields_present"] is False
     assert out["stop_fields_source"] == "none"
     assert out["stop_fields_parse_error"]
@@ -1898,7 +1905,7 @@ def test_run_mode_preserves_stuck_stop_semantics(
     out = json.loads(capsys.readouterr().out)
 
     assert rc == 0
-    assert out["enforcement_pass"] is False
+    assert "enforcement_pass" not in out
     assert out["proceed"] is False
     assert out["recommend_revert"] is False
     assert out["feedback_mode"] == "stuck"
@@ -1918,7 +1925,6 @@ def test_run_mode_forwards_readiness_ledger_stop_fields(
         def dispatch(self, event: str, payload: dict[str, object]) -> dict[str, object]:
             if event == "stop":
                 return {
-                    "enforcement_pass": False,
                     "session_status": "needs_retry",
                     "proceed": False,
                     "challenge_coverage_missing": True,
@@ -1961,7 +1967,7 @@ def test_run_mode_forwards_readiness_ledger_stop_fields(
     out = json.loads(capsys.readouterr().out)
 
     assert rc == 0
-    assert out["enforcement_pass"] is False
+    assert "enforcement_pass" not in out
     assert out["session_status"] == "needs_retry"
     assert out["proceed"] is False
     assert out["challenge_coverage_missing"] is True
@@ -2030,7 +2036,7 @@ def test_run_mode_preserves_reconsider_approach_feedback(
     out = json.loads(capsys.readouterr().out)
 
     assert rc == 0
-    assert out["enforcement_pass"] is False
+    assert "enforcement_pass" not in out
     assert out["proceed"] is False
     assert out["recommend_revert"] is True
     assert out["feedback_mode"] == "reconsider_approach"
@@ -2146,7 +2152,7 @@ def test_run_mode_resolves_post_tool_command_from_completion_or_approval(
         def dispatch(self, event: str, payload: dict[str, object]) -> dict[str, object]:
             self.calls.append((event, dict(payload)))
             if event == "stop":
-                return {"enforcement_pass": True}
+                return {"session_status": "completed"}
             return {"proceed": True}
 
     fake_kernel = _KernelWithPostTool()

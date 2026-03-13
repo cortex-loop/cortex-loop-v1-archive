@@ -15636,3 +15636,73 @@ well enough.
   - outward `enforcement_pass` still wins the second-cut comparison, while
     `proceed` remains blocker-scoped and the metadata challenge summary aliases
     are not yet an honest second cut on the non-executive path
+
+## 2026-03-13 - FP-5 outward enforcement alias deletion
+
+- repo/workflow state:
+  - branch `codex/kernel-math-method-hardening`
+  - manual/non-session branch; no publish/reconcile work
+  - clean tree at slice start
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/S_TIER_FINAL_POLISH_PROGRAM.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - `FP-5` is a narrow outward-residue deletion, not a new ownership or
+    adapter-status slice
+  - the exact question was whether outward `enforcement_pass` still carried any
+    claim-bearing, control-bearing, or objective-gap-bearing meaning beyond a
+    completed-session alias
+- decision artifact:
+  - no standalone note; `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_4.md` already
+    selected the exact target, so the remaining work was deletion plus proof
+- exact seam:
+  - remove outward `enforcement_pass` from
+    `StopPathRunner.response_payload(...)`,
+    `StopPathRunner.close_session_metadata(...)`, and
+    `cortex_ops_cli.openai_app_server_bridge.py`, while preserving the assisted
+    completed-session quotient from `session_status == "completed"`
+- primitives expected to disappear:
+  - outward `enforcement_pass` from response payload
+  - outward `enforcement_pass` from close-session metadata
+  - outward `enforcement_pass` from assisted OpenAI bridge summary/output
+- commands/tests run:
+  - `git status --short --branch`
+  - `rg -n "\\benforcement_pass\\b" cortex/stop_runtime.py cortex_ops_cli/openai_app_server_bridge.py tests/test_stop_runtime.py tests/test_core.py tests/test_openai_app_server_bridge.py tests/test_hooks.py`
+  - `python3 -m pytest -q tests/test_stop_runtime.py`
+  - `python3 -m pytest -q tests/test_core.py -k "enforcement_pass or stop"`
+  - `python3 -m pytest -q tests/test_openai_app_server_bridge.py -k "enforcement_pass or completed or stop"`
+  - `python3 -m pytest -q tests/test_hooks.py -k "stop"`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - observed: `cortex/stop_runtime.py` no longer emits `enforcement_pass` from
+    `close_session_metadata(...)` or `response_payload(...)`; the shared outward
+    claim projection now stops at `session_status`, `feedback_mode`,
+    `terminate_session`, `stop_stage`, `objective_gap_state`,
+    `objective_gap_reason`, `recommend_revert`, and `proceed`
+  - observed: `cortex_ops_cli/openai_app_server_bridge.py` no longer forwards
+    `enforcement_pass`; assisted completion now derives from
+    `session_status == "completed"` in `_is_completed_stop_result(...)`,
+    `_should_attempt_assisted_correction(...)`, and
+    `_assisted_terminal_state(...)`
+  - proved: `tests/test_stop_runtime.py`, `tests/test_core.py`,
+    `tests/test_openai_app_server_bridge.py`, and `tests/test_hooks.py` all
+    pass on the reduced surface, including assisted completed, bounded halt,
+    bounded incomplete, and stuck cases
+- residual defect:
+  - none inside `FP-5`; the deleted field was a narrow outward alias and the
+    current theorem-backed quotient remains intact
+- later-phase concern:
+  - `FP-6` should compare the challenge-report context family against the
+    blocker-scoped metadata challenge summary aliases and the still load-bearing
+    `proceed` field
+- final verdict:
+  - `FP-5` is landed
+  - outward `enforcement_pass` is gone from the public stop edge and from
+    OpenAI-assisted bridge output
+  - OpenAI assisted now derives the completed-session decision directly from
+    surviving `session_status`

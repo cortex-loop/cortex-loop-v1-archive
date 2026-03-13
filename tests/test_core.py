@@ -651,7 +651,6 @@ def test_on_stop_executive_record_keeps_claim_surface_when_witness_content_chang
     def _returned_stop_claim_surface(stop: dict[str, Any]) -> dict[str, Any]:
         return {
             "session_status": stop["session_status"],
-            "enforcement_pass": stop["enforcement_pass"],
             "feedback_mode": stop["feedback_mode"],
             "terminate_session": stop["terminate_session"],
             "stop_stage": stop["stop_stage"],
@@ -888,7 +887,7 @@ def test_gemini_after_agent_structured_fixture_passes_stop_contract_normalizatio
     assert result["challenge_report"]["ok"] is True
 
 
-def test_on_stop_exposes_enforcement_and_stop_observability_metadata(kernel: CortexKernel) -> None:
+def test_on_stop_keeps_stop_observability_metadata_without_enforcement_alias(kernel: CortexKernel) -> None:
     stop = kernel.on_stop(
         {
             "session_id": "sess-stop-observability",
@@ -903,7 +902,8 @@ def test_on_stop_exposes_enforcement_and_stop_observability_metadata(kernel: Cor
             },
         }
     )
-    assert stop["enforcement_pass"] is True
+    assert "enforcement_pass" not in stop
+    assert stop["session_status"] == "completed"
     assert stop["stop_fields_source"] == "payload.stop_fields"
     assert stop["stop_fields_fallback_used"] is False
     assert stop["stop_key_normalization_count"] == 0
@@ -917,7 +917,7 @@ def test_on_stop_exposes_enforcement_and_stop_observability_metadata(kernel: Cor
             ("sess-stop-observability",),
         ).fetchone()
     metadata = json.loads(row["metadata_json"])
-    assert metadata["enforcement_pass"] is True
+    assert "enforcement_pass" not in metadata
     assert metadata["stop_fields_source"] == "payload.stop_fields"
     assert metadata["stop_fields_fallback_used"] is False
     assert metadata["stop_key_normalization_count"] == 0

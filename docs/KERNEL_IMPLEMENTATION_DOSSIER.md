@@ -544,7 +544,6 @@ It derives outward control/claim fields from returned `claims`, returned
 That helper currently derives:
 
 - `session_status`
-- `enforcement_pass`
 - `feedback_mode`
 - `terminate_session`
 - `stop_stage`
@@ -593,15 +592,15 @@ Projection-only outward compatibility/control fields:
 - `feedback_mode`
 - `terminate_session`
 - `proceed`
-- `enforcement_pass`
 - outward requirement/truth string `gap_entries`
 
-Current landed `FP-4` residue comparison on the live producer/consumer set:
+Current landed `FP-5` residue reduction on the live producer/consumer set:
 
 1. outward `objective_gap_unchanged_attempts` is now removed from the response
    edge
-2. outward `enforcement_pass` is now the exact next deletion target for `FP-5`
-3. challenge-report context family:
+2. outward `enforcement_pass` is now removed from `response_payload(...)`,
+   `close_session_metadata(...)`, and OpenAI-assisted bridge output
+3. challenge-report context family is now the next comparison target:
    `active_categories` / `custom_paths` / `config_warnings`
 4. metadata challenge summary aliases are now blocker-scoped for the current
    non-executive metadata surface:
@@ -610,11 +609,12 @@ Current landed `FP-4` residue comparison on the live producer/consumer set:
 That ordering is now recorded in
 `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_1.md` and
 `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_4.md`. The reduced-surface theorem
-re-close is already landed as `FP-3`, and `FP-4` now makes the next honest
-pressure explicit: delete outward `enforcement_pass`, while `proceed`,
-`feedback_mode`, `terminate_session`, `stop_stage`, `objective_gap_reason`,
-and outward requirement/truth `gap_entries` remain too load-bearing to be early
-final-polish targets.
+re-close is already landed as `FP-3`, `FP-5` now proves the completed-session
+alias can disappear without changing the theorem-backed quotient, and the next
+honest pressure is `FP-6`: compare the challenge-report context family, while
+`proceed`, `feedback_mode`, `terminate_session`, `stop_stage`,
+`objective_gap_reason`, and outward requirement/truth `gap_entries` remain too
+load-bearing to be early final-polish targets.
 
 This is exactly why the stabilized boundary now reads cleanly:
 
@@ -2132,7 +2132,6 @@ class StopPathRunner:
         challenge_coverage_missing = claims.challenge_coverage_missing
         return {
             "hook": "Stop",
-            "enforcement_pass": claim_projection["enforcement_pass"],
             "challenge_ok": challenge_ok,
             "challenge_diagnostics": serialize_challenge_diagnostics(effective_challenge_diagnostics),
             "challenge_coverage_missing": challenge_coverage_missing,
@@ -2260,7 +2259,7 @@ class StopPathRunner:
             "required_requirement_ids": required_requirement_ids, "requirement_audit_missing": requirement_audit_missing,
             "requirement_audit_gap": _derived_requirement_audit_gap(requirement_audit), "truth_claims_gap": _derived_truth_claims_gap(truth_claims),
             "requirements_gate_gap": claims.requirements_gate_gap,
-            "enforcement_pass": claim_projection["enforcement_pass"], "contract_diagnostic": contract_diagnostic,
+            "contract_diagnostic": contract_diagnostic,
             "stuck_declared": claims.stuck_declared, "stuck_declaration": stuck_declaration,
             "structured_stop_violation": _claims_structured_stop_violation(claims),
             "stop_source": stop_contract.stop_source, "stop_fields_source": stop_contract.stop_fields_source,
@@ -2391,10 +2390,6 @@ def _derived_stop_response_proceed(*, session_status: str, recommend_revert: boo
     return session_status != "stuck" and not (recommend_revert or _derived_terminate_session(stop_stage))
 
 
-def _derived_enforcement_pass(session_status: str) -> bool:
-    return session_status == "completed"
-
-
 def _project_stop_claim_surface(
     *,
     claims: CanonicalClaims,
@@ -2405,7 +2400,6 @@ def _project_stop_claim_surface(
     terminate_session = _derived_terminate_session(stop_stage)
     return {
         "session_status": claims.session_status,
-        "enforcement_pass": _derived_enforcement_pass(claims.session_status),
         "feedback_mode": _derived_feedback_mode(
             session_status=claims.session_status,
             stop_stage=stop_stage,
