@@ -1,7 +1,7 @@
 # S-Tier Final Polish Program
 
 Status: landed closed follow-on authority after completion-guide and post-guide
-closeout
+closeout; no currently active follow-on program remains on current repo truth
 
 Adoption status:
 

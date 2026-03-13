@@ -1,6 +1,8 @@
 # Kernel Completion Master Guide
 
-Status: active completion authority for the kernel-completion campaign
+Status: landed closed completion authority for the kernel-completion campaign;
+later follow-on work is governed separately by landed closed follow-on programs
+or a future explicit authority program
 Date: 2026-03-13
 Scope: finish the Cortex stop kernel so the live code materially embodies the `H/D/S/M/R/A/C/O` math with minimal residual transport  
 Non-goals: release work, adapter feature expansion by momentum, neural-executive extensions (`U_t`, `V_t`, identity/social layers), or architecture theater before kernel ontology closure
@@ -87,9 +89,8 @@ This guide therefore adds four required completion moves beyond the prior plan:
 The live system already returns an explicit boundary:
 
 - `StopPathOutcome(kernel, witness)`
-- `kernel = StopPathKernelBoundary(state, signature, transition, action, claims)`
+- `kernel = StopPathKernelBoundary(state, transition, action, claims)`
 - `state = (hard_facts, objective_gap_signature, memory)`
-- `signature = StopSignature(stop_attempt_signature)`
 - `memory = MemoryState(previous_stop_signature, previous_objective_gap_signature, objective_gap_unchanged_attempts)`
 - `transition = (objective_gap_state, next_memory)`
 - `action = (recommend_revert, stop_stage)`
@@ -104,8 +105,9 @@ dossier, formal spec, and paper now tell the same bounded boundary story.
 
 The surviving "not final-minimal" pressure is real, but it sits outside this
 guide finish line. Final-minimal compression and later elegance critique remain
-future work, not open kernel-completion blockers. Post-guide elegance work is
-governed separately in `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`.
+future work, not open kernel-completion blockers. Later follow-on work was
+governed separately in `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md` and then
+`docs/S_TIER_FINAL_POLISH_PROGRAM.md`; both are now landed and closed.
 
 ---
 

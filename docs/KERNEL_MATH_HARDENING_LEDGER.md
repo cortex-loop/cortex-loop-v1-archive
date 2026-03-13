@@ -15994,3 +15994,75 @@ well enough.
     by mission, operator truth, persistence truth, or theorem-backed adapter
     behavior
   - the final-polish program is therefore complete on current repo truth
+
+## 2026-03-13 - authority packet routing clarity pass
+
+- repo/workflow state:
+  - branch `codex/kernel-math-method-hardening`
+  - manual/non-session branch; no publish/reconcile work
+  - clean tree at slice start
+- authority surfaces used:
+  - `AGENTS.md:45-54`
+  - `AGENTS.md:76-83`
+  - `docs/ACTIVE_SURFACES.md:1-75`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md:1-110`
+  - `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md:1-16`
+  - `docs/S_TIER_FINAL_POLISH_PROGRAM.md:1-18`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md:1-84`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md:213-217`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md:708-723`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:1-92`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:840-845`
+  - `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md:1-103`
+- first-principles framing:
+  - this is a docs-only clarity and indexing pass
+  - the goal is to make the packet hard to misread without changing kernel,
+    theorem, adapter, or realization truth
+  - the required distinction is between active authority, landed/closed program
+    provenance, critique/support packets, and archive surfaces
+- decision artifact:
+  - none; direct authority-sync was sufficient
+- exact seam:
+  - normalize role/status headers and packet read routing so a future agent can
+    follow one unambiguous audit route without reopening finished programs by
+    momentum
+- primitives expected to disappear:
+  - stale wording that treated closed programs as still-active follow-on tracks
+  - stale wording that framed remaining critique/future-work pressure as open
+    active debt
+- commands/tests run:
+  - `git status --short --branch`
+  - `git diff -- docs/ACTIVE_SURFACES.md AGENTS.md docs/KERNEL_COMPLETION_MASTER_GUIDE.md docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md docs/S_TIER_FINAL_POLISH_PROGRAM.md docs/KERNEL_MATH_STATUS_DOSSIER.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md docs/ADAPTER_IMPLEMENTATION_DOSSIER.md docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py`
+  - `python3 -m pytest -q tests/test_adapter_validation_contract.py`
+  - `git diff --check`
+- strongest proof:
+  - observed: `AGENTS.md:49-50` now classifies the completion guide and both
+    later follow-on programs as landed closed provenance rather than active
+    authority
+  - observed: `AGENTS.md:83` now says any stricter future work requires a new
+    explicit authority program after the completion, post-guide, and
+    final-polish programs are landed
+  - observed: `docs/ACTIVE_SURFACES.md:5-51` now gives one canonical read route
+    and one authority ladder separating active authority, landed/closed
+    programs, critique/support packets, and historical/archive surfaces
+  - observed: `docs/KERNEL_COMPLETION_MASTER_GUIDE.md:3-5` and `:106-110` now
+    present the completion guide as landed closed authority with later work
+    already handled by closed follow-on programs
+  - observed: `docs/KERNEL_MATH_STATUS_DOSSIER.md:20-36`,
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:17-33`, and
+    `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md:20-35` now separate active
+    authority from landed closed program provenance rather than mixing them
+- residual defect:
+  - none selected; the packet route is now explicit enough without adding a new
+    standalone index document
+- later-phase concern:
+  - any future stricter work should start under a new explicit authority
+    program rather than by reusing the now-closed completion, post-guide, or
+    final-polish programs
+- final verdict:
+  - landed
+  - the authority packet is now better indexed and harder to misread
+  - no substantive kernel, theorem, adapter, or realization claim changed
+  - `docs/ACTIVE_SURFACES.md` is sufficient as the packet index; no new map doc
+    was needed

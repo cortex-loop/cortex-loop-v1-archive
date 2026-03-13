@@ -1,6 +1,6 @@
 # Adapter Implementation Dossier
 
-Status: critique-support synthesis for the live adapter snapshot on
+Status: critique-support packet for the live adapter snapshot on
 `codex/kernel-math-method-hardening` after Phase 8 closeout and the
 host-invariant consistency follow-up
 
@@ -20,7 +20,6 @@ Documentation packaging note:
 Active adapter and runtime authority remains:
 
 - `AGENTS.md`
-- `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
 - `docs/ADAPTERS.md`
 - `docs/ADAPTER_VALIDATION.md`
 - `docs/CORTEX_REALIZATION_MODEL.md`
@@ -28,6 +27,12 @@ Active adapter and runtime authority remains:
 - `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
 - `docs/KERNEL_MATH_MASTER_PLAN.md`
 - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+
+Landed closed kernel-program provenance:
+
+- `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+- `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`
+- `docs/S_TIER_FINAL_POLISH_PROGRAM.md`
 
 This dossier exists so another agent can critique the adapter layer as it
 currently is, without having to reconstruct:
@@ -87,6 +92,8 @@ Use this document in this order:
      kernel debt
    - `docs/CORTEX_REALIZATION_MODEL.md` for the public runtime-realization
      ledger
+5. Treat the completion guide and both follow-on programs as landed closed
+   provenance, not as still-active implementation tracks.
 
 Section map:
 

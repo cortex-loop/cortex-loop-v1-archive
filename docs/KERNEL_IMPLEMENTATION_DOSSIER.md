@@ -1,6 +1,6 @@
 # Kernel Implementation Dossier
 
-Status: critique-support synthesis for the live stabilized kernel snapshot on
+Status: critique-support packet for the live stabilized kernel snapshot on
 `codex/kernel-math-method-hardening` after Phase 8 closeout and the
 host-invariant consistency follow-up
 
@@ -17,7 +17,6 @@ It is not new governing authority.
 Active authority remains:
 
 - `AGENTS.md`
-- `docs/S_TIER_FINAL_POLISH_PROGRAM.md`
 - `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
 - `docs/KERNEL_MATH_MASTER_PLAN.md`
 - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
@@ -29,7 +28,9 @@ Active authority remains:
 
 Landed prior follow-on provenance:
 
+- `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
 - `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`
+- `docs/S_TIER_FINAL_POLISH_PROGRAM.md`
 
 This dossier exists to let another agent critique the kernel as it currently is,
 without having to reconstruct the live boundary from many scattered files.
@@ -43,7 +44,7 @@ If you are another model reading under token pressure, use this routing first.
 - Need the code-to-math mapping:
   read Sections 4, 5, 6, and 6.5, then cross-read
   `docs/KERNEL_MATH_STATUS_DOSSIER.md`, especially Sections 2, 5, and 7.
-- Need only unresolved debt:
+- Need only remaining critique/future-work pressure:
   read Sections 9, 12, 13, 13.5, and 14.
 - Need exact live code:
   skip to Section 16 and use the appendix map below instead of scanning.
@@ -69,7 +70,7 @@ implementation text.
 Use this document in this order:
 
 1. Read Sections 1-15 first. They explain the current kernel boundary,
-   terminology, ownership, and open debt.
+   terminology, ownership, and remaining critique/future-work pressure.
 2. Treat Section 16 as the exact live source appendix for the scoped kernel
    files.
 3. Pair this document with `docs/KERNEL_MATH_STATUS_DOSSIER.md`. This file says
@@ -86,7 +87,8 @@ Section map:
 - 1-3: mission, scope, runtime flow
 - 4-8: returned boundary, live data model, semantics, and ownership
 - 9-11: policy entry, executive layer, and adapter downstreamness
-- 12-15: strengths, unresolved debt, critique questions, and summary
+- 12-15: strengths, remaining critique/future-work pressure, critique
+  questions, and summary
 - 16: full source snapshot
 
 ## 1. Product Mission
@@ -838,8 +840,8 @@ The current live kernel is:
 The cleanest one-line description is:
 
 - Cortex currently has an explicit returned stop boundary with kernel state,
-  signature, transition residue, bounded control action, canonical claims, and
-  an optional witness bundle; Gap 1-4 and heuristic downstreamness are closed on
+  transition residue, bounded control action, canonical claims, and an
+  optional witness bundle; Gap 1-4 and heuristic downstreamness are closed on
   that stabilized boundary, the code/spec/tests/paper packet is now aligned on
   the current guide finish line, and the remaining pressure is final-minimal
   compression plus outward compatibility residue outside that finish line.

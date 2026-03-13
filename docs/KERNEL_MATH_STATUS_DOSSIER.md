@@ -1,6 +1,6 @@
 # Kernel Math Status Dossier
 
-Status: critique-support synthesis for the live kernel snapshot on
+Status: critique-support packet for the live kernel snapshot on
 `codex/kernel-math-method-hardening` after Phase 8 closeout and the later host
 invariant consistency follow-up that did not change kernel or theorem status.
 
@@ -20,8 +20,6 @@ It is not new governing authority.
 Active authority remains:
 
 - `AGENTS.md`
-- `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
-- `docs/S_TIER_FINAL_POLISH_PROGRAM.md`
 - `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
 - `docs/KERNEL_MATH_MASTER_PLAN.md`
 - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
@@ -33,7 +31,9 @@ Active authority remains:
 
 Landed prior follow-on provenance:
 
+- `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
 - `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`
+- `docs/S_TIER_FINAL_POLISH_PROGRAM.md`
 
 This dossier exists to let another agent critique the math program, theorem
 status, structural compression pressure, and current stop state without
@@ -51,7 +51,7 @@ If you are another model reading under token pressure, use this routing first.
   read Sections 5.1-5.5 here, then cross-read
   `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md`, especially the theorem-backed
   runtime sections.
-- Need remaining mathematical debt only:
+- Need remaining critique/future-work pressure only:
   read Sections 4, 6, 8, 10, and 11.
 - Need code behind a mathematical claim:
   jump to `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`.
@@ -66,8 +66,8 @@ the source packet.
 Use this document in this order:
 
 1. Read Sections 1-8 to understand the formal program and current status.
-2. Read Sections 9-12 to understand the current stop state, remaining pressure,
-   and critique targets.
+2. Read Sections 9-12 to understand the current stop state, remaining
+   critique/future-work pressure, and critique targets.
 3. Cross-read with `docs/KERNEL_IMPLEMENTATION_DOSSIER.md` when you need the
    exact live kernel implementation behind a mathematical claim.
 4. Cross-read with `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md` when you need the
@@ -77,7 +77,8 @@ Use this document in this order:
 
 Section map:
 
-- 1-4: governing goal, canonical math, stabilized boundary, what remains open
+- 1-4: governing goal, canonical math, stabilized boundary, what remains under
+  critique
 - 5-6: theorem status, proof evidence, and compression pressure
 - 7-9: alignment, elegance, and current stop state
 - 10-12: remaining questions, critique targets, and bottom-line status
@@ -211,8 +212,9 @@ The remaining pressure is:
 
 Those are now critique/future-work pressures outside the current completion
 guide finish line, not open carrier or theorem blockers.
-They are now governed by `docs/S_TIER_FINAL_POLISH_PROGRAM.md`, not treated as
-unfinished completion debt.
+They were then handled by `docs/S_TIER_FINAL_POLISH_PROGRAM.md`; that
+follow-on program is now also landed and closed, so they no longer count as
+active program debt.
 
 Current landed `S5` judgment in the now-finished post-guide program:
 
@@ -708,16 +710,17 @@ After Phase 8 closeout, the branch is no longer at an open completion boundary:
 - Phases 0-8 are landed on the current guide finish line
 - the implementation dossier, math status dossier, formal spec, and paper tell
   the same stabilized-boundary story
-- the remaining pressure is final-minimal compression, response-edge
-  compatibility residue, universal-theorem ambition, and future runtime
-  evidence, not open carrier, theorem, adapter, or heuristic ambiguity
+- the remaining critique/future-work pressure is final-minimal compression,
+  response-edge compatibility residue, universal-theorem ambition, and future
+  runtime evidence, not open carrier, theorem, adapter, or heuristic
+  ambiguity
 
 This means:
 
 - the kernel-completion campaign finish line is earned
 - the branch is still not mathematically final-minimal or elegance-closed
-- that follow-on work now lives under
-  `docs/S_TIER_FINAL_POLISH_PROGRAM.md`
+- that follow-on work was handled under
+  `docs/S_TIER_FINAL_POLISH_PROGRAM.md`, which is now landed and closed
 
 The later host invariant consistency fix did not change that stop state. It
 improved operational validation integrity only.

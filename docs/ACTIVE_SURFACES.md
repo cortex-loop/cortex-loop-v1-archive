@@ -2,6 +2,54 @@
 
 This file is the source-of-truth authority map for what is product-critical versus internal support material.
 
+## 0) Read Route And Authority Ladder
+
+Use this order when auditing or planning work so active authority, closed
+programs, and critique packets do not get mixed together.
+
+Read route:
+
+1. `AGENTS.md`
+2. `docs/ACTIVE_SURFACES.md`
+3. active product/runtime authority for the task:
+   - launch/runtime status: `docs/LAUNCH_PLAN.md`, `docs/ALPHA_RELEASE_PLAN.md`,
+     `docs/INSTALL.md`, `docs/ADAPTERS.md`, `docs/ADAPTER_VALIDATION.md`,
+     `docs/CORTEX_REALIZATION_MODEL.md`
+   - kernel-math technical authority:
+     `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`,
+     `docs/KERNEL_MATH_MASTER_PLAN.md`,
+     `docs/KERNEL_MATH_HARDENING_LEDGER.md`,
+     `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`,
+     `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`,
+     `docs/KERNEL_MATH_PAPER_DRAFT.md`,
+     `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`,
+     `docs/KERNEL_MATH_NOTE.md`
+4. landed closed program authority/provenance:
+   - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+   - `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`
+   - `docs/S_TIER_FINAL_POLISH_PROGRAM.md`
+5. critique/support packets:
+   - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+   - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+   - `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md`
+6. historical/archive surfaces only if needed for provenance:
+   - `docs/archive/**`
+   - `_governance_archive/**`
+
+Authority ladder:
+
+- Active authority:
+  current product/runtime docs, current kernel-math technical authority, and
+  repo workflow authority
+- Landed/closed program authority:
+  the completion guide and both later follow-on programs; keep them legible,
+  but do not treat them as still-active seams
+- Critique/support packets:
+  dossiers that summarize or critique the live packet without overruling
+  authority
+- Historical/archive surfaces:
+  provenance only
+
 ## 1) Product-Critical Surfaces
 
 These are the primary maintain/ship surfaces for Cortex as a runtime-agnostic enforcement layer for AI coding agents. Their job is to keep completion-boundary truth enforcement load-bearing, teach the same product story, and avoid drifting product authority into support lanes:
@@ -18,6 +66,13 @@ These are the primary maintain/ship surfaces for Cortex as a runtime-agnostic en
 - Pack manifests under `packs/`
 - Repo workflow tooling (`scripts/repo_workflow.py`, `.githooks/`)
 - Tests under `tests/` that validate kernel/runtime behavior
+
+Kernel-program note:
+
+- no currently active follow-on kernel-elegance program remains on current repo
+  truth
+- the completion guide and both later follow-on programs are retained as landed
+  closed authority/provenance, not as still-active implementation tracks
 
 ## 2) Repo Self-Hosting Config
 
