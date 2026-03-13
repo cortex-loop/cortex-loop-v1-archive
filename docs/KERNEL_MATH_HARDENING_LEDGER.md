@@ -16066,3 +16066,69 @@ well enough.
   - no substantive kernel, theorem, adapter, or realization claim changed
   - `docs/ACTIVE_SURFACES.md` is sufficient as the packet index; no new map doc
     was needed
+
+## 2026-03-13 - kernel math status dossier refresh after final-polish closeout
+
+- repo/workflow state:
+  - branch `codex/kernel-math-method-hardening`
+  - manual/non-session branch; no publish/reconcile work
+  - clean tree at slice start
+- authority surfaces used:
+  - `AGENTS.md:45-54`
+  - `AGENTS.md:76-83`
+  - `docs/S_TIER_FINAL_POLISH_PROGRAM.md:1-20`
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_BLOCKER.md:14-73`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md:1-40`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md:200-255`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md:630-842`
+- first-principles framing:
+  - this is a docs-only truth refresh for the math status packet
+  - the goal is to make the dossier match the now-landed final-polish stop
+    judgment rather than leave stale wording that sounds like an active residue
+    program still exists
+  - kernel semantics, theorem scope, adapter status, and realization truth stay
+    fixed unless the live repo directly falsifies them
+- decision artifact:
+  - none; direct packet refresh was sufficient
+- exact seam:
+  - refresh `docs/KERNEL_MATH_STATUS_DOSSIER.md` so its status, critique
+    pressure, alignment judgment, and stop-state sections reflect the closed
+    final-polish program and the current stop-here judgment
+- primitives expected to disappear:
+  - stale wording that still implied active response-edge residue pressure as
+    open program debt
+  - stale wording that treated justified downstream survivors as cheap remaining
+    compatibility clutter
+- commands/tests run:
+  - `git status --short --branch`
+  - `git diff -- docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `rg -n "response-edge compatibility residue|remaining pressure|open debt|still active|final-polish|stop-here|future-work" docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - observed: the dossier now records the closed final-polish provenance and
+    packet role explicitly in `docs/KERNEL_MATH_STATUS_DOSSIER.md:3-18` and
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:35-40`
+  - observed: the “What Is Not Yet Final-Minimal” section now classifies the
+    remaining pressure as critique/future-work outside the completion guide and
+    outside any still-active follow-on program in
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:200-244`
+  - observed: the structural compression, alignment, elegance, and stop-state
+    sections now say that the remaining downstream survivors are justified
+    enough that further shrinkage would require broader redesign or stronger
+    replacement surfaces, not another cheap residue cut, in
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:635-658`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:680-718`, and
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:722-842`
+- residual defect:
+  - none selected inside this packet refresh; the dossier now matches the
+    current final-polish stop judgment cleanly
+- later-phase concern:
+  - any stricter future reduction would need a new explicit authority program
+    and new live evidence that one of the currently justified survivors is no
+    longer load-bearing
+- final verdict:
+  - landed
+  - the math status dossier is now current and honest about the closed
+    final-polish state
+  - no substantive kernel, theorem, adapter, or realization claim changed

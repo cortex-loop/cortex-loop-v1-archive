@@ -1,8 +1,8 @@
 # Kernel Math Status Dossier
 
 Status: critique-support packet for the live kernel snapshot on
-`codex/kernel-math-method-hardening` after Phase 8 closeout and the later host
-invariant consistency follow-up that did not change kernel or theorem status.
+`codex/kernel-math-method-hardening` after Phase 8 closeout, the later host
+invariant consistency follow-up, and the now-closed final-polish program
 
 Documentation packaging note:
 
@@ -12,7 +12,10 @@ Documentation packaging note:
   `cortex_ops_cli/_check_report.py` changed host invariant tooling consistency,
   not kernel semantics, theorem scope, or adapter-preservation status;
 - the hardening ledger remains the audit-grade provenance surface for exact
-  slice-by-slice semantics and decision chronology.
+  slice-by-slice semantics and decision chronology;
+- the later final-polish program reduced the public stop surface further and
+  then closed with an explicit stop judgment that no additional reduction is
+  currently justified on repo truth.
 
 This document is for external critique.
 It is not new governing authority.
@@ -194,19 +197,21 @@ kernel-owned carriers or maps. It only aligned the operational host pytest
 resolution path in `cortex/invariants.py` and
 `cortex_ops_cli/_check_report.py`.
 
-## 4. What Is Not Yet Fully Integrated
+## 4. What Is Not Yet Final-Minimal
 
 The repo now says openly that the current completion guide is done, but the
 kernel is not yet final-minimal.
 
-The remaining pressure is:
+The remaining critique/future-work pressure is:
 
 - the returned stop object is explicit but not final-minimal
 - `StopPathKernelBoundary` is still an embodied boundary carrier rather than a
   final minimal mathematical object name
 - `StopPathOutcome` still keeps an optional witness carrier beside that kernel
   boundary
-- outward compatibility projections still survive at the response edge
+- some downstream public/report/persistence survivors still exist because they
+  remain justified by mission, persistence truth, or theorem-backed adapter
+  behavior
 - theorem closure is bounded/local for the current embodied families, not
   universal for arbitrary future producers, branches, or adapters
 
@@ -630,7 +635,8 @@ during the live campaign.
 Current pressure:
 
 - the returned kernel boundary is still not the final minimal `K_t`
-- the outward response edge still carries compatibility residue
+- any further public-edge reduction is now blocked on downstream replacement
+  questions rather than cheap residue
 - the remaining compression work is now subtle and representation-level rather
   than local clutter
 
@@ -642,9 +648,14 @@ What is no longer live pressure:
 - witness-boundary ownership
 - Gap 1-4 closure
 - heuristic ownership classification
+- outward `stop_attempt_signature`
+- outward `objective_gap_unchanged_attempts`
+- outward `enforcement_pass`
+- outward `challenge_report["config_warnings"]`
 
 So the next honest compression questions are now about final-minimal shape and
-response-edge residue, not unfinished carrier discovery.
+whether one broader downstream replacement program is ever justified, not about
+unfinished carrier discovery.
 
 ## 7. Alignment Judgment
 
@@ -671,7 +682,9 @@ Why not fully aligned at the final ideal end state:
 - the returned object is still not the final minimal kernel object
 - some remaining live semantics are still expressed as embodied boundary
   discipline rather than final mathematical object names
-- response-edge compatibility projections still survive
+- some downstream public/report projections still survive because they remain
+  justified by current mission, persistence truth, or theorem-backed adapter
+  behavior
 
 ## 8. Elegance Judgment
 
@@ -680,6 +693,7 @@ Is the kernel math elegant?
 Best current answer:
 
 - disciplined and defensible: yes
+- final-polished on current repo truth: yes
 - final-minimal elegant: no
 
 What is already elegant:
@@ -696,7 +710,9 @@ What still prevents full elegance:
   ideal target
 - the strongest remaining pressure now sits in hard compression questions rather
   than obvious transport clutter
-- response-edge compatibility residue still survives
+- the remaining downstream survivors are justified enough that further shrinkage
+  would now require broader redesign or stronger replacement surfaces, not
+  another cheap residue cut
 
 So the math is no longer sloppy, but it is not yet the smallest beautiful
 object the ideal formalism points toward.
@@ -711,9 +727,9 @@ After Phase 8 closeout, the branch is no longer at an open completion boundary:
 - the implementation dossier, math status dossier, formal spec, and paper tell
   the same stabilized-boundary story
 - the remaining critique/future-work pressure is final-minimal compression,
-  response-edge compatibility residue, universal-theorem ambition, and future
-  runtime evidence, not open carrier, theorem, adapter, or heuristic
-  ambiguity
+  broader downstream redesign questions around still-justified public
+  control/report/persistence survivors, universal-theorem ambition, and future
+  runtime evidence, not open carrier, theorem, adapter, or heuristic ambiguity
 
 This means:
 
@@ -721,6 +737,7 @@ This means:
 - the branch is still not mathematically final-minimal or elegance-closed
 - that follow-on work was handled under
   `docs/S_TIER_FINAL_POLISH_PROGRAM.md`, which is now landed and closed
+- no currently active follow-on program remains on current repo truth
 
 The later host invariant consistency fix did not change that stop state. It
 improved operational validation integrity only.
@@ -763,8 +780,10 @@ The best remaining questions are now narrower and harder.
 
 ### 10.2 Response-Edge Compatibility Residue
 
-Which surviving response/metadata compatibility fields can still be reduced
-without blurring ownership or weakening operator-facing truth?
+If a stricter future program ever reopens edge reduction, what exact replacement
+story would be required before blocker-scoped survivors such as `proceed`,
+challenge `ok`, `missing_categories`, and the metadata challenge summaries
+could shrink honestly?
 
 ### 10.3 Theorem Scope Beyond The Current Embodied Families
 
@@ -785,16 +804,18 @@ A useful external critique should answer these questions directly.
    implementation-shaped?
 2. Is `StopPathOutcome(kernel, witness)` the right embodied approximation to
    the factorization, or is one stronger exact reduction already visible?
-3. Is the current response-edge compatibility residue acceptably downstream, or
-   is one exact reduction now strong enough to deserve a new program?
+3. Is the current blocker judgment on the remaining response-edge/public-summary
+   survivors correct, or is one future redesign program now justified by new
+   evidence?
 4. Are the bounded/local theorem claims stated at the right scope, or are any
    of them still too weak or too strong relative to live code?
 5. Is the current theorem-backed runtime set the right one on present evidence,
    especially the explicit native OpenAI de-scope?
 6. Are retry, graveyard, and executive support placed in the right downstream
    categories, or is one of them now close enough to kernel ownership to reopen?
-7. Is the current finish-line judgment correct, or is there one remaining
-   boundary-changing caveat that should still count as completion debt?
+7. Is the current finish-line and stop-here judgment correct, or is there one
+   remaining boundary-changing caveat that should justify a new explicit
+   follow-on program?
 
 ## 12. Bottom-Line Status
 
@@ -816,6 +837,8 @@ The cleanest one-line summary is:
 - Cortex now has a serious, explicit mathematical kernel with clear formal
   maps, bounded/local theorem closure on the current embodied surfaces, an
   explicit theorem-backed adapter set, and explicitly downstream heuristic
-  support; the completion guide is satisfied, while final-minimal compression,
-  response-edge compatibility residue, and stronger future-theorem ambition
-  remain critique/future-work pressure outside that finish line.
+  support; the completion guide is satisfied, the final-polish program has
+  stopped with the remaining downstream survivors judged justified, and the
+  remaining critique/future-work pressure is final-minimal compression,
+  stronger future-theorem ambition, and any future redesign or runtime evidence
+  needed to replace those justified survivors honestly.
