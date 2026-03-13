@@ -594,8 +594,7 @@ Projection-only outward compatibility/control fields:
 - `proceed`
 - outward requirement/truth string `gap_entries`
 
-Current landed `FP-8` final-minimal boundary judgment on the live
-producer/consumer set:
+Current landed blocker-clearing judgment on the live producer/consumer set:
 
 1. outward `objective_gap_unchanged_attempts` is now removed from the response
    edge
@@ -616,6 +615,12 @@ producer/consumer set:
    top-level boundary for now
 9. the current `kernel.action` / `kernel.claims` / `kernel.transition` split
    remains the smallest honest returned `A_t/C_t/R_t` boundary for now
+10. metadata `challenge_unverified_categories` /
+    `challenge_uncheckable_categories` remain blocker-scoped because they still
+    carry structured non-executive persistence truth with no exact same-surface
+    replacement
+11. no further response-edge implementation seam is honestly justified on
+    current repo truth
 
 That ordering is now recorded in
 `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_1.md` and
@@ -630,8 +635,9 @@ downstream on blocker-scoped metadata summaries and still load-bearing
 response-edge control/report fields. `proceed`, `feedback_mode`,
 `terminate_session`, `stop_stage`, `objective_gap_reason`, and outward
 requirement/truth `gap_entries` remain too load-bearing to be early
-final-polish targets, and the current top-level boundary should not be pushed
-smaller by momentum.
+final-polish targets, and the blocker-clearing comparison now closes the
+program honestly: the current top-level boundary should not be pushed smaller
+by momentum, and the remaining survivors are justified for now.
 
 This is exactly why the stabilized boundary now reads cleanly:
 

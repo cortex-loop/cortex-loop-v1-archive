@@ -15927,3 +15927,70 @@ well enough.
   - the exact blocker is now explicit: remaining reduction pressure is
     downstream response-edge / metadata pressure, not another top-level
     boundary cut
+
+## 2026-03-13 - FP blocker-clearing decision
+
+- repo/workflow state:
+  - branch `codex/kernel-math-method-hardening`
+  - manual/non-session branch; no publish/reconcile work
+  - clean tree at slice start
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/S_TIER_FINAL_POLISH_PROGRAM.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - this slice clears the exact blocker named by `FP-8`
+  - it is a blocker-clearing decision artifact only, not a runtime edit
+  - the honest question is whether any remaining downstream survivor still
+    earns deletion after explicit comparison against mission, persistence, and
+    theorem-backed adapter truth
+- decision artifact:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_BLOCKER.md`
+- exact seam:
+  - compare metadata challenge summary aliases, challenge `ok`,
+    `missing_categories`, and `proceed`
+- primitives expected to disappear:
+  - no primitive disappears in this slice
+  - no exact next implementation seam is selected
+- commands/tests run:
+  - `git status --short --branch`
+  - `rg -n "\\bproceed\\b|missing_categories|challenge_unverified_categories|challenge_uncheckable_categories|\\bok\\b" cortex/stop_runtime.py cortex/core.py cortex/hooks/_shared.py cortex_ops_cli/openai_app_server_bridge.py cortex_ops_cli/gemini_hooks.py tests/test_stop_runtime.py tests/test_core.py tests/test_openai_app_server_bridge.py tests/test_hooks.py docs/S_TIER_FINAL_POLISH_PROGRAM.md docs/KERNEL_MATH_STATUS_DOSSIER.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `rg -n "challenge_unverified_categories|challenge_uncheckable_categories" -g '!docs/KERNEL_IMPLEMENTATION_DOSSIER.md' -g '!dist/**' -g '!build/**' -g '!*.egg-info/**' .`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - observed: `proceed` is still behaviorally load-bearing across the theorem-
+    backed runtime set in `cortex/hooks/_shared.py:84-103`,
+    `cortex_ops_cli/gemini_hooks.py:93-122`, and
+    `cortex_ops_cli/openai_app_server_bridge.py:45-47`,
+    `cortex_ops_cli/openai_app_server_bridge.py:112-124`,
+    `cortex_ops_cli/openai_app_server_bridge.py:233-239`
+  - observed: challenge `ok` is still behaviorally and persistently load-
+    bearing via `cortex_ops_cli/gemini_hooks.py:199-200`,
+    `cortex/stop_runtime.py:1198-1202`, and executive persistence expectations
+    in `tests/test_core.py:615-626`
+  - observed: `missing_categories` is still behaviorally and persistently
+    load-bearing via `cortex_ops_cli/gemini_hooks.py:211-214`,
+    `cortex/stop_runtime.py:1198-1199`, `cortex/stop_runtime.py:1216-1221`,
+    and executive persistence expectations in `tests/test_core.py:621-624`
+  - observed: metadata `challenge_unverified_categories` /
+    `challenge_uncheckable_categories` are not theorem-backed adapter inputs,
+    but they still carry structured non-executive persistence truth in
+    `cortex/stop_runtime.py:503-508` and are still asserted in
+    `tests/test_stop_runtime.py:4015-4016` and `tests/test_core.py:2975-2980`
+- residual defect:
+  - none inside the current program; the blocker is now cleared as a stop
+    judgment rather than left ambiguous
+- later-phase concern:
+  - any future stricter reduction would need a new authority program and new
+    live evidence that one of the currently justified survivors is no longer
+    load-bearing
+- final verdict:
+  - the blocker-clearing decision is landed
+  - no exact next implementation seam is honestly unlocked
+  - the honest answer is to stop: the remaining survivors are still justified
+    by mission, operator truth, persistence truth, or theorem-backed adapter
+    behavior
+  - the final-polish program is therefore complete on current repo truth

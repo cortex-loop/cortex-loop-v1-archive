@@ -1,6 +1,7 @@
 # S-Tier Final Polish Program
 
-Status: active follow-on authority after completion-guide and post-guide closeout
+Status: landed closed follow-on authority after completion-guide and post-guide
+closeout
 
 Adoption status:
 
@@ -13,9 +14,10 @@ Adoption status:
 - `FP-6` is landed on `codex/kernel-math-method-hardening`
 - `FP-7` is landed on `codex/kernel-math-method-hardening`
 - `FP-8` is landed on `codex/kernel-math-method-hardening`
-- there is no active next implementation seam from the final-minimal boundary
-  question; the current top-level boundary remains the smallest honest one for
-  now
+- the blocker-clearing decision after `FP-8` is landed on
+  `codex/kernel-math-method-hardening`
+- the final-polish program is now complete: no further implementation seam is
+  honestly justified on current repo truth
 
 Scope: response-edge minimality, outward compatibility residue reduction,
 final-minimal boundary decision, and bounded theorem re-close on the reduced
@@ -286,10 +288,10 @@ How to choose the second cut:
   `close_session_metadata(...)`, and the OpenAI-assisted bridge no longer
   expose that alias, while the assisted bridge derives completion directly from
   `session_status == "completed"`
-- the next honest pressure is now `FP-8`: answer the final-minimal boundary
-  question after the low-risk `challenge_report["config_warnings"]` cut, while
-  blocker-scoped metadata summary aliases and the still load-bearing `proceed`
-  field remain out of scope
+- the final-minimal boundary answer and blocker-clearing decision are now both
+  landed: no further implementation seam is honestly justified while
+  blocker-scoped metadata summary aliases and the still load-bearing
+  `proceed` field remain in their current roles
 
 ## 12. Workstream E - Report/Witness Residue Reduction
 
@@ -363,6 +365,22 @@ Landed `FP-8` judgment:
 - the landed artifact is `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_8.md`
 - no exact next implementation seam is selected from `FP-8`
 
+Landed blocker-clearing judgment after `FP-8`:
+
+- `challenge_unverified_categories` /
+  `challenge_uncheckable_categories` remain blocker-scoped because they still
+  carry structured non-executive persistence truth with no exact same-surface
+  replacement
+- challenge `ok` remains blocker-scoped because Gemini native still uses it
+  behaviorally and executive persistence still records it
+- `missing_categories` remains blocker-scoped because Gemini native still uses
+  it behaviorally and it remains the clearest structured challenge-gap summary
+- `proceed` remains blocker-scoped because it is still the explicit public
+  control bit for the theorem-backed hook/runtime quotient
+- the landed artifact is `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_BLOCKER.md`
+- the honest answer is now "stop here"; no further response-edge deletion is
+  justified on current repo truth
+
 Important recommendation:
 
 - do not start here
@@ -427,10 +445,9 @@ Do not:
 7. `FP-6` - compare one challenge-report context reduction seam
 8. `FP-7` - delete outward `challenge_report["config_warnings"]`
 9. `FP-8` - final-minimal boundary decision artifact
-10. while the `FP-8` blocker stands, no further top-level compression seam is
-    active
-11. only if a later blocker-clearing decision lands, reopen a narrower
-    response-edge or theorem-sync seam explicitly
+10. clear the `FP-8` blocker with one exact downstream comparison artifact
+11. if that artifact says the remaining survivors are still justified, stop the
+    program there
 
 ## 17. Definition Of Done
 
@@ -450,6 +467,8 @@ At that point, Cortex should be able to say not just "guide-complete" or
 "post-guide complete," but "final-polished to the smallest response-edge
 surface currently justified by the mission."
 
+That bar is now met on `codex/kernel-math-method-hardening`.
+
 ## 18. Bottom-Line Recommendation
 
 Recommended direction:
@@ -465,9 +484,9 @@ Recommended direction:
   re-expressed directly from surviving canonical sources
 - keep `proceed` behind the challenge-report context family because it remains
   behaviorally load-bearing for the theorem-backed hook/runtime set
-- treat the landed `FP-8` blocker as the current stop signal: the edge has now
-  shrunk enough that the top-level wrapper should not move further without a
-  new explicit blocker-clearing decision
+- treat the landed blocker-clearing decision as the current stop signal: the
+  edge has now shrunk enough that no further response-edge deletion is
+  justified on current repo truth
 
 This is the smallest program that improves Cortex by the repo’s own standards,
 preserves the mission, and respects the theorem-backed adapter set.

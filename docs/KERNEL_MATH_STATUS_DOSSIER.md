@@ -232,10 +232,12 @@ Current landed `S5` judgment in the now-finished post-guide program:
 - treat the post-guide program itself as complete; any further pressure is
   future product/runtime evolution, not another required elegance seam
 
-Any stricter response-edge minimality follow-on work is now governed by
-`docs/S_TIER_FINAL_POLISH_PROGRAM.md`.
+The stricter response-edge minimality follow-on work was governed by
+`docs/S_TIER_FINAL_POLISH_PROGRAM.md`. That program is now also landed and
+closed.
 
-Current landed `FP-8` judgment in that active follow-on program:
+Current landed blocker-clearing judgment in that now-finished final-polish
+program:
 
 - the second-cut comparison is explicit in
   `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_4.md`, and the selected cut is now
@@ -254,19 +256,24 @@ Current landed `FP-8` judgment in that active follow-on program:
   top-level `warnings`
 - `active_categories` and `custom_paths` are later report-surface cuts, not the
   next cut
-- derived `ok` and `missing_categories` remain blocker-scoped because they are
-  still behaviorally or persistently load-bearing on the current theorem-backed
-  runtime / executive set
-- derived `unverified_categories` and `uncheckable_categories` remain
-  blocker-scoped until the non-executive session-close replacement question is
-  answered
+- challenge `ok` and `missing_categories` remain blocker-scoped because they
+  are still behaviorally or persistently load-bearing on the current theorem-
+  backed runtime / executive set
+- metadata `challenge_unverified_categories` /
+  `challenge_uncheckable_categories` remain blocker-scoped because the
+  non-executive session-close replacement question is still unanswered
 - `StopPathOutcome(kernel, witness)` now has an explicit final-minimal boundary
   judgment: it remains the smallest honest embodied top-level boundary for now
 - the current `kernel.action` / `kernel.claims` / `kernel.transition` split
   likewise remains the smallest honest returned `A_t/C_t/R_t` boundary for now
-- no exact next implementation seam is selected from `FP-8`; the blocker is
-  now explicit that remaining reduction pressure is downstream response-edge /
-  metadata pressure, not another top-level boundary cut
+- no exact next implementation seam is selected after the blocker-clearing
+  comparison; the honest answer is now to stop because the remaining survivors
+  are still justified by mission, operator truth, persistence truth, or
+  theorem-backed adapter behavior
+
+Any stricter future response-edge reduction would require a new authority
+program and new live evidence, not another slice from the now-finished
+final-polish program.
 
 So the answer to "did we integrate the entire kernel into the math?" is:
 
