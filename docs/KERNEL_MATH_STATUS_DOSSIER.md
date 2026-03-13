@@ -210,7 +210,7 @@ guide finish line, not open carrier or theorem blockers.
 They are now governed by `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`, not
 treated as unfinished completion debt.
 
-Current `S4` judgment in that post-guide program:
+Current `S5` judgment in that post-guide program:
 
 - keep `StopPathOutcome(kernel, witness)` as the current top-level embodiment
 - keep the current `kernel.action` / `kernel.claims` / `kernel.transition`
@@ -221,8 +221,12 @@ Current `S4` judgment in that post-guide program:
   response-edge residue reduction
 - treat reduced-surface projection conservativity as re-closed on the smaller
   outward stop surface after `S3`
-- treat the next honest pressure as one exact runtime-set truth-maintenance
-  decision
+- treat the runtime-set statement as explicitly reaffirmed unchanged: Claude
+  native, Gemini native, and OpenAI assisted are inside the current closed
+  theorem-backed set, while native OpenAI remains outside it on the current
+  evidence base
+- treat the post-guide program itself as complete; any further pressure is
+  future product/runtime evolution, not another required elegance seam
 
 So the answer to "did we integrate the entire kernel into the math?" is:
 
@@ -512,7 +516,8 @@ Strongest landed support:
 
 Honest current status:
 
-- landed for the current theorem-backed set
+- landed for the current theorem-backed set, with native OpenAI de-scope
+  explicitly reaffirmed unchanged on current evidence
 
 What it does not prove:
 

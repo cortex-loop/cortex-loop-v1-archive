@@ -1,6 +1,6 @@
 # Post-Guide S-Tier Elegance Program
 
-Status: active post-guide follow-on authority after completion-guide closeout
+Status: landed post-guide follow-on authority after completion-guide closeout
 
 Adoption status:
 
@@ -9,7 +9,9 @@ Adoption status:
 - `S2` is landed on `codex/kernel-math-method-hardening`
 - `S3` is landed on `codex/kernel-math-method-hardening`
 - `S4` is landed on `codex/kernel-math-method-hardening`
-- the next unlanded seam is `S5` - one exact runtime-set truth-maintenance decision
+- `S5` is landed on `codex/kernel-math-method-hardening`
+- no further unlanded seam remains on current repo truth; optional `S6` packet
+  strengthening is not required for honest closeout
 
 Scope: final-minimal kernel compression, response-edge compatibility reduction,
 bounded theorem strengthening, and runtime-set truth maintenance after
@@ -154,6 +156,19 @@ Current `S4` result:
   warnings, repair-target detail, or formatting, but not the bounded
   claim-bearing stop meaning owned by `C_t`, `A_t`, and `R_t`
 - the next honest pressure is now `S5`: one exact runtime-set truth decision
+
+Current `S5` result:
+
+- native OpenAI remains explicitly outside the current closed theorem-backed
+  set
+- that judgment is unchanged and now explicitly reaffirmed against the current
+  public runtime truth: `Experimental` status plus the semantic positive
+  strict-close blocker remain the controlling evidence base
+- Claude native, Gemini native, and OpenAI assisted remain the full current
+  closed theorem-backed runtime set
+- `S6` is not needed on current repo truth because the code/spec/paper/dossier
+  packet already tells the same smaller post-`S2`/`S3` story without a new
+  appendix pass
 
 Exit condition:
 
@@ -340,6 +355,12 @@ The post-guide S-tier program is done only when:
 - code, spec, paper, and dossiers tell the same smaller story
 - the remaining pressure, if any, is no longer kernel-elegance debt but
   genuinely future product/runtime evolution
+
+Current closeout judgment:
+
+- those conditions are now satisfied on `codex/kernel-math-method-hardening`
+- remaining native OpenAI pressure is runtime/product evolution on new
+  evidence, not unresolved kernel-elegance debt
 
 ## 11. Hard Do-Not List
 

@@ -15200,3 +15200,68 @@ well enough.
   - `S4` is landed
   - projection conservativity is now explicitly re-closed over the reduced
     outward stop surface after `S3`
+
+## 2026-03-13 - S5 runtime-set truth reaffirmation
+
+- repo/workflow state:
+  - branch `codex/kernel-math-method-hardening`
+  - manual/non-session branch; no publish/reconcile work
+  - clean tree at slice start
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md`
+  - `docs/ADAPTERS.md`
+  - `docs/ADAPTER_VALIDATION.md`
+  - `docs/CORTEX_REALIZATION_MODEL.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - `S5` is a runtime-set truth-maintenance decision, not a new adapter theorem
+    or runtime implementation slice
+  - the honest default was reaffirm de-scope unless current repo truth
+    contained real new evidence sufficient to move native OpenAI into the
+    closed theorem-backed set
+- decision artifact:
+  - no standalone decision note; the current repo already had one live
+    controlling decision in `docs/KERNEL_MATH_NEXT_SLICE_DECISION_G4_2.md`,
+    and the remaining task was direct authority sync
+- exact seam:
+  - decide whether native OpenAI remains outside the closed theorem-backed set
+    on current evidence and record that answer explicitly in the active
+    post-guide packet
+- primitives expected to disappear:
+  - none; this is a truth-maintenance decision slice
+- commands/tests run:
+  - `git status --short --branch`
+  - `rg -n "native OpenAI|OpenAI native|theorem-backed set|closed theorem-backed set|S5|S6|runtime-set|de-scope|outside the closed set|Experimental|positive-strict-close" docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md docs/KERNEL_MATH_STATUS_DOSSIER.md docs/ADAPTER_IMPLEMENTATION_DOSSIER.md docs/ADAPTERS.md docs/ADAPTER_VALIDATION.md docs/CORTEX_REALIZATION_MODEL.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_adapter_validation_contract.py`
+  - `git diff --check`
+- strongest proof:
+  - the active post-guide authority now records `S5` as landed and post-guide
+    closeout as earned in `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md:3-14`
+    and `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md:160-170`,
+    `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md:359-363`
+  - the active math-status packet now records the runtime-set statement as
+    reaffirmed unchanged in `docs/KERNEL_MATH_STATUS_DOSSIER.md:213-229` and
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:517-520`
+  - no public runtime or realization truth needed editing because the current
+    evidence already remained consistent across `docs/ADAPTERS.md`,
+    `docs/ADAPTER_VALIDATION.md`, `docs/CORTEX_REALIZATION_MODEL.md`, and
+    `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md`: native OpenAI is still
+    `Experimental` in `docs/ADAPTERS.md:107-112` and
+    `docs/ADAPTER_VALIDATION.md:222-223`, still semantically blocked on
+    positive strict-close in `docs/CORTEX_REALIZATION_MODEL.md:260-266`, and
+    still explicitly outside the current closed theorem-backed set in
+    `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md:690-693`
+- residual defect:
+  - native OpenAI remains outside the current theorem-backed set until new
+    committed runtime evidence changes that judgment
+- later-phase concern:
+  - no further post-guide elegance seam is required on current repo truth;
+    any future native OpenAI promotion would be a new runtime-evidence change,
+    not continuation of this finished program
+- final verdict:
+  - `S5` is landed
+  - native OpenAI remains explicitly outside the current closed theorem-backed
+    set on the current evidence base, and the post-guide program is complete
