@@ -160,7 +160,8 @@ These are now live bounded claims on the current embodied surfaces:
   for the current embodied `rho/pi` branch family
 - projection conservativity is landed as bounded/local support for the current
   shared stop-projection family over `CanonicalClaims + ControlAction +
-  StopPathTransition + WitnessBundle`
+  StopPathTransition + WitnessBundle`, now stated against the reduced outward
+  stop surface after deletion of outward `stop_attempt_signature`
 - adapter preservation is landed for the current theorem-backed set: Gemini
   native, OpenAI assisted, and Claude native; native OpenAI is explicitly
   outside that closed set on the current evidence base

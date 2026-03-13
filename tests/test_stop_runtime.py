@@ -2834,6 +2834,8 @@ def test_response_payload_keeps_claim_surface_when_witness_evidence_changes() ->
 
     assert _response_claim_surface(response) == _response_claim_surface(shifted_response)
     assert _response_public_claim_surface(response) == _response_public_claim_surface(shifted_response)
+    assert "stop_attempt_signature" not in response
+    assert "stop_attempt_signature" not in shifted_response
     assert response["challenge_report"] != shifted_response["challenge_report"]
     assert response["requirement_audit_diagnostics"] != shifted_response["requirement_audit_diagnostics"]
     assert response["truth_claims_diagnostics"] != shifted_response["truth_claims_diagnostics"]
@@ -2873,6 +2875,8 @@ def test_close_session_metadata_keeps_claim_surface_when_witness_evidence_change
 
     assert _metadata_claim_surface(metadata) == _metadata_claim_surface(shifted_metadata)
     assert _metadata_public_claim_surface(metadata) == _metadata_public_claim_surface(shifted_metadata)
+    assert "stop_attempt_signature" not in metadata
+    assert "stop_attempt_signature" not in shifted_metadata
     assert metadata["challenge_diagnostics"] != shifted_metadata["challenge_diagnostics"]
     assert metadata["requirement_audit_diagnostics"] != shifted_metadata["requirement_audit_diagnostics"]
     assert metadata["truth_claims_diagnostics"] != shifted_metadata["truth_claims_diagnostics"]
@@ -2903,6 +2907,8 @@ def test_response_payload_keeps_claim_surface_when_optional_evidence_is_omitted(
 
     assert _response_claim_surface(present_response) == _response_claim_surface(omitted_response)
     assert _response_public_claim_surface(present_response) == _response_public_claim_surface(omitted_response)
+    assert "stop_attempt_signature" not in present_response
+    assert "stop_attempt_signature" not in omitted_response
     assert present_response["requirement_audit_report"] is not None
     assert omitted_response["requirement_audit_report"] is None
     assert present_response["truth_claims_report"] is not None
@@ -2946,6 +2952,8 @@ def test_close_session_metadata_keeps_claim_surface_when_optional_evidence_is_om
 
     assert _metadata_claim_surface(present_metadata) == _metadata_claim_surface(omitted_metadata)
     assert _metadata_public_claim_surface(present_metadata) == _metadata_public_claim_surface(omitted_metadata)
+    assert "stop_attempt_signature" not in present_metadata
+    assert "stop_attempt_signature" not in omitted_metadata
     assert present_metadata["requirement_audit_gap"] is True
     assert omitted_metadata["requirement_audit_gap"] is False
     assert present_metadata["truth_claims_gap"] is True
@@ -2978,6 +2986,8 @@ def test_response_payload_matches_when_empty_witness_bundle_is_omitted() -> None
     )
 
     assert explicit_response == omitted_response
+    assert "stop_attempt_signature" not in explicit_response
+    assert "stop_attempt_signature" not in omitted_response
 
 
 def test_close_session_metadata_matches_when_empty_witness_bundle_is_omitted() -> None:
@@ -3012,6 +3022,8 @@ def test_close_session_metadata_matches_when_empty_witness_bundle_is_omitted() -
     )
 
     assert explicit_metadata == omitted_metadata
+    assert "stop_attempt_signature" not in explicit_metadata
+    assert "stop_attempt_signature" not in omitted_metadata
 
 
 def test_close_session_metadata_derives_structured_stop_violation_without_internal_field() -> None:

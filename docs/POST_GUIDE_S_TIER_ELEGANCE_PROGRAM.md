@@ -8,7 +8,8 @@ Adoption status:
 - `S1` is landed on `codex/kernel-math-method-hardening`
 - `S2` is landed on `codex/kernel-math-method-hardening`
 - `S3` is landed on `codex/kernel-math-method-hardening`
-- the next unlanded seam is `S4` - one exact theorem strengthening slice
+- `S4` is landed on `codex/kernel-math-method-hardening`
+- the next unlanded seam is `S5` - one exact runtime-set truth-maintenance decision
 
 Scope: final-minimal kernel compression, response-edge compatibility reduction,
 bounded theorem strengthening, and runtime-set truth maintenance after
@@ -140,6 +141,19 @@ Current `S3` result:
   together with `kernel.state.memory.previous_stop_signature`
 - the next honest pressure is now `S4`: re-close or strengthen the most
   affected exact theorem over the smaller outward surface
+
+Current `S4` result:
+
+- projection conservativity is now re-closed over the reduced outward stop
+  surface after the deletion of outward `stop_attempt_signature`
+- fixed returned `CanonicalClaims`, `ControlAction`, and `StopPathTransition`
+  still imply fixed claim-bearing stop content across response payload,
+  session-close metadata, optional witness omission, explicit-empty witness
+  omission, and bridge-facing executive stop persistence
+- witness variation may still change witness-bearing reports, diagnostics,
+  warnings, repair-target detail, or formatting, but not the bounded
+  claim-bearing stop meaning owned by `C_t`, `A_t`, and `R_t`
+- the next honest pressure is now `S5`: one exact runtime-set truth decision
 
 Exit condition:
 

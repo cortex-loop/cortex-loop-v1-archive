@@ -210,7 +210,7 @@ guide finish line, not open carrier or theorem blockers.
 They are now governed by `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`, not
 treated as unfinished completion debt.
 
-Current `S3` judgment in that post-guide program:
+Current `S4` judgment in that post-guide program:
 
 - keep `StopPathOutcome(kernel, witness)` as the current top-level embodiment
 - keep the current `kernel.action` / `kernel.claims` / `kernel.transition`
@@ -219,8 +219,10 @@ Current `S3` judgment in that post-guide program:
   returned-boundary compression
 - treat the now-deleted outward `stop_attempt_signature` as a completed exact
   response-edge residue reduction
-- treat the next honest pressure as stronger theorem closure over the smaller
-  outward surface plus the remaining response-edge residue
+- treat reduced-surface projection conservativity as re-closed on the smaller
+  outward stop surface after `S3`
+- treat the next honest pressure as one exact runtime-set truth-maintenance
+  decision
 
 So the answer to "did we integrate the entire kernel into the math?" is:
 
@@ -556,9 +558,10 @@ This is the shortest audit-grade summary after the fuller inventory above.
     families plus explicit control-law determinacy tests
   - current status: landed as bounded/local support
 - projection conservativity:
-  - strongest live support: shared claim projection, witness-variation
-    conservativity, optional/empty witness omission conservativity, and
-    bridge-facing executive stop-persistence conservativity
+  - strongest live support: reduced-surface shared claim projection,
+    witness-variation conservativity, optional/empty witness omission
+    conservativity, and bridge-facing executive stop-persistence
+    conservativity after deletion of outward `stop_attempt_signature`
   - current status: landed as bounded/local support
 - adapter preservation:
   - strongest live support: Gemini bounded theorem, OpenAI assisted bounded

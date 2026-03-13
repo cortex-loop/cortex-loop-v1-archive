@@ -15131,3 +15131,72 @@ well enough.
   - outward `stop_attempt_signature` is gone from the response edge while loop
     diagnostics still derive from explicit surviving current/previous
     signature carriers
+
+## 2026-03-13 - S4 reduced-stop-surface projection conservativity strengthening
+
+- repo/workflow state:
+  - branch `codex/kernel-math-method-hardening`
+  - manual/non-session branch; no publish/reconcile work
+  - clean tree at slice start
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - `S3` removed outward `stop_attempt_signature`, so the most affected exact
+    theorem was projection conservativity over the now-smaller outward stop
+    surface
+  - the honest strengthening target was not universal `Omega` closure; it was
+    bounded/local re-closure for the current shared projection family after the
+    response-edge deletion
+- decision artifact:
+  - no blocker note; the live code already earned the reduced-surface theorem,
+    so the correct seam was focused proof strengthening plus authority sync
+- exact seam:
+  - strengthen proof that fixed returned `CanonicalClaims`, `ControlAction`,
+    and `StopPathTransition` keep the same claim-bearing stop meaning across
+    `response_payload(...)`, `close_session_metadata(...)`, witness omission,
+    explicit-empty witness omission, and the executive stop-persistence path
+    after outward `stop_attempt_signature` removal
+- primitives expected to disappear:
+  - none; this slice is theorem strengthening over the smaller surface landed
+    by `S3`
+- commands/tests run:
+  - `git status --short --branch`
+  - `rg -n "response_payload|close_session_metadata|_project_stop_claim_surface|stop_attempt_signature|loop_similarity|persisted|projection conservativity" cortex/stop_runtime.py cortex/core.py tests/test_stop_runtime.py tests/test_core.py docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md docs/KERNEL_MATH_STATUS_DOSSIER.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `python3 -m pytest -q tests/test_stop_runtime.py`
+  - `python3 -m pytest -q tests/test_core.py -k "stop or loop_similarity"`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - reduced-surface runtime tests now explicitly re-prove absence of outward
+    `stop_attempt_signature` while keeping the same claim-bearing response and
+    metadata surfaces under witness variation, optional witness omission, and
+    explicit-empty witness omission in
+    `tests/test_stop_runtime.py:2835-3026`
+  - the core executive stop-persistence theorem now proves both persisted
+    claim-bearing fields and returned stop claim/public surfaces stay fixed
+    when witness content changes, while `stop_attempt_signature` remains absent
+    from both returned stop output and persisted executive record in
+    `tests/test_core.py:637-698`
+  - no runtime bug was found in `cortex/stop_runtime.py` or `cortex/core.py`;
+    the current implementation already earned the bounded/local stronger
+    statement on the reduced surface, and the active authority packet now
+    records that result in
+    `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md:5-12` and
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:213-225`
+- residual defect:
+  - response-edge residue still survives in `feedback_mode`,
+    `terminate_session`, `proceed`, `enforcement_pass`,
+    `objective_gap_unchanged_attempts`, and requirement/truth string
+    `gap_entries`
+- later-phase concern:
+  - the next honest post-guide pressure is `S5`, a runtime-set truth decision
+    rather than another local projection or carrier rewrite
+- final verdict:
+  - `S4` is landed
+  - projection conservativity is now explicitly re-closed over the reduced
+    outward stop surface after `S3`

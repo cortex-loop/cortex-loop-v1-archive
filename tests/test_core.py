@@ -634,6 +634,31 @@ def test_on_stop_executive_record_keeps_claim_surface_when_witness_content_chang
             },
         }
 
+    def _returned_stop_claim_surface(stop: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "session_status": stop["session_status"],
+            "enforcement_pass": stop["enforcement_pass"],
+            "feedback_mode": stop["feedback_mode"],
+            "terminate_session": stop["terminate_session"],
+            "stop_stage": stop["stop_stage"],
+            "objective_gap_state": stop["objective_gap_state"],
+            "objective_gap_unchanged_attempts": stop["objective_gap_unchanged_attempts"],
+            "objective_gap_reason": stop["objective_gap_reason"],
+            "recommend_revert": stop["recommend_revert"],
+            "proceed": stop["proceed"],
+        }
+
+    def _returned_stop_public_claim_surface(stop: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "challenge_coverage_missing": stop["challenge_coverage_missing"],
+            "requirement_audit_missing": stop["requirement_audit_missing"],
+            "requirements_gate_gap": stop["requirements_gate_gap"],
+            "stuck_declared": stop["stuck_declared"],
+            "structured_stop_violation": stop["structured_stop_violation"],
+            "contract_diagnostic": stop["contract_diagnostic"],
+            "objective_gap_signature": stop["objective_gap_signature"],
+        }
+
     monkeypatch.setattr(kernel.stop_path, "run", _run_with_shifted_witness)
     monkeypatch.setattr(core_module, "record_stop_failure_event", _capture_record_stop_failure_event)
 
@@ -657,11 +682,20 @@ def test_on_stop_executive_record_keeps_claim_surface_when_witness_content_chang
     assert _persisted_claim_surface(captured[base_session_id]) == _persisted_claim_surface(
         captured[shifted_session_id]
     )
+    assert _returned_stop_claim_surface(base_stop) == _returned_stop_claim_surface(shifted_stop)
+    assert _returned_stop_public_claim_surface(base_stop) == _returned_stop_public_claim_surface(
+        shifted_stop
+    )
+    assert "stop_attempt_signature" not in base_stop
+    assert "stop_attempt_signature" not in shifted_stop
+    assert "stop_attempt_signature" not in captured[base_session_id]
+    assert "stop_attempt_signature" not in captured[shifted_session_id]
     assert captured[base_session_id]["challenge_report"] != captured[shifted_session_id]["challenge_report"]
     assert captured[base_session_id]["requirement_audit_report"] != captured[shifted_session_id]["requirement_audit_report"]
     assert captured[base_session_id]["truth_claims_report"] != captured[shifted_session_id]["truth_claims_report"]
-    assert base_stop["challenge_coverage_missing"] == shifted_stop["challenge_coverage_missing"] is False
-    assert base_stop["requirements_gate_gap"] == shifted_stop["requirements_gate_gap"] is True
+    assert base_stop["challenge_report"] != shifted_stop["challenge_report"]
+    assert base_stop["requirement_audit_diagnostics"] != shifted_stop["requirement_audit_diagnostics"]
+    assert base_stop["truth_claims_diagnostics"] != shifted_stop["truth_claims_diagnostics"]
 
 
 def test_on_session_start_layer2_context_size_under_budget_with_20_entries(kernel: CortexKernel) -> None:

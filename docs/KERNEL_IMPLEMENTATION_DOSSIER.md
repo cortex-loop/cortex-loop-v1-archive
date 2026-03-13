@@ -430,7 +430,8 @@ Landed theorem/support status on this stabilized boundary:
 - Gap 1 is re-closed locally for hard-fact sufficiency / verdict law.
 - Gap 2 is re-closed locally for deficit soundness and memory/control
   sufficiency.
-- Gap 3 is re-closed locally for shared projection conservativity.
+- Gap 3 is re-closed locally for shared projection conservativity over the
+  reduced outward stop surface.
 - Gap 4 is landed for the current theorem-backed adapter set.
 - heuristic support is now explicitly classified downstream rather than being an
   open kernel-ownership question.
@@ -769,8 +770,9 @@ If another agent is critiquing this kernel, the most useful questions are:
 2. Does `S2` correctly leave the current returned `kernel.action`, returned
    `kernel.claims`, and returned `kernel.transition` split intact as the
    smallest honest `A_t` / `C_t` boundary?
-3. Which exact remaining response-edge compatibility field is now the cleanest
-   `S3` target without weakening operator-facing truth?
+3. Is the reduced outward stop surface now the strongest exact projection-
+   conservativity statement the code honestly supports, or is one sharper
+   bounded/local statement still visible?
 4. Are the heuristic support layers still correctly downstream, or do any of
    them still carry kernel meaning they should not?
 5. Is the current adapter-preservation story strong enough to treat bridges as
