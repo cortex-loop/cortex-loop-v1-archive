@@ -1,8 +1,8 @@
 # Kernel Implementation Dossier
 
 Status: critique-support packet for the live stabilized kernel snapshot on
-`codex/kernel-math-method-hardening` after Phase 8 closeout and the
-host-invariant consistency follow-up
+`codex/kernel-math-method-hardening` after Phase 8 closeout, the
+host-invariant consistency follow-up, and the now-closed final-polish program
 
 Documentation packaging note:
 
@@ -10,6 +10,9 @@ Documentation packaging note:
   boundary and the current scoped support-layer state on
   `codex/kernel-math-method-hardening`
 - the hardening ledger remains the audit-grade per-slice provenance surface
+- the later final-polish program reduced the outward stop surface further and
+  then closed with an explicit stop judgment that no additional implementation
+  seam is currently justified on repo truth
 
 This document is for external critique.
 It is not new governing authority.
@@ -141,11 +144,13 @@ Adapter-facing realization layers that remain downstream of kernel truth:
 
 The active guide and status surfaces now treat the returned stop boundary in
 `cortex/stop_runtime.py` as stabilized enough for theorem and ownership closure
-through the kernel-completion finish line, with any remaining pressure now
-coming from final-minimal compression and critique depth rather than more
-carrier discovery or packet-level contradiction
+through the kernel-completion finish line, and the later final-polish program
+is now also landed and closed. Any remaining pressure is critique/future-work
+pressure around final-minimal compression or broader downstream redesign, not
+active carrier discovery or packet-level contradiction
 (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:20-30`,
-`docs/KERNEL_MATH_STATUS_DOSSIER.md:852-869`).
+`docs/KERNEL_MATH_STATUS_DOSSIER.md:200-244`,
+`docs/KERNEL_MATH_STATUS_DOSSIER.md:724-842`).
 
 Kernel scope for this dossier:
 
@@ -220,8 +225,8 @@ projected outward.
 
 ## 4. The Live Returned Boundary
 
-The current returned stop object is defined in `cortex/stop_runtime.py:73-137`
-and assembled in `StopPathRunner.run(...)` (`cortex/stop_runtime.py:174-392`).
+The current returned stop object is defined in `cortex/stop_runtime.py:73-131`
+and assembled in `StopPathRunner.run(...)` (`cortex/stop_runtime.py:168-392`).
 
 It is:
 
@@ -251,8 +256,10 @@ returned kernel slot.
 This boundary is explicit and stabilized through the current guide finish line.
 The packet-level unification debt is now closed too: the implementation
 dossier, math status dossier, formal spec, and paper all tell that same
-stabilized-boundary story. Remaining pressure is about final-minimal
-compression and outward compatibility residue, not open completion debt.
+stabilized-boundary story. The later final-polish program is also closed, so
+remaining pressure is critique/future-work pressure around final-minimal
+compression and broader downstream redesign questions, not open completion or
+active follow-on debt.
 
 ## 5. Current Kernel Data Model
 
@@ -284,7 +291,7 @@ Interpretation:
 
 ### 5.3 `StopPathTransition`
 
-Defined in `cortex/stop_runtime.py:95-96`.
+Defined in `cortex/stop_runtime.py:90-91`.
 
 Current fields:
 
@@ -298,7 +305,7 @@ Interpretation:
 
 ### 5.4 `ControlAction`
 
-Defined in `cortex/stop_policy.py:31-34`.
+Defined in `cortex/stop_policy.py:32-35`.
 
 Current fields:
 
@@ -313,7 +320,7 @@ Interpretation:
 
 ### 5.5 `CanonicalClaims`
 
-Defined in `cortex/stop_runtime.py:100-104`.
+Defined in `cortex/stop_runtime.py:95-99`.
 
 Current fields:
 
@@ -360,7 +367,7 @@ carrier is already reduced to witness-bearing fields.
 
 ## 6. How The Stop Kernel Is Computed
 
-Inside `StopPathRunner.run(...)` in `cortex/stop_runtime.py:174-392`, the live
+Inside `StopPathRunner.run(...)` in `cortex/stop_runtime.py:168-392`, the live
 kernel path is:
 
 1. Resolve challenge coverage evidence and witness context.
@@ -421,14 +428,14 @@ This is the shortest bridge between the live code and the formal program.
 - `Sigma(H_t, D_t, M_t, R_t, A_t) -> C_t`
   - live embodiment: `CanonicalClaims`, `_build_stop_path_claims(...)`, and the
     shared claim projection helper
-  - main surfaces: `cortex/stop_runtime.py:100-104`, `cortex/stop_runtime.py:823-840`,
-    `cortex/stop_runtime.py:773-799`
+  - main surfaces: `cortex/stop_runtime.py:95-99`, `cortex/stop_runtime.py:823-840`,
+    `cortex/stop_runtime.py:758-782`
   - status: explicit and adopted by claim-bearing projection surfaces
 - `Omega(C_t, E_t) -> O_t`
   - live embodiment: `response_warnings(...)`, `response_payload(...)`,
     `close_session_metadata(...)`, report serializers, and witness-aware repair
     targeting
-  - main surfaces: `cortex/stop_runtime.py:395-656`, `cortex/requirements.py`,
+  - main surfaces: `cortex/stop_runtime.py:387-644`, `cortex/requirements.py`,
     `cortex/core.py:364-463`
   - status: explicit and locally conservative on the current shared projection family
 
@@ -443,9 +450,10 @@ Landed theorem/support status on this stabilized boundary:
 - heuristic support is now explicitly classified downstream rather than being an
   open kernel-ownership question.
 
-The most important current mismatch is no longer carrier ownership or packet
-alignment. It is that the stabilized returned boundary is still not the final
-minimal object, even though the completion-guide finish line is now satisfied.
+The most important remaining critique pressure is no longer carrier ownership,
+packet alignment, or any still-active follow-on seam. It is that the
+stabilized returned boundary is still not the final-minimal object, even
+though the completion-guide and final-polish finish lines are now satisfied.
 
 ## 7. The Main Semantic Modules
 
@@ -538,7 +546,7 @@ Important current truth after recent slices:
 ### 7.5 Projection Layer
 
 The central projection helper is `_project_stop_claim_surface(...)` in
-`cortex/stop_runtime.py:773-799`.
+`cortex/stop_runtime.py:758-782`.
 
 It derives outward control/claim fields from returned `claims`, returned
 `action`, and returned `transition`.
@@ -639,7 +647,8 @@ response-edge control/report fields. `proceed`, `feedback_mode`,
 requirement/truth `gap_entries` remain too load-bearing to be early
 final-polish targets, and the blocker-clearing comparison now closes the
 program honestly: the current top-level boundary should not be pushed smaller
-by momentum, and the remaining survivors are justified for now.
+by momentum, and the remaining survivors are justified for now. No currently
+active follow-on program remains on current repo truth.
 
 This is exactly why the stabilized boundary now reads cleanly:
 
@@ -669,7 +678,8 @@ Fully or strongly integrated at the current bounded boundary:
 Partly integrated:
 
 - the final minimal returned kernel object
-- remaining outward compatibility/projection residue at the response edge
+- broader downstream redesign questions around still-justified public/report/
+  persistence survivors
 - support-layer operational validation still lives on embodied host/runtime
   resolution rules rather than on a mathematically minimal package-independent
   abstraction
@@ -710,8 +720,8 @@ Current late-phase reality:
 - `nu(H_t)` itself is now hard-fact-only on the returned hard-fact carrier
 - `pi(c, H_t, D_t, M_t, R_t)` is explicit and returned through `kernel.action`
 - current debt is no longer around explicit `C_t` or witness ownership; it is
-  around final-minimal compression and outward compatibility residue outside the
-  current completion-guide finish line
+  around final-minimal compression and broader downstream redesign questions
+  outside the current completion-guide finish line
 
 ## 10. Humane Executive Layer And Why It Is Not A Second Kernel
 
@@ -782,9 +792,10 @@ It is:
 - the returned stop object is still not the final explicit kernel object
 - no whole top-level returned transport is yet honestly removable from the
   current boundary
-- outward compatibility/projection residue still survives at the response edge
+- some downstream public/report/persistence survivors still remain, but they
+  are now blocker-scoped and justified rather than cheap residue
 - those remaining pressures now sit outside the current completion-guide finish
-  line rather than blocking kernel-completion closure
+  line and outside any currently active follow-on program
 
 In short: the repo is no longer confused about where the debt is. The
 kernel-completion finish line is earned; the remaining pressure is critique and
@@ -800,12 +811,13 @@ If another agent only skims one thing in this dossier, it should be this:
 - the heuristic support layers are already explicitly downstream; do not reopen
   them by implication
 - the most likely place to over-criticize incorrectly is the outward
-  requirement/truth string wire, which is intentionally scoped as compatibility
-  residue under the current program
+  requirement/truth string wire, which the now-closed final-polish packet
+  intentionally left as justified compatibility rather than a cheap next cut
 - the most likely place to under-criticize incorrectly is the remaining
-  final-minimal compression pressure around the remaining response-edge
-  compatibility residue rather than the already-accepted top-level wrapper or
-  the current `kernel.action` / `kernel.claims` / `kernel.transition` split
+  final-minimal compression pressure around the remaining justified
+  public/report/persistence survivors rather than the already-accepted
+  top-level wrapper or the current `kernel.action` / `kernel.claims` /
+  `kernel.transition` split
 
 ## 14. Questions For An External Critic
 
@@ -834,8 +846,9 @@ The current live kernel is:
 - explicit enough to analyze mathematically
 - substantially cleaner than its older mixed-boundary form
 - locally aligned with the current formal story
-- not yet the final explicit kernel object, although that remaining compression
-  pressure is now outside the current completion-guide finish line
+- not yet the final-minimal kernel object, although that remaining compression
+  pressure is now outside the current completion-guide finish line and outside
+  any currently active follow-on program
 
 The cleanest one-line description is:
 
@@ -844,7 +857,8 @@ The cleanest one-line description is:
   optional witness bundle; Gap 1-4 and heuristic downstreamness are closed on
   that stabilized boundary, the code/spec/tests/paper packet is now aligned on
   the current guide finish line, and the remaining pressure is final-minimal
-  compression plus outward compatibility residue outside that finish line.
+  compression plus broader downstream redesign questions around still-justified
+  survivors outside that finish line.
 
 ## 16. Full Source Snapshot
 
@@ -859,9 +873,9 @@ Scope of this appendix:
 The exclusion is intentional. If the next critique should cover the full product
 realization boundary, the next document to add is an adapter dossier with:
 
-- `cortex_ops_cli/gemini_hooks.py`
-- `cortex_ops_cli/openai_app_server_bridge.py`
-- the bounded bridge-theorem test surfaces
+- exact adapter/runtime bridge source
+- exact runtime-profile scaffolding
+- exact validation/evidence packet for each shipped runtime
 
 ### `cortex/core.py`
 

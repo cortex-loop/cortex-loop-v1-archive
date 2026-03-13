@@ -16132,3 +16132,65 @@ well enough.
   - the math status dossier is now current and honest about the closed
     final-polish state
   - no substantive kernel, theorem, adapter, or realization claim changed
+
+## 2026-03-13 22:18 KST — kernel implementation dossier accuracy correction
+
+- repo/workflow state:
+  - branch: `codex/kernel-math-method-hardening`
+  - head before slice: `ffa3010a9dcfd83d1f2d725c4fb79986b256d5ab`
+  - tree before slice: dirty only in `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/ACTIVE_SURFACES.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`
+  - `docs/S_TIER_FINAL_POLISH_PROGRAM.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+- first-principles framing:
+  - the implementation dossier must not imply an active program, active residue
+    cut, or stronger mismatch than the current closed-packet truth supports
+  - exact source appendix parity is necessary but not sufficient; the prose also
+    has to match the closed final-polish judgment
+- exact seam:
+  - narrow packet-truth correction in `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+- primitives expected to disappear:
+  - stale phrasing that still described the final-polish outcome as a current
+    “mismatch”
+  - stale phrasing that said outward requirement/truth string wire remained
+    residue “under the current program”
+  - stale phrasing that called the remaining pressure “not yet the final
+    explicit kernel object” rather than the current final-minimal judgment
+- commands/tests run:
+  - `git status --short --branch`
+  - `python3` appendix/source parity check for the ten embedded files in
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `rg -n "Status:|final-polish|remaining pressure|active authority|closed|outside the current|challenge_report\\[\\\"config_warnings\\\"\\]|enforcement_pass|objective_gap_unchanged_attempts|StopPathOutcome\\(kernel, witness\\)|current theorem-backed runtime set|native OpenAI" docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `rg -n "under the current program|most important current mismatch|not yet the final explicit kernel object|final minimal object" docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - observed: all ten embedded source snapshots in
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md` match the live files when compared
+    modulo the fenced-block trailing newline convention
+  - observed: the “remaining pressure” sentence is now stated as critique
+    pressure, not active mismatch, in
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:453-456`
+  - observed: the outward requirement/truth wire is now described as justified
+    compatibility left by the now-closed final-polish packet, not as residue
+    under a still-active program, in
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:813-815`
+  - observed: the bottom summary now uses “final-minimal kernel object” rather
+    than implying a still-open explicit-kernel-object program, in
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:849-851`
+- residual defect:
+  - none selected in this narrow correction slice
+- later-phase concern:
+  - any further shrinkage or stronger top-level reduction would require a new
+    explicit authority program and new live evidence, not another quiet dossier
+    wording pass
+- final verdict:
+  - landed
+  - the implementation dossier is now current and honest about the closed
+    final-polish state
+  - no substantive kernel, theorem, adapter, or realization claim changed
