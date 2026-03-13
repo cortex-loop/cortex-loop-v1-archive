@@ -1,11 +1,11 @@
 # Kernel Implementation Dossier
 
-Status: critique-support synthesis for the live kernel snapshot on `codex/kernel-math-method-hardening` after Phase 4 / W2 witness-boundary rename
+Status: critique-support synthesis for the live kernel snapshot on `codex/kernel-math-method-hardening` after Phase 8 / P8-1 stabilized-boundary dossier sync
 
 Documentation packaging note:
 
-- the kernel source snapshot in this dossier matches the live runtime boundary
-  after Phase 4 / W2 witness-boundary rename on
+- the kernel source snapshot in this dossier matches the live stabilized boundary
+  after Phase 8 / P8-1 implementation-dossier sync on
   `codex/kernel-math-method-hardening`
 - the hardening ledger remains the audit-grade per-slice provenance surface
 
@@ -101,7 +101,7 @@ The governing repo-level strategy guard is:
 ## 2. What "The Kernel" Means In Code
 
 At the current live boundary, "the kernel" is not one file. It is a bounded set
-of cooperating modules.
+of cooperating modules centered on the returned stop boundary.
 
 Core runtime and semantics:
 
@@ -112,29 +112,32 @@ Core runtime and semantics:
 - `cortex/requirements.py`
 - `cortex/objective_gap_entries.py`
 
-Supportive but still kernel-adjacent layers:
+Explicitly downstream support layers that this dossier still includes for
+product-boundary context:
 
 - `cortex/executive.py`
 - `cortex/graveyard.py`
 - `cortex/retry.py`
 
-Adapter-facing realization layers that should remain downstream of kernel truth:
+Adapter-facing realization layers that remain downstream of kernel truth:
 
 - `cortex_ops_cli/gemini_hooks.py`
 - `cortex_ops_cli/openai_app_server_bridge.py`
 
-The active formal docs treat the current returned stop boundary in
-`cortex/stop_runtime.py` as the closest live embodiment of the kernel, but not
-yet the final minimal kernel object (`docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:155-171`,
-`docs/KERNEL_MATH_PAPER_DRAFT.md:132-150`, `docs/KERNEL_MATH_PAPER_DRAFT.md:364-380`).
+The active guide and status surfaces now treat the returned stop boundary in
+`cortex/stop_runtime.py` as stabilized enough for theorem and ownership closure
+through Phase 7, with Phase 8 focused on code/spec/tests/paper unification
+rather than more carrier discovery
+(`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:20-30`,
+`docs/KERNEL_MATH_STATUS_DOSSIER.md:852-869`).
 
 Kernel scope for this dossier:
 
-- included: the stop kernel and the kernel-adjacent support layers that still
-  shape kernel-owned truth or bounded control
+- included: the stop kernel plus the explicitly downstream support layers that
+  contextualize product behavior around kernel-owned truth
 - excluded: adapter realization source snapshots
 
-That exclusion is intentional. The companion adapter packet now lives in
+That exclusion is intentional. The companion adapter packet lives in
 `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md`; this kernel dossier still excludes
 adapter source snapshots so the kernel packet stays legible.
 
@@ -190,7 +193,8 @@ projected outward.
 
 ## 4. The Live Returned Boundary
 
-The current returned stop object is in `cortex/stop_runtime.py:82-136`.
+The current returned stop object is defined in `cortex/stop_runtime.py:73-137`
+and assembled in `StopPathRunner.run(...)` (`cortex/stop_runtime.py:174-392`).
 
 It is:
 
@@ -198,8 +202,13 @@ It is:
 
 Where:
 
-- `kernel` is a `StopPathKernelBoundary(state, signature, transition, action, claims)`
-- `witness` is optional `WitnessBundle(...)`
+- `kernel` is `StopPathKernelBoundary(state, signature, transition, action, claims)`
+- `state` is `StopPathKernelState(hard_facts, objective_gap_signature, memory)`
+- `signature` is `StopSignature(stop_attempt_signature)`
+- `transition` is `StopPathTransition(objective_gap_state, next_memory)`
+- `action` is `ControlAction(recommend_revert, stop_stage)`
+- `claims` is `CanonicalClaims(session_status, contract_gap_kind, challenge_ok, challenge_coverage_missing, invariant_ok, requirements_gate_gap, requirement_audit_missing, stuck_declared, objective_gap_signature)`
+- `witness` is optional `WitnessBundle(challenge_report, invariant_report, requirement_audit, truth_claims)`
 
 The current kernel carrier is therefore already split into:
 
@@ -211,15 +220,16 @@ The current kernel carrier is therefore already split into:
 
 And the current witness carrier is separate and optional.
 
-This is already much stronger than the older mixed-boundary runtime, but the
-formal docs still say it is explicit rather than final-minimal
-(`docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:155-171`).
+This boundary is explicit and stabilized for Phases 0-7. The remaining Phase 8
+debt is no longer whether `A_t`, `S_t`, `M_t`, `C_t`, or witness ownership are
+real; it is whether the code/spec/tests/paper packet now tells that same story
+without stale transitional residue.
 
 ## 5. Current Kernel Data Model
 
 ### 5.1 `StopPathKernelState`
 
-Defined in `cortex/stop_runtime.py:60-63`.
+Defined in `cortex/stop_runtime.py:79-80`.
 
 Current fields:
 
@@ -229,14 +239,13 @@ Current fields:
 
 Interpretation:
 
-- `hard_facts` is the closest live embodiment of hard-gate truth
-- `objective_gap_signature` is the closest live embodiment of canonical deficit
-  state
+- `hard_facts` is the explicit returned hard-gate carrier
+- `objective_gap_signature` is the explicit returned canonical deficit carrier
 - `memory` is the explicit returned current-memory carrier
 
 ### 5.2 `StopSignature`
 
-Defined in `cortex/stop_runtime.py`.
+Defined in `cortex/stop_runtime.py:90-91`.
 
 Current fields:
 
@@ -244,12 +253,12 @@ Current fields:
 
 Interpretation:
 
-- current returned `S_t` carrier
+- explicit returned `S_t` carrier
 - current stop signature is no longer mixed into transition residue
 
 ### 5.3 `StopPathTransition`
 
-Defined in `cortex/stop_runtime.py`.
+Defined in `cortex/stop_runtime.py:95-96`.
 
 Current fields:
 
@@ -258,12 +267,27 @@ Current fields:
 
 Interpretation:
 
-- current progress relation / residue
-- bounded next-memory update output
+- explicit returned `R_t`
+- explicit returned `M_{t+1}` carrier via `next_memory`
 
-### 5.4 `CanonicalClaims`
+### 5.4 `ControlAction`
 
-Defined in `cortex/stop_runtime.py`.
+Defined in `cortex/stop_policy.py:31-34`.
+
+Current fields:
+
+- `recommend_revert`
+- `stop_stage`
+
+Interpretation:
+
+- explicit returned `A_t` carrier
+- bounded revert posture and bounded stop stage now cross the kernel boundary on
+  `kernel.action`, not through `claims` or transition-only ghost logic
+
+### 5.5 `CanonicalClaims`
+
+Defined in `cortex/stop_runtime.py:100-104`.
 
 Current fields:
 
@@ -279,32 +303,15 @@ Current fields:
 
 Interpretation:
 
-- the returned claim-core now stores the bounded public claim-bearing surface
-  chosen in `C-S-85`
+- this is the explicit returned `C_t` carrier chosen in `C-S-85`
 - response payload builders, session-close metadata, and bridge-facing stop
   persistence now read claim-bearing public hard-fact and deficit fields from
-  this returned carrier instead of from raw kernel state
-- bounded revert posture no longer lives here; it moved into the returned
-  control carrier
+  this carrier instead of raw kernel state
+- bounded control posture does not live here; it is owned by `kernel.action`
 
-### 5.5 `ControlAction`
-
-Defined in `cortex/stop_policy.py`.
-
-Current fields:
-
-- `recommend_revert`
-- `stop_stage`
-
-Interpretation:
-
-- this is the explicit returned `A_t` carrier
-- bounded revert posture and bounded stop stage now live on the returned kernel
-  boundary rather than inside claim-core transport or transition-only
-  projection logic
 ### 5.6 `WitnessBundle`
 
-Defined in `cortex/stop_runtime.py:83-85`.
+Defined in `cortex/stop_runtime.py:84-86`.
 
 Current optional carriers:
 
@@ -313,83 +320,105 @@ Current optional carriers:
 - `requirement_audit`
 - `truth_claims`
 
-Important late-phase improvement already landed:
+Important current truth:
 
+- challenge witness transport keeps only `results` and `diagnostics`
+- invariant witness transport keeps `results` plus the no-results diagnostics
+  fallback
+- requirement/truth witness transport keep `report` plus typed `gap_entries`
 - `StopPathOutcome.witness` is absent when all four carriers are absent
-  (`cortex/stop_runtime.py:835-854`)
+  (`cortex/stop_runtime.py:842-854`)
 
-So the empty top-level witness bundle is already gone.
+So the empty top-level witness bundle is already gone, and the surviving witness
+carrier is already reduced to witness-bearing fields.
 
 ## 6. How The Stop Kernel Is Computed
 
-Inside `StopPathRunner.run(...)` in `cortex/stop_runtime.py:149-363`, the live
+Inside `StopPathRunner.run(...)` in `cortex/stop_runtime.py:174-392`, the live
 kernel path is:
 
-1. Resolve challenge coverage evidence
-2. Evaluate requirement audit payload
-3. Evaluate truth claims payload
-4. Run invariants if configured
-5. Build `stop_attempt_signature`
-6. Load explicit current `MemoryState`
-7. Store current signature on `StopSignature`
-8. Build canonical `objective_gap_signature`
-9. Build `StopPathHardFacts`
-10. Compute stop verdict from policy plus hard facts
-11. Build transition state as `(objective_gap_state, next_memory)`
-12. Recompute final verdict against explicit transition
-13. Build returned claim core
-14. Build returned evidence bundle
+1. Resolve challenge coverage evidence and witness context.
+2. Evaluate requirement-audit and truth-claims payloads.
+3. Run invariants when configured.
+4. Build the current stop signature `sigma_c(E_t)`.
+5. Load explicit current `MemoryState` from session metadata.
+6. Build canonical objective-gap state `alpha_c(E_t)`.
+7. Build boundary hard facts `eta_c(E_t)` and compute the hard-fact verdict
+   surface `nu(H_t)`.
+8. Build explicit transition residue and next memory via
+   `_build_stop_path_transition(...)`.
+9. Compute bounded control posture and final verdict from explicit boundary
+   verdict plus transition residue.
+10. Build returned `CanonicalClaims = C_t`.
+11. Build the optional returned `WitnessBundle`.
 
-This means the live kernel is not merely the response payload. The response
-payload is projected from this returned kernel/evidence boundary.
+This means the live kernel is not merely the outward response payload. Warnings,
+payload builders, session-close metadata, and bridge-facing stop persistence are
+projected from this returned `kernel + witness` boundary.
 
 ## 6.5 Kernel-To-Math Integration Matrix
 
 This is the shortest bridge between the live code and the formal program.
 
 - `eta_c(E_t) -> H_t`
-  - live embodiment: hard-fact extraction inside `StopPathRunner.run(...)` and
-    `StopPathHardFacts`
-  - main surfaces: `cortex/stop_runtime.py:287-306`, `cortex/stop_policy.py:6-22`
+  - live embodiment: explicit hard-fact extraction inside `StopPathRunner.run(...)`
+    and `StopPathHardFacts`
+  - main surfaces: `cortex/stop_runtime.py:307-329`, `cortex/stop_policy.py:6-23`
   - status: explicit and materially integrated
 - `alpha_c(E_t) -> D_t`
-  - live embodiment: typed objective-gap entries and objective-gap signature
+  - live embodiment: typed objective-gap entries and normalized objective-gap
+    signature
   - main surfaces: `cortex/objective_gap_entries.py`, `cortex/stop_signals.py:57-89`,
-    `cortex/stop_runtime.py:271-286`
-  - status: explicit and materially integrated
+    `cortex/stop_runtime.py:296-306`
+  - status: explicit and locally theorem-backed on the embodied producer set
 - `sigma_c(E_t) -> S_t`
-  - live embodiment: stop-attempt signature
-  - main surfaces: `cortex/stop_signals.py:15-54`, `cortex/stop_runtime.py:264-269`
+  - live embodiment: explicit stop-attempt signature stored on `kernel.signature`
+  - main surfaces: `cortex/stop_signals.py:15-54`, `cortex/stop_runtime.py:289-295`,
+    `cortex/stop_runtime.py:336-337`
   - status: explicit and materially integrated
 - `nu(H_t) -> B_t`
-  - live embodiment: hard-fact verdict boundary inside
-    `compute_stop_boundary_verdict(...)`
-  - main surfaces: `cortex/stop_policy.py:25-97`
-  - status: explicit, but still parameterized by the current gate-policy inputs
+  - live embodiment: hard-fact-only `compute_stop_boundary_verdict(...)`
+  - main surfaces: `cortex/stop_policy.py:78-94`, `cortex/stop_runtime.py:320-329`
+  - status: explicit and locally theorem-backed on the stabilized boundary
 - `rho(H_t, D_t, S_t, M_t) -> (R_t, M_{t+1})`
-  - live embodiment: objective-gap relation, gap-state classification, unchanged
-    attempt counting, and transition building
-  - main surfaces: `cortex/stop_signals.py:92-172`, `cortex/stop_runtime.py:685-702`
-  - status: explicit and materially integrated
+  - live embodiment: objective-gap relation, gap-state classification, and
+    `_build_stop_path_transition(...)`
+  - main surfaces: `cortex/stop_signals.py:92-146`, `cortex/stop_runtime.py:337-343`,
+    `cortex/stop_runtime.py:802-820`
+  - status: explicit and locally theorem-backed on the stabilized boundary
 - `pi(c, H_t, D_t, M_t, R_t) -> A_t`
-  - live embodiment: bounded policy/control logic used by
-    `compute_stop_control_posture(...)`
-  - main surfaces: `cortex/stop_policy.py:100-147`, `cortex/stop_runtime.py:653-672`
-  - status: explicit and returned through `kernel.action`
+  - live embodiment: bounded control logic in `compute_stop_control_posture(...)`
+    and `final_verdict_from_boundary(...)`
+  - main surfaces: `cortex/stop_policy.py:97-136`, `cortex/stop_runtime.py:733-771`
+  - status: explicit, returned through `kernel.action`, and locally theorem-backed
 - `Sigma(H_t, D_t, M_t, R_t, A_t) -> C_t`
-  - live embodiment: returned claim core plus claim projection helper
-  - main surfaces: `cortex/stop_runtime.py:704-712`, `cortex/stop_runtime.py:654-682`
-  - status: explicit but not final-minimal
+  - live embodiment: `CanonicalClaims`, `_build_stop_path_claims(...)`, and the
+    shared claim projection helper
+  - main surfaces: `cortex/stop_runtime.py:100-104`, `cortex/stop_runtime.py:823-840`,
+    `cortex/stop_runtime.py:773-799`
+  - status: explicit and adopted by claim-bearing projection surfaces
 - `Omega(C_t, E_t) -> O_t`
-  - live embodiment: response payload, warnings, close-session metadata, report
-    serializers, and humane explanation surfaces
-  - main surfaces: `cortex/stop_runtime.py:439-594`, `cortex/requirements.py:262-299`,
-    `cortex/core.py:414-475`
-  - status: explicit and increasingly projection-only
+  - live embodiment: `response_warnings(...)`, `response_payload(...)`,
+    `close_session_metadata(...)`, report serializers, and witness-aware repair
+    targeting
+  - main surfaces: `cortex/stop_runtime.py:395-656`, `cortex/requirements.py`,
+    `cortex/core.py:364-463`
+  - status: explicit and locally conservative on the current shared projection family
 
-The most important current mismatch is not around `H_t`, `D_t`, `S_t`, or
-`M_t`. It is around explicit `C_t`, witness-only boundary ownership, and the
-final minimal kernel shape.
+Landed theorem/support status on this stabilized boundary:
+
+- Gap 1 is re-closed locally for hard-fact sufficiency / verdict law.
+- Gap 2 is re-closed locally for deficit soundness and memory/control
+  sufficiency.
+- Gap 3 is re-closed locally for shared projection conservativity.
+- Gap 4 is landed for the current theorem-backed adapter set.
+- heuristic support is now explicitly classified downstream rather than being an
+  open kernel-ownership question.
+
+The most important current mismatch is no longer carrier ownership. It is that
+Phase 8 still has to make the implementation dossier, formal spec, test story,
+and paper packet tell the same stabilized-boundary story without stale
+transitional text.
 
 ## 7. The Main Semantic Modules
 
@@ -407,19 +436,21 @@ final minimal kernel shape.
 
 What it currently does:
 
-- computes an explicit current boundary verdict (`session_status`) first
+- computes an explicit hard-fact-only boundary verdict (`session_status`) first
 - computes bounded control posture (`recommend_revert`, `stop_stage`) second
-- preserves `compute_stop_outcome(...)` as a wrapper over that split
+- preserves `compute_stop_outcome(...)` as a compatibility wrapper over that
+  split
 
 Important current truth:
 
-- the current verdict surface is now explicit, but it still depends on bounded
-  gate-policy inputs as well as hard facts
-- `recommend_revert` still depends on external policy/config inputs plus hard
-  facts
-- `stop_stage` is also policy/control shaped, and it now crosses the returned
-  boundary explicitly inside `ControlAction` rather than being rederived from
-  `transition`
+- `compute_stop_boundary_verdict(...)` now consumes only explicit
+  `StopPathHardFacts`
+- bounded gate-policy/config still matters, but it enters upstream through
+  `_boundary_hard_facts(...)` and downstream through
+  `compute_stop_control_posture(...)`, not by making `nu(H_t)` itself depend on
+  raw policy arguments
+- `recommend_revert` and `stop_stage` now cross the returned boundary explicitly
+  inside `ControlAction` rather than being rederived from `transition`
 
 ### 7.2 Deficit State And Change Relation
 
@@ -461,7 +492,7 @@ Important current truth after recent slices:
 ### 7.4 Projection Layer
 
 The central projection helper is `_project_stop_claim_surface(...)` in
-`cortex/stop_runtime.py:654-682`.
+`cortex/stop_runtime.py:773-799`.
 
 It derives outward control/claim fields from returned `claims`, returned
 `action`, and returned `transition`.
@@ -481,8 +512,9 @@ That helper currently derives:
 
 This is one of the most important current kernel facts:
 
-- the live outward stop/control surface is already a projection over the returned
-  boundary rather than a second parallel claim carrier
+- the live outward stop/control surface is already a projection over explicit
+  `CanonicalClaims + ControlAction + TransitionResult` rather than a second
+  parallel claim carrier
 
 ## 8. What Is Claim-Core, What Is Evidence, What Is Projection
 
@@ -490,7 +522,7 @@ At the current boundary, the cleanest live reading is:
 
 Claim-core transport:
 
-- `kernel.claims.session_status`
+- the entire returned `kernel.claims` carrier
 
 Control transport:
 
@@ -506,12 +538,12 @@ Transition residue / bounded dynamics support:
 Hard facts and deficits:
 
 - `kernel.state.hard_facts`
-- `kernel.state.memory`
 - `kernel.state.objective_gap_signature`
+- `kernel.state.memory`
 
-Evidence / witness transport:
+Witness transport:
 
-- the optional carriers inside `WitnessBundle`
+- the optional carriers inside `outcome.witness`
 
 Projection-only outward compatibility/control fields:
 
@@ -519,13 +551,17 @@ Projection-only outward compatibility/control fields:
 - `terminate_session`
 - `proceed`
 - `enforcement_pass`
+- outward `stop_attempt_signature`
+- outward `objective_gap_unchanged_attempts`
 - outward requirement/truth string `gap_entries`
 
-This is exactly why recent decisions scoped:
+This is exactly why the stabilized boundary now reads cleanly:
 
-- outward requirement/truth string `gap_entries` as compatibility residue
-- `recommend_revert` and `stop_stage` as explicit returned control transport in
-  `kernel.action`
+- claim-bearing public fields come from `kernel.claims`
+- bounded control posture comes from `kernel.action`
+- unchanged-gap memory travels at boundary level only through
+  `kernel.transition.next_memory`
+- witness-bearing report context remains on `outcome.witness`
 
 ## 8.5 What Is Fully Integrated, Partly Integrated, Or Still External
 
@@ -534,21 +570,25 @@ Fully or strongly integrated at the current bounded boundary:
 - hard facts
 - typed deficits
 - stop signature
-- objective-gap relation and bounded unchanged-gap counting
+- explicit current memory and next memory
+- explicit transition residue carrier
 - explicit returned control carrier
-- explicit returned kernel/evidence split
-- projection ownership for most outward stop/control summaries
+- explicit returned canonical claims carrier
+- explicit returned witness bundle
+- landed Gap 1-4 support on the current theorem-backed set
+- explicit downstream classification for retry, graveyard, and executive support
 
 Partly integrated:
 
-- final minimal claim-core surface
-- final minimal returned kernel object
-- explicit final `C_t` beyond the current `kernel.claims + kernel.action + kernel.transition` boundary
-- global adapter-preservation story
+- the final minimal returned kernel object
+- remaining outward compatibility/projection residue at the response edge
+- full code/spec/tests/paper agreement on the stabilized boundary
 
 Explicitly scoped as residue rather than active first-order debt:
 
 - outward requirement/truth string `gap_entries` compatibility wire
+- outward `stop_attempt_signature` and
+  `objective_gap_unchanged_attempts` compatibility projection
 
 Still outside this dossier and better handled by a separate packet:
 
@@ -559,33 +599,30 @@ Still outside this dossier and better handled by a separate packet:
 
 The live kernel is not policy-free.
 
-The key policy-dependent seam is now split between
-`compute_stop_boundary_verdict(...)` and `compute_stop_control_posture(...)` in
-`cortex/stop_policy.py:65-147`.
+The key policy-dependent seams are now:
+
+- `_boundary_hard_facts(...)` in `cortex/stop_policy.py:163-188`, which projects
+  strict challenge/requirement gate settings into explicit returned hard facts
+  before `nu(H_t)` runs
+- `compute_stop_control_posture(...)` in `cortex/stop_policy.py:97-136`, which
+  computes bounded `A_t` from boundary verdict, explicit hard facts, and
+  transition-conditioned reconsider/terminate inputs
 
 Given:
 
 - `mode`
-- challenge gate settings
-- requirement gate settings
-- hard facts
-- reconsider / terminate flags
+- challenge/requirement gate settings
+- explicit hard facts
+- explicit transition residue
 
-the function returns:
-
-- `session_status`
-- `recommend_revert`
-- `stop_stage`
+these surfaces determine bounded control posture, not a second hidden claim core.
 
 Current late-phase reality:
 
-- `recommend_revert` and `stop_stage` now live on returned `kernel.action`, so
-  the explicit returned `A_t` boundary is landed
-- local compression of `kernel.claims` is no longer blocked by hidden control
-  transport
-- current state/object-model debt is now centered on explicit `C_t` and the
-  witness-only boundary, not on whether bounded control posture or memory
-  carriers are first-class
+- `nu(H_t)` itself is now hard-fact-only on the returned hard-fact carrier
+- `pi(c, H_t, D_t, M_t, R_t)` is explicit and returned through `kernel.action`
+- current debt is no longer around explicit `C_t` or witness ownership; it is
+  around final-minimal compression and full code/spec/tests/paper agreement
 
 ## 10. Humane Executive Layer And Why It Is Not A Second Kernel
 
@@ -608,12 +645,13 @@ projection from canonical kernel state rather than a second semantic layer
 The shipped adapters matter because product truth includes them, but they are
 not supposed to own kernel meaning.
 
-The active formal surface says:
+The active formal/status surface now says:
 
-- adapter preservation is still an active theorem family
-- Gemini and OpenAI assisted currently have bounded local preservation theorems
-- those theorems support one shared adapter control core plus runtime-specific
-  residue
+- Gap 4 is landed for the current theorem-backed set
+- bounded local preservation theorems exist for Gemini native, OpenAI assisted,
+  and Claude native
+- native OpenAI is explicitly outside the current closed theorem-backed set on
+  the current evidence base
 
 So the current implementation dossier should be read this way:
 
@@ -629,13 +667,15 @@ The live kernel is materially stronger than it used to be.
 
 Most important current strengths:
 
-- explicit returned split between kernel boundary and optional evidence boundary
-- explicit hard facts carrier
+- explicit returned split between kernel boundary and optional witness bundle
+- explicit hard-fact carrier
 - explicit typed canonical deficit transport
-- explicit transition residue carrier
-- smaller claim-core carrier
+- explicit stop signature plus current/next memory carriers
+- explicit returned control carrier
+- explicit returned canonical claims carrier
 - one shared outward claim projection helper
-- bounded adapter-preservation theorems on key shipped bridge surfaces
+- landed Gap 1-4 support on the current theorem-backed adapter set
+- explicit downstream classification for retry, graveyard, and executive support
 - many older evidence/report compatibility fields already pushed to projection
   or removed entirely
 
@@ -651,11 +691,9 @@ It is:
 - the returned stop object is still not the final explicit kernel object
 - no whole top-level returned transport is yet honestly removable from the
   current boundary
-- `C_t` is still smaller than the final explicit canonical-claims object
-- evidence/deficit outward string compatibility has been scoped as residue under
-  current constraints, not fully eliminated
-- heuristic support remains transparent but hand-set rather than mathematically
-  compressed
+- outward compatibility/projection residue still survives at the response edge
+- the code/spec/tests/paper packet is not yet regenerated from one fully aligned
+  stabilized-boundary story
 
 In short: the repo is no longer confused about where the debt is. But the debt
 still exists.
@@ -664,16 +702,17 @@ still exists.
 
 If another agent only skims one thing in this dossier, it should be this:
 
-- the kernel is already explicit enough that critique should attack ownership and
-  residual transport, not rediscover the existence of the boundary
-- the next missing packet after this one is adapter realization, not another
-  restatement of the stop kernel
+- the kernel boundary itself is already explicit enough that critique should
+  attack residual transport and final-minimal compression, not rediscover the
+  carrier split
+- the heuristic support layers are already explicitly downstream; do not reopen
+  them by implication
 - the most likely place to over-criticize incorrectly is the outward
-  requirement/truth string wire, which is now intentionally scoped as
-  compatibility residue under the current program
-- the most likely place to under-criticize incorrectly is the surviving
-  top-level object-model debt around explicit `C_t` and the witness-only
-  boundary
+  requirement/truth string wire, which is intentionally scoped as compatibility
+  residue under the current program
+- the most likely place to under-criticize incorrectly is the remaining
+  documentation/unification debt around the stabilized boundary and the still
+  uncollapsed top-level transport shape
 
 ## 14. Questions For An External Critic
 
@@ -706,10 +745,10 @@ The current live kernel is:
 The cleanest one-line description is:
 
 - Cortex currently has an explicit returned stop boundary with kernel state,
-  transition residue, an explicit returned control action, a small claim core,
-  and optional witness evidence, but it is still not the final mathematically
-  minimal kernel because explicit `C_t`, witness-boundary reductions, and
-  theorem re-close remain open.
+  signature, transition residue, bounded control action, canonical claims, and
+  an optional witness bundle; Gap 1-4 and heuristic downstreamness are closed on
+  that stabilized boundary, but Phase 8 code/spec/tests/paper unification and
+  some outward compatibility residue remain.
 
 ## 16. Full Source Snapshot
 
@@ -768,10 +807,8 @@ from .retry import compute_retry_verdict
 from .stop_contract import reconcile_required_requirement_ids, resolve_stop_contract
 from .stop_runtime import StopPathRunner
 from .stop_runtime import (
-    _derived_challenge_coverage_missing,
     _serialize_challenge_report,
     _serialize_invariant_report,
-    _derived_structured_stop_violation,
 )
 from .store import SQLiteStore
 from .utils import _as_string_list
@@ -1117,41 +1154,31 @@ class CortexKernel:
         )
         stop_kernel = stop_outcome.kernel
         stop_session_metadata = session_metadata(self.ctx.store, session_id)
-        previous_stop_attempt_signature = (
-            stop_session_metadata.get("stop_attempt_signature")
-            if isinstance(stop_session_metadata.get("stop_attempt_signature"), Mapping)
-            else None
-        )
         required_requirement_ids, required_requirement_ids_source, _ = reconcile_required_requirement_ids(
             _as_string_list(stop_session_metadata.get("required_requirement_ids")),
             list(stop_contract.required_requirement_ids),
         )
-        stop_kernel_state = stop_kernel.state
         stop_witness = stop_outcome.witness
         stop_claims = stop_kernel.claims
         requirement_audit = None if stop_witness is None else stop_witness.requirement_audit
         truth_claims = None if stop_witness is None else stop_witness.truth_claims
         challenge_report = None if stop_witness is None else stop_witness.challenge_report
         invariant_report = None if stop_witness is None else stop_witness.invariant_report
-        requirements_gate_gap = stop_kernel_state.hard_facts.requirements_gate_gap
         executive_record, executive_signature = (None, None)
         if self.ctx.genome.executive.enabled:
-            challenge_coverage_missing = _derived_challenge_coverage_missing(
-                stop_kernel_state.hard_facts
-            )
             executive_record, executive_signature = record_stop_failure_event(
                 self.ctx.store,
                 session_id=session_id,
-                structured_stop_violation=_derived_structured_stop_violation(
-                    stop_kernel_state.hard_facts
-                ),
-                challenge_coverage_missing=challenge_coverage_missing,
+                structured_stop_violation=stop_claims.contract_gap_kind is not None,
+                challenge_coverage_missing=stop_claims.challenge_coverage_missing,
                 challenge_report=_serialize_challenge_report(
                     challenge_report,
-                    objective_gap_signature=stop_kernel_state.objective_gap_signature,
-                    hard_facts=stop_kernel_state.hard_facts,
+                    objective_gap_signature=stop_claims.objective_gap_signature,
+                    challenge_ok=stop_claims.challenge_ok,
+                    active_challenge_categories=list(self.ctx.genome.challenges.active_categories),
+                    custom_challenge_paths=list(self.ctx.genome.challenges.custom_paths),
                 ),
-                requirements_gate_gap=requirements_gate_gap,
+                requirements_gate_gap=stop_claims.requirements_gate_gap,
                 requirement_audit_report=(
                     None if requirement_audit is None else requirement_audit.report
                 ),
@@ -1172,7 +1199,7 @@ class CortexKernel:
             session_id=session_id,
             status=stop_claims.session_status,
             metadata=self.stop_path.close_session_metadata(
-                outcome=stop_outcome, stop_contract=stop_contract, previous_stop_attempt_signature=previous_stop_attempt_signature, mode=self.ctx.genome.hooks.mode,
+                outcome=stop_outcome, stop_contract=stop_contract, mode=self.ctx.genome.hooks.mode,
                 fail_on_missing_challenge_coverage=self.ctx.genome.hooks.fail_on_missing_challenge_coverage, fail_on_requirement_audit_gap=self.ctx.genome.hooks.fail_on_requirement_audit_gap,
                 require_requirement_audit=self.ctx.genome.hooks.require_requirement_audit, challenge_coverage_required=self.ctx.genome.challenges.require_coverage,
                 active_challenge_categories=list(self.ctx.genome.challenges.active_categories), required_requirement_ids=required_requirement_ids,
@@ -1187,22 +1214,22 @@ class CortexKernel:
             hook="Stop",
             session_id=session_id,
             warnings=self.stop_path.response_warnings(
-                outcome=stop_outcome, stop_contract=stop_contract, previous_stop_attempt_signature=previous_stop_attempt_signature, mode=self.ctx.genome.hooks.mode,
+                outcome=stop_outcome, stop_contract=stop_contract, mode=self.ctx.genome.hooks.mode,
                 fail_on_missing_challenge_coverage=self.ctx.genome.hooks.fail_on_missing_challenge_coverage, fail_on_requirement_audit_gap=self.ctx.genome.hooks.fail_on_requirement_audit_gap,
                 require_requirement_audit=self.ctx.genome.hooks.require_requirement_audit, allow_message_stop_fallback=self.ctx.genome.hooks.allow_message_stop_fallback,
                 challenge_coverage_required=self.ctx.genome.challenges.require_coverage, required_requirement_ids=required_requirement_ids,
-                required_requirement_ids_source=required_requirement_ids_source,
+                required_requirement_ids_source=required_requirement_ids_source, active_challenge_categories=list(self.ctx.genome.challenges.active_categories),
                 claims=stop_claims,
             ),
             **self.stop_path.response_payload(
-                outcome=stop_outcome, stop_contract=stop_contract, previous_stop_attempt_signature=previous_stop_attempt_signature, mode=self.ctx.genome.hooks.mode,
+                outcome=stop_outcome, stop_contract=stop_contract, mode=self.ctx.genome.hooks.mode,
                 fail_on_missing_challenge_coverage=self.ctx.genome.hooks.fail_on_missing_challenge_coverage, fail_on_requirement_audit_gap=self.ctx.genome.hooks.fail_on_requirement_audit_gap,
                 require_requirement_audit=self.ctx.genome.hooks.require_requirement_audit,
                 recommend_revert_on_invariant_failure=(
                     self.ctx.genome.hooks.recommend_revert_on_invariant_failure
                 ),
                 challenge_coverage_required=self.ctx.genome.challenges.require_coverage, active_challenge_categories=list(self.ctx.genome.challenges.active_categories),
-                required_requirement_ids=required_requirement_ids, invariant_configured_paths=list(self.ctx.genome.invariants.suite_paths),
+                custom_challenge_paths=list(self.ctx.genome.challenges.custom_paths), required_requirement_ids=required_requirement_ids, invariant_configured_paths=list(self.ctx.genome.invariants.suite_paths),
                 claims=stop_claims,
             ),
         )
@@ -1530,8 +1557,8 @@ def _requirement_completion_preview_line(
         clauses.append("every `pass` item needs evidence" if not concise else "every `pass` needs evidence")
     clauses.append("every `fail` item needs a real `gap`" if not concise else "every `fail` needs a real `gap`")
     return opener + "; " + "; ".join(clauses) + "."
-
 ```
+
 ### `cortex/stop_runtime.py`
 
 ```python
@@ -1568,6 +1595,9 @@ from .invariants import (
 )
 from .objective_gap_entries import ObjectiveGapEntry, serialize_gap_entries, serialize_objective_gap_signature
 from .requirements import (
+    _command_claim_matches,
+    _looks_like_command,
+    _normalize_command,
     evaluate_requirement_audit_payload,
     evaluate_truth_claims_payload,
     serialize_requirement_audit_report,
@@ -1583,6 +1613,7 @@ from .stop_policy import (
     StopBoundaryVerdict,
     StopPathHardFacts,
     StopVerdict,
+    _boundary_hard_facts,
     compute_stop_boundary_verdict,
     compute_stop_control_posture,
 )
@@ -1594,6 +1625,7 @@ from .stop_signals import (
     stop_attempt_similarity,
 )
 from .store import SQLiteStore
+from .templates import BUILTIN_CHALLENGE_TEMPLATES
 from .utils import _as_bool, _as_string_list
 
 LOOP_WARNING = (
@@ -1602,8 +1634,14 @@ LOOP_WARNING = (
 )
 
 @dataclass(slots=True)
+class MemoryState:
+    previous_stop_signature: dict[str, Any] | None; previous_objective_gap_signature: dict[str, Any] | None  # noqa: E702
+    objective_gap_unchanged_attempts: int
+
+
+@dataclass(slots=True)
 class StopPathKernelState:
-    hard_facts: StopPathHardFacts; objective_gap_signature: dict[str, list[ObjectiveGapEntry]]  # noqa: E702
+    hard_facts: StopPathHardFacts; objective_gap_signature: dict[str, list[ObjectiveGapEntry]]; memory: MemoryState  # noqa: E702
 
 
 @dataclass(slots=True)
@@ -1613,31 +1651,31 @@ class WitnessBundle:
 
 
 @dataclass(slots=True)
+class StopSignature:
+    stop_attempt_signature: dict[str, Any]
+
+
+@dataclass(slots=True)
 class StopPathTransition:
-    stop_attempt_signature: dict[str, Any]; objective_gap_state: str | None  # noqa: E702
-    objective_gap_unchanged_attempts: int
+    objective_gap_state: str | None; next_memory: MemoryState  # noqa: E702
 
 
 @dataclass(slots=True)
-class StopPathClaims:
-    session_status: str
-
-
-@dataclass(slots=True)
-class ControlAction:
-    recommend_revert: bool
-    stop_stage: str | None
+class CanonicalClaims:
+    session_status: str; contract_gap_kind: str | None; challenge_ok: bool | None  # noqa: E702
+    challenge_coverage_missing: bool; invariant_ok: bool | None  # noqa: E702
+    requirements_gate_gap: bool; requirement_audit_missing: bool; stuck_declared: bool  # noqa: E702
+    objective_gap_signature: dict[str, list[ObjectiveGapEntry]]
 
 
 @dataclass(slots=True)
 class StopPathChallengeEvidence:
-    active_categories: list[str]; custom_paths: list[str]; results: list[ChallengeCoverage]  # noqa: E702
-    diagnostics: list[dict[str, Any]]; config_warnings: list[str]  # noqa: E702
+    results: list[ChallengeCoverage]; diagnostics: list[dict[str, Any]]  # noqa: E702
 
 
 @dataclass(slots=True)
 class StopPathRequirementAuditEvidence:
-    report: dict[str, Any] | None; warnings: list[str]  # noqa: E702
+    report: dict[str, Any] | None
     gap_entries: list[ObjectiveGapEntry] = field(default_factory=list)
 
 
@@ -1654,7 +1692,8 @@ class StopPathInvariantEvidence:
 
 @dataclass(slots=True)
 class StopPathKernelBoundary:
-    state: StopPathKernelState; transition: StopPathTransition; action: ControlAction; claims: StopPathClaims  # noqa: E702
+    state: StopPathKernelState; signature: StopSignature; transition: StopPathTransition  # noqa: E702
+    action: ControlAction; claims: CanonicalClaims  # noqa: E702
 
 
 @dataclass(slots=True)
@@ -1732,7 +1771,7 @@ class StopPathRunner:
             or stop_contract.requirement_audit is not None
             or stop_contract.truth_claims is not None
         )
-        witness = (
+        witness_context = (
             self._session_witness_context(self.store, session_id)
             if needs_witness
             else {"commands": [], "tools": []}
@@ -1743,7 +1782,7 @@ class StopPathRunner:
                 coverage_payload=coverage_payload,
                 require_verifiable_coverage=require_verifiable_challenge_coverage,
                 root=self.root,
-                witness=witness,
+                witness=witness_context,
             )
         elif coverage_payload is not None:
             missing_challenge_coverage = self.genome.challenges.require_coverage
@@ -1780,12 +1819,12 @@ class StopPathRunner:
             require_evidence_for_passed_requirement=self.genome.hooks.require_evidence_for_passed_requirement,
             required_requirement_ids=required_requirement_ids,
             root=self.root,
-            witness=witness,
+            witness=witness_context,
         )
         truth_claims = evaluate_truth_claims_payload(
             stop_contract.truth_claims,
             root=self.root,
-            witness=witness,
+            witness=witness_context,
             observed_modified_files=observed_modified_files,
             modified_files_error=modified_files_error,
         )
@@ -1813,7 +1852,7 @@ class StopPathRunner:
         requirements_gate_gap = requirement_audit.gap or truth_claims.gap
         stop_attempt_signature = build_stop_attempt_signature(
             challenge_coverage=coverage_payload if isinstance(coverage_payload, Mapping) else None,
-            witness=witness,
+            witness=witness_context,
             truth_claims_payload=truth_claims_payload,
             failed_approach=stop_contract.failed_approach,
             observed_modified_files=observed_modified_files,
@@ -1842,22 +1881,29 @@ class StopPathRunner:
             ),
             stuck_declared=stop_contract.stuck_declaration is not None,
         )
-        boundary_verdict = compute_stop_boundary_verdict(
+        hard_facts = _boundary_hard_facts(
             mode=self.genome.hooks.mode,
+            hard_facts=hard_facts,
             fail_on_missing_challenge_coverage=self.genome.hooks.fail_on_missing_challenge_coverage,
             fail_on_requirement_audit_gap=self.genome.hooks.fail_on_requirement_audit_gap,
             require_requirement_audit=self.genome.hooks.require_requirement_audit,
+        )
+        boundary_verdict = compute_stop_boundary_verdict(
             hard_facts=hard_facts,
         )
-        previous_objective_gap_signature = session_meta.get("objective_gap_signature") if isinstance(session_meta.get("objective_gap_signature"), Mapping) else None
-        previous_unchanged_attempts = _safe_int(
-            session_meta.get("objective_gap_unchanged_attempts", session_meta.get("unchanged_objective_gap_attempts")), default=0
+        memory = _load_memory_state(session_meta)
+        kernel_state = StopPathKernelState(
+            hard_facts=hard_facts,
+            objective_gap_signature=objective_gap_signature,
+            memory=memory,
         )
+        signature = StopSignature(stop_attempt_signature=stop_attempt_signature)
         transition = _build_stop_path_transition(
-            stop_attempt_signature=stop_attempt_signature,
-            previous_objective_gap_signature=previous_objective_gap_signature, previous_objective_gap_unchanged_attempts=previous_unchanged_attempts,
-            current_objective_gap_signature=objective_gap_signature, session_status=boundary_verdict.session_status,
+            memory=memory,
+            current_objective_gap_signature=objective_gap_signature,
+            session_status=boundary_verdict.session_status,
             stuck_declared=hard_facts.stuck_declared,
+            signature=signature,
         )
         verdict = StopPathRunner.final_verdict_from_boundary(
             boundary_verdict=boundary_verdict,
@@ -1868,20 +1914,16 @@ class StopPathRunner:
             fail_on_requirement_audit_gap=self.genome.hooks.fail_on_requirement_audit_gap,
             require_requirement_audit=self.genome.hooks.require_requirement_audit,
         )
-        claims = _build_stop_path_claims(verdict=verdict)
+        claims = _build_stop_path_claims(verdict=verdict, hard_facts=hard_facts, objective_gap_signature=objective_gap_signature)
         post_run_challenge_report = None if challenge_report is None else StopPathChallengeEvidence(
-            active_categories=list(challenge_report.active_categories),
-            custom_paths=list(challenge_report.custom_paths),
             results=list(challenge_report.results),
             diagnostics=[dict(item) for item in challenge_report.diagnostics],
-            config_warnings=list(challenge_report.config_warnings),
         )
         post_run_requirement_audit = (
             None
-            if requirement_audit.report is None and not requirement_audit.warnings
+            if requirement_audit.report is None and not requirement_audit.gap_entries
             else StopPathRequirementAuditEvidence(
                 report=requirement_audit.report,
-                warnings=requirement_audit.warnings,
                 gap_entries=list(requirement_audit.gap_entries),
             )
         )
@@ -1899,7 +1941,8 @@ class StopPathRunner:
         )
         return StopPathOutcome(
             kernel=StopPathKernelBoundary(
-                state=StopPathKernelState(hard_facts=hard_facts, objective_gap_signature=objective_gap_signature),
+                state=kernel_state,
+                signature=signature,
                 transition=transition,
                 action=verdict.control_action,
                 claims=claims,
@@ -1915,13 +1958,15 @@ class StopPathRunner:
     @staticmethod
     def response_warnings(
         *, outcome: StopPathOutcome, stop_contract: StopContract, transition: StopPathTransition | None = None,
-        previous_stop_attempt_signature: Mapping[str, Any] | None, mode: str, fail_on_missing_challenge_coverage: bool = False,
-        fail_on_requirement_audit_gap: bool = False, require_requirement_audit: bool = False, allow_message_stop_fallback: bool,
-        challenge_coverage_required: bool, required_requirement_ids: list[str], required_requirement_ids_source: str,
-        claims: StopPathClaims | None = None,
+        mode: str, fail_on_missing_challenge_coverage: bool = False, fail_on_requirement_audit_gap: bool = False,
+        require_requirement_audit: bool = False, allow_message_stop_fallback: bool, challenge_coverage_required: bool,
+        required_requirement_ids: list[str], required_requirement_ids_source: str,
+        active_challenge_categories: list[str] | None = None,
+        claims: CanonicalClaims | None = None,
     ) -> list[str]:
         kernel = outcome.kernel
         kernel_state = kernel.state
+        signature = kernel.signature
         witness = outcome.witness
         challenge_report, invariant_report, requirement_audit, truth_claims = _witness_carriers(witness)
         use_stored_claims = transition is None and claims is None
@@ -1938,73 +1983,90 @@ class StopPathRunner:
                 require_requirement_audit=require_requirement_audit,
             )
         )
+        loop_similarity = _derived_loop_similarity(
+            previous_stop_attempt_signature=kernel_state.memory.previous_stop_signature,
+            stop_attempt_signature=signature.stop_attempt_signature,
+        )
         return _derived_stop_warnings(
-            kernel_state=kernel_state,
-            evidence=evidence,
+            witness=witness,
             transition=transition,
             objective_gap_state=transition.objective_gap_state,
             session_status=claims.session_status,
+            objective_gap_signature=claims.objective_gap_signature,
+            challenge_ok=claims.challenge_ok,
+            requirement_audit_missing=claims.requirement_audit_missing,
+            stop_attempt_signature=signature.stop_attempt_signature,
             stop_contract=stop_contract,
-            previous_stop_attempt_signature=previous_stop_attempt_signature,
+            loop_similarity=loop_similarity,
             mode=mode,
             allow_message_stop_fallback=allow_message_stop_fallback,
             challenge_coverage_required=challenge_coverage_required,
             required_requirement_ids=required_requirement_ids,
             required_requirement_ids_source=required_requirement_ids_source,
+            active_challenge_categories=active_challenge_categories,
         )
 
     @staticmethod
     def close_session_metadata(
         *, outcome: StopPathOutcome, stop_contract: StopContract, transition: StopPathTransition | None = None,
-        previous_stop_attempt_signature: Mapping[str, Any] | None, mode: str = "advisory",
-        fail_on_missing_challenge_coverage: bool = False, fail_on_requirement_audit_gap: bool = False, require_requirement_audit: bool = False,
-        challenge_coverage_required: bool, required_requirement_ids: list[str], required_requirement_ids_source: str, git_snapshot: dict[str, Any] | None,
-        executive_signature: str | None, executive_record: dict[str, Any] | None, active_challenge_categories: list[str] | None = None,
-        claims: StopPathClaims | None = None,
+        mode: str = "advisory", fail_on_missing_challenge_coverage: bool = False, fail_on_requirement_audit_gap: bool = False,
+        require_requirement_audit: bool = False, challenge_coverage_required: bool, required_requirement_ids: list[str],
+        required_requirement_ids_source: str, git_snapshot: dict[str, Any] | None, executive_signature: str | None,
+        executive_record: dict[str, Any] | None, active_challenge_categories: list[str] | None = None,
+        claims: CanonicalClaims | None = None,
+        action: ControlAction | None = None,
     ) -> dict[str, Any]:
         kernel = outcome.kernel
         kernel_state = kernel.state
+        signature = kernel.signature
         witness = outcome.witness
         challenge_report, invariant_report, requirement_audit, truth_claims = _witness_carriers(witness)
-        use_stored_claims = transition is None and claims is None
-        transition = transition or kernel.transition
-        claims = claims or (
-            kernel.claims
-            if use_stored_claims
-            else StopPathRunner.canonical_claims(
-                outcome=outcome,
-                transition=transition,
-                mode=mode,
-                fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
-                fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
-                require_requirement_audit=require_requirement_audit,
-            )
+        use_stored_transition = transition is None
+        use_stored_claim_surface = claims is None or claims is kernel.claims
+        use_stored_control_surface = use_stored_transition and action is None and use_stored_claim_surface
+        transition = kernel.transition if use_stored_transition else transition
+        claims = (kernel.claims if claims is None else claims) if use_stored_control_surface else claims or StopPathRunner.canonical_claims(
+            outcome=outcome,
+            transition=transition,
+            mode=mode,
+            fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
+            fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
+            require_requirement_audit=require_requirement_audit,
         )
-        requirement_audit_missing = _derived_requirement_audit_missing(kernel_state.hard_facts)
-        contract_diagnostic = _derived_contract_diagnostic(kernel_state.hard_facts)
+        action = kernel.action if use_stored_control_surface else action or StopPathRunner.canonical_control_action(
+            outcome=outcome,
+            transition=transition,
+            mode=mode,
+            fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
+            fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
+            require_requirement_audit=require_requirement_audit,
+        )
+        requirement_audit_missing = claims.requirement_audit_missing
+        contract_diagnostic = _claims_contract_diagnostic(claims)
         stuck_declaration = stop_contract.stuck_declaration
         requirement_audit_gap = _derived_requirement_audit_gap(requirement_audit)
         truth_claims_gap = _derived_truth_claims_gap(truth_claims)
-        requirements_gate_gap = kernel_state.hard_facts.requirements_gate_gap
+        requirements_gate_gap = claims.requirements_gate_gap
         loop_similarity = _derived_loop_similarity(
-            previous_stop_attempt_signature=previous_stop_attempt_signature,
-            stop_attempt_signature=transition.stop_attempt_signature,
+            previous_stop_attempt_signature=kernel_state.memory.previous_stop_signature,
+            stop_attempt_signature=signature.stop_attempt_signature,
         )
-        challenge_ok = kernel_state.hard_facts.challenge_ok
-        invariant_ok = kernel_state.hard_facts.invariant_ok
+        challenge_ok = claims.challenge_ok
+        invariant_ok = claims.invariant_ok
         effective_challenge_diagnostics = _derived_challenge_diagnostics(
             challenge_report=challenge_report,
-            objective_gap_signature=kernel_state.objective_gap_signature,
+            objective_gap_signature=claims.objective_gap_signature,
             challenge_coverage=stop_contract.challenge_coverage,
             active_challenge_categories=active_challenge_categories,
         )
-        claim_projection = _project_stop_claim_surface(claims=claims, transition=transition)
+        claim_projection = _project_stop_claim_surface(claims=claims, action=action, transition=transition)
         repair_targets = _derived_repair_targets(
             outcome,
             stop_stage=claim_projection["stop_stage"],
             challenge_diagnostics=effective_challenge_diagnostics,
+            active_challenge_categories=active_challenge_categories,
         )
-        challenge_coverage_missing = _derived_challenge_coverage_missing(kernel_state.hard_facts)
+        challenge_coverage_missing = claims.challenge_coverage_missing
         return {
             "hook": "Stop",
             "enforcement_pass": claim_projection["enforcement_pass"],
@@ -2020,7 +2082,7 @@ class StopPathRunner:
             "invariant_ok": invariant_ok,
             "requirement_audit_ok": _derived_requirement_audit_ok(
                 requirement_audit,
-                hard_facts=kernel_state.hard_facts,
+                requirement_audit_missing=requirement_audit_missing,
             ),
             "requirement_audit_diagnostics": _derived_requirement_audit_diagnostics(requirement_audit), "requirement_audit_missing": requirement_audit_missing,
             "requirement_audit_gap": requirement_audit_gap,
@@ -2030,20 +2092,21 @@ class StopPathRunner:
             "required_requirement_ids": required_requirement_ids,
             "required_requirement_ids_source": required_requirement_ids_source,
             "contract_diagnostic": contract_diagnostic, "git_snapshot": git_snapshot,
-            "stuck_declared": kernel_state.hard_facts.stuck_declared, "stuck_declaration": stuck_declaration,
-            "structured_stop_violation": _derived_structured_stop_violation(kernel_state.hard_facts),
+            "stuck_declared": claims.stuck_declared, "stuck_declaration": stuck_declaration,
+            "structured_stop_violation": _claims_structured_stop_violation(claims),
             "stop_source": stop_contract.stop_source, "stop_fields_source": stop_contract.stop_fields_source,
             "stop_fields_fallback_used": stop_contract.stop_fields_fallback_used,
             "stop_key_normalization_count": stop_contract.stop_key_normalization_count,
-            "strict_message_fallback_violation": _derived_strict_message_fallback_violation(kernel_state.hard_facts),
+            "strict_message_fallback_violation": _claims_strict_message_fallback_violation(claims),
             "feedback_mode": claim_projection["feedback_mode"],
             "terminate_session": claim_projection["terminate_session"],
             "stop_stage": claim_projection["stop_stage"],
-            "stop_attempt_signature": transition.stop_attempt_signature, "loop_detected": _derived_loop_detected(loop_similarity),
+            "memory": _serialize_memory_state(transition.next_memory),
+            "stop_attempt_signature": signature.stop_attempt_signature, "loop_detected": _derived_loop_detected(loop_similarity),
             "loop_similarity": loop_similarity,
             "objective_gap_state": claim_projection["objective_gap_state"],
             "objective_gap_unchanged_attempts": claim_projection["objective_gap_unchanged_attempts"],
-            "objective_gap_signature": serialize_objective_gap_signature(kernel_state.objective_gap_signature),
+            "objective_gap_signature": serialize_objective_gap_signature(claims.objective_gap_signature),
             "objective_gap_reason": claim_projection["objective_gap_reason"],
             "repair_targets": repair_targets,
             "executive_last_stop_signature": executive_signature, "executive_memory_recorded": bool(executive_record),
@@ -2053,59 +2116,70 @@ class StopPathRunner:
     @staticmethod
     def response_payload(
         *, outcome: StopPathOutcome, transition: StopPathTransition | None = None, stop_contract: StopContract,
-        previous_stop_attempt_signature: Mapping[str, Any] | None, challenge_coverage_required: bool, required_requirement_ids: list[str],
-        mode: str = "advisory", fail_on_missing_challenge_coverage: bool = False, fail_on_requirement_audit_gap: bool = False,
+        challenge_coverage_required: bool, required_requirement_ids: list[str], mode: str = "advisory",
+        fail_on_missing_challenge_coverage: bool = False, fail_on_requirement_audit_gap: bool = False,
         require_requirement_audit: bool = False, recommend_revert_on_invariant_failure: bool = True,
         active_challenge_categories: list[str] | None = None, invariant_configured_paths: list[str] | None = None,
-        claims: StopPathClaims | None = None,
+        custom_challenge_paths: list[str] | None = None,
+        claims: CanonicalClaims | None = None,
+        action: ControlAction | None = None,
     ) -> dict[str, Any]:
         kernel = outcome.kernel
         kernel_state = kernel.state
+        signature = kernel.signature
         witness = outcome.witness
         challenge_report, invariant_report, requirement_audit, truth_claims = _witness_carriers(witness)
-        use_stored_claims = transition is None and claims is None
-        transition = transition or kernel.transition
-        claims = claims or (
-            kernel.claims
-            if use_stored_claims
-            else StopPathRunner.canonical_claims(
-                outcome=outcome,
-                transition=transition,
-                mode=mode,
-                fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
-                fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
-                require_requirement_audit=require_requirement_audit,
-            )
+        use_stored_transition = transition is None
+        use_stored_claim_surface = claims is None or claims is kernel.claims
+        use_stored_control_surface = use_stored_transition and action is None and use_stored_claim_surface
+        transition = kernel.transition if use_stored_transition else transition
+        claims = (kernel.claims if claims is None else claims) if use_stored_control_surface else claims or StopPathRunner.canonical_claims(
+            outcome=outcome,
+            transition=transition,
+            mode=mode,
+            fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
+            fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
+            require_requirement_audit=require_requirement_audit,
         )
-        requirement_audit_missing = _derived_requirement_audit_missing(kernel_state.hard_facts)
-        contract_diagnostic = _derived_contract_diagnostic(kernel_state.hard_facts)
+        action = kernel.action if use_stored_control_surface else action or StopPathRunner.canonical_control_action(
+            outcome=outcome,
+            transition=transition,
+            mode=mode,
+            fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
+            fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
+            require_requirement_audit=require_requirement_audit,
+        )
+        requirement_audit_missing = claims.requirement_audit_missing
+        contract_diagnostic = _claims_contract_diagnostic(claims)
         stuck_declaration = stop_contract.stuck_declaration
         loop_similarity = _derived_loop_similarity(
-            previous_stop_attempt_signature=previous_stop_attempt_signature,
-            stop_attempt_signature=transition.stop_attempt_signature,
+            previous_stop_attempt_signature=kernel_state.memory.previous_stop_signature,
+            stop_attempt_signature=signature.stop_attempt_signature,
         )
         effective_challenge_diagnostics = _derived_challenge_diagnostics(
             challenge_report=challenge_report,
-            objective_gap_signature=kernel_state.objective_gap_signature,
+            objective_gap_signature=claims.objective_gap_signature,
             challenge_coverage=stop_contract.challenge_coverage,
             active_challenge_categories=active_challenge_categories,
         )
-        claim_projection = _project_stop_claim_surface(claims=claims, transition=transition)
+        claim_projection = _project_stop_claim_surface(claims=claims, action=action, transition=transition)
         repair_targets = _derived_repair_targets(
             outcome,
             stop_stage=claim_projection["stop_stage"],
             challenge_diagnostics=effective_challenge_diagnostics,
+            active_challenge_categories=active_challenge_categories,
         )
-        challenge_coverage_missing = _derived_challenge_coverage_missing(kernel_state.hard_facts)
         return {
             "session_status": claim_projection["session_status"],
             "challenge_report": _serialize_challenge_report(
                 challenge_report,
-                objective_gap_signature=kernel_state.objective_gap_signature,
-                hard_facts=kernel_state.hard_facts,
+                objective_gap_signature=claims.objective_gap_signature,
+                challenge_ok=claims.challenge_ok,
+                active_challenge_categories=active_challenge_categories,
+                custom_challenge_paths=custom_challenge_paths,
             ),
             "challenge_diagnostics": serialize_challenge_diagnostics(effective_challenge_diagnostics),
-            "challenge_coverage_missing": challenge_coverage_missing,
+            "challenge_coverage_missing": claims.challenge_coverage_missing,
             "invariant_report": _serialize_invariant_report(
                 invariant_report=invariant_report,
                 recommend_revert_on_invariant_failure=recommend_revert_on_invariant_failure,
@@ -2123,21 +2197,21 @@ class StopPathRunner:
             "truth_claims_diagnostics": _derived_truth_claims_diagnostics(truth_claims),
             "required_requirement_ids": required_requirement_ids, "requirement_audit_missing": requirement_audit_missing,
             "requirement_audit_gap": _derived_requirement_audit_gap(requirement_audit), "truth_claims_gap": _derived_truth_claims_gap(truth_claims),
-            "requirements_gate_gap": kernel_state.hard_facts.requirements_gate_gap,
+            "requirements_gate_gap": claims.requirements_gate_gap,
             "enforcement_pass": claim_projection["enforcement_pass"], "contract_diagnostic": contract_diagnostic,
-            "stuck_declared": kernel_state.hard_facts.stuck_declared, "stuck_declaration": stuck_declaration,
-            "structured_stop_violation": _derived_structured_stop_violation(kernel_state.hard_facts),
+            "stuck_declared": claims.stuck_declared, "stuck_declaration": stuck_declaration,
+            "structured_stop_violation": _claims_structured_stop_violation(claims),
             "stop_source": stop_contract.stop_source, "stop_fields_source": stop_contract.stop_fields_source,
             "stop_fields_fallback_used": stop_contract.stop_fields_fallback_used,
             "stop_key_normalization_count": stop_contract.stop_key_normalization_count,
             "feedback_mode": claim_projection["feedback_mode"],
             "terminate_session": claim_projection["terminate_session"],
             "stop_stage": claim_projection["stop_stage"],
-            "stop_attempt_signature": transition.stop_attempt_signature, "loop_detected": _derived_loop_detected(loop_similarity),
+            "stop_attempt_signature": signature.stop_attempt_signature, "loop_detected": _derived_loop_detected(loop_similarity),
             "loop_similarity": loop_similarity,
             "objective_gap_state": claim_projection["objective_gap_state"],
             "objective_gap_unchanged_attempts": claim_projection["objective_gap_unchanged_attempts"],
-            "objective_gap_signature": serialize_objective_gap_signature(kernel_state.objective_gap_signature),
+            "objective_gap_signature": serialize_objective_gap_signature(claims.objective_gap_signature),
             "objective_gap_reason": claim_projection["objective_gap_reason"],
             "repair_targets": repair_targets,
             "recommend_revert": claim_projection["recommend_revert"],
@@ -2153,7 +2227,30 @@ class StopPathRunner:
         fail_on_missing_challenge_coverage: bool = False,
         fail_on_requirement_audit_gap: bool = False,
         require_requirement_audit: bool = False,
-    ) -> StopPathClaims:
+    ) -> CanonicalClaims:
+        kernel = outcome.kernel
+        kernel_state = kernel.state
+        transition = transition or kernel.transition
+        verdict = StopPathRunner.final_verdict(
+            hard_facts=kernel_state.hard_facts,
+            transition=transition,
+            mode=mode,
+            fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
+            fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
+            require_requirement_audit=require_requirement_audit,
+        )
+        return _build_stop_path_claims(verdict=verdict, hard_facts=kernel_state.hard_facts, objective_gap_signature=kernel_state.objective_gap_signature)
+
+    @staticmethod
+    def canonical_control_action(
+        *,
+        outcome: StopPathOutcome,
+        transition: StopPathTransition | None = None,
+        mode: str = "advisory",
+        fail_on_missing_challenge_coverage: bool = False,
+        fail_on_requirement_audit_gap: bool = False,
+        require_requirement_audit: bool = False,
+    ) -> ControlAction:
         kernel = outcome.kernel
         transition = transition or kernel.transition
         verdict = StopPathRunner.final_verdict(
@@ -2164,7 +2261,7 @@ class StopPathRunner:
             fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
             require_requirement_audit=require_requirement_audit,
         )
-        return _build_stop_path_claims(verdict=verdict)
+        return verdict.control_action
 
     @staticmethod
     def final_verdict(
@@ -2176,12 +2273,15 @@ class StopPathRunner:
         fail_on_requirement_audit_gap: bool = False,
         require_requirement_audit: bool = False,
     ) -> StopVerdict:
-        boundary_verdict = compute_stop_boundary_verdict(
+        boundary_hard_facts = _boundary_hard_facts(
             mode=mode,
             fail_on_missing_challenge_coverage=fail_on_missing_challenge_coverage,
             fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
             require_requirement_audit=require_requirement_audit,
             hard_facts=hard_facts,
+        )
+        boundary_verdict = compute_stop_boundary_verdict(
+            hard_facts=boundary_hard_facts,
         )
         return StopPathRunner.final_verdict_from_boundary(
             boundary_verdict=boundary_verdict,
@@ -2236,7 +2336,7 @@ def _derived_enforcement_pass(session_status: str) -> bool:
 
 def _project_stop_claim_surface(
     *,
-    claims: StopPathClaims,
+    claims: CanonicalClaims,
     action: ControlAction,
     transition: StopPathTransition,
 ) -> dict[str, Any]:
@@ -2252,7 +2352,7 @@ def _project_stop_claim_surface(
         "terminate_session": terminate_session,
         "stop_stage": stop_stage,
         "objective_gap_state": transition.objective_gap_state,
-        "objective_gap_unchanged_attempts": transition.objective_gap_unchanged_attempts,
+        "objective_gap_unchanged_attempts": transition.next_memory.objective_gap_unchanged_attempts,
         "objective_gap_reason": objective_gap_reason_for_state(transition.objective_gap_state),
         "recommend_revert": action.recommend_revert,
         "proceed": _derived_stop_response_proceed(
@@ -2264,30 +2364,42 @@ def _project_stop_claim_surface(
 
 
 def _build_stop_path_transition(
-    *, previous_objective_gap_signature: Mapping[str, Any] | None, previous_objective_gap_unchanged_attempts: int,
-    current_objective_gap_signature: Mapping[str, Any] | None, session_status: str, stuck_declared: bool,
-    stop_attempt_signature: dict[str, Any],
+    *, memory: MemoryState, current_objective_gap_signature: dict[str, list[ObjectiveGapEntry]], session_status: str,
+    stuck_declared: bool, signature: StopSignature,
 ) -> StopPathTransition:
     objective_gap_state, objective_gap_unchanged_attempts = classify_objective_gap_state(
-        previous_signature=previous_objective_gap_signature,
-        previous_attempts=previous_objective_gap_unchanged_attempts,
+        previous_signature=memory.previous_objective_gap_signature,
+        previous_attempts=memory.objective_gap_unchanged_attempts,
         current_signature=current_objective_gap_signature,
         session_status=session_status,
         stuck_declared=stuck_declared,
     )
     return StopPathTransition(
-        stop_attempt_signature=stop_attempt_signature,
         objective_gap_state=objective_gap_state,
-        objective_gap_unchanged_attempts=objective_gap_unchanged_attempts,
+        next_memory=MemoryState(
+            previous_stop_signature=dict(signature.stop_attempt_signature),
+            previous_objective_gap_signature=serialize_objective_gap_signature(current_objective_gap_signature),
+            objective_gap_unchanged_attempts=objective_gap_unchanged_attempts,
+        ),
     )
 
 
 def _build_stop_path_claims(
     *,
     verdict: StopVerdict,
-) -> StopPathClaims:
-    return StopPathClaims(
+    hard_facts: StopPathHardFacts,
+    objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]],
+) -> CanonicalClaims:
+    return CanonicalClaims(
         session_status=verdict.session_status,
+        contract_gap_kind=hard_facts.contract_gap_kind,
+        challenge_ok=hard_facts.challenge_ok,
+        challenge_coverage_missing=hard_facts.missing_challenge_coverage,
+        invariant_ok=hard_facts.invariant_ok,
+        requirements_gate_gap=hard_facts.requirements_gate_gap,
+        requirement_audit_missing=hard_facts.requirement_audit_missing,
+        stuck_declared=hard_facts.stuck_declared,
+        objective_gap_signature=_copy_objective_gap_signature(objective_gap_signature),
     )
 
 
@@ -2313,6 +2425,10 @@ def _build_witness_bundle(
     )
 
 
+def _copy_objective_gap_signature(objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]]) -> dict[str, list[ObjectiveGapEntry]]:
+    return {namespace: list(entries) for namespace, entries in objective_gap_signature.items()}
+
+
 def _witness_carriers(
     witness: WitnessBundle | None,
 ) -> tuple[
@@ -2321,13 +2437,13 @@ def _witness_carriers(
     StopPathRequirementAuditEvidence | None,
     StopPathTruthClaimsEvidence | None,
 ]:
-    if evidence is None:
+    if witness is None:
         return None, None, None, None
     return (
-        evidence.challenge_report,
-        evidence.invariant_report,
-        evidence.requirement_audit,
-        evidence.truth_claims,
+        witness.challenge_report,
+        witness.invariant_report,
+        witness.requirement_audit,
+        witness.truth_claims,
     )
 
 
@@ -2354,16 +2470,29 @@ def _derived_contract_diagnostic(
     return structured_stop_contract_diagnostic(kind)
 
 
+def _claims_contract_diagnostic(claims: CanonicalClaims) -> dict[str, Any] | None:
+    kind = claims.contract_gap_kind
+    return None if kind is None else structured_stop_contract_diagnostic(kind)
+
+
 def _derived_structured_stop_violation(
     hard_facts: StopPathHardFacts,
 ) -> bool:
     return hard_facts.structured_stop_violation
 
 
+def _claims_structured_stop_violation(claims: CanonicalClaims) -> bool:
+    return claims.contract_gap_kind is not None
+
+
 def _derived_strict_message_fallback_violation(
     hard_facts: StopPathHardFacts,
 ) -> bool:
     return hard_facts.strict_message_fallback_violation
+
+
+def _claims_strict_message_fallback_violation(claims: CanonicalClaims) -> bool:
+    return claims.contract_gap_kind == "strict_message_fallback_rejected"
 
 
 def _derived_feedback_mode(*, session_status: str, stop_stage: str | None) -> str:
@@ -2374,34 +2503,28 @@ def _derived_feedback_mode(*, session_status: str, stop_stage: str | None) -> st
     )
 
 
-def _derived_stop_stage(*, session_status: str, objective_gap_state: str | None) -> str | None:
-    if session_status in {"completed", "stuck"}:
-        return None
-    if objective_gap_state == "terminal_identical_gap":
-        return "halt"
-    if objective_gap_state == "stagnant":
-        return "reorient"
-    return "repair"
-
-
 def _derived_terminate_session(stop_stage: str | None) -> bool:
     return stop_stage == "halt"
 
 
 def _derived_stop_warnings(
     *,
-    kernel_state: StopPathKernelState,
     witness: WitnessBundle | None,
     transition: StopPathTransition,
     objective_gap_state: str | None,
     session_status: str,
+    objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]],
+    challenge_ok: bool | None,
+    requirement_audit_missing: bool,
+    stop_attempt_signature: Mapping[str, Any],
     stop_contract: StopContract,
-    previous_stop_attempt_signature: Mapping[str, Any] | None,
+    loop_similarity: float | None,
     mode: str,
     allow_message_stop_fallback: bool,
     challenge_coverage_required: bool,
     required_requirement_ids: list[str],
     required_requirement_ids_source: str,
+    active_challenge_categories: list[str] | None,
 ) -> list[str]:
     warnings = list(stop_contract.warnings)
     challenge_report, invariant_report, requirement_audit, truth_claims = _witness_carriers(witness)
@@ -2412,20 +2535,25 @@ def _derived_stop_warnings(
         )
 
     if challenge_report is not None:
-        if _derived_challenge_ok(challenge_report, hard_facts=kernel_state.hard_facts) is False:
+        if _derived_challenge_ok(challenge_report, challenge_ok=challenge_ok) is False:
             warnings.append(
                 "Missing challenge coverage for categories: "
                 + ", ".join(_derived_challenge_missing_categories(challenge_report))
             )
-        warnings.extend(challenge_report.config_warnings)
-    elif _has_challenge_gap(kernel_state.objective_gap_signature, gap_kind="invalid_shape"):
+        warnings.extend(
+            _derived_challenge_config_warnings(
+                challenge_report,
+                active_challenge_categories=active_challenge_categories,
+            )
+        )
+    elif _has_challenge_gap(objective_gap_signature, gap_kind="invalid_shape"):
         warnings.append(
             "Invalid challenge_coverage format; expected an object mapping category names to values."
         )
     elif (
         challenge_coverage_required
         and stop_contract.challenge_coverage is None
-        and _has_challenge_gap(kernel_state.objective_gap_signature, gap_kind="missing")
+        and _has_challenge_gap(objective_gap_signature, gap_kind="missing")
     ):
         message = (
             "No challenge_coverage provided in Stop payload; skipping challenge gate recording. "
@@ -2444,7 +2572,12 @@ def _derived_stop_warnings(
 
     warnings.extend(
         (
-            *_derived_requirement_audit_warnings(requirement_audit),
+            *_derived_requirement_audit_warnings(
+                requirement_audit,
+                requirement_audit_missing=requirement_audit_missing,
+                stop_contract=stop_contract,
+                stop_attempt_signature=stop_attempt_signature,
+            ),
             *_derived_truth_claims_warnings(truth_claims),
         )
     )
@@ -2452,7 +2585,6 @@ def _derived_stop_warnings(
     if _derived_invariant_report_ok(invariant_report) is False:
         warnings.append("Invariant suite reported failures.")
 
-    loop_similarity = _derived_loop_similarity(previous_stop_attempt_signature=previous_stop_attempt_signature, stop_attempt_signature=transition.stop_attempt_signature)
     loop_detected = _derived_loop_detected(loop_similarity)
     if session_status != "completed":
         if objective_gap_state in {"stagnant", "terminal_identical_gap"}:
@@ -2504,6 +2636,55 @@ def _derived_challenge_diagnostics(
     if _has_challenge_gap(objective_gap_signature, gap_kind="invalid_shape"): return build_invalid_coverage_diagnostics(challenge_coverage)  # noqa: E701
     if _has_challenge_gap(objective_gap_signature, gap_kind="missing"): return build_missing_coverage_diagnostics(active_challenge_categories or [])  # noqa: E701
     return []
+
+
+def _derived_challenge_result_categories(
+    challenge_report: StopPathChallengeEvidence | None,
+) -> list[str]:
+    if challenge_report is None:
+        return []
+    categories: list[str] = []
+    for result in challenge_report.results:
+        category = str(result.category).strip()
+        if category and category not in categories:
+            categories.append(category)
+    return categories
+
+
+def _derived_challenge_config_warnings(
+    challenge_report: StopPathChallengeEvidence | None,
+    *,
+    active_challenge_categories: list[str] | None,
+) -> list[str]:
+    warnings: list[str] = []
+    if active_challenge_categories is not None:
+        missing_builtin = [
+            name for name in BUILTIN_CHALLENGE_TEMPLATES if name not in active_challenge_categories
+        ]
+        if missing_builtin:
+            warnings.append(
+                "Built-in challenge categories missing from active set: "
+                + ", ".join(missing_builtin)
+            )
+    if challenge_report is None:
+        return warnings
+    for result in challenge_report.results:
+        verification = (
+            result.evidence.get("verification")
+            if isinstance(result.evidence, Mapping)
+            else None
+        )
+        if not isinstance(verification, Mapping):
+            continue
+        verification_status = str(verification.get("status") or "").strip()
+        if verification_status not in {"unverified", "uncheckable"}:
+            continue
+        reason = str(verification.get("reason") or "missing verifiable evidence").strip()
+        warnings.append(
+            f"Challenge coverage '{result.category}' marked covered but evidence is "
+            f"{verification_status}: {reason}"
+        )
+    return warnings
 
 
 def _derived_challenge_coverage_missing(
@@ -2581,19 +2762,29 @@ def _serialize_challenge_report(
     challenge_report: StopPathChallengeEvidence | None,
     *,
     objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]],
-    hard_facts: StopPathHardFacts,
+    challenge_ok: bool | None,
+    active_challenge_categories: list[str] | None = None,
+    custom_challenge_paths: list[str] | None = None,
 ) -> dict[str, Any] | None:
     if challenge_report is None:
         return None
     return {
-        "active_categories": list(challenge_report.active_categories), "custom_paths": list(challenge_report.custom_paths),
+        "active_categories": (
+            list(active_challenge_categories)
+            if active_challenge_categories is not None
+            else _derived_challenge_result_categories(challenge_report)
+        ),
+        "custom_paths": list(custom_challenge_paths or []),
         "results": [result.to_dict() for result in challenge_report.results],
         "missing_categories": _derived_challenge_missing_categories(challenge_report),
         "unverified_categories": _derived_challenge_unverified_categories(challenge_report),
         "uncheckable_categories": _derived_challenge_uncheckable_categories(challenge_report),
         "diagnostics": serialize_challenge_diagnostics(challenge_report.diagnostics),
-        "config_warnings": list(challenge_report.config_warnings),
-        "ok": bool(_derived_challenge_ok(challenge_report, hard_facts=hard_facts)),
+        "config_warnings": _derived_challenge_config_warnings(
+            challenge_report,
+            active_challenge_categories=active_challenge_categories,
+        ),
+        "ok": bool(_derived_challenge_ok(challenge_report, challenge_ok=challenge_ok)),
         "gap_entries": serialize_gap_entries(objective_gap_signature.get("challenges", [])),
     }
 
@@ -2646,23 +2837,23 @@ def _derived_challenge_uncheckable_categories(
 def _derived_challenge_ok(
     challenge_report: StopPathChallengeEvidence | None,
     *,
-    hard_facts: StopPathHardFacts,
+    challenge_ok: bool | None,
 ) -> bool | None:
     if challenge_report is None:
         return None
-    return hard_facts.challenge_ok
+    return challenge_ok
 
 
 def _derived_requirement_audit_ok(
     requirement_audit: StopPathRequirementAuditEvidence | None,
     *,
-    hard_facts: StopPathHardFacts,
+    requirement_audit_missing: bool,
 ) -> bool | None:
     if requirement_audit is None:
-        return False if _derived_requirement_audit_missing(hard_facts) else None
+        return False if requirement_audit_missing else None
     if requirement_audit.report is not None:
         return bool(requirement_audit.report.get("ok"))
-    if _derived_requirement_audit_missing(hard_facts):
+    if requirement_audit_missing:
         return False
     return None
 
@@ -2685,10 +2876,99 @@ def _derived_requirement_audit_diagnostics(
 
 def _derived_requirement_audit_warnings(
     requirement_audit: StopPathRequirementAuditEvidence | None,
+    *,
+    requirement_audit_missing: bool,
+    stop_contract: StopContract,
+    stop_attempt_signature: Mapping[str, Any],
 ) -> list[str]:
+    warnings: list[str] = []
+    if requirement_audit_missing and stop_contract.requirement_audit is None:
+        warnings.append(
+            "No requirement_audit provided in Stop payload. Include requirement_audit to prove "
+            "prompt requirement coverage with evidence."
+        )
     if requirement_audit is None:
+        return warnings
+    if requirement_audit.report is not None:
+        errors = [
+            item
+            for item in (
+                str(value).strip()
+                for value in _as_string_list(requirement_audit.report.get("errors"))
+            )
+            if item
+        ]
+        if errors:
+            warnings.append("Requirement audit reported gaps: " + "; ".join(errors))
+    warnings.extend(
+        _derived_requirement_audit_note_warnings(
+            stop_contract=stop_contract,
+            stop_attempt_signature=stop_attempt_signature,
+        )
+    )
+    return warnings
+
+
+def _derived_requirement_audit_note_warnings(
+    *,
+    stop_contract: StopContract,
+    stop_attempt_signature: Mapping[str, Any],
+) -> list[str]:
+    payload = stop_contract.requirement_audit
+    if not isinstance(payload, Mapping):
         return []
-    return list(requirement_audit.warnings)
+
+    observed_commands = [
+        command
+        for command in (
+            _normalize_command(value)
+            for value in _as_string_list(stop_attempt_signature.get("witnessed_commands"))
+        )
+        if command
+    ]
+    items = payload.get("items") if isinstance(payload.get("items"), list) else []
+    warnings: list[str] = []
+    for item in items:
+        if not isinstance(item, Mapping):
+            continue
+        item_id = str(item.get("id") or "").strip()
+        if not item_id or str(item.get("status") or "").strip().lower() != "pass":
+            continue
+        for evidence_ref in _as_string_list(item.get("evidence")):
+            derived_warning = _derived_requirement_audit_note_warning(
+                item_id=item_id,
+                evidence_ref=evidence_ref,
+                observed_commands=observed_commands,
+            )
+            if derived_warning and derived_warning not in warnings:
+                warnings.append(derived_warning)
+    return warnings
+
+
+def _derived_requirement_audit_note_warning(
+    *,
+    item_id: str,
+    evidence_ref: str,
+    observed_commands: list[str],
+) -> str | None:
+    reference = str(evidence_ref).strip()
+    lowered = reference.lower()
+    if lowered.startswith("cmd:"):
+        claim = _normalize_command(reference.split(":", 1)[1].strip())
+    elif _looks_like_command(reference):
+        claim = _normalize_command(reference)
+    else:
+        return None
+    if not claim:
+        return None
+    if observed_commands and any(
+        _command_claim_matches(claim, observed) for observed in observed_commands
+    ):
+        return None
+    return (
+        f"Requirement audit note: requirement '{item_id}' evidence is uncheckable: "
+        "no observed command events in session"
+    )
 
 
 def _derived_truth_claims_diagnostics(
@@ -2743,11 +3023,32 @@ def _derived_loop_similarity(
     return stop_attempt_similarity(previous_stop_attempt_signature, stop_attempt_signature)
 
 
+def _load_memory_state(session_meta: Mapping[str, Any]) -> MemoryState:
+    memory_meta = session_meta.get("memory") if isinstance(session_meta.get("memory"), Mapping) else None
+    return MemoryState(
+        previous_stop_signature=_mapping_dict_or_none(None if memory_meta is None else memory_meta.get("previous_stop_signature")) or _mapping_dict_or_none(session_meta.get("stop_attempt_signature")),
+        previous_objective_gap_signature=_mapping_dict_or_none(None if memory_meta is None else memory_meta.get("previous_objective_gap_signature")) or _mapping_dict_or_none(session_meta.get("objective_gap_signature")),
+        objective_gap_unchanged_attempts=_safe_int(
+            session_meta.get("objective_gap_unchanged_attempts", session_meta.get("unchanged_objective_gap_attempts")) if memory_meta is None else memory_meta.get("objective_gap_unchanged_attempts"),
+            default=0,
+        ),
+    )
+
+
+def _mapping_dict_or_none(value: Any) -> dict[str, Any] | None:
+    return dict(value) if isinstance(value, Mapping) else None
+
+
+def _serialize_memory_state(memory: MemoryState) -> dict[str, Any]:
+    return {"previous_stop_signature": memory.previous_stop_signature, "previous_objective_gap_signature": memory.previous_objective_gap_signature, "objective_gap_unchanged_attempts": memory.objective_gap_unchanged_attempts}
+
+
 def _derived_repair_targets(
     outcome: StopPathOutcome,
     *,
     stop_stage: str | None,
     challenge_diagnostics: list[dict[str, Any]],
+    active_challenge_categories: list[str] | None = None,
 ) -> list[dict[str, Any]]:
     kernel_state = outcome.kernel.state
     challenge_report, invariant_report, requirement_audit, truth_claims = _witness_carriers(
@@ -2763,6 +3064,7 @@ def _derived_repair_targets(
         objective_gap_signature=kernel_state.objective_gap_signature,
         challenge_report=challenge_report,
         challenge_diagnostics=challenge_diagnostics,
+        active_challenge_categories=active_challenge_categories,
         requirement_audit=requirement_audit,
         truth_claims=truth_claims,
         invariant_report=invariant_report,
@@ -2778,6 +3080,7 @@ def _build_repair_targets(
     objective_gap_signature: Mapping[str, list[ObjectiveGapEntry]],
     challenge_report: StopPathChallengeEvidence | None,
     challenge_diagnostics: list[dict[str, Any]],
+    active_challenge_categories: list[str] | None = None,
     requirement_audit: StopPathRequirementAuditEvidence | None,
     truth_claims: StopPathTruthClaimsEvidence | None,
     invariant_report: StopPathInvariantEvidence | None,
@@ -2814,6 +3117,7 @@ def _build_repair_targets(
         objective_gap_signature.get("challenges", []),
         challenge_report=challenge_report,
         challenge_diagnostics=challenge_diagnostics,
+        active_challenge_categories=active_challenge_categories,
     )
     targets.extend(challenge_targets)
 
@@ -2842,6 +3146,7 @@ def _challenge_repair_targets(
     *,
     challenge_report: StopPathChallengeEvidence | None,
     challenge_diagnostics: list[dict[str, Any]],
+    active_challenge_categories: list[str] | None = None,
 ) -> list[dict[str, Any]]:
     if not entries:
         return []
@@ -2858,7 +3163,11 @@ def _challenge_repair_targets(
         if category and category not in grouped[gap_kind]:
             grouped[gap_kind].append(category)
 
-    active_categories = [] if challenge_report is None else list(challenge_report.active_categories)
+    active_categories = (
+        list(active_challenge_categories)
+        if active_challenge_categories is not None
+        else _derived_challenge_result_categories(challenge_report)
+    )
     targets: list[dict[str, Any]] = []
     if invalid_shape:
         targets.append(
@@ -3097,7 +3406,6 @@ def _first_gap_description(values: list[dict[str, Any]]) -> str | None:
         if token:
             return token
     return None
-
 ```
 
 ### `cortex/stop_policy.py`

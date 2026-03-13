@@ -14154,3 +14154,104 @@ well enough.
     classification artifact
   - Phase 7 is now `landed`; `docs/KERNEL_COMPLETION_MASTER_GUIDE.md` now marks
     Phase 8 `active`
+
+## 2026-03-13 - Slice P8-1: sync implementation dossier to stabilized boundary
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `dc52167ea122fecef5b9840c3cd5b43430c8e7a8`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+- first-principles framing:
+  - `observed`: the implementation dossier still described the live boundary and
+    code-to-math mapping from a pre-Phase-3/4 object model in places, including
+    stale debt language around explicit `C_t` and witness ownership
+    (`docs/KERNEL_IMPLEMENTATION_DOSSIER.md` before this slice)
+  - `observed`: the appendix still embedded stale `cortex/core.py` and
+    `cortex/stop_runtime.py` text showing `StopPathClaims`,
+    `transition.stop_attempt_signature`, bare
+    `transition.objective_gap_unchanged_attempts`, challenge-evidence config
+    residue, and requirement-audit warning residue that no longer match live
+    code
+  - `observed`: current repo truth already settles the stabilized boundary,
+    theorem status, and heuristic classification in the active guide/status
+    surfaces, so the honest move is bounded dossier regeneration rather than
+    another ownership decision slice
+- decision artifact:
+  - regenerated the dossier's live-boundary description, current data model,
+    computation flow, and kernel-to-math integration matrix so they now match the
+    stabilized `StopPathOutcome(kernel, witness)` boundary and landed theorem
+    status (`docs/KERNEL_IMPLEMENTATION_DOSSIER.md:194-421`)
+  - updated the ownership, policy-entry, adapter-downstreamness, strengths, debt,
+    and bottom-line summary sections so they no longer describe explicit `C_t`,
+    witness-boundary ownership, or Gap 4 as still-open debts
+    (`docs/KERNEL_IMPLEMENTATION_DOSSIER.md:492-751`)
+  - refreshed the embedded `cortex/core.py` and `cortex/stop_runtime.py`
+    appendix snapshots from live source so the dossier no longer embeds stale
+    pre-stabilization code (`docs/KERNEL_IMPLEMENTATION_DOSSIER.md:770`,
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:1562`,
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:1637-1700`,
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:1136-1220`,
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:1959-2156`)
+  - left `docs/KERNEL_MATH_STATUS_DOSSIER.md`,
+    `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`, and
+    `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md` unchanged because current repo
+    truth already matched the phase/theorem story; the contradiction was isolated
+    to the implementation dossier
+- exact seam:
+  - land Phase 8 / `P8-1` by regenerating the implementation dossier's
+    stabilized-boundary description, code-to-math mapping, and embedded source
+    snapshots without touching runtime code or widening into paper/spec sync
+- primitives expected to disappear:
+  - the dossier's stale embedded `StopPathClaims` text
+  - the dossier's stale `transition.stop_attempt_signature` transport text
+  - the dossier's stale bare `transition.objective_gap_unchanged_attempts` text
+  - the dossier's stale challenge-evidence config-residue and
+    requirement-audit-warning-residue dataclass text
+- commands/tests run:
+  - `git status --short --branch`
+  - `rg -n ... docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `nl -ba docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `nl -ba cortex/stop_runtime.py`
+  - `nl -ba cortex/core.py`
+  - `nl -ba cortex/stop_policy.py`
+  - `nl -ba cortex/stop_signals.py`
+  - `nl -ba cortex/requirements.py`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_adapter_validation_contract.py`
+  - `git diff --check`
+- strongest proof:
+  - the dossier's live-boundary and mapping prose now explicitly names
+    `kernel = StopPathKernelBoundary(state, signature, transition, action,
+    claims)`, `claims = CanonicalClaims`, `transition = (objective_gap_state,
+    next_memory)`, hard-fact-only `nu(H_t)`, explicit `rho(H,D,S,M)`, explicit
+    `A_t`, explicit witness bundle, landed Gap 1-4 status, and landed heuristic
+    classification (`docs/KERNEL_IMPLEMENTATION_DOSSIER.md:194-421`)
+  - the stale mismatch language is gone; the remaining debt is now phrased as
+    final-minimal compression plus code/spec/tests/paper unification rather than
+    unresolved `C_t` or witness-boundary ownership
+    (`docs/KERNEL_IMPLEMENTATION_DOSSIER.md:566-751`)
+  - the refreshed appendix now embeds the current `cortex/core.py` and
+    `cortex/stop_runtime.py` source, including the live `CanonicalClaims`,
+    `next_memory`, `kernel.signature`, `kernel.action`, `kernel.claims`, and
+    `outcome.witness` shapes (`docs/KERNEL_IMPLEMENTATION_DOSSIER.md:770`,
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:1562`)
+- residual defect:
+  - this slice synchronizes the implementation dossier only; the formal spec and
+    paper still need their own Phase 8 unification passes
+  - the live boundary is stabilized but still not final-minimal, and outward
+    compatibility residue still survives at the response edge
+- later-phase concern:
+  - do not treat this dossier regeneration as permission to reopen carrier
+    ownership already settled in Phases 1-7
+  - the remaining honest Phase 8 work is cross-doc unification, not another
+    kernel-boundary rewrite by narration
+- final verdict:
+  - Phase 8 / `P8-1` lands on the explicit campaign branch as a bounded dossier
+    regeneration slice
+  - Phase 8 remains `active`; `docs/KERNEL_COMPLETION_MASTER_GUIDE.md` does not
+    change in this slice
