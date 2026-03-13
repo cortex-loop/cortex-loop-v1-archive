@@ -210,14 +210,17 @@ guide finish line, not open carrier or theorem blockers.
 They are now governed by `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`, not
 treated as unfinished completion debt.
 
-Current `S2` judgment in that post-guide program:
+Current `S3` judgment in that post-guide program:
 
 - keep `StopPathOutcome(kernel, witness)` as the current top-level embodiment
 - keep the current `kernel.action` / `kernel.claims` / `kernel.transition`
   split
 - treat the now-deleted returned `kernel.signature` as a completed exact
   returned-boundary compression
-- treat `S3` response-edge residue reduction as the next honest pressure
+- treat the now-deleted outward `stop_attempt_signature` as a completed exact
+  response-edge residue reduction
+- treat the next honest pressure as stronger theorem closure over the smaller
+  outward surface plus the remaining response-edge residue
 
 So the answer to "did we integrate the entire kernel into the math?" is:
 

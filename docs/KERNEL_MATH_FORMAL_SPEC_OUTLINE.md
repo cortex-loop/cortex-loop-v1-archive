@@ -400,8 +400,9 @@ Current bounded proof surface:
   `objective_gap_signature` now project from returned `CanonicalClaims` in
   `response_payload(...)`, `close_session_metadata(...)`, and the bridge-facing
   executive stop persistence path rather than from raw returned `kernel.state`;
-- outward `stop_attempt_signature` compatibility now projects only from
-  `transition.next_memory.previous_stop_signature` rather than from mixed
+- outward `stop_attempt_signature` no longer crosses the response edge; loop
+  diagnostics and warning derivations still read the current signature only
+  from `transition.next_memory.previous_stop_signature` rather than from mixed
   transition residue or a separate returned signature carrier;
 - outward `objective_gap_unchanged_attempts` compatibility now projects only
   from `transition.next_memory` rather than from a bare transition scalar;

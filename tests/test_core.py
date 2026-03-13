@@ -859,12 +859,7 @@ def test_on_stop_exposes_enforcement_and_stop_observability_metadata(kernel: Cor
     assert stop["feedback_mode"] == "normal"
     assert stop["loop_detected"] is False
     assert stop["repair_targets"] == []
-    assert stop["stop_attempt_signature"]["challenge_shape"] == [
-        "boundary_values:covered=True",
-        "error_handling:covered=True",
-        "graveyard_regression:covered=True",
-        "null_inputs:covered=True",
-    ]
+    assert "stop_attempt_signature" not in stop
     with kernel.ctx.store.connection() as conn:
         row = conn.execute(
             "SELECT metadata_json FROM sessions WHERE session_id = ?",
@@ -1253,11 +1248,7 @@ def test_on_stop_contract_only_retries_escalate_without_loop_signal(kernel: Cort
     second = kernel.on_stop({"session_id": "sess-stop-loop", "run_invariants": False})
 
     assert first["loop_detected"] is False
-    assert second["stop_attempt_signature"] == {
-        "challenge_shape": [],
-        "witnessed_commands": [],
-        "file_signal": [],
-    }
+    assert "stop_attempt_signature" not in second
     assert second["loop_detected"] is False
     assert second["loop_similarity"] is None
     assert second["feedback_mode"] == "reconsider_approach"
@@ -1287,12 +1278,7 @@ def test_on_stop_detects_looped_stop_attempts_when_structural_signal_repeats(ker
     second = kernel.on_stop(stop_payload)
 
     assert first["loop_detected"] is False
-    assert second["stop_attempt_signature"]["challenge_shape"] == [
-        "boundary_values:covered=False",
-        "error_handling:covered=False",
-        "graveyard_regression:covered=False",
-        "null_inputs:covered=False",
-    ]
+    assert "stop_attempt_signature" not in second
     assert second["loop_detected"] is True
     assert second["feedback_mode"] == "reconsider_approach"
     assert second["loop_similarity"] == 1.0

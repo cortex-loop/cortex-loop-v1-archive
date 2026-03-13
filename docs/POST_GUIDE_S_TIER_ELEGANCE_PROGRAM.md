@@ -7,7 +7,8 @@ Adoption status:
 - `S0` is landed on `codex/kernel-math-method-hardening`
 - `S1` is landed on `codex/kernel-math-method-hardening`
 - `S2` is landed on `codex/kernel-math-method-hardening`
-- the next unlanded seam is `S3` - one exact response-edge residue reduction
+- `S3` is landed on `codex/kernel-math-method-hardening`
+- the next unlanded seam is `S4` - one exact theorem strengthening slice
 
 Scope: final-minimal kernel compression, response-edge compatibility reduction,
 bounded theorem strengthening, and runtime-set truth maintenance after
@@ -125,11 +126,20 @@ Current `S2` result:
 
 - returned `kernel.signature` is now gone
 - `StopSignature` no longer survives as a returned kernel-owned carrier
-- outward `stop_attempt_signature` compatibility and loop diagnostics now read
-  the current signature from
+- loop diagnostics now read the current signature from
   `kernel.transition.next_memory.previous_stop_signature`
 - the next honest pressure is now `S3`: one exact response-edge residue
   reduction
+
+Current `S3` result:
+
+- outward `stop_attempt_signature` is now removed from both response payload
+  and session-close metadata
+- loop detection, loop warnings, and requirement-audit note warnings still read
+  current signature from `kernel.transition.next_memory.previous_stop_signature`
+  together with `kernel.state.memory.previous_stop_signature`
+- the next honest pressure is now `S4`: re-close or strengthen the most
+  affected exact theorem over the smaller outward surface
 
 Exit condition:
 
@@ -154,7 +164,6 @@ Current residue candidates:
 - `terminate_session`
 - `proceed`
 - `enforcement_pass`
-- outward `stop_attempt_signature`
 - outward `objective_gap_unchanged_attempts`
 - outward requirement/truth string `gap_entries`
 
@@ -166,10 +175,11 @@ Priority rule:
 
 Best first candidates to compare:
 
-1. outward `stop_attempt_signature`
-2. outward `objective_gap_unchanged_attempts`
-3. one of `feedback_mode`, `enforcement_pass`, or `proceed` if it can be shown
+1. outward `objective_gap_unchanged_attempts`
+2. one of `feedback_mode`, `enforcement_pass`, or `proceed` if it can be shown
    to be redundant for operator truth
+3. outward requirement/truth string `gap_entries` only if a stronger explicit
+   operator-facing justification or removal proof is visible
 
 Exit condition:
 

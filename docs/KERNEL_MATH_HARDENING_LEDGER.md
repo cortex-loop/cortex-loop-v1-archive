@@ -15055,3 +15055,79 @@ well enough.
   - current stop-attempt signature compatibility now survives only through the
     returned transition/next-memory carrier, not through a separate returned
     kernel slot
+
+## 2026-03-13 - S3 outward stop-signature residue deletion
+
+- repo/workflow state:
+  - branch `codex/kernel-math-method-hardening`
+  - manual/non-session branch; no publish/reconcile work
+  - clean tree at slice start
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - after `S2`, outward `stop_attempt_signature` was the strongest remaining
+    response-edge residue because it no longer carried claim-bearing meaning,
+    control posture, or objective-gap state
+  - the honest deletion had to preserve loop detection and warning truth from
+    the surviving explicit memory carriers rather than from a response-edge
+    payload field
+- decision artifact:
+  - no blocker note; live repo truth already made outward
+    `stop_attempt_signature` the winning `S3` candidate
+- exact seam:
+  - remove outward `stop_attempt_signature` from `response_payload(...)` and
+    `close_session_metadata(...)` while leaving internal loop/warning
+    derivation on explicit current/previous signature carriers intact
+- primitives expected to disappear:
+  - outward `stop_attempt_signature` from response payload
+  - outward `stop_attempt_signature` from session-close metadata
+- commands/tests run:
+  - `git status --short --branch`
+  - `rg -n "stop_attempt_signature" cortex/stop_runtime.py cortex/core.py tests/test_stop_runtime.py tests/test_core.py docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md docs/KERNEL_MATH_STATUS_DOSSIER.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `python3 -m pytest -q tests/test_stop_runtime.py`
+  - `python3 -m pytest -q tests/test_core.py -k "stop_attempt_signature or loop_similarity or stop"`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - `response_warnings(...)` still computes loop similarity and requirement
+    note warnings from `kernel.state.memory.previous_stop_signature` plus the
+    surviving current signature on
+    `transition.next_memory.previous_stop_signature` in
+    `cortex/stop_runtime.py:395-435`
+  - `close_session_metadata(...)` no longer emits a `stop_attempt_signature`
+    field; it now keeps only nested `memory`, loop metrics, control, and
+    deficit/claim projections in `cortex/stop_runtime.py:437-542`
+  - `response_payload(...)` no longer emits a `stop_attempt_signature` field;
+    it now keeps loop metrics, control, claim-bearing public fields, and
+    witness projections in `cortex/stop_runtime.py:544-643`
+  - the surviving current signature carrier remains explicit and unchanged in
+    `cortex/stop_runtime.py:794-812` and `cortex/stop_runtime.py:1454-1455`
+  - focused tests now prove both absence and preserved loop truth:
+    `tests/test_stop_runtime.py:1369-1412` asserts session-close metadata no
+    longer contains `stop_attempt_signature` while nested `memory` and loop
+    metrics stay correct, `tests/test_stop_runtime.py:3704-3725` asserts
+    `response_payload(...)` no longer emits the field, and
+    `tests/test_core.py:852-868`, `tests/test_core.py:1247-1258`, and
+    `tests/test_core.py:1277-1288` assert end-to-end stop responses no longer
+    expose it while loop behavior stays intact
+- residual defect:
+  - outward compatibility residue still survives in
+    `objective_gap_unchanged_attempts`, `feedback_mode`, `terminate_session`,
+    `proceed`, `enforcement_pass`, and the requirement/truth string
+    `gap_entries` wires
+  - theorem wording has not yet been tightened over the smaller outward
+    surface
+- later-phase concern:
+  - the next honest move is `S4`, a bounded theorem-strengthening slice over
+    the reduced outward projection family, unless a stronger response-edge
+    deletion becomes strategically superior under a fresh decision
+- final verdict:
+  - `S3` is landed
+  - outward `stop_attempt_signature` is gone from the response edge while loop
+    diagnostics still derive from explicit surviving current/previous
+    signature carriers

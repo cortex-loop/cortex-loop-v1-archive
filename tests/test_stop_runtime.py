@@ -1401,6 +1401,7 @@ def test_close_session_metadata_preserves_stop_runtime_context() -> None:
     assert metadata["loop_similarity"] == 1.0
     assert metadata["objective_gap_state"] is None
     assert metadata["objective_gap_unchanged_attempts"] == 0
+    assert "stop_attempt_signature" not in metadata
     assert metadata["memory"] == {
         "previous_stop_signature": _current_stop_attempt_signature(outcome),
         "previous_objective_gap_signature": {},
@@ -3701,7 +3702,7 @@ def test_run_returns_explicit_objective_gap_transition(kernel) -> None:
     assert not hasattr(_claims(outcome), "stop_stage")
 
 
-def test_response_payload_projects_stop_attempt_signature_from_transition_next_memory() -> None:
+def test_response_payload_omits_outward_stop_attempt_signature() -> None:
     outcome = _with_memory(
         _with_current_stop_attempt_signature(
             _sample_stop_outcome(),
@@ -3721,11 +3722,9 @@ def test_response_payload_projects_stop_attempt_signature_from_transition_next_m
         required_requirement_ids=["REQ-1"],
     )
 
-    assert response["stop_attempt_signature"] == {
-        "challenge_shape": ["looped:covered=False"],
-        "witnessed_commands": ["python -m pytest"],
-        "file_signal": ["src/alt.py"],
-    }
+    assert "stop_attempt_signature" not in response
+    assert response["loop_detected"] is False
+    assert response["loop_similarity"] is None
 
 
 def test_build_stop_path_transition_reduced_branch_reads_only_objective_gap_history() -> None:

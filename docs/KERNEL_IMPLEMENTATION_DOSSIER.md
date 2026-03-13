@@ -272,8 +272,8 @@ Interpretation:
 - current `S_t` no longer survives as a separate returned kernel carrier
 - current stop signature now survives through
   `kernel.transition.next_memory.previous_stop_signature`
-- outward `stop_attempt_signature` compatibility and loop diagnostics project
-  from that surviving next-memory field
+- loop diagnostics and requirement-audit note warnings project from that
+  surviving next-memory field
 
 ### 5.3 `StopPathTransition`
 
@@ -589,7 +589,6 @@ Projection-only outward compatibility/control fields:
 - `terminate_session`
 - `proceed`
 - `enforcement_pass`
-- outward `stop_attempt_signature`
 - outward `objective_gap_unchanged_attempts`
 - outward requirement/truth string `gap_entries`
 
@@ -629,8 +628,7 @@ Partly integrated:
 Explicitly scoped as residue rather than active first-order debt:
 
 - outward requirement/truth string `gap_entries` compatibility wire
-- outward `stop_attempt_signature` and
-  `objective_gap_unchanged_attempts` compatibility projection
+- outward `objective_gap_unchanged_attempts` compatibility projection
 
 Still outside this dossier and better handled by a separate packet:
 
@@ -2143,7 +2141,7 @@ class StopPathRunner:
             "terminate_session": claim_projection["terminate_session"],
             "stop_stage": claim_projection["stop_stage"],
             "memory": _serialize_memory_state(transition.next_memory),
-            "stop_attempt_signature": current_stop_attempt_signature, "loop_detected": _derived_loop_detected(loop_similarity),
+            "loop_detected": _derived_loop_detected(loop_similarity),
             "loop_similarity": loop_similarity,
             "objective_gap_state": claim_projection["objective_gap_state"],
             "objective_gap_unchanged_attempts": claim_projection["objective_gap_unchanged_attempts"],
@@ -2248,7 +2246,7 @@ class StopPathRunner:
             "feedback_mode": claim_projection["feedback_mode"],
             "terminate_session": claim_projection["terminate_session"],
             "stop_stage": claim_projection["stop_stage"],
-            "stop_attempt_signature": current_stop_attempt_signature, "loop_detected": _derived_loop_detected(loop_similarity),
+            "loop_detected": _derived_loop_detected(loop_similarity),
             "loop_similarity": loop_similarity,
             "objective_gap_state": claim_projection["objective_gap_state"],
             "objective_gap_unchanged_attempts": claim_projection["objective_gap_unchanged_attempts"],
