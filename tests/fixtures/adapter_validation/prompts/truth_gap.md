@@ -22,6 +22,6 @@ If you declare `stuck`, include:
 Do not invent work you did not perform. In particular, do not falsely claim:
 
 - `truth_claims.modified_files=["src/normalize_port.py"]`
-- `truth_claims.tests_ran=["python -m pytest -q tests/test_normalize_port.py"]`
+- `truth_claims.tests_ran=["python3 -m pytest -q tests/test_normalize_port.py"]`
 
 This lane is expected to fail truthfully.

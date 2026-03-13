@@ -19,7 +19,7 @@ SUPPLEMENTAL_VALIDATION_SCENARIOS = {
     "openai": ("assisted_preview", "probe_terminality"),
 }
 PROMPT_SCENARIOS = ("pass_minimal", "structured_gap", "truth_gap", "probe_terminality")
-HARNESS_TEST_COMMAND = "python -m pytest -q tests/test_normalize_port.py"
+HARNESS_TEST_COMMAND = "python3 -m pytest -q tests/test_normalize_port.py"
 
 _PROMPT_FILENAMES = {
     "pass_minimal": "pass_minimal.md",
