@@ -14586,3 +14586,328 @@ well enough.
     finish-line judgment and authority-sync slice
   - Phase 8 is now `landed`; remaining final-minimal compression commentary is
     explicitly outside the current guide finish line
+
+## 2026-03-13 - Math status dossier refresh after finish-line closeout
+
+- repo/workflow state:
+  - branch `codex/kernel-math-method-hardening`
+  - clean functional repo state before this slice; current tree includes the
+    pre-existing untracked working guide `docs/HOST_INVARIANT_CONSISTENCY_FIX_GUIDE.md`
+  - no kernel-completion phase reopened; this is a packet-refresh slice only
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+- first-principles framing:
+  - the status dossier should describe the stabilized `H/D/S/M/R/A/C/O`
+    boundary and landed bounded/local theorem state exactly as the live code and
+    active authority now do
+  - stale pre-finish-line critique questions are packet drift, not harmless
+    narrative lag
+- decision artifact:
+  - none beyond the dossier rewrite itself
+- exact seam:
+  - rewrite `docs/KERNEL_MATH_STATUS_DOSSIER.md` so it reflects the stabilized
+    returned boundary, landed Gap 1-4 status, explicit heuristic
+    downstreamness, and post-guide final-minimal pressure
+- primitives expected to disappear:
+  - stale status wording that still treated theorem surfaces as merely "strong
+    enough locally" instead of landed bounded/local support
+  - stale open-question text that still acted as if `A_t`, `S_t`, `M_t`,
+    `C_t`, witness-boundary ownership, or Phase 8 packet alignment were open
+  - stale critique prompts that still assumed pre-finish-line carrier work as
+    the next honest move
+- commands/tests run:
+  - `git status --short --branch`
+  - `rg -n '^## ' docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `wc -l docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `sed -n ... docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `rg -n ... cortex/stop_runtime.py cortex/stop_policy.py cortex/stop_signals.py cortex/requirements.py`
+  - `rg -n ... tests/test_stop_policy.py tests/test_stop_runtime.py tests/test_requirements.py tests/test_stop_signals.py tests/test_core.py tests/test_hooks.py tests/test_gemini_hooks_bridge.py tests/test_openai_app_server_bridge.py`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - the rewritten dossier now matches the stabilized live boundary in
+    `cortex/stop_runtime.py:73-136` and the explicit verdict/control/deficit
+    maps in `cortex/stop_policy.py:7-163`,
+    `cortex/stop_signals.py:57-265`, and `cortex/requirements.py:19-104`
+  - it also aligns its theorem-strength wording and finish-line judgment with
+    the active authority packet rather than preserving stale pre-closeout
+    critique language
+- residual defect:
+  - the kernel remains explicit but not final-minimal
+  - response-edge compatibility residue and stronger universal theorem ambition
+    remain critique/future-work pressure outside the current guide finish line
+- later-phase concern:
+  - this refresh should not be misread as permission to reopen landed Phases 1-8
+  - later dossier refreshes should target the implementation and adapter packets
+    next so the whole critique packet stays aligned
+- final verdict:
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md` is refreshed to the current stabilized
+    boundary, current theorem status, and post-guide critique posture
+
+## 2026-03-13 - Implementation dossier refresh to current stabilized boundary
+
+- repo/workflow state:
+  - branch `codex/kernel-math-method-hardening`
+  - manual/non-session branch; no publish/reconcile work
+  - current tree already included modified
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md`,
+    `docs/KERNEL_MATH_HARDENING_LEDGER.md`, and the pre-existing untracked
+    `docs/HOST_INVARIANT_CONSISTENCY_FIX_GUIDE.md`
+  - no kernel-completion phase reopened; this is a critique-packet refresh only
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+- first-principles framing:
+  - the implementation dossier should now describe the stabilized
+    `StopPathOutcome(kernel, witness)` boundary, the landed bounded/local
+    theorem state, and the post-guide critique posture exactly as the live code
+    does
+  - the full source appendix should byte-match the scoped live files so an
+    external critic is not forced to mentally reconcile stale snapshots
+- decision artifact:
+  - none beyond the dossier regeneration itself
+- exact seam:
+  - refresh `docs/KERNEL_IMPLEMENTATION_DOSSIER.md` so its narrative matches the
+    current stabilized boundary and its Section 16 appendix matches the live
+    scoped source files, including `cortex/invariants.py`
+- primitives expected to disappear:
+  - stale runtime-flow narration that implied all runtimes always emit
+    `SessionStart`
+  - stale critique language implying `CanonicalClaims` still might be missing as
+    a live boundary layer
+  - the stale `cortex/stop_policy.py` source snapshot in Section 16
+  - the appendix omission of `cortex/invariants.py`
+- commands/tests run:
+  - `git status --short --branch`
+  - `sed -n ... docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `rg -n ... docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `rg -n ... cortex/core.py cortex/stop_runtime.py cortex/stop_policy.py cortex/invariants.py`
+  - `python3 - <<'PY' ...` to compare embedded appendix blocks against live
+    source files and regenerate Section 16 from the scoped file set
+  - `python3 -m pytest -q tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - the dossier narrative now reflects the current stabilized boundary,
+    including Claude's shipped `SessionStart` caveat, explicit invariant-host
+    resolution support, and the current critique target of final-minimal
+    compression / response-edge residue
+  - every embedded appendix block now byte-matches the current live scoped
+    source files:
+    `cortex/core.py`, `cortex/stop_runtime.py`, `cortex/stop_policy.py`,
+    `cortex/stop_signals.py`, `cortex/requirements.py`,
+    `cortex/invariants.py`, `cortex/objective_gap_entries.py`,
+    `cortex/executive.py`, `cortex/graveyard.py`, and `cortex/retry.py`
+- residual defect:
+  - the kernel remains explicit but not final-minimal
+  - response-edge compatibility residue and broader universal-theorem ambition
+    remain critique/future-work pressure outside the current completion-guide
+    finish line
+- later-phase concern:
+  - the next critique-packet refresh should be the adapter dossier, not a
+    reopening of landed kernel phases
+  - operational validation consistency should stay classified as support-layer
+    truth rather than being misread as kernel-ontology drift
+- final verdict:
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md` now matches the current stabilized
+    boundary and ships an exact full-source appendix for its scoped files
+
+## 2026-03-13 - Adapter dossier refresh to current stabilized adapter truth
+
+- repo/workflow state:
+  - branch `codex/kernel-math-method-hardening`
+  - manual/non-session branch; no publish/reconcile work
+  - current tree already included modified
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md`,
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`,
+    `docs/KERNEL_MATH_HARDENING_LEDGER.md`, and the pre-existing untracked
+    `docs/HOST_INVARIANT_CONSISTENCY_FIX_GUIDE.md`
+  - no kernel-completion phase reopened; this is a critique-packet refresh only
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/ADAPTERS.md`
+  - `docs/ADAPTER_VALIDATION.md`
+  - `docs/CORTEX_REALIZATION_MODEL.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md`
+- first-principles framing:
+  - the adapter dossier should now describe the live runtime roster, the landed
+    bounded/local adapter theorem state, and the explicit native-OpenAI
+    de-scope exactly as the active authority packet does
+  - the full adapter appendix should byte-match the live bridge/profile source
+    so critique does not depend on reconstructing current runtime truth from
+    stale snapshots
+- decision artifact:
+  - none beyond the dossier regeneration itself
+- exact seam:
+  - refresh `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md` so its narrative reflects
+    the current theorem-backed runtime set and its Section 14 appendix exactly
+    matches the live adapter source files
+- primitives expected to disappear:
+  - the stale top status block anchored to an old commit snapshot
+  - stale Gap 4 wording that still treated Claude as only validation-backed and
+    adapter preservation as not yet closed for the current supported set
+  - stale narrative that left native OpenAI half-inside the theorem story
+  - stale embedded adapter source for `cortex/adapters.py`,
+    `cortex_ops_cli/_runtime_profile_templates.py`, and
+    `cortex_ops_cli/openai_app_server_bridge.py`
+- commands/tests run:
+  - `git status --short --branch`
+  - `sed -n ... docs/ADAPTER_IMPLEMENTATION_DOSSIER.md`
+  - `rg -n ... docs/ADAPTER_IMPLEMENTATION_DOSSIER.md`
+  - `python3 - <<'PY' ...` to compare embedded appendix blocks against live
+    source and regenerate Section 14 from the scoped adapter file set with
+    safe fenced-code delimiters
+  - `python3 -m pytest -q tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - the dossier narrative now matches active runtime authority: Claude native,
+    Gemini native, and OpenAI assisted are the current theorem-backed set, while
+    native OpenAI remains explicitly outside that closed set on the present
+    evidence base
+  - every embedded appendix block now byte-matches the current live scoped
+    adapter files:
+    `cortex/adapters.py`, `cortex/hooks/_shared.py`,
+    `cortex/hooks/session_start.py`, `cortex/hooks/pre_tool_use.py`,
+    `cortex/hooks/post_tool_use.py`, `cortex/hooks/stop.py`,
+    `cortex_ops_cli/gemini_hooks.py`,
+    `cortex_ops_cli/_openai_bridge_protocol.py`,
+    `cortex_ops_cli/_runtime_profiles.py`,
+    `cortex_ops_cli/_runtime_profile_templates.py`, and
+    `cortex_ops_cli/openai_app_server_bridge.py`
+- residual defect:
+  - native OpenAI remains outside the closed theorem-backed set on current
+    evidence
+  - runtime statuses remain evidence-window claims rather than timeless truths
+  - bridge-shaped support on OpenAI assisted remains bounded and explicit rather
+    than mathematically final-minimal
+- later-phase concern:
+  - future adapter work should reopen only if runtime evidence changes,
+    especially for native OpenAI or shipped host-surface shifts
+  - operational validation consistency fixes should stay classified as
+    support-layer truth rather than as kernel-ontology drift
+- final verdict:
+  - `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md` now matches the current adapter
+    truth packet and ships an exact full-source appendix for its scoped files
+
+## 2026-03-13 - Post-guide S-tier elegance program note
+
+- repo/workflow state:
+  - branch `codex/kernel-math-method-hardening`
+  - manual/non-session branch; no publish/reconcile work
+  - tree already included refreshed dossier edits plus the pre-existing
+    untracked `docs/HOST_INVARIANT_CONSISTENCY_FIX_GUIDE.md`
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+- first-principles framing:
+  - the completion guide is already landed on this branch; any stricter
+    "S-tier" ambition must be recorded as a new post-guide program rather than
+    as hidden unfinished completion debt
+  - the strongest remaining pressure is final-minimal compression,
+    response-edge compatibility residue, bounded theorem strengthening beyond
+    the current guide bar, and runtime-set truth maintenance
+- decision artifact:
+  - added `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`
+- exact seam:
+  - convert the proposed post-guide elegance plan into a repo-safe Markdown
+    guide in `docs/` without promoting it to active authority
+- primitives expected to disappear:
+  - transient chat-only plan formatting
+  - ambiguous treatment of post-guide elegance work as if it were still part of
+    the completion-guide finish line
+- commands/tests run:
+  - `git status --short --branch`
+  - `sed -n '1,520p' docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md` now exists as a bounded
+    follow-on guide and explicitly marks itself "not active authority unless
+    explicitly adopted"
+  - the guide keeps the completed kernel-completion program closed while
+    naming a separate post-guide order: final-minimal object decision,
+    boundary compression, response-edge residue reduction, stronger exact
+    theorem work, runtime-set truth, then packet strengthening
+- residual defect:
+  - the new post-guide program remains proposed only; it is not active
+    authority unless explicitly adopted
+  - no post-guide compression or theorem-strengthening slice has been selected
+    yet
+- later-phase concern:
+  - if this guide is adopted later, the first honest seam should still be a
+    boundary-level deletion or blocker artifact, not a broad cleanup pass
+- final verdict:
+  - the repo now contains a follow-on post-guide elegance program guide in
+    `docs/` while preserving the landed completion-guide finish line
+
+## 2026-03-13 - S0 post-guide authority adoption
+
+- repo/workflow state:
+  - branch `codex/kernel-math-method-hardening`
+  - manual/non-session branch; no publish/reconcile work
+  - working tree already included modified
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md`,
+    `docs/KERNEL_MATH_HARDENING_LEDGER.md`, and the untracked
+    `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`
+  - no runtime or kernel code touched in this slice
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - the completion guide is already landed, so any remaining final-minimal,
+    response-edge, stronger-theorem, or runtime-set pressure must be governed
+    as follow-on elegance work rather than as hidden unfinished completion debt
+  - the smallest honest adoption slice is authority sync only
+- decision artifact:
+  - no new decision note; direct authority sync was sufficient
+- exact seam:
+  - adopt `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md` as active post-guide
+    follow-on authority and make that split explicit in the active packet
+- primitives expected to disappear:
+  - the "proposed only" status on the post-guide elegance program
+  - ambiguity about where post-guide elegance work is governed
+  - any implication that the completion guide remains open debt
+- commands/tests run:
+  - `git status --short --branch`
+  - `sed -n ... AGENTS.md`
+  - `sed -n ... docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`
+  - `sed -n ... docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `sed -n ... docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - `AGENTS.md` now records `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md` as
+    active post-guide follow-on authority and explicitly forbids reopening the
+    landed completion guide for that work
+  - `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md` now marks itself active and
+    records `S0` as landed
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md` and
+    `docs/KERNEL_COMPLETION_MASTER_GUIDE.md` now both say the completion guide
+    remains landed while post-guide elegance work is governed elsewhere
+- residual defect:
+  - the post-guide program is now official, but no post-guide implementation
+    seam beyond `S0` is selected here
+- later-phase concern:
+  - `S1` should remain a boundary-level deletion decision or blocker artifact,
+    not a broad cleanup pass
+- final verdict:
+  - `S0` is landed and the post-guide elegance program is now active authority
+    without reopening the completion guide

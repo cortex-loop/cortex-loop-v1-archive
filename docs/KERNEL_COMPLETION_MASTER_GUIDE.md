@@ -104,7 +104,8 @@ dossier, formal spec, and paper now tell the same bounded boundary story.
 
 The surviving "not final-minimal" pressure is real, but it sits outside this
 guide finish line. Final-minimal compression and later elegance critique remain
-future work, not open kernel-completion blockers.
+future work, not open kernel-completion blockers. Post-guide elegance work is
+governed separately in `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`.
 
 ---
 

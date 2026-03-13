@@ -47,6 +47,7 @@ To keep the repository looking professionally maintained:
 - Active launch/status authority: `docs/LAUNCH_PLAN.md`, `docs/ALPHA_RELEASE_PLAN.md`, `docs/INSTALL.md`, `docs/ADAPTERS.md`, `docs/ADAPTER_VALIDATION.md`, `docs/CORTEX_REALIZATION_MODEL.md`
 - Parked release-linked plan authority: `docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md`
 - Current governing kernel-program authority: `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`, `docs/KERNEL_MATH_PRE_CRITIQUE_PROGRAM.md`
+- Active post-guide kernel-elegance follow-on authority: `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`
 - Current kernel-math technical authority: `docs/KERNEL_MATH_NOTE.md`, `docs/KERNEL_MATH_IMPLEMENTATION_DECISION.md`, `docs/KERNEL_MATH_FIRST_PRINCIPLES_METHOD.md`, `docs/KERNEL_MATH_MASTER_PLAN.md`, `docs/KERNEL_MATH_HARDENING_LEDGER.md`, `docs/KERNEL_MATH_FINAL_CORE_PLAN.md`, `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`, `docs/KERNEL_MATH_PAPER_DRAFT.md`, `docs/KERNEL_MATH_IDEAL_KERNEL_FORMALISM.md`
 - Historical or old-threshold kernel provenance: `docs/KERNEL_MATH_PHASE_C_CLOSURE_CRITERIA.md`, `docs/KERNEL_MATH_SLICE_C-F-74_AUDIT.md`, `docs/KERNEL_MATH_POST_CLOSURE_DISPOSITION.md`, `docs/KERNEL_MATH_CAMPAIGN_REBASELINE.md`
 - Maintainer workflow authority: `REPO_WORKFLOW.md`
@@ -79,6 +80,7 @@ To keep the repository looking professionally maintained:
 - Every kernel-completion slice must map to the guide status board, keep `docs/KERNEL_MATH_HARDENING_LEDGER.md` current, and re-earn theorem closure after any object-model change.
 - No release, publish, or reconcile work is in scope by default for completion slices.
 - Do not open `U_t`, `V_t`, identity/social expansion, or adapter movement unless the current seam honestly requires it and the guide permits it.
+- After the completion-guide finish line is landed, post-guide elegance work is governed by `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`; do not reopen `docs/KERNEL_COMPLETION_MASTER_GUIDE.md` as if it were unfinished.
 
 ## Realization model guard
 
