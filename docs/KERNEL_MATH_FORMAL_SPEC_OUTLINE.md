@@ -347,7 +347,7 @@ If `C = C'`, then the claim-bearing content of `Omega(C, E)` and
 `Omega(C', E')` is identical; differences may only be in witnesses, phrasing,
 or adapter formatting.
 
-The strongest currently landed bounded support for this theorem is:
+The strongest currently landed bounded/local support for this theorem is:
 
 - the main outward claim-bearing stop fields now share one explicit projection
   surface over returned `kernel.claims`, returned `kernel.action`, and
@@ -399,12 +399,20 @@ Current bounded proof surface:
 - returned challenge evidence no longer carries canonical challenge
   `gap_entries`; outward `challenge_report.gap_entries` is now serialized only
   from `objective_gap_signature["challenges"]` at the response projection edge;
-- focused tests prove those fields stay fixed by the stored returned boundary
+- focused tests prove `response_payload(...)` and
+  `close_session_metadata(...)` keep the claim-bearing stop surface fixed by the
+  stored returned `CanonicalClaims`, `ControlAction`, and `StopPathTransition`
   even when the surviving challenge, requirement, truth, and invariant witness
-  surfaces change materially, when returned `requirement_audit` /
-  `truth_claims` carriers are omitted entirely, and when mode/strictness
-  settings or other evidence would otherwise make local recomputation
-  tempting.
+  surfaces change materially;
+- focused tests also prove that omitting optional requirement/truth witness
+  carriers, or omitting the whole explicit-empty witness bundle, preserves the
+  same outward claim-bearing stop content when those canonical carriers are
+  fixed;
+- focused tests now extend that same bounded/local conservativity claim to the
+  bridge-facing executive stop-persistence path in `cortex/core.py`: changing
+  only witness-bearing report detail changes persisted witness reports, but not
+  the persisted claim-bearing subset derived from canonical claims and explicit
+  transition/control carriers.
 
 ### 5.5 Adapter Preservation
 

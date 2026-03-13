@@ -2896,6 +2896,7 @@ def test_response_payload_keeps_claim_surface_when_optional_evidence_is_omitted(
     )
 
     assert _response_claim_surface(present_response) == _response_claim_surface(omitted_response)
+    assert _response_public_claim_surface(present_response) == _response_public_claim_surface(omitted_response)
     assert present_response["requirement_audit_report"] is not None
     assert omitted_response["requirement_audit_report"] is None
     assert present_response["truth_claims_report"] is not None
@@ -2938,6 +2939,7 @@ def test_close_session_metadata_keeps_claim_surface_when_optional_evidence_is_om
     )
 
     assert _metadata_claim_surface(present_metadata) == _metadata_claim_surface(omitted_metadata)
+    assert _metadata_public_claim_surface(present_metadata) == _metadata_public_claim_surface(omitted_metadata)
     assert present_metadata["requirement_audit_gap"] is True
     assert omitted_metadata["requirement_audit_gap"] is False
     assert present_metadata["truth_claims_gap"] is True

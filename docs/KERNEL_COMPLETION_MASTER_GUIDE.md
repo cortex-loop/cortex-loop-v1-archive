@@ -24,8 +24,8 @@ Use it with the still-active kernel-program surfaces below:
 - Phase 2 — Make `S_t` and `M_t` first-class: landed
 - Phase 3 — Make `C_t` explicit: landed
 - Phase 4 — Reduce the evidence boundary to a witness boundary: landed
-- Phase 5 — Re-close Gap 1–3 on the stabilized object model: active
-- Phase 6 — Close Gap 4 globally: blocked
+- Phase 5 — Re-close Gap 1–3 on the stabilized object model: landed
+- Phase 6 — Close Gap 4 globally: active
 - Phase 7 — Audit heuristic support: open
 - Phase 8 — Unify code, spec, tests, and paper: open
 
@@ -96,12 +96,12 @@ The live system already returns an explicit boundary:
 - `claims = CanonicalClaims(session_status, contract_gap_kind, challenge_ok, challenge_coverage_missing, invariant_ok, requirements_gate_gap, requirement_audit_missing, stuck_declared, objective_gap_signature)`
 - `witness = WitnessBundle(challenge_report, invariant_report, requirement_audit, truth_claims) | None`
 
-This is real progress, but it is not yet final-minimal. The returned boundary now owns bounded revert posture and stop stage inside an explicit `A_t` carrier, but the code is still not at the final `K_t` / `C_t` form.
+This is real progress, but it is not yet final-minimal. The returned boundary now owns bounded revert posture and stop stage inside an explicit `A_t` carrier, and Gap 1–3 have been re-earned on that stabilized object model, but the code is still not at the final `K_t` / `C_t` form.
 
-The most important current mismatch is:
+The most important remaining mismatch is:
 
-- Gap 1–3 have not yet been re-earned against the stabilized `K_t / A_t / C_t / W_t` object model
-- adapter global closure remains downstream of that theorem re-close.
+- adapter global closure remains downstream of that stabilized theorem re-close
+- spec/paper unification remains downstream of adapter global closure.
 
 ---
 

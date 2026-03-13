@@ -183,7 +183,7 @@ So a fresh critic should read the program like this:
 | hard-fact sufficiency / verdict law | preconditioned verdict/control law sitting beneath Gap 2 and current claim projection | explicit hard-fact-only `compute_stop_boundary_verdict(...)` plus stabilized-boundary invariance tests | bounded/local only |
 | deficit soundness / canonicality | Gap 1 | typed-producer-only `build_objective_gap_signature(...)` plus runtime failure-family completeness tests | strong enough locally |
 | memory sufficiency / bounded control law | Gap 2 | stabilized-boundary recomputation plus loop-diagnostic-only prior-stop-signature variation tests | strong enough locally |
-| projection conservativity | Gap 3 | `C-S-69`, `C-S-74`, shared claim-projection tests | strong enough locally, not universal |
+| projection conservativity | Gap 3 | shared claim-projection tests, optional/empty witness omission tests, and executive stop-persistence conservativity tests | strong enough locally |
 | adapter preservation | Gap 4 | `C-S-70`, `C-S-71`, `C-S-73` | active, locally strong, not globally closed |
 
 Honesty note on tracker granularity:
@@ -441,13 +441,15 @@ Goal:
 Live code embodiment:
 
 - `StopPathRunner.response_payload(...)` is the main outward response projection
-  in `cortex/stop_runtime.py:504-590`
+  in `cortex/stop_runtime.py`
 - `StopPathRunner.close_session_metadata(...)` is the paired metadata projection
-  in `cortex/stop_runtime.py:407-500`
+  in `cortex/stop_runtime.py`
 - both share `_project_stop_claim_surface(...)` in
-  `cortex/stop_runtime.py:654-682`
+  `cortex/stop_runtime.py`
 - optional witness omission is handled in `_build_witness_bundle(...)` in
-  `cortex/stop_runtime.py:835-854`
+  `cortex/stop_runtime.py`
+- the bridge-facing executive stop persistence path reads the same returned
+  canonical claim/control/residue surfaces in `cortex/core.py`
 
 How the theorem is applied in code today:
 
@@ -457,24 +459,19 @@ How the theorem is applied in code today:
   when only witness carriers disappear
 - the whole witness bundle can now disappear when no witness surface
   survives, without changing outward claim-bearing meaning
+- the bridge-facing executive stop record now has bounded/local proof support
+  that its persisted claim-bearing subset stays fixed when witness-bearing
+  report content changes but canonical kernel carriers do not
 
 Strongest landed support:
 
-- the active formal theorem target is
-  `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:317-359`
-- shared claim-surface embodiment and no-local-rederivation tests live in:
-  - `tests/test_stop_runtime.py:1296-1329`
-  - `tests/test_stop_runtime.py:1574-1580`
-  - `tests/test_stop_runtime.py:1644-1647`
-  - `tests/test_stop_runtime.py:1746-1790`
-- witness-variation conservativity lives in:
-  - `tests/test_stop_runtime.py:1792-1861`
-- optional requirement/truth carrier conservativity from `C-S-69` lives in:
-  - `tests/test_stop_runtime.py:1863-1938`
-  - `docs/KERNEL_MATH_SLICE_C_S_69_AUDIT.md:42-53`
-- empty evidence-envelope omission from `C-S-74` lives in:
-  - `tests/test_stop_runtime.py:1941-2002`
-  - `tests/test_stop_runtime.py:2611-2650`
+- the active formal theorem target is `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+- shared response/metadata claim projection conservativity is tested in
+  `tests/test_stop_runtime.py`
+- optional requirement/truth carrier omission and explicit-empty witness-bundle
+  omission conservativity are tested in `tests/test_stop_runtime.py`
+- bridge-facing executive stop-persistence conservativity is tested in
+  `tests/test_core.py`
 
 How it interacts with adapters:
 
@@ -488,10 +485,11 @@ How it interacts with adapters:
 
 Honest current status:
 
-- strong enough locally, not universal
-- materially stronger after `C-S-69` and `C-S-74`
-- still not a proof for every optional carrier, every future output producer, or
-  every witness-bearing transport
+- bounded/local theorem re-earned on the current shared projection family
+- materially stronger after the explicit `CanonicalClaims`, `ControlAction`,
+  `TransitionResult`, and witness-boundary stabilization work
+- still not a proof for every future output producer or every future
+  witness-bearing transport
 
 What it does **not** prove:
 
@@ -627,9 +625,9 @@ This is the shortest audit-grade picture after the fuller inventory above.
   - current status: strong enough locally
 - Gap 3 / projection conservativity:
   - strongest live support: shared claim projection, witness-variation
-    conservativity, optional-carrier conservativity, empty-evidence-envelope
-    conservativity
-  - current status: strong enough locally, not universal
+    conservativity, optional/empty witness omission conservativity, and
+    bridge-facing executive stop-persistence conservativity
+  - current status: strong enough locally
 - Gap 4 / adapter preservation:
   - strongest live support: Gemini bounded theorem, OpenAI assisted bounded
     theorem, shared adapter control core decision, and Claude live validation
@@ -661,8 +659,9 @@ Current stop state from that sequence:
 
 - the pre-`A2` policy-boundary ambiguity is resolved at the live returned
   boundary
-- the next honest major object-model pressure points are explicit `S_t` / `M_t`
-  and the eventual explicit `C_t`
+- the next honest major pressure points are adapter global closure on the
+  stabilized boundary and later code/spec/paper unification, not another live
+  carrier-ownership split
 
 ## 7. Alignment Judgment
 
@@ -675,15 +674,15 @@ Best current answer:
 
 Why "mostly aligned" is true:
 
-- active docs and live code agree that the returned kernel/evidence split is the
+- active docs and live code agree that the returned kernel/witness split is the
   current honest boundary
 - active docs and live code agree that canonical requirement/truth deficit
   ownership is now explicit-field owned
 - active docs and live code agree that outward requirement/truth string
   `gap_entries` are now compatibility residue, not first-order internal debt
-- active docs and live code agree that bounded control posture is now returned
-  explicitly as `kernel.action = (recommend_revert, stop_stage)`, while the
-  smaller claim core remains `kernel.claims = (session_status)`
+- active docs and live code agree that bounded control posture is returned
+  explicitly as `kernel.action = (recommend_revert, stop_stage)`, while
+  `kernel.claims` is now the explicit `CanonicalClaims` carrier
 
 Why "not fully aligned" is still true:
 
@@ -850,13 +849,13 @@ The current honest status is:
 - the object-model is explicit but not final-minimal
 - the math is materially cleaner and more elegant than before, but not yet fully
   elegant in the strong sense
-- Phase 1, Phase 2, Phase 3, and Phase 4 are landed, while Phase 5 is now the
-  next active theorem boundary
+- Phase 1, Phase 2, Phase 3, Phase 4, and Phase 5 are landed, while Phase 6 is
+  now the next active theorem boundary
 
 The cleanest one-line summary is:
 
 - Cortex now has a serious, explicit mathematical kernel with clear formal maps,
   bounded local theorems, and a live returned boundary whose claim-bearing
   output now matches the theory through explicit `C_t`, but it is still not the
-  final minimal kernel object because the witness boundary and theorem closure
-  remain open.
+  final minimal kernel object because adapter global closure and later
+  code/spec unification remain open.

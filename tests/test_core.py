@@ -530,6 +530,140 @@ def test_on_stop_executive_record_reads_canonical_claims_surface(
     assert stop["requirements_gate_gap"] is True
 
 
+def test_on_stop_executive_record_keeps_claim_surface_when_witness_content_changes(
+    kernel: CortexKernel, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    base_session_id = "sess-stop-exec-witness-base"
+    shifted_session_id = "sess-stop-exec-witness-shifted"
+    kernel.on_session_start(
+        {
+            "session_id": base_session_id,
+            "objective": "Track persisted claim surface",
+            "required_requirement_ids": ["R1"],
+        }
+    )
+    kernel.on_session_start(
+        {
+            "session_id": shifted_session_id,
+            "objective": "Track persisted claim surface",
+            "required_requirement_ids": ["R1"],
+        }
+    )
+    captured: dict[str, dict[str, Any]] = {}
+    original_run = kernel.stop_path.run
+
+    def _run_with_shifted_witness(*, session_id: str, payload: dict[str, Any], stop_contract: Any) -> Any:
+        outcome = original_run(session_id=session_id, payload=payload, stop_contract=stop_contract)
+        if session_id != shifted_session_id:
+            return outcome
+        witness = outcome.witness
+        assert witness is not None
+        if witness.challenge_report is not None:
+            witness.challenge_report.diagnostics = [
+                {
+                    "gap_description": "Challenge witness was rebuilt from a different report context.",
+                    "gap_entries": [],
+                }
+            ]
+            if witness.challenge_report.results:
+                witness.challenge_report.results[0].evidence = {"files": ["tests/test_alt_null_inputs.py"]}
+        if witness.requirement_audit is not None and witness.requirement_audit.report is not None:
+            witness.requirement_audit.report["diagnostics"] = [
+                {"gap_description": "requirement witness shifted"}
+            ]
+            witness.requirement_audit.report["errors"] = [
+                "Requirement witness changed but the unresolved requirement stayed the same"
+            ]
+        if witness.truth_claims is not None and witness.truth_claims.report is not None:
+            witness.truth_claims.report["diagnostics"] = [
+                {"gap_description": "truth witness shifted"}
+            ]
+            witness.truth_claims.report["errors"] = [
+                "Truth witness changed but the unresolved claim stayed the same"
+            ]
+            witness.truth_claims.report["warnings"] = [
+                "Truth witness was rebuilt from another report surface."
+            ]
+        if witness.invariant_report is not None:
+            for result in witness.invariant_report.results:
+                result.stdout = "alternate invariant witness"
+        return outcome
+
+    def _capture_record_stop_failure_event(_store: Any, **kwargs: Any) -> tuple[None, None]:
+        captured[str(kwargs["session_id"])] = kwargs
+        return None, None
+
+    def _persisted_claim_surface(record: dict[str, Any]) -> dict[str, Any]:
+        challenge_report = record["challenge_report"]
+        requirement_audit_report = record["requirement_audit_report"]
+        truth_claims_report = record["truth_claims_report"]
+        invariant_report = record["invariant_report"]
+        return {
+            "structured_stop_violation": record["structured_stop_violation"],
+            "challenge_coverage_missing": record["challenge_coverage_missing"],
+            "requirements_gate_gap": record["requirements_gate_gap"],
+            "challenge_report": None
+            if challenge_report is None
+            else {
+                "ok": challenge_report["ok"],
+                "missing_categories": challenge_report["missing_categories"],
+                "unverified_categories": challenge_report["unverified_categories"],
+                "uncheckable_categories": challenge_report["uncheckable_categories"],
+                "gap_entries": challenge_report["gap_entries"],
+            },
+            "requirement_audit_report": None
+            if requirement_audit_report is None
+            else {
+                "ok": requirement_audit_report.get("ok"),
+                "missing_required_ids": requirement_audit_report.get("missing_required_ids", []),
+                "gap_entries": requirement_audit_report.get("gap_entries", []),
+            },
+            "truth_claims_report": None
+            if truth_claims_report is None
+            else {
+                "ok": truth_claims_report.get("ok"),
+                "modified_files_unverified": truth_claims_report.get("modified_files_unverified", []),
+                "tests_ran_unverified": truth_claims_report.get("tests_ran_unverified", []),
+                "gap_entries": truth_claims_report.get("gap_entries", []),
+            },
+            "invariant_report": None
+            if invariant_report is None
+            else {
+                "ok": invariant_report["ok"],
+                "had_errors": invariant_report["had_errors"],
+            },
+        }
+
+    monkeypatch.setattr(kernel.stop_path, "run", _run_with_shifted_witness)
+    monkeypatch.setattr(core_module, "record_stop_failure_event", _capture_record_stop_failure_event)
+
+    payload = {
+        "run_invariants": False,
+        "challenge_coverage": {
+            "null_inputs": {"covered": True, "evidence": ["tests/invariants"]},
+            "boundary_values": {"covered": True, "evidence": ["tests/invariants"]},
+            "error_handling": {"covered": True, "evidence": ["tests/invariants"]},
+            "graveyard_regression": {"covered": True, "evidence": ["tests/invariants"]},
+        },
+        "requirement_audit": {
+            "items": [{"id": "R1", "status": "fail", "gap": "Requirement still fails validation"}],
+            "completeness_verdict": "fail",
+        },
+        "truth_claims": {"modified_files": ["src/claimed.py"]},
+    }
+    base_stop = kernel.on_stop({"session_id": base_session_id, **payload})
+    shifted_stop = kernel.on_stop({"session_id": shifted_session_id, **payload})
+
+    assert _persisted_claim_surface(captured[base_session_id]) == _persisted_claim_surface(
+        captured[shifted_session_id]
+    )
+    assert captured[base_session_id]["challenge_report"] != captured[shifted_session_id]["challenge_report"]
+    assert captured[base_session_id]["requirement_audit_report"] != captured[shifted_session_id]["requirement_audit_report"]
+    assert captured[base_session_id]["truth_claims_report"] != captured[shifted_session_id]["truth_claims_report"]
+    assert base_stop["challenge_coverage_missing"] == shifted_stop["challenge_coverage_missing"] is False
+    assert base_stop["requirements_gate_gap"] == shifted_stop["requirements_gate_gap"] is True
+
+
 def test_on_session_start_layer2_context_size_under_budget_with_20_entries(kernel: CortexKernel) -> None:
     kernel.on_session_start({"session_id": "sess-budget", "objective": "Prime"})
     for idx in range(20):

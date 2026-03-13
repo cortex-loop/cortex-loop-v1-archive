@@ -13760,3 +13760,109 @@ well enough.
     theorem re-close for the current transition/control branch family
   - Phase 5 remains `active`; `docs/KERNEL_COMPLETION_MASTER_GUIDE.md` does not
     change in this slice
+
+## 2026-03-13 - Slice T4: re-close stop projection conservativity
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `2fd378de2d5c189911230af33d2eddbf8cc97e50`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - `observed`: the live shared outward projection already runs through
+    `StopPathRunner.response_payload(...)`,
+    `StopPathRunner.close_session_metadata(...)`, and
+    `_project_stop_claim_surface(...)` in `cortex/stop_runtime.py`, while the
+    bridge-facing executive stop persistence path reads the same returned stop
+    boundary in `cortex/core.py:389-424`
+  - `observed`: existing runtime tests already proved witness-variation and
+    empty-witness conservativity for response/metadata projection, but the proof
+    set did not yet cover the bridge-facing executive persistence path on the
+    stabilized `CanonicalClaims + ControlAction + TransitionResult +
+    WitnessBundle` object model, and the active status docs still described
+    Phase 5 as open
+  - `observed`: no projection bug appeared in the live code review; the
+    challenge serializer already pins `ok` to canonical claims, and the shared
+    projection path already reads explicit claim/control/residue carriers rather
+    than raw state
+- decision artifact:
+  - strengthened the optional-witness runtime proof so optional
+    requirement/truth witness omission now preserves both the shared claim
+    surface and the public claim-bearing stop surface in
+    `tests/test_stop_runtime.py:2875-2948`
+  - added a new core theorem test proving that when canonical kernel carriers
+    stay fixed, materially changing challenge/requirement/truth witness report
+    content changes persisted witness detail but not the persisted claim-bearing
+    subset on the executive stop path in `tests/test_core.py:533-664`
+  - updated the active formal outline to state the bounded/local T4 theorem over
+    `response_payload(...)`, `close_session_metadata(...)`, optional/empty
+    witness omission, and the bridge-facing executive path in
+    `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:344-412`
+  - updated the status dossier to mark projection conservativity as locally
+    re-earned on the current shared projection family, correct stale
+    pre-Phase-3/4 truth, and move the next active theorem boundary to Phase 6
+    in `docs/KERNEL_MATH_STATUS_DOSSIER.md:181-187`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:433-500`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:628-684`, and
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:843-860`
+  - updated the master guide status board and current-truth boundary summary to
+    mark Phase 5 landed and Phase 6 active in
+    `docs/KERNEL_COMPLETION_MASTER_GUIDE.md:20-104`
+- exact seam:
+  - land Phase 5 / `T4` by re-closing projection conservativity on the
+    stabilized returned boundary and proving that fixed explicit
+    `CanonicalClaims`, `ControlAction`, `TransitionResult`, and witness-omission
+    state yield fixed claim-bearing outward stop content on the shared
+    response/metadata/core projection family
+- primitives expected to disappear:
+  - no new live runtime primitive needed to disappear in this slice
+  - this theorem re-close removes the remaining Phase 5-open status from the
+    active authority docs and closes the lingering proof gap on the core
+    stop-persistence path
+- commands/tests run:
+  - `git status --short --branch`
+  - `rg -n "def response_payload|def close_session_metadata|_project_stop_claim_surface|_serialize_challenge_report|_serialize_invariant_report|StopPathOutcome|witness|record_stop_failure_event"` across the allowed code, test, and doc surfaces
+  - `sed -n ... cortex/stop_runtime.py cortex/core.py tests/test_stop_runtime.py tests/test_core.py docs/KERNEL_COMPLETION_MASTER_GUIDE.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `nl -ba cortex/stop_runtime.py cortex/core.py tests/test_stop_runtime.py tests/test_core.py docs/KERNEL_COMPLETION_MASTER_GUIDE.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `python3 -m pytest -q tests/test_stop_runtime.py -k "witness_evidence_changes or optional_evidence_is_omitted or empty_witness_bundle_is_omitted"`
+  - `python3 -m pytest -q tests/test_core.py -k "executive_record_reads_canonical_claims_surface or executive_record_keeps_claim_surface_when_witness_content_changes"`
+  - `python3 -m pytest -q tests/test_stop_runtime.py`
+  - `python3 -m pytest -q tests/test_core.py -k "stop"`
+  - `python3 -m pytest -q tests/test_kernel_density_targets.py tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - the shared response/metadata projection already reads claim-bearing meaning
+    from explicit returned `CanonicalClaims`, `ControlAction`, and
+    `StopPathTransition` in `cortex/stop_runtime.py:446-655` and
+    `cortex/stop_runtime.py:773-799`
+  - runtime tests now prove optional requirement/truth witness omission
+    preserves both the shared claim surface and the public claim-bearing stop
+    surface, while explicit-empty witness omission preserves full outward
+    equality in `tests/test_stop_runtime.py:2875-3008`
+  - the new core theorem test proves materially changing surviving witness
+    reports changes persisted witness detail but not the persisted claim-bearing
+    subset on the executive stop path in `tests/test_core.py:533-664`
+  - active theorem docs now agree that Gap 1-3 are re-earned on the stabilized
+    `K_t / A_t / C_t / W_t` boundary and that adapter closure is the next active
+    theorem boundary (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:20-104`,
+    `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:344-412`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:181-187`)
+- residual defect:
+  - this theorem re-close is bounded/local to the current shared projection
+    family; it does not prove universal `Omega` conservativity for arbitrary
+    future output producers, future witness carriers, or adapter layers
+- later-phase concern:
+  - Phase 6 is now the next active theorem boundary, so the next honest work is
+    adapter global closure rather than another local projection rewrite
+  - do not overread this as permission to reopen verdict/control, deficit,
+    memory/signature, or witness-boundary ownership work in the same slice
+- final verdict:
+  - Phase 5 / `T4` lands on the explicit campaign branch as a bounded/local
+    theorem re-close for the current shared stop projection family
+  - Phase 5 is now `landed`; `docs/KERNEL_COMPLETION_MASTER_GUIDE.md` now marks
+    Phase 6 `active`
