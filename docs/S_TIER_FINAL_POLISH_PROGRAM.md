@@ -12,7 +12,10 @@ Adoption status:
 - `FP-5` is landed on `codex/kernel-math-method-hardening`
 - `FP-6` is landed on `codex/kernel-math-method-hardening`
 - `FP-7` is landed on `codex/kernel-math-method-hardening`
-- the next unlanded seam is `FP-8` - final-minimal boundary decision artifact
+- `FP-8` is landed on `codex/kernel-math-method-hardening`
+- there is no active next implementation seam from the final-minimal boundary
+  question; the current top-level boundary remains the smallest honest one for
+  now
 
 Scope: response-edge minimality, outward compatibility residue reduction,
 final-minimal boundary decision, and bounded theorem re-close on the reduced
@@ -348,6 +351,18 @@ Goal:
   boundary for Cortex’s current mission, or is one stronger exact reduction now
   visible?
 
+Landed `FP-8` judgment:
+
+- `StopPathOutcome(kernel, witness)` remains the smallest honest embodied
+  top-level boundary for now
+- the current `kernel.action` / `kernel.claims` / `kernel.transition` split
+  still earns survival as the smallest honest returned `A_t/C_t/R_t` boundary
+- the real remaining reduction pressure is downstream, not top-level:
+  blocker-scoped metadata challenge summaries plus still load-bearing
+  response-edge control/report fields
+- the landed artifact is `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_8.md`
+- no exact next implementation seam is selected from `FP-8`
+
 Important recommendation:
 
 - do not start here
@@ -412,9 +427,10 @@ Do not:
 7. `FP-6` - compare one challenge-report context reduction seam
 8. `FP-7` - delete outward `challenge_report["config_warnings"]`
 9. `FP-8` - final-minimal boundary decision artifact
-10. `FP-9` - only if earned, land one top-level compression or explicit
-    blocker note
-11. `FP-10` - optional stronger theorem statement and packet sync
+10. while the `FP-8` blocker stands, no further top-level compression seam is
+    active
+11. only if a later blocker-clearing decision lands, reopen a narrower
+    response-edge or theorem-sync seam explicitly
 
 ## 17. Definition Of Done
 
@@ -449,7 +465,9 @@ Recommended direction:
   re-expressed directly from surviving canonical sources
 - keep `proceed` behind the challenge-report context family because it remains
   behaviorally load-bearing for the theorem-backed hook/runtime set
-- touch the top-level wrapper only after the edge has shrunk cleanly
+- treat the landed `FP-8` blocker as the current stop signal: the edge has now
+  shrunk enough that the top-level wrapper should not move further without a
+  new explicit blocker-clearing decision
 
 This is the smallest program that improves Cortex by the repo’s own standards,
 preserves the mission, and respects the theorem-backed adapter set.

@@ -15854,3 +15854,76 @@ well enough.
   - outward `challenge_report["config_warnings"]` is gone
   - the same explanatory warning content now survives only at top-level
     `warnings`
+
+## 2026-03-13 - FP-8 final-minimal boundary decision
+
+- repo/workflow state:
+  - branch `codex/kernel-math-method-hardening`
+  - manual/non-session branch; no publish/reconcile work
+  - clean tree at slice start
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/S_TIER_FINAL_POLISH_PROGRAM.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - `FP-8` is a final-minimal boundary decision slice, not a runtime edit
+  - after the low-risk response-edge deletions landed, the next honest move was
+    to decide whether any stronger top-level or kernel-subcarrier compression
+    was still visible from live producers, consumers, persistence surfaces, and
+    theorem-backed adapters
+- decision artifact:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_8.md`
+- exact seam:
+  - compare top-level wrapper reduction, current
+    `kernel.action` / `kernel.claims` / `kernel.transition` survival,
+    metadata-side structured summary pressure, and the possibility that the
+    honest answer is now "not yet"
+- primitives expected to disappear:
+  - no primitive disappears in `FP-8`
+  - no exact next implementation seam is selected
+- commands/tests run:
+  - `git status --short --branch`
+  - `rg -n "StopPathOutcome|StopPathKernelBoundary|kernel\\.action|kernel\\.claims|kernel\\.transition|challenge_unverified_categories|challenge_uncheckable_categories|\\bproceed\\b" cortex/stop_runtime.py cortex/core.py cortex/hooks/_shared.py cortex_ops_cli/openai_app_server_bridge.py cortex_ops_cli/gemini_hooks.py tests/test_stop_runtime.py tests/test_core.py tests/test_openai_app_server_bridge.py tests/test_hooks.py`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - observed: `StopPathRunner.run(...)` still returns the explicit
+    `StopPathOutcome(kernel, witness)` boundary in
+    `cortex/stop_runtime.py:168-372`, and both `response_payload(...)` /
+    `close_session_metadata(...)` plus `CortexKernel.on_stop(...)` still use
+    the explicit kernel-versus-witness split in
+    `cortex/stop_runtime.py:388-645` and `cortex/core.py:389-463`
+  - observed: the current `kernel.action` / `kernel.claims` /
+    `kernel.transition` split is still the explicit owner split for returned
+    `A_t`, `C_t`, and `R_t / M_{t+1}` in `cortex/stop_runtime.py:89-131`,
+    and the live response-edge projections still consume those carriers
+    separately in `cortex/stop_runtime.py:398-645` and
+    `cortex/stop_runtime.py:758-782`
+  - observed: the remaining obvious reduction pressure is not on the top-level
+    boundary shape but on downstream response-edge surfaces:
+    `challenge_unverified_categories` /
+    `challenge_uncheckable_categories` still persist on the non-executive
+    session-close path in `cortex/stop_runtime.py:503-508` and are still
+    asserted in `tests/test_core.py:2967-2980`, while `proceed` remains
+    behaviorally load-bearing across theorem-backed hook/runtime surfaces in
+    `cortex/hooks/_shared.py:96-103`,
+    `cortex_ops_cli/gemini_hooks.py:187-215`, and
+    `cortex_ops_cli/openai_app_server_bridge.py:43-84`
+- residual defect:
+  - none inside `FP-8`; the remaining pressure is now explicitly classified
+    rather than left as vague future work
+- later-phase concern:
+  - none selected as a live implementation seam from `FP-8`; any later move
+    would first need a new blocker-clearing decision on the downstream
+    response-edge / metadata surface
+- final verdict:
+  - `FP-8` is landed
+  - `StopPathOutcome(kernel, witness)` remains the smallest honest embodied
+    top-level boundary for now
+  - the current `kernel.action` / `kernel.claims` / `kernel.transition` split
+    remains the smallest honest returned `A_t/C_t/R_t` boundary for now
+  - the exact blocker is now explicit: remaining reduction pressure is
+    downstream response-edge / metadata pressure, not another top-level
+    boundary cut

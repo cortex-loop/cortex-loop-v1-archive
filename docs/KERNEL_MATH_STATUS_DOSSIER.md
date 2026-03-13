@@ -235,7 +235,7 @@ Current landed `S5` judgment in the now-finished post-guide program:
 Any stricter response-edge minimality follow-on work is now governed by
 `docs/S_TIER_FINAL_POLISH_PROGRAM.md`.
 
-Current landed `FP-7` judgment in that active follow-on program:
+Current landed `FP-8` judgment in that active follow-on program:
 
 - the second-cut comparison is explicit in
   `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_4.md`, and the selected cut is now
@@ -260,8 +260,13 @@ Current landed `FP-7` judgment in that active follow-on program:
 - derived `unverified_categories` and `uncheckable_categories` remain
   blocker-scoped until the non-executive session-close replacement question is
   answered
-- the next honest pressure is now `FP-8`: the final-minimal boundary decision
-  artifact
+- `StopPathOutcome(kernel, witness)` now has an explicit final-minimal boundary
+  judgment: it remains the smallest honest embodied top-level boundary for now
+- the current `kernel.action` / `kernel.claims` / `kernel.transition` split
+  likewise remains the smallest honest returned `A_t/C_t/R_t` boundary for now
+- no exact next implementation seam is selected from `FP-8`; the blocker is
+  now explicit that remaining reduction pressure is downstream response-edge /
+  metadata pressure, not another top-level boundary cut
 
 So the answer to "did we integrate the entire kernel into the math?" is:
 

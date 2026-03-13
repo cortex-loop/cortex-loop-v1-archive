@@ -594,7 +594,8 @@ Projection-only outward compatibility/control fields:
 - `proceed`
 - outward requirement/truth string `gap_entries`
 
-Current landed `FP-7` residue reduction on the live producer/consumer set:
+Current landed `FP-8` final-minimal boundary judgment on the live
+producer/consumer set:
 
 1. outward `objective_gap_unchanged_attempts` is now removed from the response
    edge
@@ -611,6 +612,10 @@ Current landed `FP-7` residue reduction on the live producer/consumer set:
 7. derived `ok` and `missing_categories` remain blocker-scoped because they are
    still behaviorally or persistently load-bearing on the current theorem-
    backed runtime / executive set
+8. `StopPathOutcome(kernel, witness)` remains the smallest honest embodied
+   top-level boundary for now
+9. the current `kernel.action` / `kernel.claims` / `kernel.transition` split
+   remains the smallest honest returned `A_t/C_t/R_t` boundary for now
 
 That ordering is now recorded in
 `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_1.md` and
@@ -618,11 +623,15 @@ That ordering is now recorded in
 winner is recorded in `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_6.md`. The
 reduced-surface theorem re-close is already landed as `FP-3`, `FP-5` proved
 the completed-session alias can disappear without changing the theorem-backed
-quotient, `FP-7` proves the first challenge-report context deletion is also
-honest, and the next honest pressure is now `FP-8`: the final-minimal boundary
-decision artifact while `proceed`, `feedback_mode`, `terminate_session`,
-`stop_stage`, `objective_gap_reason`, and outward requirement/truth
-`gap_entries` remain too load-bearing to be early final-polish targets.
+quotient, `FP-7` proved the first challenge-report context deletion is also
+honest, and `FP-8` now makes the top-level answer explicit: no stronger exact
+boundary reduction is justified today because the remaining pressure is
+downstream on blocker-scoped metadata summaries and still load-bearing
+response-edge control/report fields. `proceed`, `feedback_mode`,
+`terminate_session`, `stop_stage`, `objective_gap_reason`, and outward
+requirement/truth `gap_entries` remain too load-bearing to be early
+final-polish targets, and the current top-level boundary should not be pushed
+smaller by momentum.
 
 This is exactly why the stabilized boundary now reads cleanly:
 
