@@ -1,11 +1,11 @@
 # Kernel Math Status Dossier
 
-Status: critique-support synthesis for the live kernel snapshot on `codex/kernel-math-method-hardening` after Phase 7 / H1 heuristic-support classification
+Status: critique-support synthesis for the live kernel snapshot on `codex/kernel-math-method-hardening` after Phase 8 / P8-4 finish-line judgment
 
 Documentation packaging note:
 
 - the mathematical status summarized here matches the live kernel boundary after
-  Phase 7 / H1 heuristic-support classification on
+  Phase 8 / P8-4 finish-line judgment on
   `codex/kernel-math-method-hardening`
 - the hardening ledger remains the audit-grade provenance surface for exact
   slice-by-slice semantics
@@ -149,9 +149,12 @@ The repo itself still says:
 - the returned stop object is explicit but not final-minimal
 - `StopPathKernelBoundary` is still a boundary carrier rather than the final
   explicit `K_t`
-- broad evidence bundles still survive beside it when witness carriers exist
-- `S_t`, `M_t`, and explicit final `C_t` still remain outside the final minimal
-  returned object
+- `StopPathOutcome` still keeps an optional witness carrier beside that explicit
+  kernel boundary
+- outward compatibility projections still survive at the response edge
+
+Those are now critique/future-work pressures outside the current completion
+guide finish line, not open carrier or theorem blockers.
 
 So the answer to "did we integrate the entire kernel into the math?" is:
 
@@ -661,8 +664,8 @@ Current stop state from that sequence:
 
 - the pre-`A2` policy-boundary ambiguity is resolved at the live returned
   boundary
-- the next honest major pressure points are adapter global closure on the
-  stabilized boundary and later code/spec/paper unification, not another live
+- the next honest major pressure points are final-minimal compression and
+  critique-level evaluation of surviving transport, not another live
   carrier-ownership split
 
 ## 7. Alignment Judgment
@@ -671,10 +674,10 @@ Are the math and the kernel aligned?
 
 Best current answer:
 
-- mostly aligned at the current bounded boundary
+- aligned at the current completion-guide finish line
 - not fully aligned at the final ideal end state
 
-Why "mostly aligned" is true:
+Why alignment at the current completion-guide finish line is true:
 
 - active docs and live code agree that the returned kernel/witness split is the
   current honest boundary
@@ -686,26 +689,25 @@ Why "mostly aligned" is true:
   explicitly as `kernel.action = (recommend_revert, stop_stage)`, while
   `kernel.claims` is now the explicit `CanonicalClaims` carrier
 
-Why "not fully aligned" is still true:
+Why "not fully aligned at the final ideal end state" is still true:
 
 - the returned object is still not the final explicit kernel object
 - some current live semantics are still expressed as a boundary discipline rather
   than as the final smallest object
-- global theorem closure is not complete
+- some outward compatibility projections still survive at the response edge
 
 ## 7.5 What Is Still Outside Or Only Partly Inside The Math
 
 Still outside the final integrated object:
 
 - a final minimal returned `K_t`
-- a globally closed adapter-preservation story
-- a mathematically compressed account of retry/graveyard/executive support
+- a smaller response-edge compatibility surface
 
 Still inside the repo but only as bounded phase discipline rather than final
 integration:
 
-- current treatment of `kernel.action + kernel.claims` as the honest pre-`C_t`
-  boundary rather than the final canonical-claims object
+- current treatment of `StopPathKernelBoundary` and `StopPathOutcome` as the
+  honest stabilized boundary rather than the final minimal kernel object name
 - current treatment of outward requirement/truth string `gap_entries` as public
   compatibility residue
 
@@ -732,8 +734,8 @@ What is already elegant:
 What still prevents full elegance:
 
 - the live returned object is still larger than the ideal target
-- `A_t` is now explicit, but `S_t`, `M_t`, and explicit `C_t` are still open
 - the remaining object-model debt is now subtle rather than local-clutter-level
+- outward compatibility projections still survive at the response edge
 - the strongest next move now sits in harder object-model work rather than local
   transport cleanup, which is honest but not the same as elegant completion
 
@@ -744,20 +746,18 @@ the program is aiming for.
 
 The current stop state is important.
 
-After Phase 2 / `M2`, the branch is no longer at the post-`A2` pause boundary:
+After Phase 8 / `P8-4`, the branch is no longer at an open completion boundary:
 
-- evidence/deficit still does not lead implementation by default after `C-S-80`
-- Phase 1 is now honestly landed because the returned boundary carries explicit
-  bounded control posture on `kernel.action`
-- state/object-model remains the broadest open area, but the strongest next
-  candidate has shifted forward to explicit `C_t` and the witness-only boundary
-- heuristic/policy rationalization still looks premature from current authority
+- Phases 0-8 are landed on the current guide finish line
+- the implementation dossier, math status dossier, formal spec, and paper now
+  tell the same stabilized-boundary story
+- the remaining pressure is final-minimal compression and outward compatibility
+  residue, not open theorem, adapter, heuristic, or carrier-ownership work
 
 This means:
 
-- the branch is not mathematically finished
-- but it has earned forward motion from a new post-Phase-2 boundary rather than
-  sitting at the prior local maximum
+- the kernel-completion campaign finish line is earned
+- but the branch is still not mathematically final-minimal or elegance-closed
 
 ## 9.5 What Is Missing From This Critique Packet
 
@@ -858,12 +858,13 @@ The current honest status is:
 - the object-model is explicit but not final-minimal
 - the math is materially cleaner and more elegant than before, but not yet fully
   elegant in the strong sense
-- Phase 1, Phase 2, Phase 3, Phase 4, Phase 5, Phase 6, and Phase 7 are landed,
-  while Phase 8 is now the next active unification boundary
+- Phase 1, Phase 2, Phase 3, Phase 4, Phase 5, Phase 6, Phase 7, and Phase 8
+  are landed on the current completion guide
 
 The cleanest one-line summary is:
 
 - Cortex now has a serious, explicit mathematical kernel with clear formal maps,
   bounded local theorems, an explicit theorem-backed adapter set, and explicitly
-  downstream heuristic support, but the campaign still has Phase 8
-  code/spec/test/paper unification left before the story is fully aligned.
+  downstream heuristic support; the current completion guide is satisfied, while
+  final-minimal compression and elegance remain critique/future-work pressure
+  outside that finish line.

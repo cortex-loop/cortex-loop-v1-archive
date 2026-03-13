@@ -154,9 +154,9 @@ It currently returns:
 So the draft is now claiming explicit embodied carriers for `H_t`, `D_t`,
 `S_t`, `M_t`, `R_t`, `M_{t+1}`, `A_t`, `C_t`, and the surviving witness
 boundary on `StopPathOutcome(kernel, witness)`, not a smaller verdict/control
-core with mixed transport still hidden in peer fields. What remains open is
-final-minimal compression and presentation unification, not discovery of where
-the semantic carriers live.
+core with mixed transport still hidden in peer fields. What remains outside the
+current completion-guide finish line is final-minimal compression and paper
+presentation polish, not discovery of where the semantic carriers live.
 
 ## 5. Closed Factorization
 
@@ -386,7 +386,9 @@ The live code is closer to this than it was:
   current evidence base it remains explicitly outside the set rather than being
   silently treated as closed
 
-But the returned stop object is still not yet the explicit kernel object.
+But the returned stop object is still not yet the final explicit kernel object,
+and that remaining compression pressure now sits outside the current
+completion-guide finish line.
 
 ## 10. What Still Keeps This From Being A Finished Math Paper
 

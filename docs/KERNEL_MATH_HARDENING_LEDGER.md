@@ -14461,3 +14461,128 @@ well enough.
   - Phase 8 remains `active`; `docs/KERNEL_COMPLETION_MASTER_GUIDE.md` does not
     change in this slice because full four-surface agreement is not yet
     re-recorded
+
+## 2026-03-13 - Slice P8-4: judge kernel completion finish line
+
+- branch: `codex/kernel-math-method-hardening`
+- start `HEAD`: `007558cfbfabecbff7cd597daa18feaaa52e1b8c`
+- tree at session start: clean
+- workflow mode: explicit non-session manual branch; no publish, no reconcile
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - `observed`: after `P8-1`, `P8-2`, and `P8-3`, the active packet already
+    told one stabilized boundary story on the returned object model
+    `StopPathOutcome(kernel, witness)`, but several active surfaces still kept
+    Phase 8 open by vague packet-level wording rather than by naming a concrete
+    remaining blocker
+    (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:347-350` before this slice,
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:223-226` before this slice,
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:418-421` before this slice,
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:695-751` before this slice,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:852-869` before this slice)
+  - `observed`: the surviving "not final-minimal" caveat no longer changed the
+    current bounded boundary story; it described critique/future-work pressure
+    about compression and elegance, not an unresolved carrier, theorem, adapter,
+    or heuristic-ownership blocker
+    (`docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:170-191`,
+    `docs/KERNEL_MATH_PAPER_DRAFT.md:141-159`,
+    `docs/KERNEL_MATH_PAPER_DRAFT.md:389-405`)
+  - `inferred`: the honest finish-line judgment is therefore that the guide exit
+    condition is already earned, and the remaining final-minimal commentary
+    belongs outside the current completion guide rather than inside Phase 8
+- decision artifact:
+  - marked Phase 8 `landed` in the active completion guide and made the finish
+    line explicit as satisfied on `codex/kernel-math-method-hardening`
+    (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:20-30`,
+    `docs/KERNEL_COMPLETION_MASTER_GUIDE.md:99-106`,
+    `docs/KERNEL_COMPLETION_MASTER_GUIDE.md:336-350`,
+    `docs/KERNEL_COMPLETION_MASTER_GUIDE.md:354-369`)
+  - rewrote the implementation dossier so it now states packet-level alignment
+    as earned and reclassifies remaining pressure as final-minimal compression
+    and outward compatibility residue outside the current completion-guide finish
+    line (`docs/KERNEL_IMPLEMENTATION_DOSSIER.md:127-132`,
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:224-227`,
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:420-422`,
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:582-585`,
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:622-626`,
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:692-701`,
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:745-752`)
+  - rewrote the math status dossier so it now records Phase 8 as landed, states
+    alignment at the current completion-guide finish line, and classifies the
+    remaining non-final-minimal pressure as critique/future-work rather than an
+    open completion blocker (`docs/KERNEL_MATH_STATUS_DOSSIER.md:1-10`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:145-157`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:667-710`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:721-760`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:852-869`)
+  - applied the narrow closing-sentence sync needed in the formal spec and paper
+    so both now say the remaining mismatch is outside the current
+    completion-guide finish line rather than an open Phase 8 blocker
+    (`docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:170-191`,
+    `docs/KERNEL_MATH_PAPER_DRAFT.md:141-159`,
+    `docs/KERNEL_MATH_PAPER_DRAFT.md:389-405`)
+- exact seam:
+  - land Phase 8 / `P8-4` by making the finish-line judgment explicit in active
+    authority without reopening runtime/kernel code or inventing another phase
+- primitives expected to disappear:
+  - the guide's stale `Phase 8: active` status
+  - the implementation dossier's stale "packet not yet aligned" blocker story
+  - the status dossier's stale `Phase 8`-active / unification-open blocker story
+  - the formal spec and paper's stale implication that final-minimal compression
+    is still inside the current completion-guide blocker set
+- commands/tests run:
+  - `git status --short --branch`
+  - `git rev-parse HEAD`
+  - `nl -ba docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `nl -ba docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `nl -ba docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `nl -ba docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `nl -ba docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `rg -n ... docs/KERNEL_COMPLETION_MASTER_GUIDE.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md docs/KERNEL_MATH_STATUS_DOSSIER.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_PAPER_DRAFT.md`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py tests/test_adapter_validation_contract.py`
+  - `git diff --check`
+- strongest proof:
+  - the active guide now explicitly says Phase 8 is landed, the Phase 8 exit
+    condition is earned, and the guide definition of done is satisfied, while
+    explicitly keeping final-minimal compression outside the campaign finish line
+    (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:20-30`,
+    `docs/KERNEL_COMPLETION_MASTER_GUIDE.md:99-106`,
+    `docs/KERNEL_COMPLETION_MASTER_GUIDE.md:347-350`,
+    `docs/KERNEL_COMPLETION_MASTER_GUIDE.md:356-369`)
+  - the implementation dossier, status dossier, formal spec, and paper now all
+    agree on the same stabilized object-model story and on the same residual:
+    final-minimal compression / outward compatibility residue outside the current
+    completion-guide finish line
+    (`docs/KERNEL_IMPLEMENTATION_DOSSIER.md:224-227`,
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:420-422`,
+    `docs/KERNEL_IMPLEMENTATION_DOSSIER.md:699-701`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:677-697`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:749-760`,
+    `docs/KERNEL_MATH_STATUS_DOSSIER.md:852-869`,
+    `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md:184-191`,
+    `docs/KERNEL_MATH_PAPER_DRAFT.md:154-159`,
+    `docs/KERNEL_MATH_PAPER_DRAFT.md:389-405`)
+- residual defect:
+  - the returned stop object is still not final-minimal, and outward
+    compatibility projections still survive at the response edge
+  - those residuals are now explicitly outside the current completion-guide
+    blocker set; they remain critique/future-work pressure only
+- later-phase concern:
+  - do not treat this closeout as permission to reopen carrier ownership,
+    theorem status, adapter closure, or heuristic classification already settled
+    in Phases 1-7
+  - if future work revisits compression or elegance, it should do so as new
+    critique/future-work judgment rather than as a fake continuation of this
+    completion campaign
+- final verdict:
+  - Phase 8 / `P8-4` lands on the explicit campaign branch as a bounded
+    finish-line judgment and authority-sync slice
+  - Phase 8 is now `landed`; remaining final-minimal compression commentary is
+    explicitly outside the current guide finish line

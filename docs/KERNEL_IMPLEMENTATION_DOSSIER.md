@@ -1,11 +1,11 @@
 # Kernel Implementation Dossier
 
-Status: critique-support synthesis for the live kernel snapshot on `codex/kernel-math-method-hardening` after Phase 8 / P8-1 stabilized-boundary dossier sync
+Status: critique-support synthesis for the live kernel snapshot on `codex/kernel-math-method-hardening` after Phase 8 / P8-4 finish-line judgment
 
 Documentation packaging note:
 
 - the kernel source snapshot in this dossier matches the live stabilized boundary
-  after Phase 8 / P8-1 implementation-dossier sync on
+  after Phase 8 / P8-4 finish-line judgment on
   `codex/kernel-math-method-hardening`
 - the hardening ledger remains the audit-grade per-slice provenance surface
 
@@ -126,8 +126,9 @@ Adapter-facing realization layers that remain downstream of kernel truth:
 
 The active guide and status surfaces now treat the returned stop boundary in
 `cortex/stop_runtime.py` as stabilized enough for theorem and ownership closure
-through Phase 7, with Phase 8 focused on code/spec/tests/paper unification
-rather than more carrier discovery
+through the kernel-completion finish line, with any remaining pressure now
+coming from final-minimal compression and critique depth rather than more
+carrier discovery or packet-level contradiction
 (`docs/KERNEL_COMPLETION_MASTER_GUIDE.md:20-30`,
 `docs/KERNEL_MATH_STATUS_DOSSIER.md:852-869`).
 
@@ -220,10 +221,11 @@ The current kernel carrier is therefore already split into:
 
 And the current witness carrier is separate and optional.
 
-This boundary is explicit and stabilized for Phases 0-7. The remaining Phase 8
-debt is no longer whether `A_t`, `S_t`, `M_t`, `C_t`, or witness ownership are
-real; it is whether the code/spec/tests/paper packet now tells that same story
-without stale transitional residue.
+This boundary is explicit and stabilized through the current guide finish line.
+The packet-level unification debt is now closed too: the implementation
+dossier, math status dossier, formal spec, and paper all tell that same
+stabilized-boundary story. Remaining pressure is about final-minimal
+compression and outward compatibility residue, not open completion debt.
 
 ## 5. Current Kernel Data Model
 
@@ -415,10 +417,9 @@ Landed theorem/support status on this stabilized boundary:
 - heuristic support is now explicitly classified downstream rather than being an
   open kernel-ownership question.
 
-The most important current mismatch is no longer carrier ownership. It is that
-Phase 8 still has to make the implementation dossier, formal spec, test story,
-and paper packet tell the same stabilized-boundary story without stale
-transitional text.
+The most important current mismatch is no longer carrier ownership or packet
+alignment. It is that the stabilized returned boundary is still not the final
+minimal object, even though the completion-guide finish line is now satisfied.
 
 ## 7. The Main Semantic Modules
 
@@ -582,7 +583,6 @@ Partly integrated:
 
 - the final minimal returned kernel object
 - remaining outward compatibility/projection residue at the response edge
-- full code/spec/tests/paper agreement on the stabilized boundary
 
 Explicitly scoped as residue rather than active first-order debt:
 
@@ -622,7 +622,8 @@ Current late-phase reality:
 - `nu(H_t)` itself is now hard-fact-only on the returned hard-fact carrier
 - `pi(c, H_t, D_t, M_t, R_t)` is explicit and returned through `kernel.action`
 - current debt is no longer around explicit `C_t` or witness ownership; it is
-  around final-minimal compression and full code/spec/tests/paper agreement
+  around final-minimal compression and outward compatibility residue outside the
+  current completion-guide finish line
 
 ## 10. Humane Executive Layer And Why It Is Not A Second Kernel
 
@@ -692,11 +693,12 @@ It is:
 - no whole top-level returned transport is yet honestly removable from the
   current boundary
 - outward compatibility/projection residue still survives at the response edge
-- the code/spec/tests/paper packet is not yet regenerated from one fully aligned
-  stabilized-boundary story
+- those remaining pressures now sit outside the current completion-guide finish
+  line rather than blocking kernel-completion closure
 
-In short: the repo is no longer confused about where the debt is. But the debt
-still exists.
+In short: the repo is no longer confused about where the debt is. The
+kernel-completion finish line is earned; the remaining pressure is critique and
+future compression work, not packet disagreement.
 
 ## 13.5 What Another Agent Should Not Miss
 
@@ -711,8 +713,8 @@ If another agent only skims one thing in this dossier, it should be this:
   requirement/truth string wire, which is intentionally scoped as compatibility
   residue under the current program
 - the most likely place to under-criticize incorrectly is the remaining
-  documentation/unification debt around the stabilized boundary and the still
-  uncollapsed top-level transport shape
+  final-minimal compression pressure around the still uncollapsed top-level
+  transport shape
 
 ## 14. Questions For An External Critic
 
@@ -740,15 +742,17 @@ The current live kernel is:
 - explicit enough to analyze mathematically
 - substantially cleaner than its older mixed-boundary form
 - locally aligned with the current formal story
-- not yet the final explicit kernel object
+- not yet the final explicit kernel object, although that remaining compression
+  pressure is now outside the current completion-guide finish line
 
 The cleanest one-line description is:
 
 - Cortex currently has an explicit returned stop boundary with kernel state,
   signature, transition residue, bounded control action, canonical claims, and
   an optional witness bundle; Gap 1-4 and heuristic downstreamness are closed on
-  that stabilized boundary, but Phase 8 code/spec/tests/paper unification and
-  some outward compatibility residue remain.
+  that stabilized boundary, the code/spec/tests/paper packet is now aligned on
+  the current guide finish line, and the remaining pressure is final-minimal
+  compression plus outward compatibility residue outside that finish line.
 
 ## 16. Full Source Snapshot
 

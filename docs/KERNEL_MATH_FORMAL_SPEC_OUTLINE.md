@@ -167,7 +167,7 @@ These are now live bounded claims on the current embodied surfaces:
   heuristics, while executive support is explicitly classified as
   witness/output support rather than as open kernel ownership
 
-### 3.3 Implementation Mismatch Still Open
+### 3.3 Implementation Mismatch Beyond The Current Finish Line
 
 The live stop-boundary return shape in `cortex/stop_runtime.py` now matches the
 stabilized carrier split; the remaining mismatch is no longer carrier
@@ -184,12 +184,11 @@ It currently returns:
 So the implementation no longer mixes these as peer top-level fields, and
 `H_t`, `D_t`, `S_t`, `M_t`, `R_t`, `M_{t+1}`, `A_t`, `C_t`, and the surviving
 witness boundary are all explicit on the stabilized returned object model.
-What remains open is the Phase 8 unification and final-minimal compression
-story: `StopPathKernelBoundary` and `StopPathOutcome` are still embodied
-boundary carriers rather than final mathematical object names, outward
-compatibility projections still survive at the response edge, and the active
-spec, tests, and paper still need the same stabilized-boundary story told in
-one voice.
+What remains outside the current completion-guide finish line is final-minimal
+compression: `StopPathKernelBoundary` and `StopPathOutcome` are still embodied
+boundary carriers rather than final mathematical object names, and outward
+compatibility projections still survive at the response edge. The active
+code/spec/tests/paper packet now tells the same stabilized-boundary story.
 
 ## 4. Field Partition Table
 

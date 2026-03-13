@@ -27,7 +27,7 @@ Use it with the still-active kernel-program surfaces below:
 - Phase 5 — Re-close Gap 1–3 on the stabilized object model: landed
 - Phase 6 — Close Gap 4 globally: landed
 - Phase 7 — Audit heuristic support: landed
-- Phase 8 — Unify code, spec, tests, and paper: active
+- Phase 8 — Unify code, spec, tests, and paper: landed
 
 ---
 
@@ -96,12 +96,15 @@ The live system already returns an explicit boundary:
 - `claims = CanonicalClaims(session_status, contract_gap_kind, challenge_ok, challenge_coverage_missing, invariant_ok, requirements_gate_gap, requirement_audit_missing, stuck_declared, objective_gap_signature)`
 - `witness = WitnessBundle(challenge_report, invariant_report, requirement_audit, truth_claims) | None`
 
-This is real progress, but it is not yet final-minimal. The returned boundary now owns bounded revert posture and stop stage inside an explicit `A_t` carrier, and Gap 1–3 have been re-earned on that stabilized object model, but the code is still not at the final `K_t` / `C_t` form.
+This is real progress, and the current guide finish line is now earned. The
+returned boundary now owns bounded revert posture and stop stage inside an
+explicit `A_t` carrier, Gap 1–4 are closed on the stabilized object model for
+the current theorem-backed set, and the implementation dossier, math status
+dossier, formal spec, and paper now tell the same bounded boundary story.
 
-The most important remaining mismatch is:
-
-- adapter global closure remains downstream of that stabilized theorem re-close
-- spec/paper unification remains downstream of adapter global closure.
+The surviving "not final-minimal" pressure is real, but it sits outside this
+guide finish line. Final-minimal compression and later elegance critique remain
+future work, not open kernel-completion blockers.
 
 ---
 
@@ -344,6 +347,8 @@ Make the formal story and the code story identical.
 #### Exit condition
 The implementation dossier, math status dossier, formal spec, and paper all tell the same object-model story without caveats that materially change the boundary.
 
+This exit condition is now earned on `codex/kernel-math-method-hardening`.
+
 ---
 
 ## 6. Definition of Done
@@ -361,7 +366,9 @@ The kernel refactor is done only when all of the following are true:
 - retry/graveyard/executive are either formally owned or explicitly downstream;
 - spec, code, tests, and paper agree.
 
-Until then, the branch is disciplined but not final-minimal. 
+This definition of done is now satisfied on the current branch. The branch is
+still not final-minimal, but that residual compression/elegance question sits
+outside the kernel-completion campaign finish line.
 
 ---
 
