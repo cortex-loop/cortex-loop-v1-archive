@@ -1,8 +1,8 @@
 # Adapter Implementation Dossier
 
 Status: critique-support packet for the live adapter snapshot on
-`codex/kernel-math-method-hardening` after Phase 8 closeout and the
-host-invariant consistency follow-up
+`codex/kernel-math-method-hardening` after Phase 8 closeout, the
+host-invariant consistency follow-up, and the now-closed final-polish program
 
 Documentation packaging note:
 
@@ -10,6 +10,9 @@ Documentation packaging note:
   `codex/kernel-math-method-hardening`
 - the packet now reflects the landed bounded/local adapter theorem state for
   the current theorem-backed runtime set
+- the later final-polish program is closed; it reduced the outward stop surface
+  without changing the runtime set or realization truth, and no active
+  follow-on implementation seam remains in this packet
 - this dossier is for critique support, not new governing authority
 - if this dossier disagrees with active authority or live code, the authority
   docs and code win and the disagreement itself is critique material
@@ -3193,7 +3196,6 @@ _STOP_RESULT_FORWARD_KEYS = (
     "terminate_session",
     "stop_stage",
     "objective_gap_state",
-    "objective_gap_unchanged_attempts",
     "objective_gap_signature",
     "objective_gap_reason",
     "repair_targets",
@@ -3218,7 +3220,7 @@ def _extract_stop_fields_from_final_text(final_text: str) -> tuple[dict[str, Any
 
 
 def _bridge_stop_summary(stop_result: dict[str, Any]) -> dict[str, Any]:
-    summary = {"enforcement_pass": bool(stop_result.get("enforcement_pass"))}
+    summary: dict[str, Any] = {}
     warnings = stop_result.get("warnings")
     if isinstance(warnings, list):
         normalized_warnings = [str(item) for item in warnings if str(item).strip()]
@@ -3709,8 +3711,12 @@ def _compose_assisted_correction_prompt(*, stop_result: dict[str, Any]) -> str:
     return "\n".join(lines).strip()
 
 
+def _is_completed_stop_result(stop_result: dict[str, Any]) -> bool:
+    return str(stop_result.get("session_status") or "").strip() == "completed"
+
+
 def _should_attempt_assisted_correction(stop_result: dict[str, Any]) -> bool:
-    if bool(stop_result.get("enforcement_pass")):
+    if _is_completed_stop_result(stop_result):
         return False
     if bool(stop_result.get("stuck_declared")):
         return False
@@ -3720,7 +3726,7 @@ def _should_attempt_assisted_correction(stop_result: dict[str, Any]) -> bool:
 
 
 def _assisted_terminal_state(stop_result: dict[str, Any]) -> str:
-    if bool(stop_result.get("enforcement_pass")):
+    if _is_completed_stop_result(stop_result):
         return ASSISTED_TERMINAL_STATE_COMPLETED
     if bool(stop_result.get("stuck_declared")) or str(stop_result.get("feedback_mode") or "") == "stuck":
         return ASSISTED_TERMINAL_STATE_STUCK

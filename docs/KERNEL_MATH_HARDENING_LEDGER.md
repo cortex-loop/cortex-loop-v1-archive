@@ -16194,3 +16194,62 @@ well enough.
   - the implementation dossier is now current and honest about the closed
     final-polish state
   - no substantive kernel, theorem, adapter, or realization claim changed
+
+## 2026-03-13 22:34 KST — adapter implementation dossier refresh
+
+- repo/workflow state:
+  - branch: `codex/kernel-math-method-hardening`
+  - head before slice: `29cde9b678dd0913001d5b1998603f2694e8148f`
+  - tree before slice: clean
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/ACTIVE_SURFACES.md`
+  - `docs/ADAPTERS.md`
+  - `docs/ADAPTER_VALIDATION.md`
+  - `docs/CORTEX_REALIZATION_MODEL.md`
+  - `docs/KERNEL_COMPLETION_MASTER_GUIDE.md`
+  - `docs/POST_GUIDE_S_TIER_ELEGANCE_PROGRAM.md`
+  - `docs/S_TIER_FINAL_POLISH_PROGRAM.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md`
+- first-principles framing:
+  - the adapter dossier must match the current closed-packet truth exactly:
+    closed theorem-backed runtime set, native OpenAI de-scope, closed
+    final-polish provenance, and exact live bridge/profile source
+  - appendix exactness matters because this dossier is the shortest route for a
+    future agent to inspect the bridge and profile implementation surfaces
+- exact seam:
+  - narrow adapter packet refresh plus appendix parity repair
+- primitives expected to disappear:
+  - stale top status wording that stopped before the now-closed final-polish
+    program
+  - stale appendix code for `cortex_ops_cli/_runtime_profile_templates.py`
+  - any implication that a still-active follow-on implementation seam remains
+    inside this dossier
+- commands/tests run:
+  - `git status --short --branch`
+  - `rg -n "Status:|final-polish|post-guide|completion guide|active authority|closed|native OpenAI|Claude native|Gemini native|OpenAI assisted|current theorem-backed runtime set|remaining pressure|future-work|still active|Experimental|positive strict-close|SessionStart" docs/ADAPTER_IMPLEMENTATION_DOSSIER.md`
+  - appendix/source parity checks for the eleven embedded adapter files in
+    `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - observed: the dossier header and packaging note now explicitly include the
+    closed final-polish provenance in
+    `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md:3-16`
+  - observed: the current theorem-backed runtime set and native OpenAI
+    de-scope remain correctly stated in
+    `docs/ADAPTER_IMPLEMENTATION_DOSSIER.md:188-197`
+  - observed: all eleven embedded adapter/profile source snapshots now match
+    the live files, with `_runtime_profile_templates.py` using a stronger outer
+    fence so its embedded markdown fences do not truncate the snapshot
+- residual defect:
+  - none selected in this packet refresh
+- later-phase concern:
+  - any future adapter/runtime evolution would require new evidence and a new
+    explicit program rather than another quiet dossier drift pass
+- final verdict:
+  - landed
+  - the adapter implementation dossier is now current and honest about the
+    closed final-polish state and current live adapter source
+  - no substantive adapter status, realization, or kernel truth changed
