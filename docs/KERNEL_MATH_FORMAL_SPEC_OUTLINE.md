@@ -379,9 +379,10 @@ The strongest currently landed bounded/local support for this theorem is:
   compatibility remains a `None` projection only.
 - returned challenge witness no longer carries config context or warning
   residue such as `active_categories`, `custom_paths`, or `config_warnings`;
-  outward challenge report compatibility now re-derives that public context
-  from live challenge config plus surviving challenge results at projection
-  time.
+  outward challenge report compatibility now re-derives only the remaining
+  public config context (`active_categories`, `custom_paths`) from live
+  challenge config plus surviving challenge results at projection time, while
+  challenge-config warning text survives only at top-level `warnings`.
 - returned requirement witness no longer carries a separate warning vector;
   missing-audit continuity now survives via typed `gap_entries` even when
   `report` is absent, and outward requirement warning text is re-derived from

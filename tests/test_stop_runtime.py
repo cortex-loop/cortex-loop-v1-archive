@@ -4005,9 +4005,7 @@ def test_response_payload_derives_challenge_diagnostics_from_report_without_inte
     ]
     assert response["challenge_report"]["active_categories"] == ["null_inputs"]
     assert response["challenge_report"]["custom_paths"] == ["custom/checks.py"]
-    assert response["challenge_report"]["config_warnings"] == [
-        "Built-in challenge categories missing from active set: boundary_values, error_handling, graveyard_regression"
-    ]
+    assert "config_warnings" not in response["challenge_report"]
     assert response["challenge_report"]["gap_entries"] == ["null_inputs:missing"]
     assert response["challenge_report"]["missing_categories"] == ["null_inputs"]
     assert response["challenge_report"]["unverified_categories"] == []

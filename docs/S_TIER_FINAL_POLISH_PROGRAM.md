@@ -11,8 +11,8 @@ Adoption status:
 - `FP-4` is landed on `codex/kernel-math-method-hardening`
 - `FP-5` is landed on `codex/kernel-math-method-hardening`
 - `FP-6` is landed on `codex/kernel-math-method-hardening`
-- the next unlanded seam is `FP-7` - delete outward
-  `challenge_report["config_warnings"]`
+- `FP-7` is landed on `codex/kernel-math-method-hardening`
+- the next unlanded seam is `FP-8` - final-minimal boundary decision artifact
 
 Scope: response-edge minimality, outward compatibility residue reduction,
 final-minimal boundary decision, and bounded theorem re-close on the reduced
@@ -283,10 +283,10 @@ How to choose the second cut:
   `close_session_metadata(...)`, and the OpenAI-assisted bridge no longer
   expose that alias, while the assisted bridge derives completion directly from
   `session_status == "completed"`
-- the next honest pressure is now `FP-7`: delete outward
-  `challenge_report["config_warnings"]`, while blocker-scoped metadata summary
-  aliases and the still load-bearing `proceed` field remain out of scope for
-  that cut
+- the next honest pressure is now `FP-8`: answer the final-minimal boundary
+  question after the low-risk `challenge_report["config_warnings"]` cut, while
+  blocker-scoped metadata summary aliases and the still load-bearing `proceed`
+  field remain out of scope
 
 ## 12. Workstream E - Report/Witness Residue Reduction
 
@@ -329,6 +329,15 @@ Landed `FP-6` decision:
   blocker-scoped for now because the current non-executive metadata surface
   still persists them as structured summaries
 - the landed artifact is `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_6.md`
+
+Landed `FP-7` deletion:
+
+- outward `challenge_report["config_warnings"]` is now removed from
+  `response_payload(...)`
+- the same explanatory content still survives at top-level `warnings`
+- no theorem-backed adapter or persistence surface changed behavioral class
+- the next honest pressure is now `FP-8`: the final-minimal boundary decision
+  artifact
 
 ## 13. Workstream F - Final-Minimal Boundary Decision
 

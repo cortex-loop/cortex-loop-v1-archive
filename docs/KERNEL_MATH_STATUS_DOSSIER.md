@@ -235,7 +235,7 @@ Current landed `S5` judgment in the now-finished post-guide program:
 Any stricter response-edge minimality follow-on work is now governed by
 `docs/S_TIER_FINAL_POLISH_PROGRAM.md`.
 
-Current landed `FP-6` judgment in that active follow-on program:
+Current landed `FP-7` judgment in that active follow-on program:
 
 - the second-cut comparison is explicit in
   `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_4.md`, and the selected cut is now
@@ -249,6 +249,9 @@ Current landed `FP-6` judgment in that active follow-on program:
 - the challenge-report comparison is now explicit in
   `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_6.md`, and the selected next cut is
   outward `challenge_report["config_warnings"]`
+- outward `challenge_report["config_warnings"]` is now gone from the public
+  stop surface, while the same challenge-config warning text still survives at
+  top-level `warnings`
 - `active_categories` and `custom_paths` are later report-surface cuts, not the
   next cut
 - derived `ok` and `missing_categories` remain blocker-scoped because they are
@@ -257,6 +260,8 @@ Current landed `FP-6` judgment in that active follow-on program:
 - derived `unverified_categories` and `uncheckable_categories` remain
   blocker-scoped until the non-executive session-close replacement question is
   answered
+- the next honest pressure is now `FP-8`: the final-minimal boundary decision
+  artifact
 
 So the answer to "did we integrate the entire kernel into the math?" is:
 

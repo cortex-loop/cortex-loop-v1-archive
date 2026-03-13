@@ -15786,3 +15786,71 @@ well enough.
   - `active_categories` and `custom_paths` are later deletions
   - derived `ok`, `missing_categories`, `unverified_categories`, and
     `uncheckable_categories` remain blocker-scoped for now
+
+## 2026-03-13 - FP-7 challenge report config warnings deletion
+
+- repo/workflow state:
+  - branch `codex/kernel-math-method-hardening`
+  - manual/non-session branch; no publish/reconcile work
+  - clean tree at slice start
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/S_TIER_FINAL_POLISH_PROGRAM.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - `FP-7` is one exact report-context deletion, not a theorem-gap or
+    adapter-status slice
+  - the exact question was whether outward
+    `challenge_report["config_warnings"]` still carried any operator truth
+    unavailable on a surviving outward surface
+- decision artifact:
+  - no standalone note; `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_6.md` already
+    selected the exact target, so the remaining work was deletion plus proof
+- exact seam:
+  - remove outward `challenge_report["config_warnings"]` from
+    `_serialize_challenge_report(...)` in `cortex/stop_runtime.py`, while
+    preserving the same explanatory warning content through top-level
+    `warnings`
+- primitives expected to disappear:
+  - outward `challenge_report["config_warnings"]` from response payload
+- commands/tests run:
+  - `git status --short --branch`
+  - `rg -n "config_warnings|challenge_report" cortex/stop_runtime.py tests/test_stop_runtime.py tests/test_core.py tests/test_hooks.py tests/test_openai_app_server_bridge.py docs/S_TIER_FINAL_POLISH_PROGRAM.md docs/KERNEL_MATH_STATUS_DOSSIER.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md docs/KERNEL_MATH_FORMAL_SPEC_OUTLINE.md docs/KERNEL_MATH_HARDENING_LEDGER.md`
+  - `python3 -m pytest -q tests/test_stop_runtime.py`
+  - `python3 -m pytest -q tests/test_core.py -k "challenge_report or warnings or stop"`
+  - `python3 -m pytest -q tests/test_openai_app_server_bridge.py -k "stop or challenge"`
+  - `python3 -m pytest -q tests/test_hooks.py -k "stop"`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - observed: `_serialize_challenge_report(...)` in
+    `cortex/stop_runtime.py:1180-1208` no longer emits `config_warnings`,
+    while `_derived_stop_warnings(...)` still emits the same
+    `_derived_challenge_config_warnings(...)` text at the top-level warning
+    surface in `cortex/stop_runtime.py:956-967`
+  - observed: no theorem-backed adapter or bridge reader consumes
+    `challenge_report["config_warnings"]`; focused hook and assisted bridge
+    tests still pass unchanged on the smaller surface
+  - observed: no persistence or metadata path reads
+    `challenge_report["config_warnings"]`; the executive stop-persistence path
+    only consumes `missing_categories` from the serialized challenge report in
+    `cortex/executive.py:176-217`
+  - proved: `tests/test_stop_runtime.py`, `tests/test_core.py`,
+    `tests/test_openai_app_server_bridge.py`, and `tests/test_hooks.py` all
+    pass after the deletion, so the public stop meaning and theorem-backed
+    runtime quotient are unchanged
+- residual defect:
+  - none inside `FP-7`; the field was report-local duplication, not a hidden
+    claim, control, persistence, or bridge dependency
+- later-phase concern:
+  - `FP-8` should answer the final-minimal boundary question from the now
+    smaller response edge rather than continue deleting report context by
+    momentum
+- final verdict:
+  - `FP-7` is landed
+  - outward `challenge_report["config_warnings"]` is gone
+  - the same explanatory warning content now survives only at top-level
+    `warnings`

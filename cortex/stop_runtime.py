@@ -1199,10 +1199,6 @@ def _serialize_challenge_report(
         "unverified_categories": _derived_challenge_unverified_categories(challenge_report),
         "uncheckable_categories": _derived_challenge_uncheckable_categories(challenge_report),
         "diagnostics": serialize_challenge_diagnostics(challenge_report.diagnostics),
-        "config_warnings": _derived_challenge_config_warnings(
-            challenge_report,
-            active_challenge_categories=active_challenge_categories,
-        ),
         "ok": bool(_derived_challenge_ok(challenge_report, challenge_ok=challenge_ok)),
         "gap_entries": serialize_gap_entries(objective_gap_signature.get("challenges", [])),
     }
