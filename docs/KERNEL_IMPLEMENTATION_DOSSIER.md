@@ -596,21 +596,22 @@ Projection-only outward compatibility/control fields:
 - `enforcement_pass`
 - outward requirement/truth string `gap_entries`
 
-Current landed `FP-2` final-polish result on the live producer/consumer set:
+Current landed `FP-4` residue comparison on the live producer/consumer set:
 
 1. outward `objective_gap_unchanged_attempts` is now removed from the response
    edge
-2. outward `enforcement_pass` is now the next likely candidate
+2. outward `enforcement_pass` is now the exact next deletion target for `FP-5`
 3. challenge-report context family:
    `active_categories` / `custom_paths` / `config_warnings`
-4. metadata challenge summary aliases:
+4. metadata challenge summary aliases are now blocker-scoped for the current
+   non-executive metadata surface:
    `challenge_unverified_categories` / `challenge_uncheckable_categories`
 
 That ordering is now recorded in
-`docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_1.md` and reflected by the landed
-`FP-2` implementation. The reduced-surface theorem re-close is now landed as
-`FP-3`, so the next honest pressure is the `FP-4` residue comparison between
-`enforcement_pass` and `proceed`, while `proceed`,
+`docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_1.md` and
+`docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_4.md`. The reduced-surface theorem
+re-close is already landed as `FP-3`, and `FP-4` now makes the next honest
+pressure explicit: delete outward `enforcement_pass`, while `proceed`,
 `feedback_mode`, `terminate_session`, `stop_stage`, `objective_gap_reason`,
 and outward requirement/truth `gap_entries` remain too load-bearing to be early
 final-polish targets.

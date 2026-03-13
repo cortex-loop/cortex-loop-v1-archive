@@ -15569,3 +15569,70 @@ well enough.
   - reduced-surface projection conservativity and the affected hook/bridge
     contract are re-closed after `FP-2` without runtime or adapter code
     changes
+
+## 2026-03-13 - FP-4 second stop residue comparison
+
+- repo/workflow state:
+  - branch `codex/kernel-math-method-hardening`
+  - manual/non-session branch; no publish/reconcile work
+  - clean tree at slice start
+- authority surfaces used:
+  - `AGENTS.md`
+  - `docs/S_TIER_FINAL_POLISH_PROGRAM.md`
+  - `docs/KERNEL_MATH_STATUS_DOSSIER.md`
+  - `docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `docs/KERNEL_MATH_HARDENING_LEDGER.md`
+- first-principles framing:
+  - `FP-4` is a residue comparison slice, not a runtime edit
+  - after `FP-2` and `FP-3`, the next honest move had to be chosen from live
+    producers, consumers, persistence surfaces, and theorem-backed adapter
+    readers rather than from the older program ordering alone
+- decision artifact:
+  - `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_4.md`
+- exact seam:
+  - compare outward `enforcement_pass`, the challenge-report context family,
+    metadata challenge summary aliases, and `proceed` as the explicit high-risk
+    control comparator, then choose one exact next cut or one exact blocker
+- primitives expected to disappear:
+  - no primitive disappears in `FP-4`
+  - the exact next target selected for deletion is outward `enforcement_pass`
+- commands/tests run:
+  - `git status --short --branch`
+  - `rg -n "\\benforcement_pass\\b|active_categories|custom_paths|config_warnings|challenge_unverified_categories|challenge_uncheckable_categories|\\bproceed\\b" cortex/stop_runtime.py cortex/core.py cortex/hooks/_shared.py cortex_ops_cli/openai_app_server_bridge.py cortex_ops_cli/gemini_hooks.py tests/test_stop_runtime.py tests/test_core.py tests/test_openai_app_server_bridge.py tests/test_hooks.py docs/S_TIER_FINAL_POLISH_PROGRAM.md docs/KERNEL_MATH_STATUS_DOSSIER.md docs/KERNEL_IMPLEMENTATION_DOSSIER.md`
+  - `python3 -m pytest -q tests/test_docs_hygiene.py`
+  - `git diff --check`
+- strongest proof:
+  - observed: outward `enforcement_pass` is still produced only by
+    `_project_stop_claim_surface(...)` and projected through response payload
+    plus close-session metadata in `cortex/stop_runtime.py:498-541`,
+    `cortex/stop_runtime.py:599-645`, while its only behavioral bridge reader
+    set is OpenAI assisted in
+    `cortex_ops_cli/openai_app_server_bridge.py:74-84`,
+    `cortex_ops_cli/openai_app_server_bridge.py:566-590`
+  - observed: `proceed` is still behaviorally load-bearing for the theorem-
+    backed hook/runtime set through `cortex/hooks/_shared.py:96-103`,
+    `cortex_ops_cli/gemini_hooks.py:93-124`, and OpenAI assisted forwarding in
+    `cortex_ops_cli/openai_app_server_bridge.py:43-62`, with direct proof
+    coverage in `tests/test_hooks.py:520-623` and
+    `tests/test_openai_app_server_bridge.py:1480-1665`
+  - observed: the challenge-report context family is produced only by
+    `_serialize_challenge_report(...)` in `cortex/stop_runtime.py:1188-1213`,
+    is threaded from live challenge config in `cortex/core.py:402-407`,
+    `cortex/core.py:452-460`, is asserted only on the outward response and the
+    executive stop record in `tests/test_stop_runtime.py:3996-4023`, and has
+    no theorem-backed adapter reader
+  - observed: metadata `challenge_unverified_categories` /
+    `challenge_uncheckable_categories` are produced only in close-session
+    metadata in `cortex/stop_runtime.py:504-508` and still have direct session
+    metadata assertions in `tests/test_core.py:2968-2980`, but the
+    non-executive session-close surface has no exact replacement for them today
+- residual defect:
+  - none inside `FP-4`; the ranking is now explicit and internally consistent
+- later-phase concern:
+  - `FP-5` should delete outward `enforcement_pass` and then re-close the
+    reduced hook/bridge contract on that even smaller surface
+- final verdict:
+  - `FP-4` is landed
+  - outward `enforcement_pass` still wins the second-cut comparison, while
+    `proceed` remains blocker-scoped and the metadata challenge summary aliases
+    are not yet an honest second cut on the non-executive path

@@ -8,8 +8,8 @@ Adoption status:
 - `FP-1` is landed on `codex/kernel-math-method-hardening`
 - `FP-2` is landed on `codex/kernel-math-method-hardening`
 - `FP-3` is landed on `codex/kernel-math-method-hardening`
-- the next unlanded seam is `FP-4` - second residue comparison: prefer
-  `enforcement_pass` over `proceed`
+- `FP-4` is landed on `codex/kernel-math-method-hardening`
+- the next unlanded seam is `FP-5` - delete outward `enforcement_pass`
 
 Scope: response-edge minimality, outward compatibility residue reduction,
 final-minimal boundary decision, and bounded theorem re-close on the reduced
@@ -252,7 +252,7 @@ Exit condition:
 
 ## 11. Workstream D - Second Deletion Candidate
 
-Recommended ordering:
+Landed `FP-4` decision:
 
 1. `enforcement_pass`
 2. challenge-report context family:
@@ -274,6 +274,12 @@ How to choose the second cut:
 
 - run the same artifact-based comparison as in Workstream A
 - do not choose by intuition alone
+- the landed artifact is `docs/KERNEL_MATH_NEXT_SLICE_DECISION_FP_4.md`
+- that artifact keeps `enforcement_pass` as the exact winning next cut because
+  it is still only a narrow bridge-read alias over completed-session status,
+  while `proceed` remains hook- and bridge-behavioral, the challenge-report
+  context family is still operator-facing report context, and the metadata
+  challenge summary aliases still lack an exact non-executive replacement
 
 ## 12. Workstream E - Report/Witness Residue Reduction
 
@@ -374,7 +380,7 @@ Do not:
 4. `FP-3` - re-close projection conservativity / hook contract on the reduced
    surface
 5. `FP-4` - second residue comparison: prefer `enforcement_pass` over `proceed`
-6. `FP-5` - delete one more outward compatibility field or field-family
+6. `FP-5` - delete outward `enforcement_pass`
 7. `FP-6` - compare one challenge-report context reduction seam
 8. `FP-7` - final-minimal boundary decision artifact
 9. `FP-8` - only if earned, land one top-level compression or explicit blocker
