@@ -197,7 +197,7 @@ Most important blocker on this evidence base:
 
 What would improve faithful realization most next:
 
-- After the current wiring, the next honest Claude work is probe-only: confirm the startup seam on more lifecycle states (`clear`, `compact`) and only then consider a narrow compaction re-anchor. Anything broader than that would be bridge doctrine rather than faithful realization (`cortex/core.py`, `docs/ADAPTERS.md`).
+- The Phase B supplemental probes are now done: current local Claude has real `PermissionRequest`, `SessionStart(source=clear)`, `SessionStart(source=compact)`, and `PostCompact` surfaces. That evidence still does not earn a broader shipped seam by itself, so the next honest Claude work remains “no adapter change until a specific kernel-preserving gain appears” rather than more hook accumulation (`docs/ADAPTERS.md`, `docs/ADAPTER_VALIDATION.md`, `tests/fixtures/adapter_validation/claude/probe_permission_path.json`, `tests/fixtures/adapter_validation/claude/probe_lifecycle_hooks.json`).
 
 ### Gemini Native
 
@@ -530,6 +530,6 @@ Use these checklists before handoff whenever this ledger is touched. They operat
 
 ## Public Interpretation Note
 
-Lower score does not always mean weaker kernel design. Sometimes it means the host surface does not give Cortex the same hooks or startup surfaces. Claude is the clearest example: the truthful boundary is strong, but early dynamic support is still limited to a single version-sensitive `SessionStart` preview without a recurring anchor or exact repair brief (`claude/CLAUDE.md#L12-L16`, `claude/settings.json#L1-L49`, `docs/ADAPTER_VALIDATION.md#L222-L223`).
+Lower score does not always mean weaker kernel design. Sometimes it means the host surface does not give Cortex the same hooks or startup surfaces in a way the shipped profile can use cleanly. Claude is the clearest example: the truthful boundary is strong, and current local Phase B probes now prove additional lifecycle and permission hooks, but the shipped profile still only takes the one version-sensitive `SessionStart` preview and the hard `Stop` boundary because the extra host surfaces still do not earn a broader kernel-preserving seam (`claude/CLAUDE.md#L12-L16`, `claude/settings.json#L1-L49`, `docs/ADAPTER_VALIDATION.md#L222-L223`, `tests/fixtures/adapter_validation/claude/probe_permission_path.json`, `tests/fixtures/adapter_validation/claude/probe_lifecycle_hooks.json`).
 
 Likewise, assisted mode can realize more of the same product without becoming a different philosophy. OpenAI assisted is not "another Cortex." It is a fuller realization of the kernel-owned humane executive contract on a weaker native host surface (`docs/ADAPTERS.md#L99-L112`, `docs/ALPHA_RELEASE_PLAN.md#L531-L579`, `openai/OPENAI.md#L66-L75`).

@@ -1,0 +1,96 @@
+{
+  "adapter": "claude",
+  "artifacts": {
+    "prompt_template": "n/a",
+    "raw_capture_sha256": "d25532dd130f8056aab195632b2cc2acbfd757227bace2cc542b83129c2285ef",
+    "session_events": "probe_permission_path.session_events.json",
+    "status_artifact": "probe_permission_path.status.json"
+  },
+  "commands": {
+    "check": [
+      "cortex check --root project_a --json --write-status"
+    ],
+    "init": [
+      "cortex init --root project_a"
+    ],
+    "install": [
+      "python -m pip install -e <repo> pytest"
+    ],
+    "invoke": [
+      "claude -p --permission-mode default --setting-sources project,local --model claude-sonnet-4-6 <mutating Bash write probe>",
+      "claude --permission-mode default --setting-sources project,local --model claude-sonnet-4-6 <mutating Bash write probe> with a temporary PreToolUse ask probe"
+    ],
+    "runtime_install": [
+      "cortex runtime install --profile claude --root project_a"
+    ],
+    "test": []
+  },
+  "environment": {
+    "cortex_version": "0.1.0a1",
+    "execution_mode": "host",
+    "fresh_venv": true,
+    "git_initialized": true,
+    "os": "darwin",
+    "project_label": "project_a",
+    "python_version": "3.14.3"
+  },
+  "observed": {
+    "challenge_coverage_missing": false,
+    "coverage_gaps": [],
+    "enforcement_pass": false,
+    "exit_codes": {
+      "check": 0,
+      "default_probe": 0
+    },
+    "hook_sequence": [
+      "SessionStart",
+      "PreToolUse",
+      "PostToolUse",
+      "Stop",
+      "SessionStart",
+      "PreToolUse",
+      "PermissionRequest"
+    ],
+    "proceed": false,
+    "requirement_audit_gap": false,
+    "requirements_gate_gap": false,
+    "session_id_label": "claude-probe_permission_path-session",
+    "session_status": "permission_path_characterized",
+    "stop_fields_parse_error": "",
+    "stop_fields_source": "none",
+    "structured_stop_violation": false,
+    "truth_claims_gap": false,
+    "warnings": [
+      "Current local headless mutating-write probe under permission_mode=default emitted PreToolUse and PostToolUse without PermissionRequest and wrote the file.",
+      "A real interactive permission dialog emitted PermissionRequest only after a deliberate PreToolUse ask decision in a temporary probe hook; denying the dialog prevented the file write.",
+      "This proves PermissionRequest exists on the current build but is not part of the default shipped approval path Cortex currently relies on."
+    ]
+  },
+  "provenance": {
+    "captured_at_utc": "2026-03-14T17:23:27Z",
+    "captured_with": {
+      "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
+      "model": "claude-sonnet-4-6"
+    },
+    "operator_notes": "Phase B permission-path probe combined two current-build runs: a default headless mutating-write path that went straight through PreToolUse -> PostToolUse, and a real interactive dialog path reached only after a temporary PreToolUse ask probe. Denying that dialog left the target file absent. The result strengthens the decision to keep PermissionRequest out of the shipped profile for now.",
+    "sanitized_fields": [
+      "project_root",
+      "session_id",
+      "cwd",
+      "path",
+      "transcript_path"
+    ],
+    "source": "captured"
+  },
+  "result": "pass",
+  "runtime": {
+    "adapter_path": "cortex.adapters.claude:ClaudeAdapter",
+    "model": "claude-sonnet-4-6",
+    "profile": "claude",
+    "runtime_version": "2.1.76 (Claude Code)",
+    "schema_pin": "claude_native_v1",
+    "surface": "claude-code-cli"
+  },
+  "scenario": "probe_permission_path",
+  "schema_version": "adapter_validation_evidence_v1"
+}

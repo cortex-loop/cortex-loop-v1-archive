@@ -1,0 +1,125 @@
+{
+  "events": [
+    {
+      "created_at": "2026-03-14T17:23:27Z",
+      "hook": "InstructionsLoaded",
+      "id": 1,
+      "payload": {
+        "cwd": "project_a",
+        "file_path": "project_a/.claude/CLAUDE.md",
+        "hook_event_name": "InstructionsLoaded",
+        "load_reason": "session_start",
+        "memory_type": "Project",
+        "session_id": "claude-probe_lifecycle_clear-startup",
+        "transcript_path": "local_artifact/claude-probe_lifecycle_clear-startup.jsonl"
+      },
+      "status": null,
+      "tool_name": null
+    },
+    {
+      "created_at": "2026-03-14T17:23:27Z",
+      "hook": "SessionStart",
+      "id": 2,
+      "payload": {
+        "cwd": "project_a",
+        "hook_event_name": "SessionStart",
+        "session_id": "claude-probe_lifecycle_clear-startup",
+        "source": "startup",
+        "transcript_path": "local_artifact/claude-probe_lifecycle_clear-startup.jsonl"
+      },
+      "status": null,
+      "tool_name": null
+    },
+    {
+      "created_at": "2026-03-14T17:23:27Z",
+      "hook": "SessionStart",
+      "id": 3,
+      "payload": {
+        "cwd": "project_a",
+        "hook_event_name": "SessionStart",
+        "session_id": "claude-probe_lifecycle_clear-after-clear",
+        "source": "clear",
+        "transcript_path": "local_artifact/claude-probe_lifecycle_clear-after-clear.jsonl"
+      },
+      "status": null,
+      "tool_name": null
+    },
+    {
+      "created_at": "2026-03-14T17:23:27Z",
+      "hook": "InstructionsLoaded",
+      "id": 4,
+      "payload": {
+        "cwd": "project_a",
+        "file_path": "project_a/.claude/CLAUDE.md",
+        "hook_event_name": "InstructionsLoaded",
+        "load_reason": "session_start",
+        "memory_type": "Project",
+        "session_id": "claude-probe_lifecycle_compact-session",
+        "transcript_path": "local_artifact/claude-probe_lifecycle_compact-session.jsonl"
+      },
+      "status": null,
+      "tool_name": null
+    },
+    {
+      "created_at": "2026-03-14T17:23:27Z",
+      "hook": "SessionStart",
+      "id": 5,
+      "payload": {
+        "cwd": "project_a",
+        "hook_event_name": "SessionStart",
+        "session_id": "claude-probe_lifecycle_compact-session",
+        "source": "startup",
+        "transcript_path": "local_artifact/claude-probe_lifecycle_compact-session.jsonl"
+      },
+      "status": null,
+      "tool_name": null
+    },
+    {
+      "created_at": "2026-03-14T17:23:27Z",
+      "hook": "SubagentStop",
+      "id": 6,
+      "payload": {
+        "agent_id": "subagent-1",
+        "agent_transcript_path": "local_artifact/claude-probe_lifecycle_compact-subagent.jsonl",
+        "agent_type": "",
+        "cwd": "project_a",
+        "hook_event_name": "SubagentStop",
+        "session_id": "claude-probe_lifecycle_compact-session",
+        "stop_hook_active": false,
+        "transcript_path": "local_artifact/claude-probe_lifecycle_compact-session.jsonl"
+      },
+      "status": null,
+      "tool_name": null
+    },
+    {
+      "created_at": "2026-03-14T17:23:27Z",
+      "hook": "SessionStart",
+      "id": 7,
+      "payload": {
+        "cwd": "project_a",
+        "hook_event_name": "SessionStart",
+        "session_id": "claude-probe_lifecycle_compact-session",
+        "source": "compact",
+        "transcript_path": "local_artifact/claude-probe_lifecycle_compact-session.jsonl"
+      },
+      "status": null,
+      "tool_name": null
+    },
+    {
+      "created_at": "2026-03-14T17:23:27Z",
+      "hook": "PostCompact",
+      "id": 8,
+      "payload": {
+        "cwd": "project_a",
+        "hook_event_name": "PostCompact",
+        "session_id": "claude-probe_lifecycle_compact-session",
+        "transcript_path": "local_artifact/claude-probe_lifecycle_compact-session.jsonl",
+        "trigger": "manual"
+      },
+      "status": null,
+      "tool_name": null
+    }
+  ],
+  "ok": true,
+  "session_id": "claude-probe_lifecycle_hooks-session"
+}

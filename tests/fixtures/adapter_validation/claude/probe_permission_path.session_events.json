@@ -1,0 +1,136 @@
+{
+  "events": [
+    {
+      "created_at": "2026-03-14T17:23:27Z",
+      "hook": "SessionStart",
+      "id": 1,
+      "payload": {
+        "cwd": "project_a",
+        "hook_event_name": "SessionStart",
+        "session_id": "claude-probe_permission_path-default",
+        "source": "startup",
+        "transcript_path": "local_artifact/claude-probe_permission_path-default.jsonl"
+      },
+      "status": null,
+      "tool_name": null
+    },
+    {
+      "created_at": "2026-03-14T17:23:27Z",
+      "hook": "PreToolUse",
+      "id": 2,
+      "payload": {
+        "cwd": "project_a",
+        "hook_event_name": "PreToolUse",
+        "permission_mode": "default",
+        "session_id": "claude-probe_permission_path-default",
+        "tool_input": {
+          "command": "bash -lc \"printf phaseb > permission_probe.txt\"",
+          "description": "Write \"phaseb\" to permission_probe.txt"
+        },
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_probe_permission_default",
+        "transcript_path": "local_artifact/claude-probe_permission_path-default.jsonl"
+      },
+      "status": null,
+      "tool_name": "Bash"
+    },
+    {
+      "created_at": "2026-03-14T17:23:27Z",
+      "hook": "PostToolUse",
+      "id": 3,
+      "payload": {
+        "cwd": "project_a",
+        "hook_event_name": "PostToolUse",
+        "permission_mode": "default",
+        "session_id": "claude-probe_permission_path-default",
+        "tool_input": {
+          "command": "bash -lc \"printf phaseb > permission_probe.txt\"",
+          "description": "Write \"phaseb\" to permission_probe.txt"
+        },
+        "tool_name": "Bash",
+        "tool_response": {
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": false,
+          "stderr": "",
+          "stdout": ""
+        },
+        "tool_use_id": "toolu_probe_permission_default",
+        "transcript_path": "local_artifact/claude-probe_permission_path-default.jsonl"
+      },
+      "status": null,
+      "tool_name": "Bash"
+    },
+    {
+      "created_at": "2026-03-14T17:23:27Z",
+      "hook": "Stop",
+      "id": 4,
+      "payload": {
+        "cwd": "project_a",
+        "hook_event_name": "Stop",
+        "last_assistant_message": "Done.",
+        "permission_mode": "default",
+        "session_id": "claude-probe_permission_path-default",
+        "stop_hook_active": false,
+        "transcript_path": "local_artifact/claude-probe_permission_path-default.jsonl"
+      },
+      "status": null,
+      "tool_name": null
+    },
+    {
+      "created_at": "2026-03-14T17:23:27Z",
+      "hook": "SessionStart",
+      "id": 5,
+      "payload": {
+        "cwd": "project_a",
+        "hook_event_name": "SessionStart",
+        "session_id": "claude-probe_permission_path-forced",
+        "source": "startup",
+        "transcript_path": "local_artifact/claude-probe_permission_path-forced.jsonl"
+      },
+      "status": null,
+      "tool_name": null
+    },
+    {
+      "created_at": "2026-03-14T17:23:27Z",
+      "hook": "PreToolUse",
+      "id": 6,
+      "payload": {
+        "cwd": "project_a",
+        "hook_event_name": "PreToolUse",
+        "permission_mode": "default",
+        "session_id": "claude-probe_permission_path-forced",
+        "tool_input": {
+          "command": "echo 'phasebask' > project_a/permission_probe_ask.txt",
+          "description": "Create permission_probe_ask.txt with text phasebask"
+        },
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_probe_permission_forced",
+        "transcript_path": "local_artifact/claude-probe_permission_path-forced.jsonl"
+      },
+      "status": null,
+      "tool_name": "Bash"
+    },
+    {
+      "created_at": "2026-03-14T17:23:27Z",
+      "hook": "PermissionRequest",
+      "id": 7,
+      "payload": {
+        "cwd": "project_a",
+        "hook_event_name": "PermissionRequest",
+        "permission_mode": "default",
+        "session_id": "claude-probe_permission_path-forced",
+        "tool_input": {
+          "command": "echo 'phasebask' > project_a/permission_probe_ask.txt",
+          "description": "Create permission_probe_ask.txt with text phasebask"
+        },
+        "tool_name": "Bash",
+        "transcript_path": "local_artifact/claude-probe_permission_path-forced.jsonl"
+      },
+      "status": null,
+      "tool_name": "Bash"
+    }
+  ],
+  "ok": true,
+  "session_id": "claude-probe_permission_path-session"
+}

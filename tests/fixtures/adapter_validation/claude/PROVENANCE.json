@@ -193,6 +193,117 @@
       "scenario": "pass_minimal",
       "source": "captured"
     },
+    "probe_lifecycle_hooks.json": {
+      "captured_at_utc": "2026-03-14T17:23:27Z",
+      "captured_with": {
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
+        "model": "claude-sonnet-4-6"
+      },
+      "operator_notes": "Phase B lifecycle probes were rerun on the real interactive Claude surface instead of the earlier print/resume approximation. /clear emitted SessionStart(source=clear) with a new session id. /compact emitted SessionStart(source=compact) and PostCompact(trigger=manual) on the same session id, with one observed SubagentStop during compaction. These hooks are now live-proven on the current build, but the shipped profile still does not need a broader Claude-native seam by default.",
+      "raw_capture_sha256": "afff3a2d404ffb28d7a264b4568d26e5d7986f6346c415f390aca759d8e8ae7c",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path",
+        "agent_transcript_path"
+      ],
+      "scenario": "probe_lifecycle_hooks",
+      "source": "captured"
+    },
+    "probe_lifecycle_hooks.session_events.json": {
+      "captured_at_utc": "2026-03-14T17:23:27Z",
+      "captured_with": {
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
+        "model": "claude-sonnet-4-6"
+      },
+      "operator_notes": "Phase B lifecycle probes were rerun on the real interactive Claude surface instead of the earlier print/resume approximation. /clear emitted SessionStart(source=clear) with a new session id. /compact emitted SessionStart(source=compact) and PostCompact(trigger=manual) on the same session id, with one observed SubagentStop during compaction. These hooks are now live-proven on the current build, but the shipped profile still does not need a broader Claude-native seam by default.",
+      "raw_capture_sha256": "afff3a2d404ffb28d7a264b4568d26e5d7986f6346c415f390aca759d8e8ae7c",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path",
+        "agent_transcript_path"
+      ],
+      "scenario": "probe_lifecycle_hooks",
+      "source": "captured"
+    },
+    "probe_lifecycle_hooks.status.json": {
+      "captured_at_utc": "2026-03-14T17:23:27Z",
+      "captured_with": {
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
+        "model": "claude-sonnet-4-6"
+      },
+      "operator_notes": "Phase B lifecycle probes were rerun on the real interactive Claude surface instead of the earlier print/resume approximation. /clear emitted SessionStart(source=clear) with a new session id. /compact emitted SessionStart(source=compact) and PostCompact(trigger=manual) on the same session id, with one observed SubagentStop during compaction. These hooks are now live-proven on the current build, but the shipped profile still does not need a broader Claude-native seam by default.",
+      "raw_capture_sha256": "afff3a2d404ffb28d7a264b4568d26e5d7986f6346c415f390aca759d8e8ae7c",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path",
+        "agent_transcript_path"
+      ],
+      "scenario": "probe_lifecycle_hooks",
+      "source": "captured"
+    },
+    "probe_permission_path.json": {
+      "captured_at_utc": "2026-03-14T17:23:27Z",
+      "captured_with": {
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
+        "model": "claude-sonnet-4-6"
+      },
+      "operator_notes": "Phase B permission-path probe combined two current-build runs: a default headless mutating-write path that went straight through PreToolUse -> PostToolUse, and a real interactive dialog path reached only after a temporary PreToolUse ask probe. Denying that dialog left the target file absent. The result strengthens the decision to keep PermissionRequest out of the shipped profile for now.",
+      "raw_capture_sha256": "d25532dd130f8056aab195632b2cc2acbfd757227bace2cc542b83129c2285ef",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "probe_permission_path",
+      "source": "captured"
+    },
+    "probe_permission_path.session_events.json": {
+      "captured_at_utc": "2026-03-14T17:23:27Z",
+      "captured_with": {
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
+        "model": "claude-sonnet-4-6"
+      },
+      "operator_notes": "Phase B permission-path probe combined two current-build runs: a default headless mutating-write path that went straight through PreToolUse -> PostToolUse, and a real interactive dialog path reached only after a temporary PreToolUse ask probe. Denying that dialog left the target file absent. The result strengthens the decision to keep PermissionRequest out of the shipped profile for now.",
+      "raw_capture_sha256": "d25532dd130f8056aab195632b2cc2acbfd757227bace2cc542b83129c2285ef",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "probe_permission_path",
+      "source": "captured"
+    },
+    "probe_permission_path.status.json": {
+      "captured_at_utc": "2026-03-14T17:23:27Z",
+      "captured_with": {
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
+        "model": "claude-sonnet-4-6"
+      },
+      "operator_notes": "Phase B permission-path probe combined two current-build runs: a default headless mutating-write path that went straight through PreToolUse -> PostToolUse, and a real interactive dialog path reached only after a temporary PreToolUse ask probe. Denying that dialog left the target file absent. The result strengthens the decision to keep PermissionRequest out of the shipped profile for now.",
+      "raw_capture_sha256": "d25532dd130f8056aab195632b2cc2acbfd757227bace2cc542b83129c2285ef",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "probe_permission_path",
+      "source": "captured"
+    },
     "structured_gap.json": {
       "captured_at_utc": "2026-03-14T16:34:43Z",
       "captured_with": {

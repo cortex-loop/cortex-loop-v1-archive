@@ -16,6 +16,7 @@ VALIDATION_SCENARIOS = (
     "adapter_caveat",
 )
 SUPPLEMENTAL_VALIDATION_SCENARIOS = {
+    "claude": ("probe_permission_path", "probe_lifecycle_hooks"),
     "openai": ("assisted_preview", "probe_terminality"),
 }
 PROMPT_SCENARIOS = ("pass_minimal", "structured_gap", "truth_gap", "probe_terminality")

@@ -95,6 +95,12 @@ def test_adapter_validation_fixture_layout_exists() -> None:
         FIXTURES_DIR / "prompts" / "gemini_note.md",
         FIXTURES_DIR / "prompts" / "openai_note.md",
         FIXTURES_DIR / "claude" / "PROVENANCE.json",
+        FIXTURES_DIR / "claude" / "probe_lifecycle_hooks.json",
+        FIXTURES_DIR / "claude" / "probe_lifecycle_hooks.session_events.json",
+        FIXTURES_DIR / "claude" / "probe_lifecycle_hooks.status.json",
+        FIXTURES_DIR / "claude" / "probe_permission_path.json",
+        FIXTURES_DIR / "claude" / "probe_permission_path.session_events.json",
+        FIXTURES_DIR / "claude" / "probe_permission_path.status.json",
         FIXTURES_DIR / "gemini" / "PROVENANCE.json",
         FIXTURES_DIR / "openai" / "PROVENANCE.json",
         FIXTURES_DIR / "openai" / "assisted_preview.json",
@@ -125,6 +131,16 @@ def test_adapter_validation_openai_probe_terminality_note_and_fixture_are_presen
     assert "probe_terminality.*" in text
     assert "does not populate the shared readiness rows" in text
     assert fixture.exists()
+
+
+def test_adapter_validation_claude_supplemental_notes_and_fixtures_are_present() -> None:
+    text = CONTRACT_PATH.read_text(encoding="utf-8")
+
+    for name in ("probe_permission_path", "probe_lifecycle_hooks"):
+        assert f"`{name}`" in text
+        assert f"{name}.*" in text
+        assert "does not populate the shared readiness rows" in text
+        assert (FIXTURES_DIR / "claude" / f"{name}.json").exists()
 
 
 def test_adapter_validation_gemini_note_locks_strict_stop_guidance() -> None:

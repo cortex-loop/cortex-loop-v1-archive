@@ -1341,6 +1341,108 @@ def test_adapter_validation_evidence_helper_accepts_openai_probe_terminality(tmp
     ]
 
 
+@pytest.mark.parametrize("scenario", ("probe_permission_path", "probe_lifecycle_hooks"))
+def test_adapter_validation_evidence_helper_accepts_claude_supplemental_scenarios(
+    tmp_path: Path,
+    scenario: str,
+) -> None:
+    metadata = {
+        "adapter": "claude",
+        "scenario": scenario,
+        "result": "pass",
+        "runtime": {
+            "profile": "claude",
+            "surface": "claude-code-cli",
+            "adapter_path": "cortex.adapters.claude:ClaudeAdapter",
+            "runtime_version": "test-runtime",
+            "schema_pin": "claude_native_v1",
+            "model": "claude-sonnet-4-6",
+        },
+        "environment": {
+            "os": "darwin",
+            "python_version": "3.13",
+            "cortex_version": cortex_cli.__version__,
+            "execution_mode": "host",
+            "fresh_venv": True,
+            "git_initialized": True,
+            "project_label": "project_a",
+        },
+        "commands": {
+            "install": [],
+            "init": [],
+            "runtime_install": [],
+            "check": [],
+            "invoke": [],
+            "test": [],
+        },
+        "observed": {
+            "exit_codes": {},
+            "session_id_label": f"claude-{scenario}-session",
+            "session_status": "probe_only",
+            "enforcement_pass": False,
+            "proceed": False,
+            "stop_fields_source": "none",
+            "stop_fields_parse_error": "",
+            "structured_stop_violation": False,
+            "challenge_coverage_missing": False,
+            "requirement_audit_gap": False,
+            "truth_claims_gap": False,
+            "requirements_gate_gap": False,
+            "coverage_gaps": [],
+            "warnings": [],
+            "hook_sequence": [],
+        },
+        "artifacts": {
+            "prompt_template": "n/a",
+            "raw_capture_sha256": "c" * 64,
+        },
+        "provenance": {
+            "source": "synthetic",
+            "captured_at_utc": "2026-03-15T00:00:00Z",
+            "captured_with": {"cli": f"cortex {cortex_cli.__version__}", "model": "claude-sonnet-4-6"},
+            "sanitized_fields": [],
+            "operator_notes": f"synthetic coverage for claude {scenario} supplemental scenario",
+        },
+    }
+    metadata_path = tmp_path / f"{scenario}.metadata.json"
+    session_events_path = tmp_path / f"{scenario}.session_events.json"
+    status_path = tmp_path / f"{scenario}.status.json"
+    output_dir = tmp_path / "output" / "claude"
+
+    metadata_path.write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    session_events_path.write_text('{"session_id":"raw","events":[]}\n', encoding="utf-8")
+    status_path.write_text('{"root":"project_a"}\n', encoding="utf-8")
+
+    run = subprocess.run(
+        [
+            sys.executable,
+            str(REPO_ROOT / "scripts" / "adapter_validation_evidence.py"),
+            "--metadata",
+            str(metadata_path),
+            "--session-events",
+            str(session_events_path),
+            "--status-artifact",
+            str(status_path),
+            "--output-dir",
+            str(output_dir),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    if run.returncode != 0:
+        pytest.fail(f"adapter_validation_evidence.py failed: stdout={run.stdout!r} stderr={run.stderr!r}")
+
+    result = json.loads(run.stdout)
+    assert result["ok"] is True
+    assert sorted(result["artifacts"]) == [
+        f"{scenario}.json",
+        f"{scenario}.session_events.json",
+        f"{scenario}.status.json",
+    ]
+
+
 def test_check_json_reports_pack_temporal_protocol_patterns(tmp_path: Path, capsys) -> None:
     root = tmp_path / "checked-project-pack-temporal"
     _bootstrap_runtime_project(root, capsys)
