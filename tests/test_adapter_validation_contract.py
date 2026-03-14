@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 
@@ -141,6 +142,22 @@ def test_adapter_validation_claude_supplemental_notes_and_fixtures_are_present()
         assert f"{name}.*" in text
         assert "does not populate the shared readiness rows" in text
         assert (FIXTURES_DIR / "claude" / f"{name}.json").exists()
+
+
+def test_adapter_validation_claude_lifecycle_probe_locks_instructions_loaded_capture() -> None:
+    metadata = json.loads((FIXTURES_DIR / "claude" / "probe_lifecycle_hooks.json").read_text(encoding="utf-8"))
+    session_events = json.loads(
+        (FIXTURES_DIR / "claude" / "probe_lifecycle_hooks.session_events.json").read_text(encoding="utf-8")
+    )
+
+    assert "InstructionsLoaded" in metadata["observed"]["hook_sequence"]
+    instructions_loaded = [event for event in session_events["events"] if event["hook"] == "InstructionsLoaded"]
+    assert instructions_loaded
+    for event in instructions_loaded:
+        payload = event["payload"]
+        assert payload["hook_event_name"] == "InstructionsLoaded"
+        assert payload["session_id"]
+        assert payload["file_path"].endswith(".claude/CLAUDE.md")
 
 
 def test_adapter_validation_claude_latest_surface_classification_is_present() -> None:

@@ -439,6 +439,10 @@ def test_claude_phase_b_latest_surface_addendum_is_reflected_in_authority_docs()
     for token in ("PreCompact", "elicitation", "setup"):
         assert token in realization
 
+    assert "captured `InstructionsLoaded` with a real session id" in adapters
+    assert "captured live `InstructionsLoaded` payloads with real session ids" in adapter_validation
+    assert "captured `InstructionsLoaded` with real session ids" in realization
+
 
 def test_active_and_internal_entry_docs_do_not_reference_live_known_blockers_notes() -> None:
     offenders: dict[str, str] = {}
