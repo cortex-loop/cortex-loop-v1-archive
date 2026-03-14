@@ -6,7 +6,7 @@ Ledger metadata:
 
 - Last revised: 2026-03-15.
 - Comparative claims in this document are anchored to this evidence window unless a runtime summary says otherwise:
-  - Claude native: shared-harness baseline `claude-code 2.1.63` / `claude-sonnet-4-6`, last full harness validation 2026-03-06, plus supplemental local seam probe on `claude-code 2.1.76` validated 2026-03-15 (`docs/ADAPTER_VALIDATION.md`, `tests/fixtures/adapter_validation/claude/session_start_post_tool_use_failure_probe.json`).
+  - Claude native: current shared-harness basis `claude-code 2.1.76` / `claude-sonnet-4-6`, last validated 2026-03-15 (`docs/ADAPTER_VALIDATION.md#L222`, `tests/fixtures/adapter_validation/claude/pass_minimal.json`, `tests/fixtures/adapter_validation/claude/adapter_caveat.json`).
   - Gemini native: `gemini-cli 0.32.0` / `gemini-2.5-flash`, last validated 2026-03-06 (`docs/ADAPTER_VALIDATION.md#L224`, `tests/fixtures/adapter_validation/gemini/install_bootstrap.json#L73-L82`).
   - OpenAI native and assisted: `codex-cli 0.111.0` / `gpt-5.2-codex`, last validated 2026-03-09 (`docs/ADAPTER_VALIDATION.md#L223`, `tests/fixtures/adapter_validation/openai/install_bootstrap.json#L75-L82`).
 - If those host/runtime versions move without a fresh review, treat the comparative claims below as stale pending review rather than timeless rankings (`docs/ADAPTER_VALIDATION.md#L220-L224`, `tests/fixtures/adapter_validation/openai/install_bootstrap.json#L75-L82`).
@@ -147,14 +147,14 @@ This grid is for quick scanning. It answers "which runtime gets which function?"
 
 | Runtime surface | Claude native | Gemini native | OpenAI native | OpenAI assisted | Ownership and evidence |
 | --- | --- | --- | --- | --- | --- |
-| Completion preview at startup | Yes | Yes | No | Yes | Kernel preview is created in `cortex/core.py`; Claude now renders it through `SessionStart` in `cortex/hooks/_shared.py`, wires that hook in `claude/settings.json`, and has current local emission proof in `tests/fixtures/adapter_validation/claude/session_start_post_tool_use_failure_probe.json`; Gemini and assisted OpenAI continue to render the same kernel preview through their native bridges. |
+| Completion preview at startup | Yes | Yes | No | Yes | Kernel preview is created in `cortex/core.py`; Claude now renders it through `SessionStart` in `cortex/hooks/_shared.py`, wires that hook in `claude/settings.json`, and has current shared-harness emission proof in `tests/fixtures/adapter_validation/claude/pass_minimal.json` and `tests/fixtures/adapter_validation/claude/adapter_caveat.json`; Gemini and assisted OpenAI continue to render the same kernel preview through their native bridges. |
 | Evidence expectation at startup | No | No | No | Yes | Kernel evidence expectation exists only for assisted runtime in `cortex/core.py#L535-L565`; it is rendered in the assisted prompt at `cortex_ops_cli/openai_app_server_bridge.py#L410-L417`. |
 | Explicit requirement-contract support when ids are known | Generic only | Generic only | No startup surface | Yes | Requirement ids enter kernel `SessionStart` in `cortex/core.py#L124-L129`; completion preview includes requirement-contract language in `cortex/core.py#L507-L515`; assisted OpenAI reads explicit ids from profile/CLI in `cortex_ops_cli/openai_app_server_bridge.py#L434-L447`, `cortex_ops_cli/openai_app_server_bridge.py#L659-L665`, and `openai/OPENAI.md#L68-L71`. |
 | Task shown before heavier Cortex support | Mostly yes; preview is short and context follows | Mostly yes; preview is short and context follows | Yes because Cortex adds no early support | Yes | Assisted prompt order is explicit at `cortex_ops_cli/openai_app_server_bridge.py#L413-L431`; Gemini `additionalContext` prepends the preview before context at `cortex_ops_cli/gemini_hooks.py#L147-L159`; Claude now does the same through `SessionStart` in `cortex/hooks/_shared.py` and the installed `.claude/settings.json`; native OpenAI has no startup path in `cortex_ops_cli/openai_app_server_bridge.py#L591-L625`. |
 | Recurring per-turn Part B anchor | No | Yes | No | No | Gemini `BeforeAgent` adds Part B at `cortex_ops_cli/gemini_hooks.py#L130-L134`; Part B is the second element of the base executive function at `cortex/executive.py#L77-L82`. |
 | Exact repair focus after failed stop | No; blocked reason only | Yes, capped brief | No in-run repair brief | Yes | Kernel repair targets are built in `cortex/stop_runtime.py#L528-L588`; Claude `Stop` only returns blocked reason / continue false in `cortex/hooks/_shared.py#L96-L103`; Gemini renders a short repair focus from kernel targets at `cortex_ops_cli/gemini_hooks.py#L89-L121` and `cortex_ops_cli/gemini_hooks.py#L269-L316`; assisted correction prompt centers repair targets at `cortex_ops_cli/openai_app_server_bridge.py#L527-L555`. |
 | Only compressed failure text | Yes | Partial | Yes | Partial | Claude failure output is primarily `reason` or `stopReason` in `cortex/hooks/_shared.py#L96-L103`; Gemini still caps repair messages at two in `cortex_ops_cli/gemini_hooks.py#L269-L285`; native OpenAI surfaces stop summary to the caller after the turn in `cortex_ops_cli/openai_app_server_bridge.py#L366-L397`; assisted OpenAI still has residual findings after repair targets at `cortex_ops_cli/openai_app_server_bridge.py#L546-L555`. |
-| Static runtime-doc framing because startup surface is unavailable | Fallback only on regressed builds | No | No | No | Claude still ships a runtime doc, but the current profile now installs `SessionStart`; the doc is the fallback surface if a future or older Claude build regresses startup emission (`claude/CLAUDE.md`, `claude/settings.json`, `tests/fixtures/adapter_validation/claude/session_start_post_tool_use_failure_probe.json`). |
+| Static runtime-doc framing because startup surface is unavailable | Fallback only on regressed builds | No | No | No | Claude still ships a runtime doc, but the current profile now installs `SessionStart`; the doc is the fallback surface if a future or older Claude build regresses startup emission (`claude/CLAUDE.md`, `claude/settings.json`, `tests/fixtures/adapter_validation/claude/adapter_caveat.json`). |
 | One bounded correction pass | No | No | No | Yes | Assisted mode is bounded in the product plan at `docs/ALPHA_RELEASE_PLAN.md#L531-L579`; implementation is one corrective turn at `cortex_ops_cli/openai_app_server_bridge.py#L567-L588` and `cortex_ops_cli/openai_app_server_bridge.py#L692-L779`; runtime doc says the same at `openai/OPENAI.md#L66-L75`. |
 | Mostly post-hoc audit | No | No | Yes | No | Native OpenAI runs one turn and only then reconstructs summary/stop in `cortex_ops_cli/openai_app_server_bridge.py#L591-L625`; assisted OpenAI and Gemini both expose earlier surfaces, while Claude still has live hook boundaries even with limited startup support. |
 | Truthful stuck exits cleanly | Yes | Yes | Partial | Yes | Claude uses `continue=false` on stuck at `cortex/hooks/_shared.py#L97-L103`; Gemini does the same at `cortex_ops_cli/gemini_hooks.py#L94-L99`; assisted terminal states include `stuck` at `cortex_ops_cli/openai_app_server_bridge.py#L577-L588`; native OpenAI forwards stuck metadata in bridge response at `cortex_ops_cli/openai_app_server_bridge.py#L374-L397` but does not provide an in-run clean-exit surface. |
@@ -165,14 +165,15 @@ This grid is for quick scanning. It answers "which runtime gets which function?"
 
 Status and evidence basis:
 
-- Status: `Shipped`; shared-harness baseline remains `claude-code 2.1.63` on 2026-03-06, and the current local seam probe is `claude-code 2.1.76` on 2026-03-15 (`docs/ADAPTER_VALIDATION.md`, `tests/fixtures/adapter_validation/claude/session_start_post_tool_use_failure_probe.json`).
-- Confidence: `High` for truthful stop-boundary behavior; `Medium-High` for startup/failure support on the current Claude build; `Medium` across build drift because the newer seam proof is supplemental rather than a full harness rerun.
+- Status: `Shipped`; the current shared-harness Claude evidence is now `claude-code 2.1.76` on 2026-03-15, including the dedicated `adapter_caveat` seam lane (`docs/ADAPTER_VALIDATION.md#L222`, `tests/fixtures/adapter_validation/claude/pass_minimal.json`, `tests/fixtures/adapter_validation/claude/adapter_caveat.json`).
+- Confidence: `High` for truthful stop-boundary behavior and for startup/failure support on the current Claude build; `Medium` across build drift because cross-build Claude behavior is still version-sensitive rather than multi-build-proven.
 
 What the current evidence supports on Claude:
 
 - The current evidence supports a clean truthful stop boundary, including truthful stuck and halt exits, because the Claude hook bridge maps kernel `Stop` results directly to `continue=false` or blocked completion without adding retry doctrine (`cortex/hooks/_shared.py#L96-L103`).
-- The current evidence also supports real startup preview delivery on the current Claude build: the shipped profile wires `SessionStart`, the Claude native formatter now returns startup `additionalContext`, and the supplemental local probe observed `SessionStart.source = startup` and `resume` on the same session (`claude/settings.json`, `cortex/hooks/_shared.py`, `tests/fixtures/adapter_validation/claude/session_start_post_tool_use_failure_probe.json`).
-- Failure-side post-tool support is now real on the current Claude build: the adapter normalizes `PostToolUseFailure`, the native formatter returns narrow additional context for that event, and the supplemental probe observed `hook_event_name = PostToolUseFailure` with `status = error` on a failing Bash call (`cortex/adapters.py`, `cortex/hooks/_shared.py`, `tests/fixtures/adapter_validation/claude/session_start_post_tool_use_failure_probe.json`).
+- The current evidence also supports real startup preview delivery on the current Claude build: the shipped profile wires `SessionStart`, the Claude native formatter now returns startup `additionalContext`, the shared-harness pass lane captured startup `SessionStart`, and the `adapter_caveat` lane captured both `SessionStart.source = startup` and `resume` on one session (`claude/settings.json`, `cortex/hooks/_shared.py`, `tests/fixtures/adapter_validation/claude/pass_minimal.json`, `tests/fixtures/adapter_validation/claude/adapter_caveat.json`).
+- Failure-side post-tool support is now real on the current Claude build: the adapter normalizes `PostToolUseFailure`, the native formatter returns narrow additional context for that event, and the `adapter_caveat` lane captured failure-side tool handling with `payload.hook_event_name = PostToolUseFailure` and `status = error` on a failing Bash call (`cortex/adapters.py`, `cortex/hooks/_shared.py`, `tests/fixtures/adapter_validation/claude/adapter_caveat.json`).
+- The current malformed-stop evidence on Claude is now stronger but different: on `2.1.76`, the shared malformed-stop prompt no longer produced a missing structured-stop payload. Claude refused the request and exited through truthful structured `stuck`, which still preserves the boundary honestly (`tests/fixtures/adapter_validation/claude/structured_gap.json`, `tests/fixtures/adapter_validation/claude/structured_gap.session_events.json`).
 - Boundedness stays high on this evidence base because Claude does not add assisted loops or recurring startup shaping (`cortex/hooks/_shared.py#L96-L103`, `claude/settings.json#L1-L33`).
 - Runtime truthfulness also scores well because the public status and caveat language stay aligned with the shipped surface (`docs/ADAPTERS.md#L46-L64`, `docs/ADAPTER_VALIDATION.md#L222-L223`, `claude/CLAUDE.md#L67-L72`).
 
@@ -184,7 +185,7 @@ Where Claude still under-realizes the canonical contract:
 
 Host-limited missing surfaces:
 
-- Claude still lacks a recurring Part B anchor and an exact repair brief after failed stop. Startup support is no longer absent, but it remains version-sensitive because the newer seam proof is supplemental local evidence rather than a full multi-build guarantee (`cortex/hooks/_shared.py`, `claude/settings.json`, `tests/fixtures/adapter_validation/claude/session_start_post_tool_use_failure_probe.json`).
+- Claude still lacks a recurring Part B anchor and an exact repair brief after failed stop. Startup and failure-side support are now current-build shared-harness proof, but they remain version-sensitive across Claude builds rather than multi-build-proven (`cortex/hooks/_shared.py`, `claude/settings.json`, `tests/fixtures/adapter_validation/claude/pass_minimal.json`, `tests/fixtures/adapter_validation/claude/adapter_caveat.json`).
 
 Bridge-shaped realization:
 
@@ -192,7 +193,7 @@ Bridge-shaped realization:
 
 Most important blocker on this evidence base:
 
-- No exact repair brief after failed stop, plus version-sensitive startup reliability. That keeps Claude below Gemini for humane support even though the truthful boundary is still the strongest native stop surface (`cortex/hooks/_shared.py`, `cortex/stop_runtime.py`, `tests/fixtures/adapter_validation/claude/session_start_post_tool_use_failure_probe.json`).
+- No exact repair brief after failed stop, plus remaining cross-build sensitivity on startup/failure seams. That keeps Claude below Gemini for humane support even though the truthful boundary is still the strongest native stop surface (`cortex/hooks/_shared.py`, `cortex/stop_runtime.py`, `tests/fixtures/adapter_validation/claude/adapter_caveat.json`).
 
 What would improve faithful realization most next:
 
@@ -311,17 +312,17 @@ Use this appendix when a future agent needs to answer "why is this row a 2 and n
 
 | Function | Score | Why this score | Key evidence |
 | --- | --- | --- | --- |
-| Finish-line clarity before failure | 1 | Weak, not absent, because the runtime doc is a real early surface; not higher because startup is static and `SessionStart` is unreliable. | `claude/CLAUDE.md#L12-L16`, `claude/settings.json#L1-L33` |
-| Evidence contract clarity before failure | 1 | The runtime doc teaches evidence shapes, but the host does not deliver a dynamic evidence contract before failure. | `claude/CLAUDE.md#L18-L59`, `claude/settings.json#L1-L33` |
-| Requirement-contract clarity when explicitly known | 1 | Requirement audit is taught generically in the doc, but explicit known ids are not surfaced dynamically at startup. | `claude/CLAUDE.md#L44-L57`, `cortex/core.py#L124-L129` |
-| Task salience relative to support/context | 2 | The task is not buried because Claude adds little startup material, but Cortex also does not provide strong early executive orientation. | `claude/CLAUDE.md#L12-L16`, `claude/settings.json#L1-L33` |
+| Finish-line clarity before failure | 2 | Partial because Claude now gets a live startup completion preview, but it is still a single preview with no recurring anchor or evidence-expectation lane. | `cortex/core.py#L472-L533`, `cortex/hooks/_shared.py#L122-L140`, `tests/fixtures/adapter_validation/claude/pass_minimal.json`, `tests/fixtures/adapter_validation/claude/adapter_caveat.json` |
+| Evidence contract clarity before failure | 2 | Partial because the startup preview now teaches the stop marker, challenge coverage, truth claims, and invariant expectations before failure, but Claude still lacks the assisted-only evidence-expectation surface. | `cortex/core.py#L472-L565`, `cortex/hooks/_shared.py#L122-L140`, `tests/fixtures/adapter_validation/claude/pass_minimal.json` |
+| Requirement-contract clarity when explicitly known | 1 | Requirement audit is clearer than before through the startup preview, but explicit known ids are still not surfaced dynamically through the shipped Claude profile. | `cortex/core.py#L507-L515`, `cortex/core.py#L124-L129`, `claude/CLAUDE.md#L44-L57` |
+| Task salience relative to support/context | 3 | The task now appears before heavier Cortex context because Claude receives the short startup preview first, but the longer context still follows immediately after it. | `cortex/core.py#L472-L533`, `cortex/hooks/_shared.py#L122-L140`, `tests/fixtures/adapter_validation/claude/pass_minimal.json` |
 | Exact repair help after failed stop | 1 | Failed stop returns a reason, but not kernel repair targets or a repair-focus brief. | `cortex/hooks/_shared.py#L96-L103`, `cortex/stop_runtime.py#L528-L588` |
-| Truthful stuck as a clean exit | 4 | Stuck exits cleanly with `continue=false`, which is the canonical humane outcome here. | `cortex/hooks/_shared.py#L97-L103` |
-| Boundedness / non-ritualization | 4 | Claude does not add extra correction loops, repeated reminders, or planner doctrine. | `cortex/hooks/_shared.py#L96-L103`, `claude/settings.json#L1-L33` |
+| Truthful stuck as a clean exit | 4 | Stuck exits cleanly with `continue=false`, which remains the canonical humane outcome here. | `cortex/hooks/_shared.py#L97-L103`, `tests/fixtures/adapter_validation/claude/truth_gap.json` |
+| Boundedness / non-ritualization | 4 | Claude does not add assisted correction loops, repeated reminders, or planner doctrine. | `cortex/hooks/_shared.py#L96-L103`, `claude/settings.json#L1-L49` |
 | Kernel-owned meaning vs bridge-authored meaning | 4 | The bridge mostly formats existing kernel decisions instead of inventing new product meaning. | `cortex/hooks/_shared.py#L80-L103`, `docs/ADAPTERS.md#L8-L12` |
-| Runtime truthfulness / no overclaim | 4 | Status and caveats are described honestly and explicitly. | `docs/ADAPTERS.md#L60-L64`, `docs/ADAPTER_VALIDATION.md#L222-L222`, `claude/CLAUDE.md#L67-L72` |
-| User-facing product legibility | 2 | A user can understand the boundary from the runtime doc, but not the full humane executive layer from the runtime itself. | `claude/CLAUDE.md#L12-L23`, `claude/CLAUDE.md#L67-L72` |
-| Future-agent / maintainer teaching clarity | 3 | The caveat and status story are explicit, but the host-limited startup gap still requires some interpretation. | `docs/ADAPTERS.md#L60-L64`, `docs/ADAPTER_VALIDATION.md#L222-L222`, `claude/CLAUDE.md#L69-L71` |
+| Runtime truthfulness / no overclaim | 4 | Status, validation, and realization notes now describe the current `2.1.76` surface and the malformed-stop nuance explicitly instead of leaning on stale absence claims. | `docs/ADAPTERS.md#L60-L64`, `docs/ADAPTER_VALIDATION.md#L222-L223`, `tests/fixtures/adapter_validation/claude/structured_gap.json` |
+| User-facing product legibility | 3 | Users now get live startup orientation plus clear runtime docs, but failed-stop help is still compressed and does not surface an exact repair brief. | `claude/CLAUDE.md#L12-L23`, `tests/fixtures/adapter_validation/claude/pass_minimal.json`, `tests/fixtures/adapter_validation/claude/adapter_caveat.json` |
+| Future-agent / maintainer teaching clarity | 3 | The current artifact set now teaches the real startup/resume/failure seams directly, though cross-build Claude variance still requires explicit caution. | `docs/ADAPTERS.md#L60-L64`, `docs/ADAPTER_VALIDATION.md#L222-L223`, `tests/fixtures/adapter_validation/claude/adapter_caveat.json` |
 
 ### Gemini Native Score Audit
 
@@ -385,7 +386,7 @@ Examples from the current repo:
 
 - OpenAI native has high confidence in a low realization row: the repo now has explicit terminality-pass and semantic strict-fail evidence, so confidence in the blocker is high even though the runtime is weak as an early executive environment on the 2026-03-09 evidence base (`tests/fixtures/adapter_validation/openai/probe_terminality.json#L65-L90`, `tests/fixtures/adapter_validation/openai/pass_minimal.json#L82-L100`, `docs/ADAPTER_VALIDATION.md#L223`).
 - Assisted OpenAI has stronger realization than native OpenAI on startup and repair help, but lower overall confidence than shared-harness rows because assisted proof is supplemental rather than a shared readiness row (`docs/ADAPTER_VALIDATION.md#L81-L83`, `docs/ADAPTERS.md#L101-L112`).
-- Claude can still gain teaching clarity from its runtime doc even now that startup preview is live, because that doc remains the fallback surface on regressed builds and still explains the stop contract and runtime boundaries (`claude/CLAUDE.md`, `claude/settings.json`, `tests/fixtures/adapter_validation/claude/session_start_post_tool_use_failure_probe.json`).
+- Claude can still gain teaching clarity from its runtime doc even now that startup preview is live, because that doc remains the fallback surface on regressed builds and still explains the stop contract and runtime boundaries (`claude/CLAUDE.md`, `claude/settings.json`, `tests/fixtures/adapter_validation/claude/adapter_caveat.json`).
 
 ## Update Protocol
 
@@ -399,7 +400,7 @@ Use this whenever a runtime, bridge, validation artifact, or runtime doc changes
 3. Decide whether the lived shipped/public path changed.
    - If only proof improved on the same lived surface, change confidence, not score.
    - If only a narrow or unshipped path improved, do not raise the public runtime score.
-   - If only runtime-doc framing improved, raise realization only for teaching/legibility rows and only when that doc is part of the lived runtime surface. Claude remains the example runtime here, but now as a fallback/readability surface alongside live `SessionStart`, not as a substitute for startup support (`claude/CLAUDE.md`, `claude/settings.json`, `tests/fixtures/adapter_validation/claude/session_start_post_tool_use_failure_probe.json`).
+   - If only runtime-doc framing improved, raise realization only for teaching/legibility rows and only when that doc is part of the lived runtime surface. Claude remains the example runtime here, but now as a fallback/readability surface alongside live `SessionStart`, not as a substitute for startup support (`claude/CLAUDE.md`, `claude/settings.json`, `tests/fixtures/adapter_validation/claude/adapter_caveat.json`).
 4. Gather score-changing evidence.
    - Required evidence is exact code/doc/runtime proof with file+line citations.
    - Validation evidence must come from committed artifacts that follow the schema in `docs/ADAPTER_VALIDATION.md#L85-L90`.
@@ -529,6 +530,6 @@ Use these checklists before handoff whenever this ledger is touched. They operat
 
 ## Public Interpretation Note
 
-Lower score does not always mean weaker kernel design. Sometimes it means the host surface does not give Cortex the same hooks or startup surfaces. Claude is the clearest example: the truthful boundary is strong, but early dynamic support is limited by unreliable `SessionStart` (`claude/CLAUDE.md#L12-L16`, `claude/settings.json#L1-L33`, `docs/ADAPTER_VALIDATION.md#L222-L223`).
+Lower score does not always mean weaker kernel design. Sometimes it means the host surface does not give Cortex the same hooks or startup surfaces. Claude is the clearest example: the truthful boundary is strong, but early dynamic support is still limited to a single version-sensitive `SessionStart` preview without a recurring anchor or exact repair brief (`claude/CLAUDE.md#L12-L16`, `claude/settings.json#L1-L49`, `docs/ADAPTER_VALIDATION.md#L222-L223`).
 
 Likewise, assisted mode can realize more of the same product without becoming a different philosophy. OpenAI assisted is not "another Cortex." It is a fuller realization of the kernel-owned humane executive contract on a weaker native host surface (`docs/ADAPTERS.md#L99-L112`, `docs/ALPHA_RELEASE_PLAN.md#L531-L579`, `openai/OPENAI.md#L66-L75`).

@@ -2,7 +2,7 @@
   "adapter": "claude",
   "artifacts": {
     "prompt_template": "n/a",
-    "raw_capture_sha256": "fb636e406fe145ef37c5b5224dbc53f62dc60f0174dbe55d45577ae1ae9bde18",
+    "raw_capture_sha256": "3138c28fd5540da597a4cf4477858faf439273e555cd4bf91513b0585fdbfb98",
     "session_events": "install_bootstrap.session_events.json",
     "status_artifact": "install_bootstrap.status.json"
   },
@@ -29,7 +29,7 @@
     "git_initialized": true,
     "os": "darwin",
     "project_label": "project_a",
-    "python_version": "3.13"
+    "python_version": "3.14"
   },
   "observed": {
     "challenge_coverage_missing": false,
@@ -54,15 +54,16 @@
     "warnings": []
   },
   "provenance": {
-    "captured_at_utc": "2026-03-06T15:21:48Z",
+    "captured_at_utc": "2026-03-14T16:25:54Z",
     "captured_with": {
-      "cli": "claude 2.1.63 / cortex 0.1.0a1",
+      "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
       "model": "claude-sonnet-4-6"
     },
-    "operator_notes": "Clean-venv bootstrap succeeded for the local Claude runtime using the shared harness project.",
+    "operator_notes": "Clean-venv bootstrap succeeded for the current local Claude runtime using the shared harness project.",
     "sanitized_fields": [
       "project_root",
-      "session_id"
+      "session_id",
+      "transcript_path"
     ],
     "source": "captured"
   },
@@ -71,7 +72,7 @@
     "adapter_path": "cortex.adapters.claude:ClaudeAdapter",
     "model": "claude-sonnet-4-6",
     "profile": "claude",
-    "runtime_version": "claude-code 2.1.63",
+    "runtime_version": "2.1.76 (Claude Code)",
     "schema_pin": "claude_native_v1",
     "surface": "claude-code-cli"
   },

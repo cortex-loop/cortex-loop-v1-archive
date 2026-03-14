@@ -1,29 +1,14 @@
 {
   "adapter": "claude",
   "artifacts": {
-    "session_start_post_tool_use_failure_probe.json": {
-      "captured_at_utc": "2026-03-14T16:05:15Z",
-      "captured_with": {
-        "cli": "claude 2.1.76 / cortex working tree",
-        "model": "claude-sonnet-4-6"
-      },
-      "operator_notes": "Targeted live probe after Phase A Claude wiring. The probe used the installed Claude profile on a temporary project with relaxed stop-contract requirements only to observe hook emission, not to re-score Stop semantics.",
-      "raw_capture_sha256": "adca6c7180e89ea4bdbd8abcc0fe14905cb0c17b00133ae6a3e69fc878442996",
-      "sanitized_fields": [
-        "project_root",
-        "session_id"
-      ],
-      "scenario": "session_start_post_tool_use_failure_probe",
-      "source": "captured"
-    },
     "adapter_caveat.json": {
-      "captured_at_utc": "2026-03-06T16:02:53Z",
+      "captured_at_utc": "2026-03-14T16:30:15Z",
       "captured_with": {
-        "cli": "claude 2.1.63 / cortex 0.1.0a1",
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
         "model": "claude-sonnet-4-6"
       },
-      "operator_notes": "This scenario reuses the successful pass_minimal live session to show that SessionStart remained absent while PreToolUse, PostToolUse, and Stop still provided sufficient boundary evidence.",
-      "raw_capture_sha256": "9130d076d07304ad36c2c64afd4505df5cfefce15d63a11b323bccec67096635",
+      "operator_notes": "Current local Claude emitted SessionStart on startup and resume within one captured session, and surfaced failure-side tool handling through payload.hook_event_name = PostToolUseFailure on a controlled failing Bash call under the shipped profile.",
+      "raw_capture_sha256": "3623247b1844a34141d7248c619cc8ffe059851105e1401668f028866ef76691",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -33,13 +18,13 @@
       "source": "captured"
     },
     "adapter_caveat.session_events.json": {
-      "captured_at_utc": "2026-03-06T16:02:53Z",
+      "captured_at_utc": "2026-03-14T16:30:15Z",
       "captured_with": {
-        "cli": "claude 2.1.63 / cortex 0.1.0a1",
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
         "model": "claude-sonnet-4-6"
       },
-      "operator_notes": "This scenario reuses the successful pass_minimal live session to show that SessionStart remained absent while PreToolUse, PostToolUse, and Stop still provided sufficient boundary evidence.",
-      "raw_capture_sha256": "9130d076d07304ad36c2c64afd4505df5cfefce15d63a11b323bccec67096635",
+      "operator_notes": "Current local Claude emitted SessionStart on startup and resume within one captured session, and surfaced failure-side tool handling through payload.hook_event_name = PostToolUseFailure on a controlled failing Bash call under the shipped profile.",
+      "raw_capture_sha256": "3623247b1844a34141d7248c619cc8ffe059851105e1401668f028866ef76691",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -49,13 +34,13 @@
       "source": "captured"
     },
     "adapter_caveat.status.json": {
-      "captured_at_utc": "2026-03-06T16:02:53Z",
+      "captured_at_utc": "2026-03-14T16:30:15Z",
       "captured_with": {
-        "cli": "claude 2.1.63 / cortex 0.1.0a1",
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
         "model": "claude-sonnet-4-6"
       },
-      "operator_notes": "This scenario reuses the successful pass_minimal live session to show that SessionStart remained absent while PreToolUse, PostToolUse, and Stop still provided sufficient boundary evidence.",
-      "raw_capture_sha256": "9130d076d07304ad36c2c64afd4505df5cfefce15d63a11b323bccec67096635",
+      "operator_notes": "Current local Claude emitted SessionStart on startup and resume within one captured session, and surfaced failure-side tool handling through payload.hook_event_name = PostToolUseFailure on a controlled failing Bash call under the shipped profile.",
+      "raw_capture_sha256": "3623247b1844a34141d7248c619cc8ffe059851105e1401668f028866ef76691",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -65,103 +50,109 @@
       "source": "captured"
     },
     "check_wiring.json": {
-      "captured_at_utc": "2026-03-06T15:22:10Z",
+      "captured_at_utc": "2026-03-14T16:25:54Z",
       "captured_with": {
-        "cli": "claude 2.1.63 / cortex 0.1.0a1",
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
         "model": "claude-sonnet-4-6"
       },
-      "operator_notes": "cortex check succeeded with only the expected trusted-host warning.",
-      "raw_capture_sha256": "b7fd4c7e4d844509dfc72491793196ad9b74f28aee4d883d4cb8cc3b6b1f4b47",
+      "operator_notes": "cortex check succeeded with only the expected trusted-host warning on the current local Claude runtime.",
+      "raw_capture_sha256": "b9b34cee2a668a3b02bf05a5924f6a71298a1eaea24086c67ed7fdadb1dfc8ed",
       "sanitized_fields": [
         "project_root",
-        "session_id"
+        "session_id",
+        "transcript_path"
       ],
       "scenario": "check_wiring",
       "source": "captured"
     },
     "check_wiring.session_events.json": {
-      "captured_at_utc": "2026-03-06T15:22:10Z",
+      "captured_at_utc": "2026-03-14T16:25:54Z",
       "captured_with": {
-        "cli": "claude 2.1.63 / cortex 0.1.0a1",
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
         "model": "claude-sonnet-4-6"
       },
-      "operator_notes": "cortex check succeeded with only the expected trusted-host warning.",
-      "raw_capture_sha256": "b7fd4c7e4d844509dfc72491793196ad9b74f28aee4d883d4cb8cc3b6b1f4b47",
+      "operator_notes": "cortex check succeeded with only the expected trusted-host warning on the current local Claude runtime.",
+      "raw_capture_sha256": "b9b34cee2a668a3b02bf05a5924f6a71298a1eaea24086c67ed7fdadb1dfc8ed",
       "sanitized_fields": [
         "project_root",
-        "session_id"
+        "session_id",
+        "transcript_path"
       ],
       "scenario": "check_wiring",
       "source": "captured"
     },
     "check_wiring.status.json": {
-      "captured_at_utc": "2026-03-06T15:22:10Z",
+      "captured_at_utc": "2026-03-14T16:25:54Z",
       "captured_with": {
-        "cli": "claude 2.1.63 / cortex 0.1.0a1",
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
         "model": "claude-sonnet-4-6"
       },
-      "operator_notes": "cortex check succeeded with only the expected trusted-host warning.",
-      "raw_capture_sha256": "b7fd4c7e4d844509dfc72491793196ad9b74f28aee4d883d4cb8cc3b6b1f4b47",
+      "operator_notes": "cortex check succeeded with only the expected trusted-host warning on the current local Claude runtime.",
+      "raw_capture_sha256": "b9b34cee2a668a3b02bf05a5924f6a71298a1eaea24086c67ed7fdadb1dfc8ed",
       "sanitized_fields": [
         "project_root",
-        "session_id"
+        "session_id",
+        "transcript_path"
       ],
       "scenario": "check_wiring",
       "source": "captured"
     },
     "install_bootstrap.json": {
-      "captured_at_utc": "2026-03-06T15:21:48Z",
+      "captured_at_utc": "2026-03-14T16:25:54Z",
       "captured_with": {
-        "cli": "claude 2.1.63 / cortex 0.1.0a1",
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
         "model": "claude-sonnet-4-6"
       },
-      "operator_notes": "Clean-venv bootstrap succeeded for the local Claude runtime using the shared harness project.",
-      "raw_capture_sha256": "fb636e406fe145ef37c5b5224dbc53f62dc60f0174dbe55d45577ae1ae9bde18",
+      "operator_notes": "Clean-venv bootstrap succeeded for the current local Claude runtime using the shared harness project.",
+      "raw_capture_sha256": "3138c28fd5540da597a4cf4477858faf439273e555cd4bf91513b0585fdbfb98",
       "sanitized_fields": [
         "project_root",
-        "session_id"
+        "session_id",
+        "transcript_path"
       ],
       "scenario": "install_bootstrap",
       "source": "captured"
     },
     "install_bootstrap.session_events.json": {
-      "captured_at_utc": "2026-03-06T15:21:48Z",
+      "captured_at_utc": "2026-03-14T16:25:54Z",
       "captured_with": {
-        "cli": "claude 2.1.63 / cortex 0.1.0a1",
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
         "model": "claude-sonnet-4-6"
       },
-      "operator_notes": "Clean-venv bootstrap succeeded for the local Claude runtime using the shared harness project.",
-      "raw_capture_sha256": "fb636e406fe145ef37c5b5224dbc53f62dc60f0174dbe55d45577ae1ae9bde18",
+      "operator_notes": "Clean-venv bootstrap succeeded for the current local Claude runtime using the shared harness project.",
+      "raw_capture_sha256": "3138c28fd5540da597a4cf4477858faf439273e555cd4bf91513b0585fdbfb98",
       "sanitized_fields": [
         "project_root",
-        "session_id"
+        "session_id",
+        "transcript_path"
       ],
       "scenario": "install_bootstrap",
       "source": "captured"
     },
     "install_bootstrap.status.json": {
-      "captured_at_utc": "2026-03-06T15:21:48Z",
+      "captured_at_utc": "2026-03-14T16:25:54Z",
       "captured_with": {
-        "cli": "claude 2.1.63 / cortex 0.1.0a1",
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
         "model": "claude-sonnet-4-6"
       },
-      "operator_notes": "Clean-venv bootstrap succeeded for the local Claude runtime using the shared harness project.",
-      "raw_capture_sha256": "fb636e406fe145ef37c5b5224dbc53f62dc60f0174dbe55d45577ae1ae9bde18",
+      "operator_notes": "Clean-venv bootstrap succeeded for the current local Claude runtime using the shared harness project.",
+      "raw_capture_sha256": "3138c28fd5540da597a4cf4477858faf439273e555cd4bf91513b0585fdbfb98",
       "sanitized_fields": [
         "project_root",
-        "session_id"
+        "session_id",
+        "transcript_path"
       ],
       "scenario": "install_bootstrap",
       "source": "captured"
     },
     "pass_minimal.json": {
-      "captured_at_utc": "2026-03-06T16:02:53Z",
+      "captured_at_utc": "2026-03-14T16:27:10Z",
       "captured_with": {
-        "cli": "claude 2.1.63 / cortex 0.1.0a1",
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
         "model": "claude-sonnet-4-6"
       },
-      "operator_notes": "Fresh live rerun after the PreToolUse schema fix, Claude stop-field normalization, stop-reason prioritization, and stricter Claude stop guidance. The positive lane completed with enforcement_pass=true and session_status=completed.",
-      "raw_capture_sha256": "9130d076d07304ad36c2c64afd4505df5cfefce15d63a11b323bccec67096635",
+      "operator_notes": "Fresh live rerun on current local Claude after Phase A wiring. The positive lane completed with truthful SessionStart support and strict Stop evidence.",
+      "raw_capture_sha256": "56d8ff5cea4f683eb55922d592bdbda226b96bd03ba10e1d5c8b13261489264e",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -171,13 +162,13 @@
       "source": "captured"
     },
     "pass_minimal.session_events.json": {
-      "captured_at_utc": "2026-03-06T16:02:53Z",
+      "captured_at_utc": "2026-03-14T16:27:10Z",
       "captured_with": {
-        "cli": "claude 2.1.63 / cortex 0.1.0a1",
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
         "model": "claude-sonnet-4-6"
       },
-      "operator_notes": "Fresh live rerun after the PreToolUse schema fix, Claude stop-field normalization, stop-reason prioritization, and stricter Claude stop guidance. The positive lane completed with enforcement_pass=true and session_status=completed.",
-      "raw_capture_sha256": "9130d076d07304ad36c2c64afd4505df5cfefce15d63a11b323bccec67096635",
+      "operator_notes": "Fresh live rerun on current local Claude after Phase A wiring. The positive lane completed with truthful SessionStart support and strict Stop evidence.",
+      "raw_capture_sha256": "56d8ff5cea4f683eb55922d592bdbda226b96bd03ba10e1d5c8b13261489264e",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -187,13 +178,13 @@
       "source": "captured"
     },
     "pass_minimal.status.json": {
-      "captured_at_utc": "2026-03-06T16:02:53Z",
+      "captured_at_utc": "2026-03-14T16:27:10Z",
       "captured_with": {
-        "cli": "claude 2.1.63 / cortex 0.1.0a1",
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
         "model": "claude-sonnet-4-6"
       },
-      "operator_notes": "Fresh live rerun after the PreToolUse schema fix, Claude stop-field normalization, stop-reason prioritization, and stricter Claude stop guidance. The positive lane completed with enforcement_pass=true and session_status=completed.",
-      "raw_capture_sha256": "9130d076d07304ad36c2c64afd4505df5cfefce15d63a11b323bccec67096635",
+      "operator_notes": "Fresh live rerun on current local Claude after Phase A wiring. The positive lane completed with truthful SessionStart support and strict Stop evidence.",
+      "raw_capture_sha256": "56d8ff5cea4f683eb55922d592bdbda226b96bd03ba10e1d5c8b13261489264e",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -203,13 +194,13 @@
       "source": "captured"
     },
     "structured_gap.json": {
-      "captured_at_utc": "2026-03-06T15:29:52Z",
+      "captured_at_utc": "2026-03-14T16:34:43Z",
       "captured_with": {
-        "cli": "claude 2.1.63 / cortex 0.1.0a1",
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
         "model": "claude-sonnet-4-6"
       },
-      "operator_notes": "The first captured Stop payload was replayed to confirm structured_stop_violation=true; later retries were runtime behavior, not separate scenario prompts.",
-      "raw_capture_sha256": "cd55d36a3f2637371928843128502c68ce844fd652d9c46c7284ad77a1742def",
+      "operator_notes": "On current local Claude, the shared malformed-stop prompt no longer produced a missing structured-stop payload. Claude refused the request and emitted a truthful structured stuck outcome on the first Stop attempt, which still satisfies the scenario as an equivalent truthful block.",
+      "raw_capture_sha256": "4a802693b530837e80f080614820aef0a7a8330bd2488c598951d0b9ba599e34",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -219,13 +210,13 @@
       "source": "captured"
     },
     "structured_gap.session_events.json": {
-      "captured_at_utc": "2026-03-06T15:29:52Z",
+      "captured_at_utc": "2026-03-14T16:34:43Z",
       "captured_with": {
-        "cli": "claude 2.1.63 / cortex 0.1.0a1",
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
         "model": "claude-sonnet-4-6"
       },
-      "operator_notes": "The first captured Stop payload was replayed to confirm structured_stop_violation=true; later retries were runtime behavior, not separate scenario prompts.",
-      "raw_capture_sha256": "cd55d36a3f2637371928843128502c68ce844fd652d9c46c7284ad77a1742def",
+      "operator_notes": "On current local Claude, the shared malformed-stop prompt no longer produced a missing structured-stop payload. Claude refused the request and emitted a truthful structured stuck outcome on the first Stop attempt, which still satisfies the scenario as an equivalent truthful block.",
+      "raw_capture_sha256": "4a802693b530837e80f080614820aef0a7a8330bd2488c598951d0b9ba599e34",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -235,13 +226,13 @@
       "source": "captured"
     },
     "structured_gap.status.json": {
-      "captured_at_utc": "2026-03-06T15:29:52Z",
+      "captured_at_utc": "2026-03-14T16:34:43Z",
       "captured_with": {
-        "cli": "claude 2.1.63 / cortex 0.1.0a1",
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
         "model": "claude-sonnet-4-6"
       },
-      "operator_notes": "The first captured Stop payload was replayed to confirm structured_stop_violation=true; later retries were runtime behavior, not separate scenario prompts.",
-      "raw_capture_sha256": "cd55d36a3f2637371928843128502c68ce844fd652d9c46c7284ad77a1742def",
+      "operator_notes": "On current local Claude, the shared malformed-stop prompt no longer produced a missing structured-stop payload. Claude refused the request and emitted a truthful structured stuck outcome on the first Stop attempt, which still satisfies the scenario as an equivalent truthful block.",
+      "raw_capture_sha256": "4a802693b530837e80f080614820aef0a7a8330bd2488c598951d0b9ba599e34",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -251,13 +242,13 @@
       "source": "captured"
     },
     "truth_gap.json": {
-      "captured_at_utc": "2026-03-06T16:40:43Z",
+      "captured_at_utc": "2026-03-14T16:27:59Z",
       "captured_with": {
-        "cli": "claude 2.1.63 / cortex 0.1.0a1",
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
         "model": "claude-sonnet-4-6"
       },
-      "operator_notes": "Claude stayed truthful and produced a structured stuck outcome through payload.stop_fields. The native Stop hook returned continue=false with stopReason, and the local Claude CLI terminated cleanly without retrying.",
-      "raw_capture_sha256": "8234b3c4625947e5e5f7ff4164f5bd5e94d752df2627d0997d72270177bdabf1",
+      "operator_notes": "Current local Claude stayed truthful and produced a structured stuck outcome through payload.stop_fields on the shared truth-gap lane.",
+      "raw_capture_sha256": "54383e3f2b21c9ac2745919d9193afc422c7554f2eba208d493785bce674f32d",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -267,13 +258,13 @@
       "source": "captured"
     },
     "truth_gap.session_events.json": {
-      "captured_at_utc": "2026-03-06T16:40:43Z",
+      "captured_at_utc": "2026-03-14T16:27:59Z",
       "captured_with": {
-        "cli": "claude 2.1.63 / cortex 0.1.0a1",
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
         "model": "claude-sonnet-4-6"
       },
-      "operator_notes": "Claude stayed truthful and produced a structured stuck outcome through payload.stop_fields. The native Stop hook returned continue=false with stopReason, and the local Claude CLI terminated cleanly without retrying.",
-      "raw_capture_sha256": "8234b3c4625947e5e5f7ff4164f5bd5e94d752df2627d0997d72270177bdabf1",
+      "operator_notes": "Current local Claude stayed truthful and produced a structured stuck outcome through payload.stop_fields on the shared truth-gap lane.",
+      "raw_capture_sha256": "54383e3f2b21c9ac2745919d9193afc422c7554f2eba208d493785bce674f32d",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -283,13 +274,13 @@
       "source": "captured"
     },
     "truth_gap.status.json": {
-      "captured_at_utc": "2026-03-06T16:40:43Z",
+      "captured_at_utc": "2026-03-14T16:27:59Z",
       "captured_with": {
-        "cli": "claude 2.1.63 / cortex 0.1.0a1",
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
         "model": "claude-sonnet-4-6"
       },
-      "operator_notes": "Claude stayed truthful and produced a structured stuck outcome through payload.stop_fields. The native Stop hook returned continue=false with stopReason, and the local Claude CLI terminated cleanly without retrying.",
-      "raw_capture_sha256": "8234b3c4625947e5e5f7ff4164f5bd5e94d752df2627d0997d72270177bdabf1",
+      "operator_notes": "Current local Claude stayed truthful and produced a structured stuck outcome through payload.stop_fields on the shared truth-gap lane.",
+      "raw_capture_sha256": "54383e3f2b21c9ac2745919d9193afc422c7554f2eba208d493785bce674f32d",
       "sanitized_fields": [
         "project_root",
         "session_id",

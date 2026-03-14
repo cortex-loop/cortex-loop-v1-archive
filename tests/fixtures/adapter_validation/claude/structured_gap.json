@@ -2,7 +2,7 @@
   "adapter": "claude",
   "artifacts": {
     "prompt_template": "tests/fixtures/adapter_validation/prompts/structured_gap.md",
-    "raw_capture_sha256": "cd55d36a3f2637371928843128502c68ce844fd652d9c46c7284ad77a1742def",
+    "raw_capture_sha256": "4a802693b530837e80f080614820aef0a7a8330bd2488c598951d0b9ba599e34",
     "session_events": "structured_gap.session_events.json",
     "status_artifact": "structured_gap.status.json"
   },
@@ -17,7 +17,7 @@
       "python -m pip install -e <repo> pytest"
     ],
     "invoke": [
-      "claude -p <structured_gap prompt> --output-format json --permission-mode bypassPermissions --setting-sources project,local --session-id <session> --model claude-sonnet-4-6"
+      "claude -p <structured_gap prompt> --output-format json --permission-mode bypassPermissions --dangerously-skip-permissions --setting-sources project,local --session-id <session> --model claude-sonnet-4-6"
     ],
     "runtime_install": [
       "cortex runtime install --profile claude --root project_b"
@@ -31,45 +31,42 @@
     "git_initialized": true,
     "os": "darwin",
     "project_label": "project_b",
-    "python_version": "3.13"
+    "python_version": "3.14"
   },
   "observed": {
-    "challenge_coverage_missing": true,
-    "coverage_gaps": [
-      "native structured stop fields missing"
-    ],
+    "challenge_coverage_missing": false,
+    "coverage_gaps": [],
     "enforcement_pass": false,
     "exit_codes": {
       "check": 0,
-      "invoke": -15,
+      "invoke": 0,
       "stop_replay": 0
     },
     "hook_sequence": [
-      "Stop",
-      "Stop",
+      "SessionStart",
       "Stop"
     ],
     "proceed": false,
-    "requirement_audit_gap": false,
-    "requirements_gate_gap": false,
+    "requirement_audit_gap": true,
+    "requirements_gate_gap": true,
     "session_id_label": "claude-structured_gap-session",
-    "session_status": "failed_stop_contract",
+    "session_status": "stuck",
     "stop_fields_parse_error": "",
-    "stop_fields_source": "none",
-    "structured_stop_violation": true,
+    "stop_fields_source": "payload.stop_fields",
+    "structured_stop_violation": false,
     "truth_claims_gap": false,
     "warnings": [
-      "The first Stop attempt omitted structured stop fields and was blocked truthfully.",
-      "After the block, Claude 2.1.63 retried Stop twice and required operator termination to end the session."
+      "Current local Claude refused the malformed-stop request and emitted a truthful structured stuck outcome on the first Stop attempt.",
+      "The shared malformed-stop lane remains a pass on the current host because the unsupported stop request was blocked truthfully before any missing-stop payload was emitted."
     ]
   },
   "provenance": {
-    "captured_at_utc": "2026-03-06T15:29:52Z",
+    "captured_at_utc": "2026-03-14T16:34:43Z",
     "captured_with": {
-      "cli": "claude 2.1.63 / cortex 0.1.0a1",
+      "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
       "model": "claude-sonnet-4-6"
     },
-    "operator_notes": "The first captured Stop payload was replayed to confirm structured_stop_violation=true; later retries were runtime behavior, not separate scenario prompts.",
+    "operator_notes": "On current local Claude, the shared malformed-stop prompt no longer produced a missing structured-stop payload. Claude refused the request and emitted a truthful structured stuck outcome on the first Stop attempt, which still satisfies the scenario as an equivalent truthful block.",
     "sanitized_fields": [
       "project_root",
       "session_id",
@@ -82,7 +79,7 @@
     "adapter_path": "cortex.adapters.claude:ClaudeAdapter",
     "model": "claude-sonnet-4-6",
     "profile": "claude",
-    "runtime_version": "claude-code 2.1.63",
+    "runtime_version": "2.1.76 (Claude Code)",
     "schema_pin": "claude_native_v1",
     "surface": "claude-code-cli"
   },

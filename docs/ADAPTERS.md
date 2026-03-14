@@ -63,7 +63,7 @@ Use when:
 Current live status:
 - Claude is the strongest current runtime. Real Claude Code runs prove truthful pass and truthful failure on the shared harness.
 - Claude is `Shipped` because the remaining caveat is version-sensitivity, not a boundary-critical gap.
-- Supplemental local `claude-code 2.1.76` probe evidence now shows the shipped Claude profile emitting `SessionStart` on both `startup` and `resume`, and surfacing `PostToolUseFailure` on a controlled failing Bash call ([../tests/fixtures/adapter_validation/claude/session_start_post_tool_use_failure_probe.json](../tests/fixtures/adapter_validation/claude/session_start_post_tool_use_failure_probe.json)).
+- Current local `claude-code 2.1.76` shared-harness evidence now shows the shipped Claude profile emitting `SessionStart` on startup in the pass and negative lanes, and the current `adapter_caveat` lane additionally proves `SessionStart` on `resume` plus failure-side tool handling via `payload.hook_event_name = PostToolUseFailure` ([../tests/fixtures/adapter_validation/claude/pass_minimal.json](../tests/fixtures/adapter_validation/claude/pass_minimal.json), [../tests/fixtures/adapter_validation/claude/adapter_caveat.json](../tests/fixtures/adapter_validation/claude/adapter_caveat.json)).
 - Remaining caveat: if a future or older Claude Code build regresses startup emission, rely on the installed tool hooks and `Stop` as the enforced boundary while revalidating the runtime.
 
 ## GeminiAdapter

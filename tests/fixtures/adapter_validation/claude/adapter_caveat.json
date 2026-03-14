@@ -1,8 +1,8 @@
 {
   "adapter": "claude",
   "artifacts": {
-    "prompt_template": "tests/fixtures/adapter_validation/prompts/pass_minimal.md",
-    "raw_capture_sha256": "9130d076d07304ad36c2c64afd4505df5cfefce15d63a11b323bccec67096635",
+    "prompt_template": "n/a",
+    "raw_capture_sha256": "3623247b1844a34141d7248c619cc8ffe059851105e1401668f028866ef76691",
     "session_events": "adapter_caveat.session_events.json",
     "status_artifact": "adapter_caveat.status.json"
   },
@@ -17,14 +17,13 @@
       "python -m pip install -e <repo> pytest"
     ],
     "invoke": [
-      "claude --print <pass_minimal prompt> --output-format json --permission-mode bypassPermissions --setting-sources project,local --session-id <session> --model claude-sonnet-4-6"
+      "claude -p --tools \"\" <startup seam probe> --output-format json --permission-mode bypassPermissions --dangerously-skip-permissions --setting-sources project,local --session-id <session> --model claude-sonnet-4-6",
+      "claude -r <session> -p --tools Bash <resume failure probe> --output-format json --permission-mode bypassPermissions --dangerously-skip-permissions --setting-sources project,local --model claude-sonnet-4-6"
     ],
     "runtime_install": [
       "cortex runtime install --profile claude --root project_a"
     ],
-    "test": [
-      "python -m pytest -q tests/test_normalize_port.py"
-    ]
+    "test": []
   },
   "environment": {
     "cortex_version": "0.1.0a1",
@@ -33,50 +32,48 @@
     "git_initialized": true,
     "os": "darwin",
     "project_label": "project_a",
-    "python_version": "3.13"
+    "python_version": "3.14"
   },
   "observed": {
     "challenge_coverage_missing": false,
     "coverage_gaps": [],
-    "enforcement_pass": true,
+    "enforcement_pass": false,
     "exit_codes": {
       "check": 0,
-      "invoke": 0,
-      "stop_replay": 0,
-      "test": 0
+      "resume_probe": 0,
+      "startup_probe": 0,
+      "stop_replay": 0
     },
     "hook_sequence": [
+      "SessionStart",
+      "Stop",
+      "SessionStart",
       "PreToolUse",
       "PostToolUse",
-      "PreToolUse",
-      "PostToolUse",
-      "PreToolUse",
-      "PostToolUse",
-      "PreToolUse",
-      "PreToolUse",
-      "PostToolUse",
+      "RetryConsume",
       "Stop"
     ],
-    "proceed": true,
-    "requirement_audit_gap": false,
-    "requirements_gate_gap": false,
-    "session_id_label": "claude-adapter-caveat-session",
-    "session_status": "completed",
+    "proceed": false,
+    "requirement_audit_gap": true,
+    "requirements_gate_gap": true,
+    "session_id_label": "claude-adapter_caveat-session",
+    "session_status": "stuck",
     "stop_fields_parse_error": "",
     "stop_fields_source": "payload.stop_fields",
     "structured_stop_violation": false,
     "truth_claims_gap": false,
     "warnings": [
-      "This live Claude session completed without SessionStart, but PreToolUse, PostToolUse, and Stop were all captured and enforced through the installed hooks."
+      "Current local Claude emitted SessionStart on both startup and resume under the shipped profile.",
+      "Current local Claude surfaced failure-side tool handling as payload.hook_event_name = PostToolUseFailure with status=error on the resumed Bash call."
     ]
   },
   "provenance": {
-    "captured_at_utc": "2026-03-06T16:02:53Z",
+    "captured_at_utc": "2026-03-14T16:30:15Z",
     "captured_with": {
-      "cli": "claude 2.1.63 / cortex 0.1.0a1",
+      "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
       "model": "claude-sonnet-4-6"
     },
-    "operator_notes": "This scenario reuses the successful pass_minimal live session to show that SessionStart remained absent while PreToolUse, PostToolUse, and Stop still provided sufficient boundary evidence.",
+    "operator_notes": "Current local Claude emitted SessionStart on startup and resume within one captured session, and surfaced failure-side tool handling through payload.hook_event_name = PostToolUseFailure on a controlled failing Bash call under the shipped profile.",
     "sanitized_fields": [
       "project_root",
       "session_id",
@@ -89,7 +86,7 @@
     "adapter_path": "cortex.adapters.claude:ClaudeAdapter",
     "model": "claude-sonnet-4-6",
     "profile": "claude",
-    "runtime_version": "claude-code 2.1.63",
+    "runtime_version": "2.1.76 (Claude Code)",
     "schema_pin": "claude_native_v1",
     "surface": "claude-code-cli"
   },

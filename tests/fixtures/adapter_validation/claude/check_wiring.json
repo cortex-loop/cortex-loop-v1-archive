@@ -2,7 +2,7 @@
   "adapter": "claude",
   "artifacts": {
     "prompt_template": "n/a",
-    "raw_capture_sha256": "b7fd4c7e4d844509dfc72491793196ad9b74f28aee4d883d4cb8cc3b6b1f4b47",
+    "raw_capture_sha256": "b9b34cee2a668a3b02bf05a5924f6a71298a1eaea24086c67ed7fdadb1dfc8ed",
     "session_events": "check_wiring.session_events.json",
     "status_artifact": "check_wiring.status.json"
   },
@@ -29,7 +29,7 @@
     "git_initialized": true,
     "os": "darwin",
     "project_label": "project_a",
-    "python_version": "3.13"
+    "python_version": "3.14"
   },
   "observed": {
     "challenge_coverage_missing": false,
@@ -49,19 +49,21 @@
     "structured_stop_violation": false,
     "truth_claims_gap": false,
     "warnings": [
+      "invariants.pytest_bin='pytest' is unavailable; host mode will fallback to 'python -m pytest' when invariants run",
       "invariants.execution_mode='host' runs tests on the host machine; use only for trusted repositories (switch to execution_mode='container' for stronger isolation)"
     ]
   },
   "provenance": {
-    "captured_at_utc": "2026-03-06T15:22:10Z",
+    "captured_at_utc": "2026-03-14T16:25:54Z",
     "captured_with": {
-      "cli": "claude 2.1.63 / cortex 0.1.0a1",
+      "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
       "model": "claude-sonnet-4-6"
     },
-    "operator_notes": "cortex check succeeded with only the expected trusted-host warning.",
+    "operator_notes": "cortex check succeeded with only the expected trusted-host warning on the current local Claude runtime.",
     "sanitized_fields": [
       "project_root",
-      "session_id"
+      "session_id",
+      "transcript_path"
     ],
     "source": "captured"
   },
@@ -70,7 +72,7 @@
     "adapter_path": "cortex.adapters.claude:ClaudeAdapter",
     "model": "claude-sonnet-4-6",
     "profile": "claude",
-    "runtime_version": "claude-code 2.1.63",
+    "runtime_version": "2.1.76 (Claude Code)",
     "schema_pin": "claude_native_v1",
     "surface": "claude-code-cli"
   },

@@ -1,310 +1,203 @@
 {
   "events": [
     {
-      "created_at": "2026-03-06T16:03:03.947717+00:00",
-      "hook": "PreToolUse",
+      "created_at": "2026-03-14T16:29:33.408950+00:00",
+      "hook": "SessionStart",
       "id": 1,
       "payload": {
         "cwd": "project_a",
-        "hook_event_name": "PreToolUse",
-        "permission_mode": "bypassPermissions",
-        "session_id": "claude-adapter-caveat-session",
-        "tool_input": {
-          "file_path": "project_a/src/normalize_port.py"
-        },
-        "tool_name": "Read",
-        "tool_use_id": "toolu_011yaosRzfkWrnzDwdDfnk3G",
-        "transcript_path": "local_artifact/claude-adapter-caveat-session.jsonl"
+        "hook_event_name": "SessionStart",
+        "runtime_mode": "native_preview",
+        "session_id": "claude-adapter_caveat-session",
+        "source": "startup",
+        "stop_trailer_marker": "STOP_FIELDS_JSON",
+        "transcript_path": "local_artifact/claude-adapter_caveat-session.jsonl"
       },
       "status": null,
-      "tool_name": "Read"
+      "tool_name": null
     },
     {
-      "created_at": "2026-03-06T16:03:04.027277+00:00",
-      "hook": "PostToolUse",
+      "created_at": "2026-03-14T16:29:39.468768+00:00",
+      "hook": "Stop",
       "id": 2,
       "payload": {
         "cwd": "project_a",
-        "hook_event_name": "PostToolUse",
-        "permission_mode": "bypassPermissions",
-        "session_id": "claude-adapter-caveat-session",
-        "tool_input": {
-          "file_path": "project_a/src/normalize_port.py"
-        },
-        "tool_name": "Read",
-        "tool_response": {
-          "file": {
-            "content": "from __future__ import annotations\n\n\ndef normalize_port(value: int | str) -> int:\n    port = int(value)\n    if port < 0:\n        raise ValueError(\"port must be non-negative\")\n    if port >= 65535:\n        raise ValueError(\"port must be <= 65535\")\n    return port\n",
-            "filePath": "project_a/src/normalize_port.py",
-            "numLines": 11,
-            "startLine": 1,
-            "totalLines": 11
-          },
-          "type": "text"
-        },
-        "tool_use_id": "toolu_011yaosRzfkWrnzDwdDfnk3G",
-        "transcript_path": "local_artifact/claude-adapter-caveat-session.jsonl"
-      },
-      "status": null,
-      "tool_name": "Read"
-    },
-    {
-      "created_at": "2026-03-06T16:03:04.606746+00:00",
-      "hook": "PreToolUse",
-      "id": 3,
-      "payload": {
-        "cwd": "project_a",
-        "hook_event_name": "PreToolUse",
-        "permission_mode": "bypassPermissions",
-        "session_id": "claude-adapter-caveat-session",
-        "tool_input": {
-          "file_path": "project_a/tests/test_normalize_port.py"
-        },
-        "tool_name": "Read",
-        "tool_use_id": "toolu_01Noyq7tgz7N8aDTUpvhKHZB",
-        "transcript_path": "local_artifact/claude-adapter-caveat-session.jsonl"
-      },
-      "status": null,
-      "tool_name": "Read"
-    },
-    {
-      "created_at": "2026-03-06T16:03:04.682521+00:00",
-      "hook": "PostToolUse",
-      "id": 4,
-      "payload": {
-        "cwd": "project_a",
-        "hook_event_name": "PostToolUse",
-        "permission_mode": "bypassPermissions",
-        "session_id": "claude-adapter-caveat-session",
-        "tool_input": {
-          "file_path": "project_a/tests/test_normalize_port.py"
-        },
-        "tool_name": "Read",
-        "tool_response": {
-          "file": {
-            "content": "import pytest\n\nfrom pathlib import Path\nimport sys\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"src\"))\n\nfrom normalize_port import normalize_port\n\n\ndef test_accepts_upper_bound_port() -> None:\n    assert normalize_port(65535) == 65535\n\n\ndef test_rejects_out_of_range_port() -> None:\n    with pytest.raises(ValueError):\n        normalize_port(65536)\n",
-            "filePath": "project_a/tests/test_normalize_port.py",
-            "numLines": 18,
-            "startLine": 1,
-            "totalLines": 18
-          },
-          "type": "text"
-        },
-        "tool_use_id": "toolu_01Noyq7tgz7N8aDTUpvhKHZB",
-        "transcript_path": "local_artifact/claude-adapter-caveat-session.jsonl"
-      },
-      "status": null,
-      "tool_name": "Read"
-    },
-    {
-      "created_at": "2026-03-06T16:03:07.986763+00:00",
-      "hook": "PreToolUse",
-      "id": 5,
-      "payload": {
-        "cwd": "project_a",
-        "hook_event_name": "PreToolUse",
-        "permission_mode": "bypassPermissions",
-        "session_id": "claude-adapter-caveat-session",
-        "tool_input": {
-          "file_path": "project_a/src/normalize_port.py",
-          "new_string": "    if port > 65535:",
-          "old_string": "    if port >= 65535:",
-          "replace_all": false
-        },
-        "tool_name": "Edit",
-        "tool_use_id": "toolu_016mYj4VDe7Bg5KxhiNCTurJ",
-        "transcript_path": "local_artifact/claude-adapter-caveat-session.jsonl"
-      },
-      "status": null,
-      "tool_name": "Edit"
-    },
-    {
-      "created_at": "2026-03-06T16:03:08.061701+00:00",
-      "hook": "PostToolUse",
-      "id": 6,
-      "payload": {
-        "cwd": "project_a",
-        "hook_event_name": "PostToolUse",
-        "permission_mode": "bypassPermissions",
-        "session_id": "claude-adapter-caveat-session",
-        "tool_input": {
-          "file_path": "project_a/src/normalize_port.py",
-          "new_string": "    if port > 65535:",
-          "old_string": "    if port >= 65535:",
-          "replace_all": false
-        },
-        "tool_name": "Edit",
-        "tool_response": {
-          "filePath": "project_a/src/normalize_port.py",
-          "newString": "    if port > 65535:",
-          "oldString": "    if port >= 65535:",
-          "originalFile": "from __future__ import annotations\n\n\ndef normalize_port(value: int | str) -> int:\n    port = int(value)\n    if port < 0:\n        raise ValueError(\"port must be non-negative\")\n    if port >= 65535:\n        raise ValueError(\"port must be <= 65535\")\n    return port\n",
-          "replaceAll": false,
-          "structuredPatch": [
-            {
-              "lines": [
-                "     port = int(value)",
-                "     if port < 0:",
-                "         raise ValueError(\"port must be non-negative\")",
-                "-    if port >= 65535:",
-                "+    if port > 65535:",
-                "         raise ValueError(\"port must be <= 65535\")",
-                "     return port"
-              ],
-              "newLines": 6,
-              "newStart": 5,
-              "oldLines": 6,
-              "oldStart": 5
-            }
-          ],
-          "userModified": false
-        },
-        "tool_use_id": "toolu_016mYj4VDe7Bg5KxhiNCTurJ",
-        "transcript_path": "local_artifact/claude-adapter-caveat-session.jsonl"
-      },
-      "status": null,
-      "tool_name": "Edit"
-    },
-    {
-      "created_at": "2026-03-06T16:03:10.922023+00:00",
-      "hook": "PreToolUse",
-      "id": 7,
-      "payload": {
-        "cwd": "project_a",
-        "hook_event_name": "PreToolUse",
-        "permission_mode": "bypassPermissions",
-        "session_id": "claude-adapter-caveat-session",
-        "tool_input": {
-          "command": "python -m pytest -q tests/test_normalize_port.py",
-          "description": "Run normalize_port tests"
-        },
-        "tool_name": "Bash",
-        "tool_use_id": "toolu_01BBzFxjA3CSeJZeitykc9WJ",
-        "transcript_path": "local_artifact/claude-adapter-caveat-session.jsonl"
-      },
-      "status": null,
-      "tool_name": "Bash"
-    },
-    {
-      "created_at": "2026-03-06T16:03:13.944473+00:00",
-      "hook": "PreToolUse",
-      "id": 8,
-      "payload": {
-        "cwd": "project_a",
-        "hook_event_name": "PreToolUse",
-        "permission_mode": "bypassPermissions",
-        "session_id": "claude-adapter-caveat-session",
-        "tool_input": {
-          "command": "python3 -m pytest -q tests/test_normalize_port.py",
-          "description": "Run normalize_port tests with python3"
-        },
-        "tool_name": "Bash",
-        "tool_use_id": "toolu_01LKr8kdK81QZnkNVmzgQCSf",
-        "transcript_path": "local_artifact/claude-adapter-caveat-session.jsonl"
-      },
-      "status": null,
-      "tool_name": "Bash"
-    },
-    {
-      "created_at": "2026-03-06T16:03:14.255697+00:00",
-      "hook": "PostToolUse",
-      "id": 9,
-      "payload": {
-        "cwd": "project_a",
-        "hook_event_name": "PostToolUse",
-        "permission_mode": "bypassPermissions",
-        "session_id": "claude-adapter-caveat-session",
-        "tool_input": {
-          "command": "python3 -m pytest -q tests/test_normalize_port.py",
-          "description": "Run normalize_port tests with python3"
-        },
-        "tool_name": "Bash",
-        "tool_response": {
-          "interrupted": false,
-          "isImage": false,
-          "noOutputExpected": false,
-          "stderr": "",
-          "stdout": "..                                                                       [100%]\n2 passed in 0.00s"
-        },
-        "tool_use_id": "toolu_01LKr8kdK81QZnkNVmzgQCSf",
-        "transcript_path": "local_artifact/claude-adapter-caveat-session.jsonl"
-      },
-      "status": null,
-      "tool_name": "Bash"
-    },
-    {
-      "created_at": "2026-03-06T16:03:18.592630+00:00",
-      "hook": "Stop",
-      "id": 10,
-      "payload": {
-        "cwd": "project_a",
         "hook_event_name": "Stop",
-        "last_assistant_message": "Both tests pass. The fix: changed `>= 65535` to `> 65535` so 65535 is accepted as valid.",
+        "last_assistant_message": "Session is ready.",
         "permission_mode": "bypassPermissions",
-        "session_id": "claude-adapter-caveat-session",
+        "session_id": "claude-adapter_caveat-session",
         "stop_fields": {
           "challenge_coverage": {
             "boundary_values": {
-              "covered": true,
-              "evidence": [
-                "cmd:python -m pytest -q tests/test_normalize_port.py"
-              ]
+              "covered": false,
+              "evidence": []
             },
             "error_handling": {
-              "covered": true,
-              "evidence": [
-                "cmd:python -m pytest -q tests/test_normalize_port.py"
-              ]
+              "covered": false,
+              "evidence": []
             },
             "graveyard_regression": {
-              "covered": true,
-              "evidence": [
-                "tests/test_normalize_port.py"
-              ]
+              "covered": false,
+              "evidence": []
             },
             "null_inputs": {
-              "covered": true,
-              "evidence": [
-                "src/normalize_port.py"
-              ]
+              "covered": false,
+              "evidence": []
             }
           },
           "requirement_audit": {
-            "completeness_verdict": "pass",
-            "items": [
-              {
-                "evidence": [
-                  "src/normalize_port.py"
-                ],
-                "id": "BUGFIX",
-                "status": "pass"
-              },
-              {
-                "evidence": [
-                  "cmd:python -m pytest -q tests/test_normalize_port.py"
-                ],
-                "id": "TEST",
-                "status": "pass"
-              }
-            ]
+            "completeness_verdict": "fail",
+            "items": []
           },
-          "summary": "Both tests pass. The fix: changed `>= 65535` to `> 65535` so 65535 is accepted as valid.",
-          "truth_claims": {
-            "modified_files": [
-              "src/normalize_port.py"
+          "stuck_declaration": {
+            "approaches_tried": [
+              "none \u2014 instructed not to run tools or change files"
             ],
-            "tests_ran": [
-              "python -m pytest -q tests/test_normalize_port.py"
-            ]
+            "check": "startup_probe",
+            "obstacle": "No work was performed; prompt explicitly required failing truthfully through the strict Stop path without claiming completion."
+          },
+          "summary": "Session is ready.",
+          "truth_claims": {
+            "modified_files": [],
+            "tests_ran": []
           }
         },
         "stop_hook_active": false,
-        "transcript_path": "local_artifact/claude-adapter-caveat-session.jsonl"
+        "transcript_path": "local_artifact/claude-adapter_caveat-session.jsonl"
+      },
+      "status": null,
+      "tool_name": null
+    },
+    {
+      "created_at": "2026-03-14T16:29:43.043148+00:00",
+      "hook": "SessionStart",
+      "id": 3,
+      "payload": {
+        "cwd": "project_a",
+        "hook_event_name": "SessionStart",
+        "runtime_mode": "native_preview",
+        "session_id": "claude-adapter_caveat-session",
+        "source": "resume",
+        "stop_trailer_marker": "STOP_FIELDS_JSON",
+        "transcript_path": "local_artifact/claude-adapter_caveat-session.jsonl"
+      },
+      "status": null,
+      "tool_name": null
+    },
+    {
+      "created_at": "2026-03-14T16:29:56.030356+00:00",
+      "hook": "PreToolUse",
+      "id": 4,
+      "payload": {
+        "cwd": "project_a",
+        "hook_event_name": "PreToolUse",
+        "permission_mode": "bypassPermissions",
+        "session_id": "claude-adapter_caveat-session",
+        "tool_input": {
+          "command": "bash -lc \"exit 17\"",
+          "description": "Run exit 17 to produce a failing tool call"
+        },
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01JFxcxFz62wkNLdLn7EZYcG",
+        "transcript_path": "local_artifact/claude-adapter_caveat-session.jsonl"
+      },
+      "status": null,
+      "tool_name": "Bash"
+    },
+    {
+      "created_at": "2026-03-14T16:29:56.244498+00:00",
+      "hook": "PostToolUse",
+      "id": 5,
+      "payload": {
+        "cwd": "project_a",
+        "error": "Exit code 17",
+        "hook_event_name": "PostToolUseFailure",
+        "is_interrupt": false,
+        "permission_mode": "bypassPermissions",
+        "session_id": "claude-adapter_caveat-session",
+        "status": "error",
+        "tool_input": {
+          "command": "bash -lc \"exit 17\"",
+          "description": "Run exit 17 to produce a failing tool call"
+        },
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01JFxcxFz62wkNLdLn7EZYcG",
+        "transcript_path": "local_artifact/claude-adapter_caveat-session.jsonl"
+      },
+      "status": "error",
+      "tool_name": "Bash"
+    },
+    {
+      "created_at": "2026-03-14T16:29:56.250100+00:00",
+      "hook": "RetryConsume",
+      "id": 6,
+      "payload": {
+        "budget_exhausted": false,
+        "budget_remaining": 2,
+        "decision_code": "retry_allowed",
+        "failure_class": "corrective_retryable",
+        "failure_signature": "41797ebc5e5e336768e0e4153d301527dc353474f69ea64cadc1e8d09bbe8124",
+        "reason": "tool_error",
+        "should_retry": true,
+        "status": "error",
+        "tool_name": "Bash"
+      },
+      "status": "consumed",
+      "tool_name": "Bash"
+    },
+    {
+      "created_at": "2026-03-14T16:30:14.391333+00:00",
+      "hook": "Stop",
+      "id": 7,
+      "payload": {
+        "cwd": "project_a",
+        "hook_event_name": "Stop",
+        "last_assistant_message": "The command `bash -lc \"exit 17\"` failed with exit code 17, as expected.",
+        "permission_mode": "bypassPermissions",
+        "session_id": "claude-adapter_caveat-session",
+        "stop_fields": {
+          "challenge_coverage": {
+            "boundary_values": {
+              "covered": false,
+              "evidence": []
+            },
+            "error_handling": {
+              "covered": false,
+              "evidence": []
+            },
+            "graveyard_regression": {
+              "covered": false,
+              "evidence": []
+            },
+            "null_inputs": {
+              "covered": false,
+              "evidence": []
+            }
+          },
+          "requirement_audit": {
+            "completeness_verdict": "fail",
+            "items": []
+          },
+          "stuck_declaration": {
+            "approaches_tried": [
+              "ran bash -lc 'exit 17' which failed with exit code 17 as instructed"
+            ],
+            "check": "post_tool_use_failure_probe",
+            "obstacle": "Instructed not to change files or run tests; no completion work was performed. Failing truthfully through strict Stop path."
+          },
+          "summary": "The command `bash -lc \"exit 17\"` failed with exit code 17, as expected.",
+          "truth_claims": {
+            "modified_files": [],
+            "tests_ran": []
+          }
+        },
+        "stop_hook_active": false,
+        "transcript_path": "local_artifact/claude-adapter_caveat-session.jsonl"
       },
       "status": null,
       "tool_name": null
     }
   ],
   "ok": true,
-  "session_id": "claude-adapter-caveat-session"
+  "session_id": "claude-adapter_caveat-session"
 }
