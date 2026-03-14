@@ -242,6 +242,7 @@ What the current evidence supports on native OpenAI:
 
 - Runtime truthfulness is one of the stronger rows here. The docs and validation ledger describe native OpenAI as the experimental honest baseline rather than overclaiming parity with stronger runtimes, and the refreshed `0.114.0` packet now records the actual native blocker: no validated model currently closes both the shared positive lane and the shared truth-gap lane (`docs/ADAPTERS.md#L99-L112`, `openai/OPENAI.md#L81-L95`, `docs/ADAPTER_VALIDATION.md#L223`).
 - Boundedness is strong in the narrow sense that native mode is only one App Server turn plus post-hoc stop evaluation, not a hidden loop (`cortex_ops_cli/openai_app_server_bridge.py#L591-L625`, `docs/ADAPTERS.md#L99-L105`).
+- Post-hoc caller-facing legibility is better than before because native responses now surface explicit `stop_result_class`, `stop_result_detail`, approval-request methods, and task-complete fallback accounting. That makes malformed stop payloads, semantic gate failures, bounded halts, and truthful stuck exits easier to distinguish without changing the underlying host/model blocker (`cortex_ops_cli/openai_app_server_bridge.py#L88-L165`, `cortex_ops_cli/openai_app_server_bridge.py#L418-L511`).
 
 Where native OpenAI still under-realizes the canonical contract:
 
@@ -282,7 +283,7 @@ What the current evidence supports on assisted OpenAI:
 Where assisted OpenAI still under-realizes the canonical contract:
 
 - Task salience is better than before but not near-canonical because the heavier session context still resumes immediately after the task (`cortex_ops_cli/openai_app_server_bridge.py#L418-L431`).
-- Repair help is strong but not near-canonical because residual evidence-only findings can still lose source context and `reorient` can repeat the same stagnant-gap message twice; the score is held down by those remaining clarity costs (`cortex_ops_cli/openai_app_server_bridge.py#L460-L477`, `cortex_ops_cli/openai_app_server_bridge.py#L535-L555`).
+- Repair help is strong but not near-canonical because assisted proof is still supplemental rather than a shared readiness row. The closure pass improved the prompt itself: primary repair targets are now separated from residual stop findings, residual evidence keeps source labels, and the generic `reorient` path no longer repeats the same stagnant-gap sentence twice (`cortex_ops_cli/openai_app_server_bridge.py#L564-L689`).
 - Kernel-owned meaning vs bridge meaning is strong but not near-canonical because assisted mode necessarily shapes a bounded prompt layer on top of kernel outputs (`docs/ADAPTERS.md#L101-L105`, `cortex_ops_cli/openai_app_server_bridge.py#L527-L555`).
 
 Host-limited missing surfaces:
@@ -295,11 +296,11 @@ Bridge-shaped realization:
 
 Most important blocker on this evidence base:
 
-- Residual secondary findings in the corrective pass can still be slightly opaque because evidence-only diagnostics lose source context (`cortex_ops_cli/openai_app_server_bridge.py#L460-L477`).
+- Assisted proof still sits outside the shared readiness rows. The remaining limiter is no longer prompt ambiguity inside the corrective pass; it is the lack of a fresh committed bounded pass plus bounded truthful-failure matrix that would justify a separate assisted readiness row (`docs/ADAPTER_VALIDATION.md#L81-L83`, `docs/ADAPTERS.md#L101-L112`).
 
 What would improve faithful realization most next:
 
-- If assisted OpenAI work resumes, the next clean improvement would be better labeling of residual secondary findings without adding new doctrine or repeating startup support (`cortex_ops_cli/openai_app_server_bridge.py#L460-L477`, `cortex_ops_cli/openai_app_server_bridge.py#L546-L555`).
+- If assisted OpenAI work resumes, the next clean improvement would not be more corrective-pass shaping. It would be a fresh committed bounded pass plus bounded truthful-failure matrix that either earns a separate assisted readiness row or proves that supplemental status should remain the ceiling (`docs/ADAPTER_VALIDATION.md#L81-L83`, `docs/ADAPTERS.md#L101-L112`).
 
 ## Score Audit Appendix
 

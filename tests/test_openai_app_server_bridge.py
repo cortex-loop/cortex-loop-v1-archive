@@ -606,10 +606,16 @@ def test_run_assisted_mode_uses_session_start_context_and_one_bounded_correction
     assert "repo-relative file refs (with or without line numbers) or `cmd:` markers" in prompts[0]
     assert "pytest node ids" in prompts[0]
     assert "one bounded corrective attempt" in prompts[1]
-    assert "The unresolved completion gap did not materially move." in prompts[1]
-    assert "Repair targets:" in prompts[1]
+    assert (
+        "The prior attempt did not materially change the completion gap; change mechanism before claiming completion again."
+        in prompts[1]
+    )
+    assert "The unresolved completion gap did not materially move." not in prompts[1]
+    assert "Primary repair targets:" in prompts[1]
+    assert "Residual stop findings:" in prompts[1]
     assert "Provide category-specific `challenge_coverage` objects with evidence for: null_inputs, boundary_values, error_handling, graveyard_regression." in prompts[1]
     assert "Add `evidence` arrays for passed `requirement_audit.items`: BUGFIX, TEST." in prompts[1]
+    assert "Requirement audit: TEST still lacks repo-verifiable evidence." in prompts[1]
     assert "## Completion preview" not in prompts[1]
     assert "cover: BUGFIX, TEST" not in prompts[1]
     assert [event for event, _payload in fake_kernel.calls].count("session_start") == 1
@@ -956,7 +962,8 @@ def test_compose_assisted_correction_prompt_renders_kernel_repair_targets() -> N
         }
     )
 
-    assert "Repair targets:" in prompt
+    assert "Primary repair targets:" in prompt
+    assert "Use the primary repair targets first." in prompt
     assert "End with exactly one final line beginning `STOP_FIELDS_JSON:` followed by valid JSON." in prompt
     assert "Replace unverifiable `challenge_coverage` evidence with repo-verifiable or witnessed evidence for: null_inputs." in prompt
     assert "Replace unverifiable evidence for `requirement_audit.items`: BUGFIX, TEST." in prompt
@@ -986,10 +993,10 @@ def test_compose_assisted_correction_prompt_uses_readable_diagnostic_text() -> N
         }
     )
 
-    assert "Completion was claimed without machine-readable stop evidence." in prompt
-    assert "Missing challenge coverage for categories: null_inputs, boundary_values" in prompt
-    assert "Requirement audit reported gaps: BUGFIX missing evidence." in prompt
-    assert "Truth claims reported gaps: modified_files did not match the repo delta." in prompt
+    assert "Contract: Completion was claimed without machine-readable stop evidence." in prompt
+    assert "Challenge: Missing challenge coverage for categories: null_inputs, boundary_values" in prompt
+    assert "Requirement audit: Requirement audit reported gaps: BUGFIX missing evidence." in prompt
+    assert "Truth claims: Truth claims reported gaps: modified_files did not match the repo delta." in prompt
     assert "{'gap_description'" not in prompt
 
 
@@ -1030,10 +1037,13 @@ def test_compose_assisted_correction_prompt_omits_placeholder_and_duplicate_seco
     )
 
     assert "- None" not in prompt
-    assert "Kernel stop findings:" not in prompt
-    assert "Repair targets:" in prompt
+    assert "Residual stop findings:" not in prompt
+    assert "Primary repair targets:" in prompt
     assert "Evidence expectation:" not in prompt
     assert "## Completion preview" not in prompt
+    assert "Unresolved gap:" not in prompt
+    assert "The unresolved completion gap did not materially move." not in prompt
+    assert "The prior attempt did not materially change the completion gap; change mechanism before claiming completion again." in prompt
 
 
 def test_compose_assisted_correction_prompt_keeps_only_nonduplicate_secondary_findings_when_targets_exist() -> None:
@@ -1064,9 +1074,9 @@ def test_compose_assisted_correction_prompt_keeps_only_nonduplicate_secondary_fi
         }
     )
 
-    assert "Repair targets:" in prompt
-    assert "Kernel stop findings:" in prompt
-    assert "Challenge category 'boundary_values' was not addressed in stop coverage." in prompt
+    assert "Primary repair targets:" in prompt
+    assert "Residual stop findings:" in prompt
+    assert "Challenge: Challenge category 'boundary_values' was not addressed in stop coverage." in prompt
     assert "Structured stop payload is required." not in prompt
 
 
@@ -1110,7 +1120,7 @@ def test_compose_assisted_correction_prompt_renders_broader_kernel_gap_families(
         }
     )
 
-    assert "The unresolved completion gap did not materially move." in prompt
+    assert "The prior attempt did not materially change the completion gap; change mechanism before claiming completion again." in prompt
     assert "Provide category-specific `challenge_coverage` objects with evidence for: null_inputs." in prompt
     assert "Replace uncheckable `challenge_coverage` evidence with checkable repo or command evidence for: boundary_values." in prompt
     assert 'Use exact `status: "pass"` or `status: "fail"` for: BUGFIX.' in prompt
@@ -1911,6 +1921,10 @@ def test_run_mode_parses_stop_fields_trailer_and_passes_to_stop(
     assert out["stop_fields_present"] is True
     assert out["stop_fields_parse_error"] == ""
     assert out["stop_fields_source"] == "payload.stop_fields"
+    assert out["stop_result_class"] == "completed"
+    assert out["stop_result_detail"] == "completed"
+    assert out["task_complete_fallback_used"] is False
+    assert out["task_complete_fallback_count"] == 0
     assert len(stop_calls) == 1
     assert isinstance(stop_calls[0][1].get("stop_fields"), dict)
 
@@ -1966,6 +1980,8 @@ def test_run_mode_marks_parse_error_when_stop_trailer_is_malformed(
     assert out["stop_fields_present"] is False
     assert out["stop_fields_source"] == "none"
     assert out["stop_fields_parse_error"]
+    assert out["stop_result_class"] == "malformed_stop_fields"
+    assert out["stop_result_detail"] == out["stop_fields_parse_error"]
     assert len(stop_calls) == 1
     assert "stop_fields" not in stop_calls[0][1]
 
@@ -2042,6 +2058,8 @@ def test_run_mode_preserves_stuck_stop_semantics(
     assert out["objective_gap_state"] is None
     assert "objective_gap_unchanged_attempts" not in out
     assert out["stuck_declared"] is True
+    assert out["stop_result_class"] == "truthful_stuck"
+    assert out["stop_result_detail"] == "stuck_declared"
     assert out["stuck_declaration"]["check"] == "truth_claims"
     assert out["warnings"] == ["Truth claims reported gaps: src/claimed.py was not observed."]
 
@@ -2101,6 +2119,8 @@ def test_run_mode_forwards_readiness_ledger_stop_fields(
     assert out["challenge_coverage_missing"] is True
     assert out["structured_stop_violation"] is True
     assert out["requirements_gate_gap"] is True
+    assert out["stop_result_class"] == "failed_stop_contract"
+    assert out["stop_result_detail"] == "needs_retry"
     assert out["warnings"] == ["Structured stop payload is required."]
 
 
@@ -2175,9 +2195,109 @@ def test_run_mode_preserves_reconsider_approach_feedback(
     assert out["requirement_audit_gap"] is True
     assert out["truth_claims_gap"] is False
     assert out["requirements_gate_gap"] is True
+    assert out["stop_result_class"] == "bounded_halt"
+    assert out["stop_result_detail"] == "halt"
     assert out["warnings"] == [
         "Unresolved objective gap is unchanged across 3+ failed stops; reassess the goal, mechanism, and whether the current path is actually solving the task."
     ]
+
+
+def test_run_mode_classifies_semantic_gate_failure_and_surfaces_fallback_context(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    class _KernelWithSemanticGateFailure:
+        def dispatch(self, event: str, payload: dict[str, object]) -> dict[str, object]:
+            if event == "stop":
+                return {
+                    "session_status": "missing_challenge_coverage",
+                    "proceed": False,
+                    "challenge_coverage_missing": True,
+                    "stop_fields_fallback_used": True,
+                    "warnings": ["Invalid challenge_coverage format; expected an object mapping category names to values."],
+                }
+            return {"proceed": True}
+
+    monkeypatch.setattr(bridge, "CortexKernel", lambda **_: _KernelWithSemanticGateFailure())
+    monkeypatch.setattr(
+        bridge,
+        "_execute_turn",
+        lambda **_: {
+            "thread_id": "thread-gate",
+            "turn_id": "turn-gate",
+            "text": "Done.\nSTOP_FIELDS_JSON: {}",
+            "coverage_gaps": ["turn_completed_missing_used_task_complete_fallback"],
+            "duplicate_turn_completed_count": 0,
+            "approval_requests": [
+                {"method": bridge.COMMAND_APPROVAL_METHOD},
+                {"method": bridge.FILE_CHANGE_APPROVAL_METHOD},
+            ],
+            "command_completion_items": [],
+            "file_change_completion_items": [{"item_id": "fc-1", "status": "completed"}],
+            "task_complete_fallback_used": True,
+            "task_complete_fallback_count": 1,
+            "elapsed_seconds": 0.2,
+            "command_surface": {},
+        },
+    )
+    args = Namespace(
+        command="run",
+        codex_bin="codex",
+        cwd=str(tmp_path),
+        root=str(tmp_path),
+        config_path=None,
+        db_path=None,
+        model=None,
+        prompt="hello",
+        timeout_seconds=1.0,
+        schema_version=bridge.SCHEMA_VERSION,
+    )
+
+    rc = bridge._run_mode(args)
+    out = json.loads(capsys.readouterr().out)
+
+    assert rc == 0
+    assert out["session_status"] == "missing_challenge_coverage"
+    assert out["stop_result_class"] == "semantic_gate_failure"
+    assert out["stop_result_detail"] == "missing_challenge_coverage"
+    assert out["approval_request_methods"] == [
+        bridge.COMMAND_APPROVAL_METHOD,
+        bridge.FILE_CHANGE_APPROVAL_METHOD,
+    ]
+    assert out["file_change_completion_count"] == 1
+    assert out["task_complete_fallback_used"] is True
+    assert out["task_complete_fallback_count"] == 1
+    assert out["stop_fields_fallback_used"] is True
+
+
+@pytest.mark.parametrize(
+    ("message", "expected_class"),
+    [
+        ("Timed out waiting for codex app-server response", "timeout"),
+        ("codex app-server closed stdout. stderr=boom", "transport_failure"),
+    ],
+)
+def test_main_reports_bridge_error_classification(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    message: str,
+    expected_class: str,
+) -> None:
+    args = Namespace(command="run")
+
+    monkeypatch.setattr(bridge, "_parse_args", lambda _argv=None: args)
+
+    def _raise(_args: Namespace) -> int:
+        raise bridge.BridgeError(message)
+
+    monkeypatch.setattr(bridge, "_run_mode", _raise)
+
+    rc = bridge.main([])
+    err = json.loads(capsys.readouterr().err)
+
+    assert rc == 1
+    assert err["ok"] is False
+    assert err["error"] == message
+    assert err["error_class"] == expected_class
 
 
 def test_execute_turn_records_approval_item_metadata(

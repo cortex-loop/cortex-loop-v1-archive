@@ -59,6 +59,7 @@ _STOP_RESULT_FORWARD_KEYS = (
     "truth_claims_gap",
     "requirements_gate_gap",
     "contract_diagnostic",
+    "stop_fields_fallback_used",
 )
 
 
@@ -82,6 +83,86 @@ def _bridge_stop_summary(stop_result: dict[str, Any]) -> dict[str, Any]:
         if key in stop_result:
             summary[key] = stop_result[key]
     return summary
+
+
+def _approval_request_methods(turn_result: dict[str, Any]) -> list[str]:
+    methods = {
+        str(item.get("method") or "").strip()
+        for item in (turn_result.get("approval_requests") or [])
+        if isinstance(item, dict) and str(item.get("method") or "").strip()
+    }
+    return sorted(methods)
+
+
+def _stop_result_detail(stop_result: dict[str, Any]) -> str:
+    session_status = str(stop_result.get("session_status") or "").strip()
+    if session_status:
+        return session_status
+    stop_stage = str(stop_result.get("stop_stage") or "").strip()
+    if stop_stage:
+        return stop_stage
+    objective_gap_state = str(stop_result.get("objective_gap_state") or "").strip()
+    if objective_gap_state:
+        return objective_gap_state
+    if bool(stop_result.get("stuck_declared")):
+        return "stuck_declared"
+    return ""
+
+
+def _stop_result_class(*, turn_summary: dict[str, Any]) -> tuple[str, str]:
+    stop_result = turn_summary["stop_result"]
+    stop_fields_parse_error = str(turn_summary.get("stop_fields_parse_error") or "").strip()
+    stop_fields_source = str(turn_summary.get("stop_fields_source") or "").strip()
+    session_status = str(stop_result.get("session_status") or "").strip()
+
+    if stop_fields_parse_error:
+        return "malformed_stop_fields", stop_fields_parse_error
+    if bool(stop_result.get("stuck_declared")) or str(stop_result.get("feedback_mode") or "") == "stuck":
+        return "truthful_stuck", _stop_result_detail(stop_result) or "stuck"
+    if session_status == "completed":
+        return "completed", session_status
+    if session_status == "failed_stop_contract":
+        return "failed_stop_contract", session_status
+    if bool(stop_result.get("structured_stop_violation")):
+        if stop_fields_source == "none":
+            return "failed_stop_contract", session_status or "structured_stop_violation"
+        return "malformed_structured_stop", session_status or "structured_stop_violation"
+    if bool(stop_result.get("terminate_session")) or str(stop_result.get("stop_stage") or "").strip() == "halt":
+        return "bounded_halt", _stop_result_detail(stop_result)
+    if session_status in {"missing_challenge_coverage", "failed_requirements"} or any(
+        bool(stop_result.get(key))
+        for key in (
+            "challenge_coverage_missing",
+            "requirement_audit_gap",
+            "truth_claims_gap",
+            "requirements_gate_gap",
+        )
+    ):
+        return "semantic_gate_failure", _stop_result_detail(stop_result)
+    if session_status == "needs_retry" or str(stop_result.get("stop_stage") or "").strip() in {
+        "repair",
+        "reorient",
+    }:
+        return "bounded_incomplete", _stop_result_detail(stop_result)
+    return "nonclosing_stop", _stop_result_detail(stop_result)
+
+
+def _bridge_error_class(message: str) -> str:
+    normalized = str(message or "").strip().lower()
+    if "timed out" in normalized or "timeout" in normalized:
+        return "timeout"
+    if any(
+        token in normalized
+        for token in (
+            "json-rpc",
+            "app-server",
+            "stdout unavailable",
+            "stdin unavailable",
+            "invalid json-rpc payload",
+        )
+    ):
+        return "transport_failure"
+    return "host_failure"
 
 
 def _kernel_pretool_decision(
@@ -376,7 +457,11 @@ def _collect_turn_summary(
         "nonblocking_decline_count": len(nonblocking_declines),
         "duplicate_turn_completed_count": int(turn_result.get("duplicate_turn_completed_count") or 0),
         "approval_request_count": len(turn_result.get("approval_requests") or []),
+        "approval_request_methods": _approval_request_methods(turn_result),
         "command_completion_count": len(turn_result.get("command_completion_items") or []),
+        "file_change_completion_count": len(turn_result.get("file_change_completion_items") or []),
+        "task_complete_fallback_used": bool(turn_result.get("task_complete_fallback_used")),
+        "task_complete_fallback_count": int(turn_result.get("task_complete_fallback_count") or 0),
         "stop_fields_present": bool(stop_fields is not None),
         "stop_fields_parse_error": stop_fields_parse_error,
         "stop_fields_source": stop_fields_source,
@@ -393,6 +478,7 @@ def _bridge_response(
     elapsed_seconds: float | None,
     extra: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
+    stop_result_class, stop_result_detail = _stop_result_class(turn_summary=turn_summary)
     response = {
         "ok": True,
         "runtime_mode": runtime_mode,
@@ -407,10 +493,16 @@ def _bridge_response(
         "nonblocking_decline_count": int(turn_summary.get("nonblocking_decline_count") or 0),
         "duplicate_turn_completed_count": int(turn_summary.get("duplicate_turn_completed_count") or 0),
         "approval_request_count": int(turn_summary.get("approval_request_count") or 0),
+        "approval_request_methods": list(turn_summary.get("approval_request_methods") or []),
         "command_completion_count": int(turn_summary.get("command_completion_count") or 0),
+        "file_change_completion_count": int(turn_summary.get("file_change_completion_count") or 0),
         "stop_fields_present": bool(turn_summary.get("stop_fields_present")),
         "stop_fields_parse_error": str(turn_summary.get("stop_fields_parse_error") or ""),
         "stop_fields_source": str(turn_summary.get("stop_fields_source") or "none"),
+        "task_complete_fallback_used": bool(turn_summary.get("task_complete_fallback_used")),
+        "task_complete_fallback_count": int(turn_summary.get("task_complete_fallback_count") or 0),
+        "stop_result_class": stop_result_class,
+        "stop_result_detail": stop_result_detail,
         "elapsed_seconds": elapsed_seconds,
     }
     response.update(_bridge_stop_summary(turn_summary["stop_result"]))
@@ -476,8 +568,12 @@ def _assisted_feedback_items(
     include_warnings: bool = True,
     limit: int = 6,
 ) -> list[str]:
-    items: list[str] = []
-    excluded = {token.strip() for token in (exclude or []) if token and token.strip()}
+    items: list[tuple[str, str]] = []
+    excluded = {
+        token.strip().casefold()
+        for token in (exclude or [])
+        if token and token.strip()
+    }
 
     def _diagnostic_text(value: Any) -> str:
         if value is None:
@@ -498,30 +594,34 @@ def _assisted_feedback_items(
             return ""
         return str(value).strip()
 
-    def _append_many(values: Any) -> None:
+    def _append_item(value: Any, *, label: str) -> None:
+        token = _diagnostic_text(value)
+        dedupe_key = token.casefold()
+        if not token or dedupe_key in excluded:
+            return
+        rendered = f"{label}: {token}" if label else token
+        items.append((dedupe_key, rendered))
+
+    def _append_many(values: Any, *, label: str) -> None:
         if not isinstance(values, list):
             return
         for value in values:
-            token = _diagnostic_text(value)
-            if token and token not in excluded:
-                items.append(token)
+            _append_item(value, label=label)
 
-    contract_diagnostic = _diagnostic_text(stop_result.get("contract_diagnostic"))
-    if contract_diagnostic and contract_diagnostic not in excluded:
-        items.append(contract_diagnostic)
-    _append_many(stop_result.get("challenge_diagnostics"))
-    _append_many(stop_result.get("requirement_audit_diagnostics"))
-    _append_many(stop_result.get("truth_claims_diagnostics"))
+    _append_item(stop_result.get("contract_diagnostic"), label="Contract")
+    _append_many(stop_result.get("challenge_diagnostics"), label="Challenge")
+    _append_many(stop_result.get("requirement_audit_diagnostics"), label="Requirement audit")
+    _append_many(stop_result.get("truth_claims_diagnostics"), label="Truth claims")
     if include_warnings:
-        _append_many(stop_result.get("warnings"))
+        _append_many(stop_result.get("warnings"), label="Warning")
 
     unique: list[str] = []
     seen: set[str] = set()
-    for item in items:
-        if item in seen:
+    for dedupe_key, rendered in items:
+        if dedupe_key in seen:
             continue
-        seen.add(item)
-        unique.append(item if len(item) <= 320 else item[:317] + "...")
+        seen.add(dedupe_key)
+        unique.append(rendered if len(rendered) <= 320 else rendered[:317] + "...")
         if len(unique) >= limit:
             break
     return unique
@@ -549,6 +649,7 @@ def _kernel_repair_target_messages(stop_result: dict[str, Any]) -> list[str]:
 def _compose_assisted_correction_prompt(*, stop_result: dict[str, Any]) -> str:
     stop_stage = str(stop_result.get("stop_stage") or "repair").strip() or "repair"
     objective_gap_reason = str(stop_result.get("objective_gap_reason") or "").strip()
+    generic_reorient_reason = "The unresolved completion gap did not materially move."
     lines = [
         "Cortex assisted runtime correction pass.",
         "This is the one bounded corrective attempt for this run.",
@@ -556,15 +657,17 @@ def _compose_assisted_correction_prompt(*, stop_result: dict[str, Any]) -> str:
     ]
     if stop_stage == "reorient":
         lines.append(
-            "The unresolved completion gap did not materially move. Reorient before claiming completion again."
+            "The prior attempt did not materially change the completion gap; change mechanism before claiming completion again."
         )
-    if objective_gap_reason:
+    if objective_gap_reason and objective_gap_reason != generic_reorient_reason:
         lines.extend(["", "Unresolved gap:", objective_gap_reason])
     repair_targets = _kernel_repair_target_messages(stop_result)
     if repair_targets:
         lines.append("")
-        lines.append("Repair targets:")
+        lines.append("Primary repair targets:")
         lines.extend(f"- {item}" for item in repair_targets)
+        lines.append("")
+        lines.append("Use the primary repair targets first. Residual findings below are supporting stop evidence, not new scope.")
     feedback_items = _assisted_feedback_items(
         stop_result,
         exclude=[objective_gap_reason, *repair_targets],
@@ -573,7 +676,7 @@ def _compose_assisted_correction_prompt(*, stop_result: dict[str, Any]) -> str:
     )
     if feedback_items:
         lines.append("")
-        lines.append("Kernel stop findings:")
+        lines.append("Residual stop findings:" if repair_targets else "Kernel stop findings:")
         lines.extend(f"- {item}" for item in feedback_items)
     lines.extend(
         [
@@ -761,9 +864,27 @@ def _run_assisted_mode(args: argparse.Namespace) -> int:
                     int(first_turn_summary.get("approval_request_count") or 0)
                     + int(final_turn_summary.get("approval_request_count") or 0)
                 ),
+                "approval_request_methods": sorted(
+                    {
+                        *list(first_turn_summary.get("approval_request_methods") or []),
+                        *list(final_turn_summary.get("approval_request_methods") or []),
+                    }
+                ),
                 "command_completion_count": (
                     int(first_turn_summary.get("command_completion_count") or 0)
                     + int(final_turn_summary.get("command_completion_count") or 0)
+                ),
+                "file_change_completion_count": (
+                    int(first_turn_summary.get("file_change_completion_count") or 0)
+                    + int(final_turn_summary.get("file_change_completion_count") or 0)
+                ),
+                "task_complete_fallback_used": bool(
+                    first_turn_summary.get("task_complete_fallback_used")
+                    or final_turn_summary.get("task_complete_fallback_used")
+                ),
+                "task_complete_fallback_count": (
+                    int(first_turn_summary.get("task_complete_fallback_count") or 0)
+                    + int(final_turn_summary.get("task_complete_fallback_count") or 0)
                 ),
             }
         elapsed_seconds = round(time.time() - started_at, 6)
@@ -935,7 +1056,17 @@ def main(argv: list[str] | None = None) -> int:
             return _probe_model(args)
         raise BridgeError(f"Unsupported command: {args.command}")
     except BridgeError as exc:
-        print(json.dumps({"ok": False, "error": str(exc)}), file=sys.stderr)
+        message = str(exc)
+        print(
+            json.dumps(
+                {
+                    "ok": False,
+                    "error": message,
+                    "error_class": _bridge_error_class(message),
+                }
+            ),
+            file=sys.stderr,
+        )
         return 1
 
 
