@@ -114,19 +114,19 @@ def test_adapter_validation_openai_assisted_preview_note_and_fixture_are_present
     fixture = FIXTURES_DIR / "openai" / "assisted_preview.json"
 
     assert "assisted_preview.*" in text
-    assert "predates the H2 objective-gap taxonomy rename" in text
+    assert 'objective_gap_state = "substituted"' in text
     assert "does not populate the shared readiness rows" in text
     assert fixture.exists()
 
 
-def test_adapter_validation_openai_assisted_preview_proof_marks_legacy_taxonomy_scope() -> None:
+def test_adapter_validation_openai_assisted_preview_proof_marks_current_taxonomy_scope() -> None:
     fixture = json.loads((FIXTURES_DIR / "openai" / "assisted_preview.json").read_text(encoding="utf-8"))
     provenance = json.loads((FIXTURES_DIR / "openai" / "PROVENANCE.json").read_text(encoding="utf-8"))
 
     note = fixture["provenance"]["operator_notes"]
-    assert "predates the H2 objective-gap taxonomy rename" in note
-    assert "legacy `moved` label" in note
-    assert "predates the H2 objective-gap taxonomy rename" in provenance["artifacts"]["assisted_preview.json"]["operator_notes"]
+    assert "current H2 objective-gap taxonomy" in note
+    assert "`substituted`" in note
+    assert "current H2 objective-gap taxonomy" in provenance["artifacts"]["assisted_preview.json"]["operator_notes"]
 
 
 def test_adapter_validation_openai_probe_terminality_note_and_fixture_are_present() -> None:

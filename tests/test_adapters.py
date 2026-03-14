@@ -171,12 +171,22 @@ def test_openai_adapter_maps_app_server_aliases_to_canonical_events() -> None:
         "item/commandExecution/requestApproval",
         {"session_id": "s-pre", "command": "echo hi"},
     )
+    pre_file = adapter.normalize(
+        "item/fileChange/requestApproval",
+        {"session_id": "s-file", "reason": "write access"},
+    )
+    pre_permissions = adapter.normalize(
+        "item/permissions/requestApproval",
+        {"session_id": "s-perms", "reason": "network access"},
+    )
     post = adapter.normalize(
         "item/commandExecution/completed",
         {"session_id": "s-post", "command": "echo hi", "status": "completed"},
     )
     stop = adapter.normalize("turn/completed", {"session_id": "s-stop", "final_text": "final"})
     assert pre.name == "pre_tool_use"
+    assert pre_file.name == "pre_tool_use"
+    assert pre_permissions.name == "pre_tool_use"
     assert post.name == "post_tool_use"
     assert stop.name == "stop"
     assert stop.payload["last_assistant_message"] == "final"

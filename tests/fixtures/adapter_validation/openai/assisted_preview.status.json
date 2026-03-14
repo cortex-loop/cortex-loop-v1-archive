@@ -29,7 +29,7 @@
     ]
   },
   "errors": [],
-  "generated_at": "2026-03-08T05:39:54.863363+00:00",
+  "generated_at": "2026-03-14T10:53:44.621685+00:00",
   "hooks": {
     "legacy_settings_path": null,
     "settings_path": "project_a/.codex/cortex_openai_bridge.json",
@@ -46,6 +46,7 @@
     "Runtime adapter loaded: cortex.adapters.openai:OpenAIAdapter",
     "Database ready: project_a/.cortex/cortex.db (required tables present)",
     "Invariant paths present: 1 configured",
+    "Invariant host pytest runner available: pytest",
     "Repo-map configured for heuristic-only mode (prefer_ast_graph=false)",
     "Repo-map artifact present: project_a/.cortex/artifacts/repomap/latest.json",
     "Runtime profile wiring found in project_a/.codex/cortex_openai_bridge.json"
@@ -73,11 +74,10 @@
   "status": "ok",
   "summary": {
     "errors": 0,
-    "ok": 7,
-    "warnings": 2
+    "ok": 8,
+    "warnings": 1
   },
   "warnings": [
-    "invariants.pytest_bin='pytest' is unavailable; host mode will fallback to 'python -m pytest' when invariants run",
     "invariants.execution_mode='host' runs tests on the host machine; use only for trusted repositories (switch to execution_mode='container' for stronger isolation)"
   ]
 }

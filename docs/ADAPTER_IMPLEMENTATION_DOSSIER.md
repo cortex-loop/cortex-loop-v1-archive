@@ -179,7 +179,7 @@ The most useful ownership split for critique is:
 | --- | --- | --- | --- | --- |
 | Anthropic Claude Code native | native hook bridge | `Shipped` | pre-tool deny, post-tool block, truthful stop, structured stop extraction from final message | startup surface is thin because `SessionStart` is runtime-optional on current builds |
 | Google Gemini CLI native | native hook bridge | `Shipped with watchlist` | startup preview, before-agent anchor, pre/post tool handling, structured stop parse, bounded repair focus, truthful halt/stuck | malformed-stop retry can leave Gemini CLI resident after truthful closure |
-| OpenAI Codex App Server native | App Server bridge | `Experimental` | approval mapping, command-complete mapping, turn-complete stop, post-hoc stop summary | no native early hook lifecycle; semantic positive strict-close remains unresolved |
+| OpenAI Codex App Server native | App Server bridge | `Experimental` | approval mapping, command-complete mapping, turn-complete stop with retained fallback, post-hoc stop summary | no native early hook lifecycle; current `0.114.0` semantic lanes are still model-split |
 | OpenAI Codex App Server assisted | App Server bridge + bounded assist layer | `Experimental` | startup preview, evidence expectation, explicit requirement ids when known, one bounded correction pass, four terminal states | still bridge-shaped and dependent on a weak native host surface |
 
 Current status authority:
@@ -272,7 +272,7 @@ event lifecycle from App Server events:
 
 - approval requests -> `pre_tool_use`
 - command execution completion -> `post_tool_use`
-- `turn/completed` -> `stop`
+- `turn/completed` -> `stop` with retained `codex/event/task_complete` fallback
 
 It contains both:
 
@@ -291,8 +291,8 @@ It defines the concrete OpenAI host surface we actually have:
 - session / thread creation
 - policy fallback on approval mode
 - event streaming
-- approval request handling
-- turn completion detection
+- approval request handling, including command, file-change, and permissions approvals
+- turn completion detection plus fallback accounting when `turn/completed` is absent
 
 ### 4.6 `cortex_ops_cli/_runtime_profiles.py` and `cortex_ops_cli/_runtime_profile_templates.py`
 
@@ -536,11 +536,10 @@ Important caution:
 
 Official OpenAI sources:
 
-- [Codex CLI getting started](https://help.openai.com/en/articles/11487671-codex-cli-getting-started)
+- [Codex CLI docs](https://developers.openai.com/codex/cli)
 - [App Server docs](https://developers.openai.com/codex/app-server)
-- [App Server launch article](https://developers.openai.com/codex/changelog/app-server)
-- [Introducing Codex](https://openai.com/index/introducing-codex/)
-- [Introducing upgrades to Codex](https://openai.com/index/introducing-upgrades-to-codex/)
+- [Models docs](https://developers.openai.com/api/docs/models)
+- [OpenAI changelog](https://platform.openai.com/docs/changelog)
 
 The crucial OpenAI fact is:
 
@@ -551,7 +550,9 @@ The crucial OpenAI fact is:
 That means the current host primitives are things like:
 
 - thread/session creation
-- approval requests
+- command approvals
+- file-change approvals
+- permissions approvals
 - item completion
 - turn completion
 - status updates
@@ -560,15 +561,16 @@ That means the current host primitives are things like:
 
 Cortex maps App Server surfaces to kernel events like this:
 
-- approval requests -> `pre_tool_use`
+- command, file-change, and permissions approval requests -> `pre_tool_use`
 - command execution completion -> `post_tool_use`
-- `turn/completed` -> `stop`
+- `turn/completed` -> `stop`, with retained `codex/event/task_complete` fallback
 
 Native mode:
 
 - one turn
 - post-hoc stop evaluation
 - bridge summary of kernel outputs
+- enriched approval witness capture for the live App Server approval surface
 
 Assisted mode:
 
@@ -584,9 +586,18 @@ Assisted mode:
 Native OpenAI:
 
 - approval-blocking observation when the host actually emits it
+- transport support for richer approval responses, including
+  `acceptForSession`, exec-policy amendment responses, and network-policy
+  amendment responses
+- first-class permissions approval mapping when the host emits it
 - command-complete observation
 - truthful malformed-stop rejection
-- truthful truth-gap failure
+- native terminality proof on `codex-cli 0.114.0` / `gpt-5.3-codex`
+- native positive strict-close proof on `codex-cli 0.114.0` via `gpt-5.2-codex`
+  fallback
+- truthful truth-gap failure is not currently stable on the latest validated
+  surface; the fresh `0.114.0` fallback rerun collapsed into
+  `failed_stop_contract`
 - post-hoc kernel summary
 
 Assisted OpenAI:
@@ -601,6 +612,8 @@ Assisted OpenAI:
   - stuck
   - bounded_halt
   - bounded_incomplete
+- current H2 objective-gap taxonomy proof (`objective_gap_state = "substituted"`)
+  on the committed `0.114.0` assisted preview
 - bounded/local theorem-backed preservation on the current assisted bridge
   surface
 
@@ -620,6 +633,11 @@ What they do say:
 - the TUI is planned to be refactored to use App Server as well
 - the SDK footprint is expanding
 - Codex app and automation surfaces are broadening
+- approval surfaces already include richer command/file/permissions request types
+  than the older bridge packet modeled directly
+- the generated `codex-cli 0.114.0` App Server schema is useful wire-truth for
+  `turn/completed`, but the richer approval request names still have to be read
+  from the official docs and live captures rather than that schema alone
 
 So the official direction is:
 
@@ -634,8 +652,12 @@ realization more than hook-native realization.
 - native OpenAI remains post-hoc by default unless the host adds richer early
   lifecycle events
 - bridge logic will stay heavier here than on Claude or Gemini
-- semantic positive strict-close remains the live blocker rather than an
-  unresolved terminality question
+- `0.114.0` improved protocol parity, but file-change and permissions approvals
+  remain unobserved on the current evidence base
+- `turn/completed` fallback is still observed on `0.114.0`, so the bridge still
+  needs legacy completion fallback support
+- native semantic lanes are currently model-split across the validated coding
+  model ladder rather than cleanly blocked at one stable point
 - App Server and Codex product surfaces are moving quickly, so version-specific
   revalidation remains mandatory
 
@@ -645,7 +667,7 @@ realization more than hook-native realization.
 | --- | --- | --- | --- |
 | Anthropic | `SessionStart`, `SessionEnd`, `PreToolUse`, `PostToolUse`, `Stop`, `SubagentStop`, `Notification`, `UserPromptSubmit` plus newer release-note events | `PreToolUse`, `PostToolUse`, `Stop` | startup/session-end/subagent/plugin surfaces |
 | Gemini | `SessionStart`, `SessionEnd`, `BeforeAgent`, `AfterAgent`, `BeforeModel`, `AfterModel`, `BeforeToolSelection`, `BeforeTool`, `AfterTool`, `PreCompress`, `Notification` | `SessionStart`, `BeforeTool`, `AfterTool`, `BeforeAgent`, `AfterAgent` | model-selection, model-level, compression, notification, session-end |
-| OpenAI | App Server requests/events rather than hook lifecycle | approval request, command-complete, `turn/completed`, plus synthetic assisted `session_start` | no native startup hook, no native before-agent hook, no native after-agent hook |
+| OpenAI | App Server requests/events rather than hook lifecycle | approval requests, command-complete, `turn/completed` with retained fallback, plus synthetic assisted `session_start` | no native startup hook, no native before-agent hook, no native after-agent hook |
 
 ## 10. What Is Already Integrated Into Kernel Truth, And What Is Not
 
@@ -878,6 +900,12 @@ OPENAI_EVENT_ALIASES = {
     "item/commandexecution/requestapproval": "pre_tool_use",
     "item/commandExecution/requestApproval": "pre_tool_use",
     "command_execution_request_approval": "pre_tool_use",
+    "item/filechange/requestapproval": "pre_tool_use",
+    "item/fileChange/requestApproval": "pre_tool_use",
+    "file_change_request_approval": "pre_tool_use",
+    "item/permissions/requestapproval": "pre_tool_use",
+    "item/permissions/requestApproval": "pre_tool_use",
+    "permissions_request_approval": "pre_tool_use",
     "item/commandexecution/completed": "post_tool_use",
     "item/commandExecution/completed": "post_tool_use",
     "command_execution_completed": "post_tool_use",
@@ -1711,11 +1739,16 @@ from typing import Any, Callable
 
 COMMAND_APPROVAL_METHOD = "item/commandExecution/requestApproval"
 FILE_CHANGE_APPROVAL_METHOD = "item/fileChange/requestApproval"
+PERMISSIONS_APPROVAL_METHOD = "item/permissions/requestApproval"
 NOTIFICATION_ITEM_COMPLETED = "item/completed"
 NOTIFICATION_TURN_COMPLETED = "turn/completed"
 NOTIFICATION_TASK_COMPLETE = "codex/event/task_complete"
 NOTIFICATION_THREAD_STATUS_CHANGED = "thread/status/changed"
 DEFAULT_APPROVAL_POLICY_CANDIDATES = ("untrusted", "unlessTrusted", "on-request")
+COMMAND_APPROVAL_DECISIONS = {"accept", "acceptForSession", "decline", "cancel"}
+FILE_CHANGE_APPROVAL_DECISIONS = {"accept", "acceptForSession", "decline", "cancel"}
+COMMAND_APPROVAL_OBJECT_KEYS = {"acceptWithExecpolicyAmendment", "applyNetworkPolicyAmendment"}
+ApprovalTransport = str | dict[str, Any]
 
 
 class BridgeError(RuntimeError):
@@ -1831,6 +1864,51 @@ class AppServerClient:
 
 class BridgeRunResult(dict):
     pass
+
+
+def _normalize_permissions_scope(value: object) -> str:
+    scope = str(value or "turn").strip()
+    return scope if scope in {"turn", "session"} else "turn"
+
+
+def _approval_result_for_method(
+    *,
+    method: str,
+    params: dict[str, Any],
+    approval_transport: ApprovalTransport,
+) -> tuple[dict[str, Any], Any]:
+    if method == PERMISSIONS_APPROVAL_METHOD:
+        requested_permissions = params.get("permissions") if isinstance(params.get("permissions"), dict) else {}
+        if isinstance(approval_transport, dict) and isinstance(approval_transport.get("permissions"), dict):
+            permissions = dict(approval_transport.get("permissions") or {})
+            scope = _normalize_permissions_scope(approval_transport.get("scope"))
+            result = {"permissions": permissions, "scope": scope}
+            return result, dict(result)
+        if approval_transport == "acceptForSession":
+            result = {"permissions": dict(requested_permissions), "scope": "session"}
+            return result, dict(result)
+        if approval_transport == "accept":
+            result = {"permissions": dict(requested_permissions), "scope": "turn"}
+            return result, dict(result)
+        result = {"permissions": {}, "scope": "turn"}
+        return result, dict(result)
+
+    if isinstance(approval_transport, str):
+        allowed = COMMAND_APPROVAL_DECISIONS if method == COMMAND_APPROVAL_METHOD else FILE_CHANGE_APPROVAL_DECISIONS
+        decision = approval_transport if approval_transport in allowed else "decline"
+        return {"decision": decision}, decision
+
+    if (
+        method == COMMAND_APPROVAL_METHOD
+        and isinstance(approval_transport, dict)
+        and len(approval_transport) == 1
+        and next(iter(approval_transport.keys())) in COMMAND_APPROVAL_OBJECT_KEYS
+        and isinstance(next(iter(approval_transport.values())), dict)
+    ):
+        decision = dict(approval_transport)
+        return {"decision": decision}, decision
+
+    return {"decision": "decline"}, "decline"
 
 
 def classify_command_surface(
@@ -1963,6 +2041,7 @@ def _bridge_turn_result(
     approval_requests: list[dict[str, Any]],
     command_completion_items: list[dict[str, Any]],
     coverage_gaps: list[str],
+    task_complete_fallback_count: int,
     duplicate_turn_completed_count: int,
     elapsed_seconds: float,
 ) -> BridgeRunResult:
@@ -1982,6 +2061,8 @@ def _bridge_turn_result(
                 approval_requests=approval_requests,
             ),
             "coverage_gaps": sorted(set(coverage_gaps)),
+            "task_complete_fallback_used": bool(task_complete_fallback_count),
+            "task_complete_fallback_count": task_complete_fallback_count,
             "duplicate_turn_completed_count": duplicate_turn_completed_count,
             "elapsed_seconds": elapsed_seconds,
         }
@@ -2023,7 +2104,7 @@ def execute_thread_turn(
     prompt: str,
     approval_policy_used: str,
     approval_policy_candidates: tuple[str, ...] = DEFAULT_APPROVAL_POLICY_CANDIDATES,
-    approval_handler: Callable[[str, dict[str, Any]], tuple[str, dict[str, Any]]],
+    approval_handler: Callable[[str, dict[str, Any]], tuple[ApprovalTransport, dict[str, Any]]],
 ) -> BridgeRunResult:
     start_time = time.time()
     turn_result = client.request(
@@ -2046,6 +2127,7 @@ def execute_thread_turn(
     coverage_gaps: list[str] = []
     task_complete_turns: set[str] = set()
     task_complete_last_messages: dict[str, str] = {}
+    task_complete_fallback_count = 0
 
     while True:
         msg = client.next_message()
@@ -2054,21 +2136,45 @@ def execute_thread_turn(
         if method and "id" in msg and "result" not in msg and "error" not in msg:
             request_id = msg.get("id")
             params = msg.get("params") if isinstance(msg.get("params"), dict) else {}
-            if method in {COMMAND_APPROVAL_METHOD, FILE_CHANGE_APPROVAL_METHOD}:
-                decision, metadata = approval_handler(method, params)
-                if decision not in {"accept", "decline", "cancel"}:
-                    decision = "decline"
+            if method in {
+                COMMAND_APPROVAL_METHOD,
+                FILE_CHANGE_APPROVAL_METHOD,
+                PERMISSIONS_APPROVAL_METHOD,
+            }:
+                approval_transport, metadata = approval_handler(method, params)
+                result_payload, recorded_decision = _approval_result_for_method(
+                    method=method,
+                    params=params,
+                    approval_transport=approval_transport,
+                )
                 approval_requests.append(
                     {
                         "method": method,
+                        "approval_id": str(params.get("approvalId") or ""),
                         "item_id": str(params.get("itemId") or ""),
                         "command": str(params.get("command") or ""),
                         "cwd": str(params.get("cwd") or ""),
-                        "decision": decision,
+                        "reason": str(params.get("reason") or ""),
+                        "network_approval_context_present": isinstance(
+                            params.get("networkApprovalContext"), dict
+                        ),
+                        "proposed_execpolicy_amendment_present": bool(
+                            params.get("proposedExecpolicyAmendment")
+                        ),
+                        "proposed_network_policy_amendments_present": bool(
+                            params.get("proposedNetworkPolicyAmendments")
+                        ),
+                        "grant_root": str(params.get("grantRoot") or ""),
+                        "requested_permissions": (
+                            dict(params.get("permissions") or {})
+                            if isinstance(params.get("permissions"), dict)
+                            else None
+                        ),
+                        "decision": recorded_decision,
                         "metadata": metadata,
                     }
                 )
-                client.send_server_request_result(request_id, {"decision": decision})
+                client.send_server_request_result(request_id, result_payload)
                 continue
             coverage_gaps.append(f"unhandled_server_request:{method}")
             client.send_server_request_result(request_id, {"decision": "decline"})
@@ -2122,6 +2228,7 @@ def execute_thread_turn(
                 approval_requests=approval_requests,
                 command_completion_items=command_completion_items,
                 coverage_gaps=coverage_gaps,
+                task_complete_fallback_count=task_complete_fallback_count,
                 duplicate_turn_completed_count=duplicate_turn_completed_count,
                 elapsed_seconds=elapsed_seconds,
             )
@@ -2136,6 +2243,7 @@ def execute_thread_turn(
                     task_complete_last_messages[completed_turn_id] = last_message
                 if completed_turn_id == turn_id and completed_turn_id not in completed_turns:
                     coverage_gaps.append("turn_completed_missing_used_task_complete_fallback")
+                    task_complete_fallback_count += 1
                     final_text = str(
                         final_agent_messages.get(turn_id, "")
                         or task_complete_last_messages.get(turn_id, "")
@@ -2151,6 +2259,7 @@ def execute_thread_turn(
                         approval_requests=approval_requests,
                         command_completion_items=command_completion_items,
                         coverage_gaps=coverage_gaps,
+                        task_complete_fallback_count=task_complete_fallback_count,
                         duplicate_turn_completed_count=duplicate_turn_completed_count,
                         elapsed_seconds=elapsed_seconds,
                     )
@@ -2162,6 +2271,7 @@ def execute_thread_turn(
             status_type = str(status.get("type") or "")
             if event_thread_id == thread_id and status_type == "idle" and turn_id in task_complete_turns:
                 coverage_gaps.append("turn_completed_missing_used_task_complete_fallback")
+                task_complete_fallback_count += 1
                 final_text = str(
                     final_agent_messages.get(turn_id, "")
                     or task_complete_last_messages.get(turn_id, "")
@@ -2177,6 +2287,7 @@ def execute_thread_turn(
                     approval_requests=approval_requests,
                     command_completion_items=command_completion_items,
                     coverage_gaps=coverage_gaps,
+                    task_complete_fallback_count=task_complete_fallback_count,
                     duplicate_turn_completed_count=duplicate_turn_completed_count,
                     elapsed_seconds=elapsed_seconds,
                 )
@@ -2190,7 +2301,7 @@ def execute_turn(
     model: str | None,
     timeout_seconds: float,
     approval_policy_candidates: tuple[str, ...] = DEFAULT_APPROVAL_POLICY_CANDIDATES,
-    approval_handler: Callable[[str, dict[str, Any]], tuple[str, dict[str, Any]]],
+    approval_handler: Callable[[str, dict[str, Any]], tuple[ApprovalTransport, dict[str, Any]]],
     client_cls: type[AppServerClient] = AppServerClient,
 ) -> BridgeRunResult:
     client: AppServerClient | None = None
@@ -2268,8 +2379,8 @@ OPENAI_RUNTIME_MODE_ASSISTED = "assisted"
 OPENAI_RUNTIME_MODES = {OPENAI_RUNTIME_MODE_NATIVE, OPENAI_RUNTIME_MODE_ASSISTED}
 OPENAI_BRIDGE_COMMAND_PATTERN = "cortex_ops_cli.openai_app_server_bridge run"
 OPENAI_ASSISTED_BRIDGE_COMMAND_PATTERN = "cortex_ops_cli.openai_app_server_bridge run-assisted"
-OPENAI_CODEX_MIN_VERSION = (0, 111, 0)
-OPENAI_CODEX_MIN_VERSION_LABEL = "0.111.0"
+OPENAI_CODEX_MIN_VERSION = (0, 114, 0)
+OPENAI_CODEX_MIN_VERSION_LABEL = "0.114.0"
 CLAUDE_ADAPTER_PATH = "cortex.adapters.claude:ClaudeAdapter"
 CLAUDE_ADAPTER_ALIASES = {CLAUDE_ADAPTER_PATH, "cortex.adapters:ClaudeAdapter"}
 GEMINI_ADAPTER_PATH = "cortex.adapters.gemini:GeminiAdapter"
@@ -3110,6 +3221,7 @@ allow_message_stop_fallback = false
 - Schema pin: `--schema-version openai_app_server_v1`
 - Profile file: `.codex/cortex_openai_bridge.json`
 - Adapter path in `cortex.toml`: `cortex.adapters.openai:OpenAIAdapter`
+- For fresh live reruns on newer Codex CLI builds, probe current coding models in this order: `gpt-5.3-codex`, `gpt-5.2-codex`, `gpt-5-codex`. Use cheaper non-codex fallbacks only when those are unavailable.
 
 ## Assisted Mode Contract
 
@@ -3124,14 +3236,17 @@ allow_message_stop_fallback = false
 
 ## Known Caveats And Status
 
-- Status: `Experimental` on latest-stable local `codex-cli 0.111.0` as last validated 2026-03-09. Several critical paths are proven on the current App Server surface, including install/check wiring, truthful malformed-stop rejection, truthful `truth_gap` failure, and approval-blocking.
-- Assisted mode is the first explicit product-development step beyond native OpenAI. It is bounded and honest, and now has a committed assisted-preview live capture under `tests/fixtures/adapter_validation/openai/`, but it is not yet a launch-proof replacement for the native validation ledger.
-- `probe-model` and `probe-approval-blocking` are both live-proven. The mutating-workspace probe observed a real blocked decline; the network-sensitive and destructive-git probes still reported `pre_tool_use_approval_not_observed` as limitation gaps rather than hard failures.
-- The remaining blocker is the positive strict close. That question is now split explicitly on the 2026-03-09 evidence base: a fresh native `probe_terminality` rerun reached terminal bridge JSON, a usable session id, and a Stop event, so terminality is separately proven on the tested stable surface. The shared `pass_minimal` lane was then rerun on a fresh project copy; that rerun fixed the bug and passed the target test, but strict close still failed at the challenge gate because `challenge_coverage` used invalid status-shaped objects and pytest node-id evidence instead of repo-verifiable challenge evidence.
+- Status: `Experimental` on latest validated `codex-cli 0.114.0` as last validated 2026-03-14. Clean install/check wiring, truthful malformed-stop rejection, approval-blocking, native terminality, and the assisted bounded-correction preview are all proven on the current App Server surface. The shared positive lane is now proven on `gpt-5.2-codex` fallback, not yet on the first-choice `gpt-5.3-codex` surface.
+- If your installed Codex CLI is newer than that validated evidence surface, rerun `probe-model`, `probe-approval-blocking`, native `probe_terminality`, `pass_minimal`, `truth_gap`, and the assisted bounded-correction lane before revising any status claim.
+- Assisted mode is the first explicit product-development step beyond native OpenAI. It is bounded and honest, and now has a committed assisted-preview live capture under `tests/fixtures/adapter_validation/openai/`. That current `0.114.0` proof uses the H2 objective-gap taxonomy (`objective_gap_state = "substituted"`), but it is still not a launch-proof replacement for the native validation ledger.
+- `probe-model` and `probe-approval-blocking` are both live-proven on `gpt-5.3-codex`. The mutating-workspace probe observed a real blocked decline; the network-sensitive and destructive-git probes still reported `pre_tool_use_approval_not_observed` as limitation gaps rather than hard failures.
+- Live `0.114.0` captures exercised command approvals with proposed exec-policy amendments. File-change and permissions approval requests are now transport-supported by Cortex, but they remained unobserved on the current evidence base.
+- Native OpenAI is mixed on the current model ladder. The first-choice `gpt-5.3-codex` native `pass_minimal` rerun timed out waiting for the App Server response; a fresh fallback rerun on `gpt-5.2-codex` then fixed the bug, passed the target test, and strict-closed successfully. A fresh fallback `truth_gap` rerun on `gpt-5.2-codex` did not reproduce the older clean truth-gap proof because structured stop fields were still missing, so that lane collapsed into `failed_stop_contract`.
+- `turn/completed` remains the primary stop path, but fresh `0.114.0` captures still observed `turn_completed_missing_used_task_complete_fallback`, so the `codex/event/task_complete` fallback stays live for now.
 - If command approval decline cannot be proven to block execution, the bridge must report `pre_tool_use_nonblocking_approval`.
 - Runs with unresolved coverage gaps are diagnostic only and should not be treated as product evidence.
 - Full runtime status and evidence stay in the main Cortex adapter reference and adapter validation ledger.
-- OpenAI remains an experimental runtime surface until the positive strict close is proven stable on the tested stable release.
+- OpenAI remains an experimental runtime surface until the native semantic lanes are stable across the current validated model ladder and truthful `truth_gap` failure is re-proven on that same surface.
 """,
     )
 
@@ -3169,6 +3284,7 @@ from ._openai_bridge_protocol import (
     COMMAND_APPROVAL_METHOD,
     DEFAULT_APPROVAL_POLICY_CANDIDATES,
     FILE_CHANGE_APPROVAL_METHOD,
+    PERMISSIONS_APPROVAL_METHOD,
     execute_turn as _protocol_execute_turn,
     execute_thread_turn as _protocol_execute_thread_turn,
     initialize_app_server as _initialize_app_server,
@@ -3245,18 +3361,40 @@ def _kernel_pretool_decision(
     elif method == FILE_CHANGE_APPROVAL_METHOD:
         command = "file_change"
         tool_name = "file_change"
+    elif method == PERMISSIONS_APPROVAL_METHOD:
+        command = "permissions_request"
+        tool_name = "permissions_request"
     else:
         return True, {"warnings": [f"unhandled_approval_method:{method}"]}
 
-    kernel_response = kernel.dispatch(
-        "pre_tool_use",
-        {
-            "session_id": session_id,
-            "tool_name": tool_name,
-            "command": command,
-            "approval_method": method,
-        },
-    )
+    payload = {
+        "session_id": session_id,
+        "tool_name": tool_name,
+        "command": command,
+        "approval_method": method,
+        "approval_id": str(params.get("approvalId") or ""),
+        "item_id": str(params.get("itemId") or ""),
+    }
+    cwd = str(params.get("cwd") or "")
+    if cwd:
+        payload["cwd"] = cwd
+    reason = str(params.get("reason") or "")
+    if reason:
+        payload["reason"] = reason
+    grant_root = str(params.get("grantRoot") or "")
+    if grant_root:
+        payload["grant_root"] = grant_root
+    if isinstance(params.get("networkApprovalContext"), dict):
+        payload["network_approval_context_present"] = True
+    if params.get("proposedExecpolicyAmendment"):
+        payload["proposed_execpolicy_amendment_present"] = True
+    if params.get("proposedNetworkPolicyAmendments"):
+        payload["proposed_network_policy_amendments_present"] = True
+    if method == PERMISSIONS_APPROVAL_METHOD:
+        permissions = params.get("permissions")
+        if isinstance(permissions, dict):
+            payload["requested_permissions"] = dict(permissions)
+    kernel_response = kernel.dispatch("pre_tool_use", payload)
     return bool(kernel_response.get("proceed", True)), kernel_response
 
 
@@ -3373,7 +3511,7 @@ def _approval_handler_for_kernel(
     coverage_gaps: list[str],
     session_id_holder: dict[str, str],
 ) -> Any:
-    def _approval_handler(method: str, params: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    def _approval_handler(method: str, params: dict[str, Any]) -> tuple[str | dict[str, Any], dict[str, Any]]:
         thread_id = str(params.get("threadId") or "").strip()
         if thread_id:
             session_id_holder["value"] = thread_id
@@ -3384,8 +3522,24 @@ def _approval_handler_for_kernel(
             method=method,
             params=params,
         )
-        decision = "accept" if proceed else "decline"
-        if method not in {COMMAND_APPROVAL_METHOD, FILE_CHANGE_APPROVAL_METHOD}:
+        approval_transport = kernel_response.get("approval_transport")
+        if not isinstance(approval_transport, (str, dict)):
+            approval_transport = None
+        if method == PERMISSIONS_APPROVAL_METHOD:
+            requested_permissions = params.get("permissions")
+            decision: str | dict[str, Any]
+            if isinstance(approval_transport, (str, dict)):
+                decision = approval_transport
+            elif proceed and isinstance(requested_permissions, dict):
+                decision = {"permissions": dict(requested_permissions), "scope": "turn"}
+            else:
+                decision = {"permissions": {}, "scope": "turn"}
+        else:
+            if isinstance(approval_transport, (str, dict)):
+                decision = approval_transport
+            else:
+                decision = "accept" if proceed else "decline"
+        if method not in {COMMAND_APPROVAL_METHOD, FILE_CHANGE_APPROVAL_METHOD, PERMISSIONS_APPROVAL_METHOD}:
             coverage_gaps.append(f"pre_tool_use_coverage_gap:{method}")
         return decision, kernel_response
 

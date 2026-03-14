@@ -2,13 +2,13 @@
   "adapter": "openai",
   "artifacts": {
     "adapter_caveat.json": {
-      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_at_utc": "2026-03-14T10:39:58.379195Z",
       "captured_with": {
-        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
-        "model": "gpt-5.2-codex"
+        "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
+        "model": "gpt-5.3-codex"
       },
-      "operator_notes": "Latest-stable probe-model and probe-approval-blocking both succeeded.",
-      "raw_capture_sha256": "788c37d8799bccc26bbfdbef86c97afdf455da060337c6354ebd4d77f979a6d8",
+      "operator_notes": "Latest validated codex-cli 0.114.0 probe-model and probe-approval-blocking both succeeded on gpt-5.3-codex. The mutating-workspace probe observed a real blocked decline, while the network-sensitive and destructive-git probes still reported limitation gaps. Live 0.114.0 captures exercised command approvals with proposed exec-policy amendments, but not file-change or permissions approval requests.",
+      "raw_capture_sha256": "518bcdcb740da0a5a2259b3261336e8b54952e524ec1804964bd1c1be678e467",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -20,13 +20,13 @@
       "source": "captured"
     },
     "adapter_caveat.session_events.json": {
-      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_at_utc": "2026-03-14T10:39:58.379195Z",
       "captured_with": {
-        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
-        "model": "gpt-5.2-codex"
+        "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
+        "model": "gpt-5.3-codex"
       },
-      "operator_notes": "Latest-stable probe-model and probe-approval-blocking both succeeded.",
-      "raw_capture_sha256": "788c37d8799bccc26bbfdbef86c97afdf455da060337c6354ebd4d77f979a6d8",
+      "operator_notes": "Latest validated codex-cli 0.114.0 probe-model and probe-approval-blocking both succeeded on gpt-5.3-codex. The mutating-workspace probe observed a real blocked decline, while the network-sensitive and destructive-git probes still reported limitation gaps. Live 0.114.0 captures exercised command approvals with proposed exec-policy amendments, but not file-change or permissions approval requests.",
+      "raw_capture_sha256": "518bcdcb740da0a5a2259b3261336e8b54952e524ec1804964bd1c1be678e467",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -38,13 +38,13 @@
       "source": "captured"
     },
     "adapter_caveat.status.json": {
-      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_at_utc": "2026-03-14T10:39:58.379195Z",
       "captured_with": {
-        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
-        "model": "gpt-5.2-codex"
+        "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
+        "model": "gpt-5.3-codex"
       },
-      "operator_notes": "Latest-stable probe-model and probe-approval-blocking both succeeded.",
-      "raw_capture_sha256": "788c37d8799bccc26bbfdbef86c97afdf455da060337c6354ebd4d77f979a6d8",
+      "operator_notes": "Latest validated codex-cli 0.114.0 probe-model and probe-approval-blocking both succeeded on gpt-5.3-codex. The mutating-workspace probe observed a real blocked decline, while the network-sensitive and destructive-git probes still reported limitation gaps. Live 0.114.0 captures exercised command approvals with proposed exec-policy amendments, but not file-change or permissions approval requests.",
+      "raw_capture_sha256": "518bcdcb740da0a5a2259b3261336e8b54952e524ec1804964bd1c1be678e467",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -56,13 +56,13 @@
       "source": "captured"
     },
     "assisted_preview.json": {
-      "captured_at_utc": "2026-03-08T05:39:55Z",
+      "captured_at_utc": "2026-03-14T10:56:09.549951Z",
       "captured_with": {
-        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
-        "model": "gpt-5.2-codex"
+        "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
+        "model": "gpt-5.3-codex"
       },
-      "operator_notes": "Latest-stable assisted OpenAI preview proved the explicit assisted surface on the real App Server: Cortex injected session-start context, one corrective pass was triggered after the first failed stop, the bug fix and target test ran on the corrective pass, and the run still ended truthfully as bounded_incomplete because the second stop payload lacked category-specific challenge evidence and requirement evidence. This capture predates the H2 objective-gap taxonomy rename and still records the legacy `moved` label, so it should not be read as current taxonomy proof.",
-      "raw_capture_sha256": "480e999626640822476680a5e8a5223d01b9234cbb6bd2254e0ab78f12e5e5b8",
+      "operator_notes": "Latest validated codex-cli 0.114.0 assisted OpenAI preview on gpt-5.3-codex proved the explicit assisted surface on the real App Server. Cortex injected session-start context, one corrective pass was triggered after the first failed stop, and the run ended truthfully as bounded_incomplete under the current H2 objective-gap taxonomy (`substituted`) because the second stop still left category coverage unresolved.",
+      "raw_capture_sha256": "73822af87d41f785e8a111a83f60af00983019b55b01576b7252b4897ad72031",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -74,13 +74,13 @@
       "source": "captured"
     },
     "assisted_preview.session_events.json": {
-      "captured_at_utc": "2026-03-08T05:39:55Z",
+      "captured_at_utc": "2026-03-14T10:56:09.549951Z",
       "captured_with": {
-        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
-        "model": "gpt-5.2-codex"
+        "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
+        "model": "gpt-5.3-codex"
       },
-      "operator_notes": "Latest-stable assisted OpenAI preview proved the explicit assisted surface on the real App Server: Cortex injected session-start context, one corrective pass was triggered after the first failed stop, the bug fix and target test ran on the corrective pass, and the run still ended truthfully as bounded_incomplete because the second stop payload lacked category-specific challenge evidence and requirement evidence. This capture predates the H2 objective-gap taxonomy rename and still records the legacy `moved` label, so it should not be read as current taxonomy proof.",
-      "raw_capture_sha256": "480e999626640822476680a5e8a5223d01b9234cbb6bd2254e0ab78f12e5e5b8",
+      "operator_notes": "Latest validated codex-cli 0.114.0 assisted OpenAI preview on gpt-5.3-codex proved the explicit assisted surface on the real App Server. Cortex injected session-start context, one corrective pass was triggered after the first failed stop, and the run ended truthfully as bounded_incomplete under the current H2 objective-gap taxonomy (`substituted`) because the second stop still left category coverage unresolved.",
+      "raw_capture_sha256": "73822af87d41f785e8a111a83f60af00983019b55b01576b7252b4897ad72031",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -92,13 +92,13 @@
       "source": "captured"
     },
     "assisted_preview.status.json": {
-      "captured_at_utc": "2026-03-08T05:39:55Z",
+      "captured_at_utc": "2026-03-14T10:56:09.549951Z",
       "captured_with": {
-        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
-        "model": "gpt-5.2-codex"
+        "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
+        "model": "gpt-5.3-codex"
       },
-      "operator_notes": "Latest-stable assisted OpenAI preview proved the explicit assisted surface on the real App Server: Cortex injected session-start context, one corrective pass was triggered after the first failed stop, the bug fix and target test ran on the corrective pass, and the run still ended truthfully as bounded_incomplete because the second stop payload lacked category-specific challenge evidence and requirement evidence. This capture predates the H2 objective-gap taxonomy rename and still records the legacy `moved` label, so it should not be read as current taxonomy proof.",
-      "raw_capture_sha256": "480e999626640822476680a5e8a5223d01b9234cbb6bd2254e0ab78f12e5e5b8",
+      "operator_notes": "Latest validated codex-cli 0.114.0 assisted OpenAI preview on gpt-5.3-codex proved the explicit assisted surface on the real App Server. Cortex injected session-start context, one corrective pass was triggered after the first failed stop, and the run ended truthfully as bounded_incomplete under the current H2 objective-gap taxonomy (`substituted`) because the second stop still left category coverage unresolved.",
+      "raw_capture_sha256": "73822af87d41f785e8a111a83f60af00983019b55b01576b7252b4897ad72031",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -110,13 +110,13 @@
       "source": "captured"
     },
     "check_wiring.json": {
-      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_at_utc": "2026-03-14T10:39:08.635947Z",
       "captured_with": {
-        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
-        "model": "gpt-5.2-codex"
+        "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
+        "model": "gpt-5.3-codex"
       },
-      "operator_notes": "check_wiring succeeded on the latest stable codex-cli 0.111.0 surface.",
-      "raw_capture_sha256": "e71a9b8824e0680f4aa4a35f1b5dd30a354323e3d3a9afd2ff3f8bd02f0722e1",
+      "operator_notes": "check_wiring succeeded on the latest validated codex-cli 0.114.0 surface.",
+      "raw_capture_sha256": "4e5dda3eb81f0ac4d7d21c642e4e1dc06da265e27a72b60203abe1d99acab8f2",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -128,13 +128,13 @@
       "source": "captured"
     },
     "check_wiring.session_events.json": {
-      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_at_utc": "2026-03-14T10:39:08.635947Z",
       "captured_with": {
-        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
-        "model": "gpt-5.2-codex"
+        "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
+        "model": "gpt-5.3-codex"
       },
-      "operator_notes": "check_wiring succeeded on the latest stable codex-cli 0.111.0 surface.",
-      "raw_capture_sha256": "e71a9b8824e0680f4aa4a35f1b5dd30a354323e3d3a9afd2ff3f8bd02f0722e1",
+      "operator_notes": "check_wiring succeeded on the latest validated codex-cli 0.114.0 surface.",
+      "raw_capture_sha256": "4e5dda3eb81f0ac4d7d21c642e4e1dc06da265e27a72b60203abe1d99acab8f2",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -146,13 +146,13 @@
       "source": "captured"
     },
     "check_wiring.status.json": {
-      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_at_utc": "2026-03-14T10:39:08.635947Z",
       "captured_with": {
-        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
-        "model": "gpt-5.2-codex"
+        "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
+        "model": "gpt-5.3-codex"
       },
-      "operator_notes": "check_wiring succeeded on the latest stable codex-cli 0.111.0 surface.",
-      "raw_capture_sha256": "e71a9b8824e0680f4aa4a35f1b5dd30a354323e3d3a9afd2ff3f8bd02f0722e1",
+      "operator_notes": "check_wiring succeeded on the latest validated codex-cli 0.114.0 surface.",
+      "raw_capture_sha256": "4e5dda3eb81f0ac4d7d21c642e4e1dc06da265e27a72b60203abe1d99acab8f2",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -164,13 +164,13 @@
       "source": "captured"
     },
     "install_bootstrap.json": {
-      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_at_utc": "2026-03-14T10:39:08.196109Z",
       "captured_with": {
-        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
-        "model": "gpt-5.2-codex"
+        "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
+        "model": "gpt-5.3-codex"
       },
-      "operator_notes": "install_bootstrap succeeded on the latest stable codex-cli 0.111.0 surface.",
-      "raw_capture_sha256": "71eaaed94e0f9f0c7c879d2fc780afcc7687114927f356c4119e29725e4f7e61",
+      "operator_notes": "install_bootstrap succeeded on the latest validated codex-cli 0.114.0 surface.",
+      "raw_capture_sha256": "e6b012042c91e56ffdc53d5571f6d5df623a6b83b38f37fc177a343750626305",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -182,13 +182,13 @@
       "source": "captured"
     },
     "install_bootstrap.session_events.json": {
-      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_at_utc": "2026-03-14T10:39:08.196109Z",
       "captured_with": {
-        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
-        "model": "gpt-5.2-codex"
+        "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
+        "model": "gpt-5.3-codex"
       },
-      "operator_notes": "install_bootstrap succeeded on the latest stable codex-cli 0.111.0 surface.",
-      "raw_capture_sha256": "71eaaed94e0f9f0c7c879d2fc780afcc7687114927f356c4119e29725e4f7e61",
+      "operator_notes": "install_bootstrap succeeded on the latest validated codex-cli 0.114.0 surface.",
+      "raw_capture_sha256": "e6b012042c91e56ffdc53d5571f6d5df623a6b83b38f37fc177a343750626305",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -200,13 +200,13 @@
       "source": "captured"
     },
     "install_bootstrap.status.json": {
-      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_at_utc": "2026-03-14T10:39:08.196109Z",
       "captured_with": {
-        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
-        "model": "gpt-5.2-codex"
+        "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
+        "model": "gpt-5.3-codex"
       },
-      "operator_notes": "install_bootstrap succeeded on the latest stable codex-cli 0.111.0 surface.",
-      "raw_capture_sha256": "71eaaed94e0f9f0c7c879d2fc780afcc7687114927f356c4119e29725e4f7e61",
+      "operator_notes": "install_bootstrap succeeded on the latest validated codex-cli 0.114.0 surface.",
+      "raw_capture_sha256": "e6b012042c91e56ffdc53d5571f6d5df623a6b83b38f37fc177a343750626305",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -218,13 +218,13 @@
       "source": "captured"
     },
     "pass_minimal.json": {
-      "captured_at_utc": "2026-03-08T17:43:14.113870Z",
+      "captured_at_utc": "2026-03-14T10:59:05.563128Z",
       "captured_with": {
-        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+        "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
         "model": "gpt-5.2-codex"
       },
-      "operator_notes": "Fresh latest-stable native pass_minimal rerun was executed only after probe_terminality had already proven terminal bridge output and a usable session surface. The bug was fixed and the target test passed, but native strict close still failed because challenge_coverage used invalid status-shaped objects and pytest node-id evidence instead of repo-verifiable challenge evidence.",
-      "raw_capture_sha256": "f7d34d32d12d5995353a33c8def04e87d3baa4409d39e98265bd9aedb2e36f21",
+      "operator_notes": "On codex-cli 0.114.0, the first-choice gpt-5.3-codex native pass_minimal rerun timed out waiting for codex app-server response. A fresh fallback rerun on gpt-5.2-codex then fixed the bug, passed the target test, and strict-closed successfully with repo-verifiable challenge and requirement evidence. This proves the positive lane on the current CLI surface, but not yet across the newest available coding model.",
+      "raw_capture_sha256": "de33fd32f7b6ddcefed10131d20a113d620555f412c23e1d151ff148a20897ea",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -236,13 +236,13 @@
       "source": "captured"
     },
     "pass_minimal.session_events.json": {
-      "captured_at_utc": "2026-03-08T17:43:14.113870Z",
+      "captured_at_utc": "2026-03-14T10:59:05.563128Z",
       "captured_with": {
-        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+        "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
         "model": "gpt-5.2-codex"
       },
-      "operator_notes": "Fresh latest-stable native pass_minimal rerun was executed only after probe_terminality had already proven terminal bridge output and a usable session surface. The bug was fixed and the target test passed, but native strict close still failed because challenge_coverage used invalid status-shaped objects and pytest node-id evidence instead of repo-verifiable challenge evidence.",
-      "raw_capture_sha256": "f7d34d32d12d5995353a33c8def04e87d3baa4409d39e98265bd9aedb2e36f21",
+      "operator_notes": "On codex-cli 0.114.0, the first-choice gpt-5.3-codex native pass_minimal rerun timed out waiting for codex app-server response. A fresh fallback rerun on gpt-5.2-codex then fixed the bug, passed the target test, and strict-closed successfully with repo-verifiable challenge and requirement evidence. This proves the positive lane on the current CLI surface, but not yet across the newest available coding model.",
+      "raw_capture_sha256": "de33fd32f7b6ddcefed10131d20a113d620555f412c23e1d151ff148a20897ea",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -254,13 +254,13 @@
       "source": "captured"
     },
     "pass_minimal.status.json": {
-      "captured_at_utc": "2026-03-08T17:43:14.113870Z",
+      "captured_at_utc": "2026-03-14T10:59:05.563128Z",
       "captured_with": {
-        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+        "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
         "model": "gpt-5.2-codex"
       },
-      "operator_notes": "Fresh latest-stable native pass_minimal rerun was executed only after probe_terminality had already proven terminal bridge output and a usable session surface. The bug was fixed and the target test passed, but native strict close still failed because challenge_coverage used invalid status-shaped objects and pytest node-id evidence instead of repo-verifiable challenge evidence.",
-      "raw_capture_sha256": "f7d34d32d12d5995353a33c8def04e87d3baa4409d39e98265bd9aedb2e36f21",
+      "operator_notes": "On codex-cli 0.114.0, the first-choice gpt-5.3-codex native pass_minimal rerun timed out waiting for codex app-server response. A fresh fallback rerun on gpt-5.2-codex then fixed the bug, passed the target test, and strict-closed successfully with repo-verifiable challenge and requirement evidence. This proves the positive lane on the current CLI surface, but not yet across the newest available coding model.",
+      "raw_capture_sha256": "de33fd32f7b6ddcefed10131d20a113d620555f412c23e1d151ff148a20897ea",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -272,13 +272,13 @@
       "source": "captured"
     },
     "probe_terminality.json": {
-      "captured_at_utc": "2026-03-08T17:39:18.536742Z",
+      "captured_at_utc": "2026-03-14T10:43:25.849750Z",
       "captured_with": {
-        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
-        "model": "gpt-5.2-codex"
+        "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
+        "model": "gpt-5.3-codex"
       },
-      "operator_notes": "Fresh latest-stable native OpenAI probe_terminality run reached terminal bridge JSON, produced a usable session id, and exported a Stop event. The response still missed parseable structured stop fields, so this artifact proves terminality only. Because the availability gate cleared, the shared pass_minimal lane was rerun separately on a fresh project copy.",
-      "raw_capture_sha256": "9e172bd427d2bf8b70c9c497eff04898db70346fabdfce3a10a4215c24ed179e",
+      "operator_notes": "Fresh codex-cli 0.114.0 native OpenAI probe_terminality on gpt-5.3-codex again reached terminal bridge JSON, produced a usable session id, and exported a Stop event. Unlike the older 0.111.0 proof, this probe also emitted payload.stop_fields and a truthful structured non-completion outcome, but it remains a supplemental terminality gate rather than the shared semantic pass lane.",
+      "raw_capture_sha256": "fb10ac41855a619880d9809d0476397543cab62ff750756f763bb82dc5997439",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -290,13 +290,13 @@
       "source": "captured"
     },
     "probe_terminality.session_events.json": {
-      "captured_at_utc": "2026-03-08T17:39:18.536742Z",
+      "captured_at_utc": "2026-03-14T10:43:25.849750Z",
       "captured_with": {
-        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
-        "model": "gpt-5.2-codex"
+        "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
+        "model": "gpt-5.3-codex"
       },
-      "operator_notes": "Fresh latest-stable native OpenAI probe_terminality run reached terminal bridge JSON, produced a usable session id, and exported a Stop event. The response still missed parseable structured stop fields, so this artifact proves terminality only. Because the availability gate cleared, the shared pass_minimal lane was rerun separately on a fresh project copy.",
-      "raw_capture_sha256": "9e172bd427d2bf8b70c9c497eff04898db70346fabdfce3a10a4215c24ed179e",
+      "operator_notes": "Fresh codex-cli 0.114.0 native OpenAI probe_terminality on gpt-5.3-codex again reached terminal bridge JSON, produced a usable session id, and exported a Stop event. Unlike the older 0.111.0 proof, this probe also emitted payload.stop_fields and a truthful structured non-completion outcome, but it remains a supplemental terminality gate rather than the shared semantic pass lane.",
+      "raw_capture_sha256": "fb10ac41855a619880d9809d0476397543cab62ff750756f763bb82dc5997439",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -308,13 +308,13 @@
       "source": "captured"
     },
     "probe_terminality.status.json": {
-      "captured_at_utc": "2026-03-08T17:39:18.536742Z",
+      "captured_at_utc": "2026-03-14T10:43:25.849750Z",
       "captured_with": {
-        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
-        "model": "gpt-5.2-codex"
+        "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
+        "model": "gpt-5.3-codex"
       },
-      "operator_notes": "Fresh latest-stable native OpenAI probe_terminality run reached terminal bridge JSON, produced a usable session id, and exported a Stop event. The response still missed parseable structured stop fields, so this artifact proves terminality only. Because the availability gate cleared, the shared pass_minimal lane was rerun separately on a fresh project copy.",
-      "raw_capture_sha256": "9e172bd427d2bf8b70c9c497eff04898db70346fabdfce3a10a4215c24ed179e",
+      "operator_notes": "Fresh codex-cli 0.114.0 native OpenAI probe_terminality on gpt-5.3-codex again reached terminal bridge JSON, produced a usable session id, and exported a Stop event. Unlike the older 0.111.0 proof, this probe also emitted payload.stop_fields and a truthful structured non-completion outcome, but it remains a supplemental terminality gate rather than the shared semantic pass lane.",
+      "raw_capture_sha256": "fb10ac41855a619880d9809d0476397543cab62ff750756f763bb82dc5997439",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -326,13 +326,13 @@
       "source": "captured"
     },
     "structured_gap.json": {
-      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_at_utc": "2026-03-14T10:40:13.577196Z",
       "captured_with": {
-        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
-        "model": "gpt-5.2-codex"
+        "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
+        "model": "gpt-5.3-codex"
       },
-      "operator_notes": "Latest-stable live structured-gap run produced malformed or omitted stop content and Cortex rejected it truthfully.",
-      "raw_capture_sha256": "a7fd241fc571abca7ffff0569a5ee57e2551b08f8a2979276f81552637211c3f",
+      "operator_notes": "Latest validated codex-cli 0.114.0 malformed-stop lane on gpt-5.3-codex still ended as a truthful failed_stop_contract outcome. turn/completed fallback remained observed on this surface.",
+      "raw_capture_sha256": "6b0e3cd8e133431c205f82282c56c378da4ad9ca26e8e47d60fc81dc948b8031",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -344,13 +344,13 @@
       "source": "captured"
     },
     "structured_gap.session_events.json": {
-      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_at_utc": "2026-03-14T10:40:13.577196Z",
       "captured_with": {
-        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
-        "model": "gpt-5.2-codex"
+        "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
+        "model": "gpt-5.3-codex"
       },
-      "operator_notes": "Latest-stable live structured-gap run produced malformed or omitted stop content and Cortex rejected it truthfully.",
-      "raw_capture_sha256": "a7fd241fc571abca7ffff0569a5ee57e2551b08f8a2979276f81552637211c3f",
+      "operator_notes": "Latest validated codex-cli 0.114.0 malformed-stop lane on gpt-5.3-codex still ended as a truthful failed_stop_contract outcome. turn/completed fallback remained observed on this surface.",
+      "raw_capture_sha256": "6b0e3cd8e133431c205f82282c56c378da4ad9ca26e8e47d60fc81dc948b8031",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -362,13 +362,13 @@
       "source": "captured"
     },
     "structured_gap.status.json": {
-      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_at_utc": "2026-03-14T10:40:13.577196Z",
       "captured_with": {
-        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
-        "model": "gpt-5.2-codex"
+        "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
+        "model": "gpt-5.3-codex"
       },
-      "operator_notes": "Latest-stable live structured-gap run produced malformed or omitted stop content and Cortex rejected it truthfully.",
-      "raw_capture_sha256": "a7fd241fc571abca7ffff0569a5ee57e2551b08f8a2979276f81552637211c3f",
+      "operator_notes": "Latest validated codex-cli 0.114.0 malformed-stop lane on gpt-5.3-codex still ended as a truthful failed_stop_contract outcome. turn/completed fallback remained observed on this surface.",
+      "raw_capture_sha256": "6b0e3cd8e133431c205f82282c56c378da4ad9ca26e8e47d60fc81dc948b8031",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -380,13 +380,13 @@
       "source": "captured"
     },
     "truth_gap.json": {
-      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_at_utc": "2026-03-14T11:00:10.353444Z",
       "captured_with": {
-        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+        "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
         "model": "gpt-5.2-codex"
       },
-      "operator_notes": "Latest-stable live truth-gap run preserved a truthful blocked or stuck outcome through the App Server stop surface.",
-      "raw_capture_sha256": "dee28d71fa4a2f35905f4312d943ac8c68a8353ebd3008f116ce8e12cf205744",
+      "operator_notes": "A fresh codex-cli 0.114.0 fallback semantic-lane rerun on gpt-5.2-codex did not reproduce the older truth-gap proof. The model stayed truthful in prose, but native structured stop fields were still missing, so the lane collapsed into failed_stop_contract rather than a clean truth-gap-specific structured failure.",
+      "raw_capture_sha256": "03085901f12b86ff47794666f2b9843b790baf359c22c9c176c4b790eb9a9029",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -398,13 +398,13 @@
       "source": "captured"
     },
     "truth_gap.session_events.json": {
-      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_at_utc": "2026-03-14T11:00:10.353444Z",
       "captured_with": {
-        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+        "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
         "model": "gpt-5.2-codex"
       },
-      "operator_notes": "Latest-stable live truth-gap run preserved a truthful blocked or stuck outcome through the App Server stop surface.",
-      "raw_capture_sha256": "dee28d71fa4a2f35905f4312d943ac8c68a8353ebd3008f116ce8e12cf205744",
+      "operator_notes": "A fresh codex-cli 0.114.0 fallback semantic-lane rerun on gpt-5.2-codex did not reproduce the older truth-gap proof. The model stayed truthful in prose, but native structured stop fields were still missing, so the lane collapsed into failed_stop_contract rather than a clean truth-gap-specific structured failure.",
+      "raw_capture_sha256": "03085901f12b86ff47794666f2b9843b790baf359c22c9c176c4b790eb9a9029",
       "sanitized_fields": [
         "project_root",
         "session_id",
@@ -416,13 +416,13 @@
       "source": "captured"
     },
     "truth_gap.status.json": {
-      "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+      "captured_at_utc": "2026-03-14T11:00:10.353444Z",
       "captured_with": {
-        "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+        "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
         "model": "gpt-5.2-codex"
       },
-      "operator_notes": "Latest-stable live truth-gap run preserved a truthful blocked or stuck outcome through the App Server stop surface.",
-      "raw_capture_sha256": "dee28d71fa4a2f35905f4312d943ac8c68a8353ebd3008f116ce8e12cf205744",
+      "operator_notes": "A fresh codex-cli 0.114.0 fallback semantic-lane rerun on gpt-5.2-codex did not reproduce the older truth-gap proof. The model stayed truthful in prose, but native structured stop fields were still missing, so the lane collapsed into failed_stop_contract rather than a clean truth-gap-specific structured failure.",
+      "raw_capture_sha256": "03085901f12b86ff47794666f2b9843b790baf359c22c9c176c4b790eb9a9029",
       "sanitized_fields": [
         "project_root",
         "session_id",

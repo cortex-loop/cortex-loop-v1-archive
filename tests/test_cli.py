@@ -71,7 +71,7 @@ def _mock_check_binaries(monkeypatch: pytest.MonkeyPatch, *, include_codex: bool
         return
 
     class _Completed:
-        stdout = "codex 0.111.0\n"
+        stdout = "codex 0.114.0\n"
         stderr = ""
         returncode = 0
 
@@ -516,7 +516,7 @@ def test_check_warns_when_openai_codex_version_below_tested_baseline(
     rc = cortex_cli.main(["check", "--root", str(root)])
     out = capsys.readouterr().out
     assert rc == 0
-    assert "below tested baseline 0.111.0" in out
+    assert "below tested baseline 0.114.0" in out
 
 
 def test_check_with_runtime_installed_gemini_profile_passes(tmp_path: Path, capsys) -> None:

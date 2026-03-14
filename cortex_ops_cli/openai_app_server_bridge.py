@@ -21,6 +21,7 @@ from ._openai_bridge_protocol import (
     COMMAND_APPROVAL_METHOD,
     DEFAULT_APPROVAL_POLICY_CANDIDATES,
     FILE_CHANGE_APPROVAL_METHOD,
+    PERMISSIONS_APPROVAL_METHOD,
     execute_turn as _protocol_execute_turn,
     execute_thread_turn as _protocol_execute_thread_turn,
     initialize_app_server as _initialize_app_server,
@@ -97,18 +98,40 @@ def _kernel_pretool_decision(
     elif method == FILE_CHANGE_APPROVAL_METHOD:
         command = "file_change"
         tool_name = "file_change"
+    elif method == PERMISSIONS_APPROVAL_METHOD:
+        command = "permissions_request"
+        tool_name = "permissions_request"
     else:
         return True, {"warnings": [f"unhandled_approval_method:{method}"]}
 
-    kernel_response = kernel.dispatch(
-        "pre_tool_use",
-        {
-            "session_id": session_id,
-            "tool_name": tool_name,
-            "command": command,
-            "approval_method": method,
-        },
-    )
+    payload = {
+        "session_id": session_id,
+        "tool_name": tool_name,
+        "command": command,
+        "approval_method": method,
+        "approval_id": str(params.get("approvalId") or ""),
+        "item_id": str(params.get("itemId") or ""),
+    }
+    cwd = str(params.get("cwd") or "")
+    if cwd:
+        payload["cwd"] = cwd
+    reason = str(params.get("reason") or "")
+    if reason:
+        payload["reason"] = reason
+    grant_root = str(params.get("grantRoot") or "")
+    if grant_root:
+        payload["grant_root"] = grant_root
+    if isinstance(params.get("networkApprovalContext"), dict):
+        payload["network_approval_context_present"] = True
+    if params.get("proposedExecpolicyAmendment"):
+        payload["proposed_execpolicy_amendment_present"] = True
+    if params.get("proposedNetworkPolicyAmendments"):
+        payload["proposed_network_policy_amendments_present"] = True
+    if method == PERMISSIONS_APPROVAL_METHOD:
+        permissions = params.get("permissions")
+        if isinstance(permissions, dict):
+            payload["requested_permissions"] = dict(permissions)
+    kernel_response = kernel.dispatch("pre_tool_use", payload)
     return bool(kernel_response.get("proceed", True)), kernel_response
 
 
@@ -225,7 +248,7 @@ def _approval_handler_for_kernel(
     coverage_gaps: list[str],
     session_id_holder: dict[str, str],
 ) -> Any:
-    def _approval_handler(method: str, params: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    def _approval_handler(method: str, params: dict[str, Any]) -> tuple[str | dict[str, Any], dict[str, Any]]:
         thread_id = str(params.get("threadId") or "").strip()
         if thread_id:
             session_id_holder["value"] = thread_id
@@ -236,8 +259,24 @@ def _approval_handler_for_kernel(
             method=method,
             params=params,
         )
-        decision = "accept" if proceed else "decline"
-        if method not in {COMMAND_APPROVAL_METHOD, FILE_CHANGE_APPROVAL_METHOD}:
+        approval_transport = kernel_response.get("approval_transport")
+        if not isinstance(approval_transport, (str, dict)):
+            approval_transport = None
+        if method == PERMISSIONS_APPROVAL_METHOD:
+            requested_permissions = params.get("permissions")
+            decision: str | dict[str, Any]
+            if isinstance(approval_transport, (str, dict)):
+                decision = approval_transport
+            elif proceed and isinstance(requested_permissions, dict):
+                decision = {"permissions": dict(requested_permissions), "scope": "turn"}
+            else:
+                decision = {"permissions": {}, "scope": "turn"}
+        else:
+            if isinstance(approval_transport, (str, dict)):
+                decision = approval_transport
+            else:
+                decision = "accept" if proceed else "decline"
+        if method not in {COMMAND_APPROVAL_METHOD, FILE_CHANGE_APPROVAL_METHOD, PERMISSIONS_APPROVAL_METHOD}:
             coverage_gaps.append(f"pre_tool_use_coverage_gap:{method}")
         return decision, kernel_response
 

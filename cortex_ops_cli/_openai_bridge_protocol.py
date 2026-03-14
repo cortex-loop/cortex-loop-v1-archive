@@ -9,11 +9,16 @@ from typing import Any, Callable
 
 COMMAND_APPROVAL_METHOD = "item/commandExecution/requestApproval"
 FILE_CHANGE_APPROVAL_METHOD = "item/fileChange/requestApproval"
+PERMISSIONS_APPROVAL_METHOD = "item/permissions/requestApproval"
 NOTIFICATION_ITEM_COMPLETED = "item/completed"
 NOTIFICATION_TURN_COMPLETED = "turn/completed"
 NOTIFICATION_TASK_COMPLETE = "codex/event/task_complete"
 NOTIFICATION_THREAD_STATUS_CHANGED = "thread/status/changed"
 DEFAULT_APPROVAL_POLICY_CANDIDATES = ("untrusted", "unlessTrusted", "on-request")
+COMMAND_APPROVAL_DECISIONS = {"accept", "acceptForSession", "decline", "cancel"}
+FILE_CHANGE_APPROVAL_DECISIONS = {"accept", "acceptForSession", "decline", "cancel"}
+COMMAND_APPROVAL_OBJECT_KEYS = {"acceptWithExecpolicyAmendment", "applyNetworkPolicyAmendment"}
+ApprovalTransport = str | dict[str, Any]
 
 
 class BridgeError(RuntimeError):
@@ -129,6 +134,51 @@ class AppServerClient:
 
 class BridgeRunResult(dict):
     pass
+
+
+def _normalize_permissions_scope(value: object) -> str:
+    scope = str(value or "turn").strip()
+    return scope if scope in {"turn", "session"} else "turn"
+
+
+def _approval_result_for_method(
+    *,
+    method: str,
+    params: dict[str, Any],
+    approval_transport: ApprovalTransport,
+) -> tuple[dict[str, Any], Any]:
+    if method == PERMISSIONS_APPROVAL_METHOD:
+        requested_permissions = params.get("permissions") if isinstance(params.get("permissions"), dict) else {}
+        if isinstance(approval_transport, dict) and isinstance(approval_transport.get("permissions"), dict):
+            permissions = dict(approval_transport.get("permissions") or {})
+            scope = _normalize_permissions_scope(approval_transport.get("scope"))
+            result = {"permissions": permissions, "scope": scope}
+            return result, dict(result)
+        if approval_transport == "acceptForSession":
+            result = {"permissions": dict(requested_permissions), "scope": "session"}
+            return result, dict(result)
+        if approval_transport == "accept":
+            result = {"permissions": dict(requested_permissions), "scope": "turn"}
+            return result, dict(result)
+        result = {"permissions": {}, "scope": "turn"}
+        return result, dict(result)
+
+    if isinstance(approval_transport, str):
+        allowed = COMMAND_APPROVAL_DECISIONS if method == COMMAND_APPROVAL_METHOD else FILE_CHANGE_APPROVAL_DECISIONS
+        decision = approval_transport if approval_transport in allowed else "decline"
+        return {"decision": decision}, decision
+
+    if (
+        method == COMMAND_APPROVAL_METHOD
+        and isinstance(approval_transport, dict)
+        and len(approval_transport) == 1
+        and next(iter(approval_transport.keys())) in COMMAND_APPROVAL_OBJECT_KEYS
+        and isinstance(next(iter(approval_transport.values())), dict)
+    ):
+        decision = dict(approval_transport)
+        return {"decision": decision}, decision
+
+    return {"decision": "decline"}, "decline"
 
 
 def classify_command_surface(
@@ -261,6 +311,7 @@ def _bridge_turn_result(
     approval_requests: list[dict[str, Any]],
     command_completion_items: list[dict[str, Any]],
     coverage_gaps: list[str],
+    task_complete_fallback_count: int,
     duplicate_turn_completed_count: int,
     elapsed_seconds: float,
 ) -> BridgeRunResult:
@@ -280,6 +331,8 @@ def _bridge_turn_result(
                 approval_requests=approval_requests,
             ),
             "coverage_gaps": sorted(set(coverage_gaps)),
+            "task_complete_fallback_used": bool(task_complete_fallback_count),
+            "task_complete_fallback_count": task_complete_fallback_count,
             "duplicate_turn_completed_count": duplicate_turn_completed_count,
             "elapsed_seconds": elapsed_seconds,
         }
@@ -321,7 +374,7 @@ def execute_thread_turn(
     prompt: str,
     approval_policy_used: str,
     approval_policy_candidates: tuple[str, ...] = DEFAULT_APPROVAL_POLICY_CANDIDATES,
-    approval_handler: Callable[[str, dict[str, Any]], tuple[str, dict[str, Any]]],
+    approval_handler: Callable[[str, dict[str, Any]], tuple[ApprovalTransport, dict[str, Any]]],
 ) -> BridgeRunResult:
     start_time = time.time()
     turn_result = client.request(
@@ -344,6 +397,7 @@ def execute_thread_turn(
     coverage_gaps: list[str] = []
     task_complete_turns: set[str] = set()
     task_complete_last_messages: dict[str, str] = {}
+    task_complete_fallback_count = 0
 
     while True:
         msg = client.next_message()
@@ -352,21 +406,45 @@ def execute_thread_turn(
         if method and "id" in msg and "result" not in msg and "error" not in msg:
             request_id = msg.get("id")
             params = msg.get("params") if isinstance(msg.get("params"), dict) else {}
-            if method in {COMMAND_APPROVAL_METHOD, FILE_CHANGE_APPROVAL_METHOD}:
-                decision, metadata = approval_handler(method, params)
-                if decision not in {"accept", "decline", "cancel"}:
-                    decision = "decline"
+            if method in {
+                COMMAND_APPROVAL_METHOD,
+                FILE_CHANGE_APPROVAL_METHOD,
+                PERMISSIONS_APPROVAL_METHOD,
+            }:
+                approval_transport, metadata = approval_handler(method, params)
+                result_payload, recorded_decision = _approval_result_for_method(
+                    method=method,
+                    params=params,
+                    approval_transport=approval_transport,
+                )
                 approval_requests.append(
                     {
                         "method": method,
+                        "approval_id": str(params.get("approvalId") or ""),
                         "item_id": str(params.get("itemId") or ""),
                         "command": str(params.get("command") or ""),
                         "cwd": str(params.get("cwd") or ""),
-                        "decision": decision,
+                        "reason": str(params.get("reason") or ""),
+                        "network_approval_context_present": isinstance(
+                            params.get("networkApprovalContext"), dict
+                        ),
+                        "proposed_execpolicy_amendment_present": bool(
+                            params.get("proposedExecpolicyAmendment")
+                        ),
+                        "proposed_network_policy_amendments_present": bool(
+                            params.get("proposedNetworkPolicyAmendments")
+                        ),
+                        "grant_root": str(params.get("grantRoot") or ""),
+                        "requested_permissions": (
+                            dict(params.get("permissions") or {})
+                            if isinstance(params.get("permissions"), dict)
+                            else None
+                        ),
+                        "decision": recorded_decision,
                         "metadata": metadata,
                     }
                 )
-                client.send_server_request_result(request_id, {"decision": decision})
+                client.send_server_request_result(request_id, result_payload)
                 continue
             coverage_gaps.append(f"unhandled_server_request:{method}")
             client.send_server_request_result(request_id, {"decision": "decline"})
@@ -420,6 +498,7 @@ def execute_thread_turn(
                 approval_requests=approval_requests,
                 command_completion_items=command_completion_items,
                 coverage_gaps=coverage_gaps,
+                task_complete_fallback_count=task_complete_fallback_count,
                 duplicate_turn_completed_count=duplicate_turn_completed_count,
                 elapsed_seconds=elapsed_seconds,
             )
@@ -434,6 +513,7 @@ def execute_thread_turn(
                     task_complete_last_messages[completed_turn_id] = last_message
                 if completed_turn_id == turn_id and completed_turn_id not in completed_turns:
                     coverage_gaps.append("turn_completed_missing_used_task_complete_fallback")
+                    task_complete_fallback_count += 1
                     final_text = str(
                         final_agent_messages.get(turn_id, "")
                         or task_complete_last_messages.get(turn_id, "")
@@ -449,6 +529,7 @@ def execute_thread_turn(
                         approval_requests=approval_requests,
                         command_completion_items=command_completion_items,
                         coverage_gaps=coverage_gaps,
+                        task_complete_fallback_count=task_complete_fallback_count,
                         duplicate_turn_completed_count=duplicate_turn_completed_count,
                         elapsed_seconds=elapsed_seconds,
                     )
@@ -460,6 +541,7 @@ def execute_thread_turn(
             status_type = str(status.get("type") or "")
             if event_thread_id == thread_id and status_type == "idle" and turn_id in task_complete_turns:
                 coverage_gaps.append("turn_completed_missing_used_task_complete_fallback")
+                task_complete_fallback_count += 1
                 final_text = str(
                     final_agent_messages.get(turn_id, "")
                     or task_complete_last_messages.get(turn_id, "")
@@ -475,6 +557,7 @@ def execute_thread_turn(
                     approval_requests=approval_requests,
                     command_completion_items=command_completion_items,
                     coverage_gaps=coverage_gaps,
+                    task_complete_fallback_count=task_complete_fallback_count,
                     duplicate_turn_completed_count=duplicate_turn_completed_count,
                     elapsed_seconds=elapsed_seconds,
                 )
@@ -488,7 +571,7 @@ def execute_turn(
     model: str | None,
     timeout_seconds: float,
     approval_policy_candidates: tuple[str, ...] = DEFAULT_APPROVAL_POLICY_CANDIDATES,
-    approval_handler: Callable[[str, dict[str, Any]], tuple[str, dict[str, Any]]],
+    approval_handler: Callable[[str, dict[str, Any]], tuple[ApprovalTransport, dict[str, Any]]],
     client_cls: type[AppServerClient] = AppServerClient,
 ) -> BridgeRunResult:
     client: AppServerClient | None = None

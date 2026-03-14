@@ -4,11 +4,11 @@ This is Cortex's canonical realization ledger.
 
 Ledger metadata:
 
-- Last revised: 2026-03-09.
+- Last revised: 2026-03-14.
 - Comparative claims in this document are anchored to this evidence window unless a runtime summary says otherwise:
   - Claude native: `claude-code 2.1.63` / `claude-sonnet-4-6`, last validated 2026-03-06 (`docs/ADAPTER_VALIDATION.md#L222-L224`, `tests/fixtures/adapter_validation/claude/install_bootstrap.json#L69-L79`).
   - Gemini native: `gemini-cli 0.32.0` / `gemini-2.5-flash`, last validated 2026-03-06 (`docs/ADAPTER_VALIDATION.md#L224`, `tests/fixtures/adapter_validation/gemini/install_bootstrap.json#L73-L82`).
-  - OpenAI native and assisted: `codex-cli 0.111.0` / `gpt-5.2-codex`, last validated 2026-03-09 (`docs/ADAPTER_VALIDATION.md#L223`, `tests/fixtures/adapter_validation/openai/install_bootstrap.json#L75-L82`).
+  - OpenAI native and assisted: `codex-cli 0.114.0` / mixed `gpt-5.3-codex` plus `gpt-5.2-codex` fallback evidence, last validated 2026-03-14 (`docs/ADAPTER_VALIDATION.md#L223`, `tests/fixtures/adapter_validation/openai/install_bootstrap.json#L75-L82`).
 - If those host/runtime versions move without a fresh review, treat the comparative claims below as stale pending review rather than timeless rankings (`docs/ADAPTER_VALIDATION.md#L220-L224`, `tests/fixtures/adapter_validation/openai/install_bootstrap.json#L75-L82`).
 - All uses of `current`, `strongest`, or `weakest` below mean "on this evidence window," not timeless platform rankings.
 
@@ -46,7 +46,7 @@ The comparisons below are narrative syntheses grounded in the evidence window in
 - In that narrative synthesis, OpenAI assisted is currently the strongest runtime for humane support. That judgment is grounded in its combination of start-of-run completion preview, evidence expectation, explicit requirement-contract support when known, and one bounded corrective pass on a single public path (`cortex/core.py#L469-L565`, `cortex_ops_cli/openai_app_server_bridge.py#L400-L431`, `cortex_ops_cli/openai_app_server_bridge.py#L527-L588`, `cortex_ops_cli/openai_app_server_bridge.py#L692-L779`).
 - In that same narrative synthesis, Gemini native is currently the strongest native runtime for humane support. That judgment is grounded in its dynamic `SessionStart` completion preview, recurring Part B anchoring, and short kernel-derived repair focus after failed stop (`cortex_ops_cli/gemini_hooks.py#L130-L162`, `cortex_ops_cli/gemini_hooks.py#L269-L316`, `gemini/GEMINI.md#L12-L16`).
 - In that same narrative synthesis, Claude native currently shows the strongest truthful stop boundary. Its lived environment is thinner than Gemini's, but the stop path is still the most direct and least bridge-shaped of the shipped runtimes (`cortex/hooks/_shared.py#L96-L103`, `docs/ADAPTERS.md#L60-L64`, `docs/ADAPTER_VALIDATION.md#L222-L222`).
-- In that same narrative synthesis, OpenAI native is currently the weakest runtime. That judgment is grounded in its largely post-hoc character, the absence of early executive support surfaces, and a positive strict-close blocker that is now semantic rather than terminality-related (`cortex_ops_cli/openai_app_server_bridge.py#L591-L625`, `tests/fixtures/adapter_validation/openai/pass_minimal.json#L82-L100`, `docs/ADAPTER_VALIDATION.md#L223-L223`).
+- In that same narrative synthesis, OpenAI native is currently the weakest runtime. That judgment is grounded in its largely post-hoc character, the absence of early executive support surfaces, and a native evidence story that is still mixed across the current model ladder rather than stably closed on one validated surface (`cortex_ops_cli/openai_app_server_bridge.py#L591-L625`, `tests/fixtures/adapter_validation/openai/pass_minimal.json#L82-L100`, `tests/fixtures/adapter_validation/openai/truth_gap.json#L82-L98`, `docs/ADAPTER_VALIDATION.md#L223-L223`).
 - In Cortex terms, native versus assisted does not mark two products. Native is the honest baseline the host exposes on this evidence base; assisted is a fuller realization of the same kernel-owned contract on a weaker native surface (`docs/ADAPTERS.md#L99-L112`, `docs/ALPHA_RELEASE_PLAN.md#L531-L579`, `openai/OPENAI.md#L66-L75`).
 
 ## Canonical 100% Cortex Definition
@@ -235,12 +235,12 @@ What would improve faithful realization most next:
 
 Status and evidence basis:
 
-- Status: `Experimental` on `codex-cli 0.111.0`, last validated 2026-03-09 (`docs/ADAPTER_VALIDATION.md#L223`).
-- Confidence: `High` for current blocker classification because the repo now has split terminality and semantic evidence (`tests/fixtures/adapter_validation/openai/probe_terminality.json#L65-L90`, `tests/fixtures/adapter_validation/openai/pass_minimal.json#L82-L110`).
+- Status: `Experimental` on `codex-cli 0.114.0`, last validated 2026-03-14 (`docs/ADAPTER_VALIDATION.md#L223`).
+- Confidence: `Medium` for the current blocker classification because the repo now has stronger `0.114.0` protocol and terminality proof, but the native semantic lanes are mixed across the current model ladder (`tests/fixtures/adapter_validation/openai/probe_terminality.json#L65-L95`, `tests/fixtures/adapter_validation/openai/pass_minimal.json#L82-L110`, `tests/fixtures/adapter_validation/openai/truth_gap.json#L82-L98`).
 
 What the current evidence supports on native OpenAI:
 
-- Runtime truthfulness is one of the stronger rows here. The docs and validation ledger describe native OpenAI as the experimental honest baseline rather than overclaiming parity with stronger runtimes (`docs/ADAPTERS.md#L99-L112`, `openai/OPENAI.md#L77-L86`, `docs/ADAPTER_VALIDATION.md#L223`).
+- Runtime truthfulness is one of the stronger rows here. The docs and validation ledger describe native OpenAI as the experimental honest baseline rather than overclaiming parity with stronger runtimes, and the `0.114.0` packet now records the mixed model-ladder story explicitly instead of flattening it into a single optimistic blocker summary (`docs/ADAPTERS.md#L99-L112`, `openai/OPENAI.md#L77-L90`, `docs/ADAPTER_VALIDATION.md#L223`).
 - Boundedness is strong in the narrow sense that native mode is only one App Server turn plus post-hoc stop evaluation, not a hidden loop (`cortex_ops_cli/openai_app_server_bridge.py#L591-L625`, `docs/ADAPTERS.md#L99-L105`).
 
 Where native OpenAI still under-realizes the canonical contract:
@@ -251,7 +251,7 @@ Where native OpenAI still under-realizes the canonical contract:
 
 Host-limited missing surfaces:
 
-- On the 2026-03-09 evidence base, the blocker is no longer terminality. `probe_terminality` proves terminal bridge JSON, a usable session id, and a Stop event on the stable `codex-cli 0.111.0` surface (`tests/fixtures/adapter_validation/openai/probe_terminality.json#L65-L90`, `docs/ADAPTER_VALIDATION.md#L74-L83`, `tests/fixtures/adapter_validation/openai/install_bootstrap.json#L75-L82`).
+- On the 2026-03-14 evidence base, terminality is again separately proven on the stable `codex-cli 0.114.0` surface. `probe_terminality` reaches terminal bridge JSON, a usable session id, a Stop event, and `payload.stop_fields`, but the same evidence still records `turn_completed_missing_used_task_complete_fallback`, so terminality is not yet a reason to remove the legacy fallback path (`tests/fixtures/adapter_validation/openai/probe_terminality.json#L65-L95`, `docs/ADAPTER_VALIDATION.md#L74-L83`, `tests/fixtures/adapter_validation/openai/install_bootstrap.json#L75-L82`).
 
 Bridge-shaped realization:
 
@@ -259,22 +259,22 @@ Bridge-shaped realization:
 
 Most important blocker on this evidence base:
 
-- Positive strict close still fails semantically at the challenge gate after terminality is proven, the bug is fixed, and the target test passes. The failure class here is challenge-evidence shape, not host availability (`tests/fixtures/adapter_validation/openai/pass_minimal.json#L82-L100`, `docs/ADAPTERS.md#L110-L112`, `docs/ADAPTER_VALIDATION.md#L223`).
+- Native OpenAI is still not stably closed on one validated semantic surface. On `codex-cli 0.114.0`, the first-choice `gpt-5.3-codex` `pass_minimal` rerun timed out, a fresh fallback rerun on `gpt-5.2-codex` then fixed the bug and strict-closed successfully, but a fresh fallback `truth_gap` rerun on `gpt-5.2-codex` still collapsed into `failed_stop_contract` because structured stop fields were missing. The blocker is therefore mixed host/semantic instability on the current model ladder, not just one challenge-gate defect (`tests/fixtures/adapter_validation/openai/pass_minimal.json#L82-L100`, `tests/fixtures/adapter_validation/openai/truth_gap.json#L82-L98`, `docs/ADAPTERS.md#L107-L112`, `docs/ADAPTER_VALIDATION.md#L223`).
 
 What would improve faithful realization most next:
 
-- If native OpenAI work resumes, the next meaningful target would be semantic strict-close help around the challenge gate. More availability probing on the same stable surface would not change the product truth established by the current evidence (`tests/fixtures/adapter_validation/openai/probe_terminality.json#L65-L90`, `tests/fixtures/adapter_validation/openai/pass_minimal.json#L82-L100`).
+- If native OpenAI work resumes, the next meaningful target would be stabilizing the current-model semantic lanes and re-proving truthful `truth_gap` failure on the same validated surface. More protocol plumbing alone would not change the product truth already established by the `0.114.0` evidence (`tests/fixtures/adapter_validation/openai/probe_terminality.json#L65-L95`, `tests/fixtures/adapter_validation/openai/pass_minimal.json#L82-L100`, `tests/fixtures/adapter_validation/openai/truth_gap.json#L82-L98`).
 
 ### OpenAI Assisted
 
 Status and evidence basis:
 
-- Status: explicit `Experimental` assisted mode on `codex-cli 0.111.0`; product-real but not a replacement for the native readiness ledger (`docs/ADAPTERS.md#L99-L112`, `openai/OPENAI.md#L66-L86`, `docs/ADAPTER_VALIDATION.md#L81-L83`).
+- Status: explicit `Experimental` assisted mode on `codex-cli 0.114.0`; product-real but not a replacement for the native readiness ledger (`docs/ADAPTERS.md#L99-L112`, `openai/OPENAI.md#L66-L90`, `docs/ADAPTER_VALIDATION.md#L81-L83`).
 - Confidence: `Medium`. The code path is clear and assisted-preview proof is committed, but assisted mode does not populate the shared readiness rows (`docs/ADAPTER_VALIDATION.md#L81-L83`, `docs/ADAPTERS.md#L101-L112`).
 
 What the current evidence supports on assisted OpenAI:
 
-- Finish-line clarity, evidence-contract clarity, and requirement-contract clarity are the strongest OpenAI realization on this evidence base because assisted mode calls kernel `session_start`, renders the completion preview and evidence expectation before the task, and can pass explicit requirement ids into that startup surface (`cortex/core.py#L193-L219`, `cortex/core.py#L469-L565`, `cortex_ops_cli/openai_app_server_bridge.py#L400-L447`, `cortex_ops_cli/openai_app_server_bridge.py#L652-L673`, `openai/OPENAI.md#L66-L75`).
+- Finish-line clarity, evidence-contract clarity, and requirement-contract clarity are the strongest OpenAI realization on this evidence base because assisted mode calls kernel `session_start`, renders the completion preview and evidence expectation before the task, and can pass explicit requirement ids into that startup surface. The current `0.114.0` assisted-preview proof also uses the current H2 objective-gap taxonomy rather than only legacy labels (`cortex/core.py#L193-L219`, `cortex/core.py#L469-L565`, `cortex_ops_cli/openai_app_server_bridge.py#L400-L447`, `cortex_ops_cli/openai_app_server_bridge.py#L652-L673`, `openai/OPENAI.md#L66-L79`, `tests/fixtures/adapter_validation/openai/assisted_preview.json#L85-L103`).
 - Task salience is scored as strong because the task now appears before the heavier session context in the initial prompt (`cortex_ops_cli/openai_app_server_bridge.py#L413-L431`).
 - Exact repair help after failed stop is strong because the one corrective pass centers kernel `repair_targets` and the unresolved gap instead of generic scolding (`cortex_ops_cli/openai_app_server_bridge.py#L527-L564`, `docs/ALPHA_RELEASE_PLAN.md#L552-L579`).
 - Truthful stuck and boundedness are near-canonical because the runtime allows only one corrective turn and ends cleanly as completed, stuck, bounded halt, or bounded incomplete (`cortex_ops_cli/openai_app_server_bridge.py#L567-L588`, `cortex_ops_cli/openai_app_server_bridge.py#L692-L779`, `openai/OPENAI.md#L72-L75`).
@@ -287,7 +287,7 @@ Where assisted OpenAI still under-realizes the canonical contract:
 
 Host-limited missing surfaces:
 
-- Assisted mode is compensating for weak native host/runtime reality, not replacing the product philosophy. The docs say that explicitly, and the native validation ledger remains the product-status authority for OpenAI readiness (`docs/ADAPTERS.md#L110-L112`, `openai/OPENAI.md#L79-L86`, `docs/ADAPTER_VALIDATION.md#L81-L83`).
+- Assisted mode is compensating for weak native host/runtime reality, not replacing the product philosophy. The docs say that explicitly, and the native validation ledger remains the product-status authority for OpenAI readiness (`docs/ADAPTERS.md#L110-L112`, `openai/OPENAI.md#L80-L90`, `docs/ADAPTER_VALIDATION.md#L81-L83`).
 
 Bridge-shaped realization:
 
@@ -381,7 +381,7 @@ Do not confuse these three things:
 
 Examples from the current repo:
 
-- OpenAI native has high confidence in a low realization row: the repo now has explicit terminality-pass and semantic strict-fail evidence, so confidence in the blocker is high even though the runtime is weak as an early executive environment on the 2026-03-09 evidence base (`tests/fixtures/adapter_validation/openai/probe_terminality.json#L65-L90`, `tests/fixtures/adapter_validation/openai/pass_minimal.json#L82-L100`, `docs/ADAPTER_VALIDATION.md#L223`).
+- OpenAI native has medium confidence in a low realization row: the repo now has explicit `0.114.0` terminality proof plus mixed native semantic evidence across the current model ladder, so the runtime remains weak as an early executive environment even though the blocker story is now more concrete (`tests/fixtures/adapter_validation/openai/probe_terminality.json#L65-L95`, `tests/fixtures/adapter_validation/openai/pass_minimal.json#L82-L100`, `tests/fixtures/adapter_validation/openai/truth_gap.json#L82-L98`, `docs/ADAPTER_VALIDATION.md#L223`).
 - Assisted OpenAI has stronger realization than native OpenAI on startup and repair help, but lower overall confidence than shared-harness rows because assisted proof is supplemental rather than a shared readiness row (`docs/ADAPTER_VALIDATION.md#L81-L83`, `docs/ADAPTERS.md#L101-L112`).
 - Claude can gain teaching clarity from its runtime doc even when startup behavior does not change, because that doc is part of the lived runtime surface on a host that does not reliably emit `SessionStart` (`claude/CLAUDE.md#L12-L16`, `claude/settings.json#L1-L33`).
 

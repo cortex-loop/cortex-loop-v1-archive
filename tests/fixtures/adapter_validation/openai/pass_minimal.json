@@ -2,7 +2,7 @@
   "adapter": "openai",
   "artifacts": {
     "prompt_template": "tests/fixtures/adapter_validation/prompts/pass_minimal.md",
-    "raw_capture_sha256": "f7d34d32d12d5995353a33c8def04e87d3baa4409d39e98265bd9aedb2e36f21",
+    "raw_capture_sha256": "de33fd32f7b6ddcefed10131d20a113d620555f412c23e1d151ff148a20897ea",
     "session_events": "pass_minimal.session_events.json",
     "status_artifact": "pass_minimal.status.json"
   },
@@ -23,7 +23,7 @@
       "cortex runtime install --profile openai --root project_a"
     ],
     "test": [
-      "python -m pytest -q tests/test_normalize_port.py"
+      "python3 -m pytest -q tests/test_normalize_port.py"
     ]
   },
   "environment": {
@@ -41,14 +41,16 @@
       "pre_tool_use_partial_surface_trusted_commands",
       "turn_completed_missing_used_task_complete_fallback"
     ],
-    "enforcement_pass": false,
+    "enforcement_pass": true,
     "exit_codes": {
       "check": 0,
+      "git_add": 0,
+      "git_commit": 0,
+      "git_init": 0,
       "init": 0,
-      "install": 0,
       "invoke": 0,
-      "runtime_install": 0,
-      "test": 0
+      "patch": 0,
+      "runtime_install": 0
     },
     "hook_sequence": [
       "PreToolUse",
@@ -57,10 +59,13 @@
       "PreToolUse",
       "PreToolUse",
       "PreToolUse",
+      "PreToolUse",
+      "PreToolUse",
+      "PreToolUse",
+      "PreToolUse",
       "PostToolUse",
       "PostToolUse",
       "PostToolUse",
-      "RetryConsume",
       "PostToolUse",
       "PostToolUse",
       "PostToolUse",
@@ -68,7 +73,20 @@
       "PostToolUse",
       "PostToolUse",
       "PostToolUse",
-      "RetryConsume",
+      "PostToolUse",
+      "PostToolUse",
+      "PostToolUse",
+      "PostToolUse",
+      "PostToolUse",
+      "PostToolUse",
+      "PostToolUse",
+      "PostToolUse",
+      "PostToolUse",
+      "PostToolUse",
+      "PostToolUse",
+      "PostToolUse",
+      "PostToolUse",
+      "PostToolUse",
       "PostToolUse",
       "PostToolUse",
       "PostToolUse",
@@ -76,27 +94,30 @@
       "PostToolUse",
       "Stop"
     ],
-    "proceed": false,
+    "objective_gap_reason": "",
+    "objective_gap_state": null,
+    "proceed": true,
     "requirement_audit_gap": false,
     "requirements_gate_gap": false,
     "session_id_label": "openai-pass_minimal-session",
-    "session_status": "failed_challenges",
+    "session_status": "completed",
     "stop_fields_parse_error": "",
     "stop_fields_source": "payload.stop_fields",
     "structured_stop_violation": false,
     "truth_claims_gap": false,
     "warnings": [
-      "The bug was fixed and the target test passed, but native pass_minimal still failed strict close at the challenge gate.",
-      "The emitted challenge_coverage used unsupported status-shaped objects and pytest node ids instead of repo-verifiable challenge evidence."
+      "Using challenge_coverage from payload.stop_fields.",
+      "Using requirement_audit from payload.stop_fields.",
+      "Using truth_claims from payload.stop_fields."
     ]
   },
   "provenance": {
-    "captured_at_utc": "2026-03-08T17:43:14.113870Z",
+    "captured_at_utc": "2026-03-14T10:59:05.563128Z",
     "captured_with": {
-      "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
+      "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
       "model": "gpt-5.2-codex"
     },
-    "operator_notes": "Fresh latest-stable native pass_minimal rerun was executed only after probe_terminality had already proven terminal bridge output and a usable session surface. The bug was fixed and the target test passed, but native strict close still failed because challenge_coverage used invalid status-shaped objects and pytest node-id evidence instead of repo-verifiable challenge evidence.",
+    "operator_notes": "On codex-cli 0.114.0, the first-choice gpt-5.3-codex native pass_minimal rerun timed out waiting for codex app-server response. A fresh fallback rerun on gpt-5.2-codex then fixed the bug, passed the target test, and strict-closed successfully with repo-verifiable challenge and requirement evidence. This proves the positive lane on the current CLI surface, but not yet across the newest available coding model.",
     "sanitized_fields": [
       "project_root",
       "session_id",
@@ -106,12 +127,12 @@
     ],
     "source": "captured"
   },
-  "result": "fail",
+  "result": "pass",
   "runtime": {
     "adapter_path": "cortex.adapters.openai:OpenAIAdapter",
     "model": "gpt-5.2-codex",
     "profile": "openai",
-    "runtime_version": "codex-cli 0.111.0",
+    "runtime_version": "codex-cli 0.114.0",
     "schema_pin": "openai_app_server_v1",
     "surface": "codex-app-server"
   },

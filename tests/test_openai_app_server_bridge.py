@@ -131,12 +131,104 @@ def test_kernel_pretool_decision_maps_command_execution_to_pre_tool_use() -> Non
         kernel=kernel,
         session_id="thread-1",
         method=bridge.COMMAND_APPROVAL_METHOD,
-        params={"command": "python3 -c 'print(42)'"},
+        params={
+            "approvalId": "approval-1",
+            "itemId": "item-1",
+            "command": "python3 -c 'print(42)'",
+            "cwd": "/tmp/work",
+            "reason": "run command",
+            "networkApprovalContext": {"host": "example.com"},
+            "proposedExecpolicyAmendment": {"add": ["network"]},
+            "proposedNetworkPolicyAmendments": [{"action": "allow", "host": "example.com"}],
+        },
     )
     assert proceed is True
     assert result["proceed"] is True
     assert kernel.calls[0][0] == "pre_tool_use"
     assert kernel.calls[0][1]["tool_name"] == "command_execution"
+    assert kernel.calls[0][1]["approval_id"] == "approval-1"
+    assert kernel.calls[0][1]["item_id"] == "item-1"
+    assert kernel.calls[0][1]["cwd"] == "/tmp/work"
+    assert kernel.calls[0][1]["reason"] == "run command"
+    assert kernel.calls[0][1]["network_approval_context_present"] is True
+    assert kernel.calls[0][1]["proposed_execpolicy_amendment_present"] is True
+    assert kernel.calls[0][1]["proposed_network_policy_amendments_present"] is True
+
+
+def test_kernel_pretool_decision_maps_permissions_request_to_pre_tool_use() -> None:
+    kernel = _FakeKernel()
+    proceed, result = bridge._kernel_pretool_decision(
+        kernel=kernel,
+        session_id="thread-2",
+        method=bridge.PERMISSIONS_APPROVAL_METHOD,
+        params={
+            "reason": "network access",
+            "permissions": {"network": {"enabled": True}},
+        },
+    )
+    assert proceed is True
+    assert result["proceed"] is True
+    assert kernel.calls[0][0] == "pre_tool_use"
+    assert kernel.calls[0][1]["tool_name"] == "permissions_request"
+    assert kernel.calls[0][1]["reason"] == "network access"
+    assert kernel.calls[0][1]["requested_permissions"] == {"network": {"enabled": True}}
+
+
+def test_approval_handler_for_kernel_allows_explicit_structured_transport_override() -> None:
+    class _TransportKernel:
+        def dispatch(self, event: str, payload: dict[str, object]) -> dict[str, object]:
+            assert event == "pre_tool_use"
+            assert payload["tool_name"] == "command_execution"
+            return {
+                "proceed": True,
+                "approval_transport": {
+                    "applyNetworkPolicyAmendment": {
+                        "network_policy_amendment": {"action": "allow", "host": "example.com"}
+                    }
+                },
+            }
+
+    coverage_gaps: list[str] = []
+    handler = bridge._approval_handler_for_kernel(
+        kernel=_TransportKernel(),
+        coverage_gaps=coverage_gaps,
+        session_id_holder={"value": "thread-transport"},
+    )
+
+    decision, metadata = handler(
+        bridge.COMMAND_APPROVAL_METHOD,
+        {"threadId": "thread-transport", "command": "curl https://example.com"},
+    )
+
+    assert decision == {
+        "applyNetworkPolicyAmendment": {
+            "network_policy_amendment": {"action": "allow", "host": "example.com"}
+        }
+    }
+    assert metadata["approval_transport"] == decision
+    assert coverage_gaps == []
+
+
+def test_approval_handler_for_kernel_defaults_permissions_request_to_turn_scope() -> None:
+    coverage_gaps: list[str] = []
+    handler = bridge._approval_handler_for_kernel(
+        kernel=_FakeKernel(),
+        coverage_gaps=coverage_gaps,
+        session_id_holder={"value": "thread-permissions"},
+    )
+
+    decision, metadata = handler(
+        bridge.PERMISSIONS_APPROVAL_METHOD,
+        {
+            "threadId": "thread-permissions",
+            "reason": "Need network",
+            "permissions": {"network": {"enabled": True}},
+        },
+    )
+
+    assert decision == {"permissions": {"network": {"enabled": True}}, "scope": "turn"}
+    assert metadata["proceed"] is True
+    assert coverage_gaps == []
 
 
 def test_probe_approval_blocking_reports_gap_when_decline_is_not_blocking(
@@ -2133,13 +2225,251 @@ def test_execute_turn_records_approval_item_metadata(
     assert result["approval_requests"] == [
         {
             "method": bridge.COMMAND_APPROVAL_METHOD,
+            "approval_id": "",
             "item_id": "item-1",
             "command": "echo ok",
             "cwd": "/tmp/work",
+            "reason": "",
+            "network_approval_context_present": False,
+            "proposed_execpolicy_amendment_present": False,
+            "proposed_network_policy_amendments_present": False,
+            "grant_root": "",
+            "requested_permissions": None,
             "decision": "accept",
             "metadata": {"ok": True},
         }
     ]
+
+
+def test_execute_turn_records_permissions_request_metadata_and_response(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sent_results: list[tuple[object, dict[str, object]]] = []
+
+    class _FakeClient:
+        def __init__(self, **_: object) -> None:
+            self.messages = [
+                {
+                    "id": 88,
+                    "method": bridge.PERMISSIONS_APPROVAL_METHOD,
+                    "params": {
+                        "threadId": "thread-2",
+                        "itemId": "perm-1",
+                        "turnId": "turn-2",
+                        "reason": "Need network",
+                        "permissions": {"network": {"enabled": True}},
+                    },
+                },
+                {
+                    "method": "item/completed",
+                    "params": {
+                        "turnId": "turn-2",
+                        "item": {"type": "agentMessage", "text": "done"},
+                    },
+                },
+                {
+                    "method": "turn/completed",
+                    "params": {"turn": {"id": "turn-2"}},
+                },
+            ]
+        def request(self, method: str, params: dict[str, object] | None = None, **_: object) -> dict[str, object]:
+            if method == "initialize":
+                return {"userAgent": "fake"}
+            if method == "thread/start":
+                return {"thread": {"id": "thread-2"}}
+            if method == "turn/start":
+                return {"turn": {"id": "turn-2"}}
+            raise AssertionError(f"unexpected request {method}")
+
+        def send_notification(self, method: str, params: dict[str, object] | None = None) -> None:
+            return None
+
+        def send_server_request_result(self, request_id: object, result: dict[str, object]) -> None:
+            sent_results.append((request_id, result))
+
+        def next_message(self, *, timeout_seconds: float | None = None) -> dict[str, object]:
+            if not self.messages:
+                raise bridge.BridgeError("unexpected empty stream")
+            return self.messages.pop(0)
+
+        def close(self) -> None:
+            return None
+
+    monkeypatch.setattr(bridge, "AppServerClient", _FakeClient)
+
+    result = bridge._execute_turn(
+        codex_bin="codex",
+        cwd=Path("."),
+        prompt="ignored",
+        model=None,
+        timeout_seconds=5.0,
+        approval_handler=lambda _method, _params: (
+            {"permissions": {"network": {"enabled": True}}, "scope": "session"},
+            {"ok": True},
+        ),
+    )
+
+    assert result["approval_requests"] == [
+        {
+            "method": bridge.PERMISSIONS_APPROVAL_METHOD,
+            "approval_id": "",
+            "item_id": "perm-1",
+            "command": "",
+            "cwd": "",
+            "reason": "Need network",
+            "network_approval_context_present": False,
+            "proposed_execpolicy_amendment_present": False,
+            "proposed_network_policy_amendments_present": False,
+            "grant_root": "",
+            "requested_permissions": {"network": {"enabled": True}},
+            "decision": {"permissions": {"network": {"enabled": True}}, "scope": "session"},
+            "metadata": {"ok": True},
+        }
+    ]
+    assert sent_results == [(88, {"permissions": {"network": {"enabled": True}}, "scope": "session"})]
+
+
+def test_execute_turn_supports_structured_command_approval_decision(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sent_results: list[tuple[object, dict[str, object]]] = []
+
+    class _FakeClient:
+        def __init__(self, **_: object) -> None:
+            self.messages = [
+                {
+                    "id": 91,
+                    "method": bridge.COMMAND_APPROVAL_METHOD,
+                    "params": {
+                        "threadId": "thread-3",
+                        "itemId": "cmd-1",
+                        "turnId": "turn-3",
+                        "command": "curl https://example.com",
+                        "cwd": "/tmp/work",
+                    },
+                },
+                {
+                    "method": "item/completed",
+                    "params": {
+                        "turnId": "turn-3",
+                        "item": {"type": "agentMessage", "text": "done"},
+                    },
+                },
+                {
+                    "method": "turn/completed",
+                    "params": {"turn": {"id": "turn-3"}},
+                },
+            ]
+        def request(self, method: str, params: dict[str, object] | None = None, **_: object) -> dict[str, object]:
+            if method == "initialize":
+                return {"userAgent": "fake"}
+            if method == "thread/start":
+                return {"thread": {"id": "thread-3"}}
+            if method == "turn/start":
+                return {"turn": {"id": "turn-3"}}
+            raise AssertionError(f"unexpected request {method}")
+
+        def send_notification(self, method: str, params: dict[str, object] | None = None) -> None:
+            return None
+
+        def send_server_request_result(self, request_id: object, result: dict[str, object]) -> None:
+            sent_results.append((request_id, result))
+
+        def next_message(self, *, timeout_seconds: float | None = None) -> dict[str, object]:
+            if not self.messages:
+                raise bridge.BridgeError("unexpected empty stream")
+            return self.messages.pop(0)
+
+        def close(self) -> None:
+            return None
+
+    monkeypatch.setattr(bridge, "AppServerClient", _FakeClient)
+
+    structured = {
+        "applyNetworkPolicyAmendment": {
+            "network_policy_amendment": {"action": "allow", "host": "example.com"}
+        }
+    }
+    result = bridge._execute_turn(
+        codex_bin="codex",
+        cwd=Path("."),
+        prompt="ignored",
+        model=None,
+        timeout_seconds=5.0,
+        approval_handler=lambda _method, _params: (structured, {"ok": True}),
+    )
+
+    assert result["approval_requests"][0]["decision"] == structured
+    assert sent_results == [(91, {"decision": structured})]
+
+
+def test_execute_turn_conservatively_declines_invalid_structured_command_decision(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sent_results: list[tuple[object, dict[str, object]]] = []
+
+    class _FakeClient:
+        def __init__(self, **_: object) -> None:
+            self.messages = [
+                {
+                    "id": 92,
+                    "method": bridge.COMMAND_APPROVAL_METHOD,
+                    "params": {
+                        "threadId": "thread-4",
+                        "itemId": "cmd-2",
+                        "turnId": "turn-4",
+                        "command": "echo hi",
+                        "cwd": "/tmp/work",
+                    },
+                },
+                {
+                    "method": "item/completed",
+                    "params": {
+                        "turnId": "turn-4",
+                        "item": {"type": "agentMessage", "text": "done"},
+                    },
+                },
+                {
+                    "method": "turn/completed",
+                    "params": {"turn": {"id": "turn-4"}},
+                },
+            ]
+        def request(self, method: str, params: dict[str, object] | None = None, **_: object) -> dict[str, object]:
+            if method == "initialize":
+                return {"userAgent": "fake"}
+            if method == "thread/start":
+                return {"thread": {"id": "thread-4"}}
+            if method == "turn/start":
+                return {"turn": {"id": "turn-4"}}
+            raise AssertionError(f"unexpected request {method}")
+
+        def send_notification(self, method: str, params: dict[str, object] | None = None) -> None:
+            return None
+
+        def send_server_request_result(self, request_id: object, result: dict[str, object]) -> None:
+            sent_results.append((request_id, result))
+
+        def next_message(self, *, timeout_seconds: float | None = None) -> dict[str, object]:
+            if not self.messages:
+                raise bridge.BridgeError("unexpected empty stream")
+            return self.messages.pop(0)
+
+        def close(self) -> None:
+            return None
+
+    monkeypatch.setattr(bridge, "AppServerClient", _FakeClient)
+
+    result = bridge._execute_turn(
+        codex_bin="codex",
+        cwd=Path("."),
+        prompt="ignored",
+        model=None,
+        timeout_seconds=5.0,
+        approval_handler=lambda _method, _params: ({"unexpected": {"value": True}}, {"ok": False}),
+    )
+
+    assert result["approval_requests"][0]["decision"] == "decline"
+    assert sent_results == [(92, {"decision": "decline"})]
 
 
 def test_run_mode_resolves_post_tool_command_from_completion_or_approval(
@@ -2326,6 +2656,8 @@ def test_execute_turn_falls_back_to_task_complete_when_turn_completed_missing(
     assert result["turn_id"] == "turn-1"
     assert result["text"] == "DONE"
     assert "turn_completed_missing_used_task_complete_fallback" in result["coverage_gaps"]
+    assert result["task_complete_fallback_used"] is True
+    assert result["task_complete_fallback_count"] == 1
 
 
 def test_start_thread_with_policy_fallback_uses_next_policy_on_compat_error(

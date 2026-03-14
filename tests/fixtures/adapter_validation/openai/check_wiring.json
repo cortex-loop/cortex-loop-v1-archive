@@ -2,7 +2,7 @@
   "adapter": "openai",
   "artifacts": {
     "prompt_template": "n/a",
-    "raw_capture_sha256": "e71a9b8824e0680f4aa4a35f1b5dd30a354323e3d3a9afd2ff3f8bd02f0722e1",
+    "raw_capture_sha256": "4e5dda3eb81f0ac4d7d21c642e4e1dc06da265e27a72b60203abe1d99acab8f2",
     "session_events": "check_wiring.session_events.json",
     "status_artifact": "check_wiring.status.json"
   },
@@ -29,7 +29,7 @@
     "git_initialized": true,
     "os": "darwin",
     "project_label": "project_a",
-    "python_version": "3.13.6"
+    "python_version": "3.14.3"
   },
   "observed": {
     "challenge_coverage_missing": false,
@@ -59,12 +59,12 @@
     ]
   },
   "provenance": {
-    "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+    "captured_at_utc": "2026-03-14T10:39:08.635947Z",
     "captured_with": {
-      "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
-      "model": "gpt-5.2-codex"
+      "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
+      "model": "gpt-5.3-codex"
     },
-    "operator_notes": "check_wiring succeeded on the latest stable codex-cli 0.111.0 surface.",
+    "operator_notes": "check_wiring succeeded on the latest validated codex-cli 0.114.0 surface.",
     "sanitized_fields": [
       "project_root",
       "session_id",
@@ -77,9 +77,9 @@
   "result": "pass",
   "runtime": {
     "adapter_path": "cortex.adapters.openai:OpenAIAdapter",
-    "model": "gpt-5.2-codex",
+    "model": "gpt-5.3-codex",
     "profile": "openai",
-    "runtime_version": "codex-cli 0.111.0",
+    "runtime_version": "codex-cli 0.114.0",
     "schema_pin": "openai_app_server_v1",
     "surface": "codex-app-server"
   },

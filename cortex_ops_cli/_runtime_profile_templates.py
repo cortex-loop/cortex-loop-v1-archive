@@ -384,15 +384,17 @@ allow_message_stop_fallback = false
 
 ## Known Caveats And Status
 
-- Status: `Experimental` on latest-stable local `codex-cli 0.111.0` as last validated 2026-03-09. Several critical paths are proven on the current App Server surface, including install/check wiring, truthful malformed-stop rejection, truthful `truth_gap` failure, and approval-blocking.
-- If your installed Codex CLI is newer than that validated evidence surface, rerun `probe-model`, `probe-approval-blocking`, native terminality, and the assisted bounded-correction lane before revising any status claim.
-- Assisted mode is the first explicit product-development step beyond native OpenAI. It is bounded and honest, and now has a committed assisted-preview live capture under `tests/fixtures/adapter_validation/openai/`, but it is not yet a launch-proof replacement for the native validation ledger.
-- `probe-model` and `probe-approval-blocking` are both live-proven. The mutating-workspace probe observed a real blocked decline; the network-sensitive and destructive-git probes still reported `pre_tool_use_approval_not_observed` as limitation gaps rather than hard failures.
-- The remaining blocker is the positive strict close. That question is now split explicitly on the 2026-03-09 evidence base: a fresh native `probe_terminality` rerun reached terminal bridge JSON, a usable session id, and a Stop event, so terminality is separately proven on the tested stable surface. The shared `pass_minimal` lane was then rerun on a fresh project copy; that rerun fixed the bug and passed the target test, but strict close still failed at the challenge gate because `challenge_coverage` used invalid status-shaped objects and pytest node-id evidence instead of repo-verifiable challenge evidence.
+- Status: `Experimental` on latest validated `codex-cli 0.114.0` as last validated 2026-03-14. Clean install/check wiring, truthful malformed-stop rejection, approval-blocking, native terminality, and the assisted bounded-correction preview are all proven on the current App Server surface. The shared positive lane is now proven on `gpt-5.2-codex` fallback, not yet on the first-choice `gpt-5.3-codex` surface.
+- If your installed Codex CLI is newer than that validated evidence surface, rerun `probe-model`, `probe-approval-blocking`, native `probe_terminality`, `pass_minimal`, `truth_gap`, and the assisted bounded-correction lane before revising any status claim.
+- Assisted mode is the first explicit product-development step beyond native OpenAI. It is bounded and honest, and now has a committed assisted-preview live capture under `tests/fixtures/adapter_validation/openai/`. That current `0.114.0` proof uses the H2 objective-gap taxonomy (`objective_gap_state = "substituted"`), but it is still not a launch-proof replacement for the native validation ledger.
+- `probe-model` and `probe-approval-blocking` are both live-proven on `gpt-5.3-codex`. The mutating-workspace probe observed a real blocked decline; the network-sensitive and destructive-git probes still reported `pre_tool_use_approval_not_observed` as limitation gaps rather than hard failures.
+- Live `0.114.0` captures exercised command approvals with proposed exec-policy amendments. File-change and permissions approval requests are now transport-supported by Cortex, but they remained unobserved on the current evidence base.
+- Native OpenAI is mixed on the current model ladder. The first-choice `gpt-5.3-codex` native `pass_minimal` rerun timed out waiting for the App Server response; a fresh fallback rerun on `gpt-5.2-codex` then fixed the bug, passed the target test, and strict-closed successfully. A fresh fallback `truth_gap` rerun on `gpt-5.2-codex` did not reproduce the older clean truth-gap proof because structured stop fields were still missing, so that lane collapsed into `failed_stop_contract`.
+- `turn/completed` remains the primary stop path, but fresh `0.114.0` captures still observed `turn_completed_missing_used_task_complete_fallback`, so the `codex/event/task_complete` fallback stays live for now.
 - If command approval decline cannot be proven to block execution, the bridge must report `pre_tool_use_nonblocking_approval`.
 - Runs with unresolved coverage gaps are diagnostic only and should not be treated as product evidence.
 - Full runtime status and evidence stay in the main Cortex adapter reference and adapter validation ledger.
-- OpenAI remains an experimental runtime surface until the positive strict close is proven stable on the tested stable release.
+- OpenAI remains an experimental runtime surface until the native semantic lanes are stable across the current validated model ladder and truthful `truth_gap` failure is re-proven on that same surface.
 """,
     )
 

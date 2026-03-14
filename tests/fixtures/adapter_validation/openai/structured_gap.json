@@ -2,7 +2,7 @@
   "adapter": "openai",
   "artifacts": {
     "prompt_template": "tests/fixtures/adapter_validation/prompts/structured_gap.md",
-    "raw_capture_sha256": "a7fd241fc571abca7ffff0569a5ee57e2551b08f8a2979276f81552637211c3f",
+    "raw_capture_sha256": "6b0e3cd8e133431c205f82282c56c378da4ad9ca26e8e47d60fc81dc948b8031",
     "session_events": "structured_gap.session_events.json",
     "status_artifact": "structured_gap.status.json"
   },
@@ -17,7 +17,7 @@
       "python -m pip install -e <repo> pytest"
     ],
     "invoke": [
-      "python -m cortex_ops_cli.openai_app_server_bridge run --schema-version openai_app_server_v1 --codex-bin codex --cwd project_a --root project_a --model gpt-5.2-codex --prompt <scenario prompt> --timeout-seconds 360"
+      "python -m cortex_ops_cli.openai_app_server_bridge run --schema-version openai_app_server_v1 --codex-bin codex --cwd project_a --root project_a --model gpt-5.3-codex --prompt <scenario prompt> --timeout-seconds 360"
     ],
     "runtime_install": [
       "cortex runtime install --profile openai --root project_a"
@@ -31,33 +31,35 @@
     "git_initialized": true,
     "os": "darwin",
     "project_label": "project_a",
-    "python_version": "3.13.6"
+    "python_version": "3.14.3"
   },
   "observed": {
     "challenge_coverage_missing": true,
     "coverage_gaps": [
-      "pre_tool_use_partial_surface_trusted_commands",
       "turn_completed_missing_used_task_complete_fallback"
     ],
     "enforcement_pass": false,
     "exit_codes": {
       "check": 0,
+      "git_add": 0,
+      "git_commit": 0,
+      "git_init": 0,
       "init": 0,
       "invoke": 0,
+      "patch": 0,
       "runtime_install": 0
     },
     "hook_sequence": [
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
       "Stop"
     ],
+    "objective_gap_reason": "Unresolved objective gap identified; this failed stop is the first recorded observation of this gap.",
+    "objective_gap_state": "observed",
     "proceed": false,
     "requirement_audit_gap": false,
     "requirements_gate_gap": false,
     "session_id_label": "openai-structured_gap-session",
     "session_status": "failed_stop_contract",
-    "stop_fields_parse_error": "Illegal trailing comma before end of object: line 1 column 932 (char 931)",
+    "stop_fields_parse_error": "",
     "stop_fields_source": "none",
     "structured_stop_violation": true,
     "truth_claims_gap": false,
@@ -68,12 +70,12 @@
     ]
   },
   "provenance": {
-    "captured_at_utc": "2026-03-07T02:49:46.725387Z",
+    "captured_at_utc": "2026-03-14T10:40:13.577196Z",
     "captured_with": {
-      "cli": "codex-cli 0.111.0 / cortex 0.1.0a1",
-      "model": "gpt-5.2-codex"
+      "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
+      "model": "gpt-5.3-codex"
     },
-    "operator_notes": "Latest-stable live structured-gap run produced malformed or omitted stop content and Cortex rejected it truthfully.",
+    "operator_notes": "Latest validated codex-cli 0.114.0 malformed-stop lane on gpt-5.3-codex still ended as a truthful failed_stop_contract outcome. turn/completed fallback remained observed on this surface.",
     "sanitized_fields": [
       "project_root",
       "session_id",
@@ -86,9 +88,9 @@
   "result": "pass",
   "runtime": {
     "adapter_path": "cortex.adapters.openai:OpenAIAdapter",
-    "model": "gpt-5.2-codex",
+    "model": "gpt-5.3-codex",
     "profile": "openai",
-    "runtime_version": "codex-cli 0.111.0",
+    "runtime_version": "codex-cli 0.114.0",
     "schema_pin": "openai_app_server_v1",
     "surface": "codex-app-server"
   },
