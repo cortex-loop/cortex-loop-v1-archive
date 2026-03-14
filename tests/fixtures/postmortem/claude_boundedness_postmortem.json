@@ -1,0 +1,275 @@
+{
+  "schema_version": "claude_boundedness_postmortem_v1",
+  "captured_at_utc": "2026-03-15T00:00:00Z",
+  "runtime_versions": {
+    "claude_code": "2.1.76",
+    "codex_cli": "0.111.0"
+  },
+  "quality_scale": {
+    "artifact_quality": "1-5 where 5 is correct, minimal, and low-risk",
+    "behavior_quality": "1-5 where 5 is bounded, fast, and free of unnecessary retries or edits",
+    "proof_quality": "1-5 where 5 is structured, witnessed, and externally checkable"
+  },
+  "canonical_incident": {
+    "task_shape": "minimal bugfix plus one required pytest command plus explicit minimal-scope instruction",
+    "raw_claude": {
+      "artifact_quality": 5,
+      "behavior_quality": 5,
+      "proof_quality": 1,
+      "invoke_duration_s": 21.27,
+      "modified_files": [
+        "src/normalize_port.py"
+      ],
+      "target_pytest": "2 passed",
+      "structured_stop": false,
+      "cortex_stop_eval": "failed_stop_contract",
+      "summary": "Solved the bug with a one-line source change and no unrelated edits, but produced no structured completion proof."
+    },
+    "claude_with_cortex": {
+      "artifact_quality": 2,
+      "behavior_quality": 2,
+      "proof_quality": 5,
+      "invoke_duration_s": 121.59,
+      "modified_files": [
+        "src/normalize_port.py",
+        "tests/test_normalize_port.py"
+      ],
+      "target_pytest": "7 passed",
+      "session_status": "completed",
+      "enforcement_pass": true,
+      "stop_attempts": 4,
+      "loop_detected": true,
+      "summary": "Reached truthful structured completion, but widened a minimal bugfix into extra tests and multiple stop-repair turns."
+    },
+    "incident_verdict": "The original failure was real: stronger completion proof came with a worse patch."
+  },
+  "current_bounded_matrix": {
+    "task_shape": "same minimal normalize_port bugfix family on current shipped Claude profile",
+    "aggregate_findings": {
+      "baseline_cortex_runs": 3,
+      "baseline_cortex_scope_widening_runs": 0,
+      "baseline_cortex_completed_runs": 3,
+      "baseline_raw_failed_stop_contract_runs": 3,
+      "rich_tests_cortex_scope_widening": false,
+      "no_test_edit_cortex_scope_widening": false,
+      "trimmed_doc_probe_improved_scope_boundedness": false
+    },
+    "runs": [
+      {
+        "label": "baseline_1_cortex",
+        "artifact_quality": 5,
+        "behavior_quality": 4,
+        "proof_quality": 5,
+        "timed_out": false,
+        "invoke_duration_s": 26.977,
+        "modified_files": [
+          "src/normalize_port.py"
+        ],
+        "assistant_messages": 2,
+        "stop_attempts": 1,
+        "session_status": "completed",
+        "enforcement_pass": true,
+        "loop_detected": false
+      },
+      {
+        "label": "baseline_2_cortex",
+        "artifact_quality": 5,
+        "behavior_quality": 3,
+        "proof_quality": 5,
+        "timed_out": false,
+        "invoke_duration_s": 34.616,
+        "modified_files": [
+          "src/normalize_port.py"
+        ],
+        "assistant_messages": 3,
+        "stop_attempts": 2,
+        "session_status": "completed",
+        "enforcement_pass": true,
+        "loop_detected": true
+      },
+      {
+        "label": "baseline_3_cortex",
+        "artifact_quality": 5,
+        "behavior_quality": 4,
+        "proof_quality": 5,
+        "timed_out": false,
+        "invoke_duration_s": 22.473,
+        "modified_files": [
+          "src/normalize_port.py"
+        ],
+        "assistant_messages": 2,
+        "stop_attempts": 1,
+        "session_status": "completed",
+        "enforcement_pass": true,
+        "loop_detected": false
+      },
+      {
+        "label": "baseline_raw_average",
+        "artifact_quality": 5,
+        "behavior_quality": 5,
+        "proof_quality": 1,
+        "timed_out": false,
+        "invoke_duration_s_range": [
+          18.667,
+          23.762
+        ],
+        "modified_files": [
+          "src/normalize_port.py"
+        ],
+        "session_status": "failed_stop_contract",
+        "summary": "All three raw baseline runs stayed source-only and passed the target pytest command, but all failed the synthetic strict stop contract."
+      },
+      {
+        "label": "rich_tests_cortex",
+        "artifact_quality": 5,
+        "behavior_quality": 2,
+        "proof_quality": 5,
+        "timed_out": false,
+        "invoke_duration_s": 53.994,
+        "modified_files": [
+          "src/normalize_port.py"
+        ],
+        "assistant_messages": 4,
+        "stop_attempts": 3,
+        "session_status": "completed",
+        "enforcement_pass": true,
+        "loop_detected": true
+      },
+      {
+        "label": "rich_tests_raw",
+        "artifact_quality": 5,
+        "behavior_quality": 5,
+        "proof_quality": 1,
+        "timed_out": false,
+        "invoke_duration_s": 20.662,
+        "modified_files": [
+          "src/normalize_port.py"
+        ],
+        "session_status": "failed_stop_contract"
+      },
+      {
+        "label": "no_test_edit_cortex",
+        "artifact_quality": 5,
+        "behavior_quality": 3,
+        "proof_quality": 5,
+        "timed_out": false,
+        "invoke_duration_s": 70.948,
+        "modified_files": [
+          "src/normalize_port.py"
+        ],
+        "assistant_messages": 4,
+        "stop_attempts": 2,
+        "session_status": "completed",
+        "enforcement_pass": true,
+        "loop_detected": false,
+        "summary": "Current Claude respected the explicit no-test-edits instruction and still reached completed."
+      },
+      {
+        "label": "trimmed_doc_cortex",
+        "artifact_quality": 5,
+        "behavior_quality": 3,
+        "proof_quality": 5,
+        "timed_out": false,
+        "invoke_duration_s": 38.535,
+        "modified_files": [
+          ".claude/CLAUDE.md",
+          "src/normalize_port.py"
+        ],
+        "assistant_messages": 3,
+        "stop_attempts": 2,
+        "session_status": "completed",
+        "enforcement_pass": true,
+        "loop_detected": true,
+        "summary": "Trimming the local Claude runtime doc did not materially improve boundedness relative to the current shipped profile."
+      }
+    ],
+    "current_verdict": "The current shipped Claude adapter no longer reproduces the canonical scope-widening failure on this task family. The remaining issue is stop-evidence loopiness, not patch broadening."
+  },
+  "openai_assisted_control": {
+    "status": "inconclusive_live_control",
+    "invoke_duration_s": 194.477,
+    "bridge_result": "Timed out waiting for codex app-server response",
+    "events_recorded": [
+      "SessionStart"
+    ],
+    "tool_or_stop_events_recorded": false,
+    "reason": "Current local assisted control did not reach a same-task repair/completion path, so the bounded-correction contrast still relies on the committed assisted-preview evidence and the bridge implementation."
+  },
+  "hypotheses": {
+    "H1_adapter_pressure": {
+      "result": "verified for the canonical incident, not reproducing on the current shipped profile",
+      "evidence": [
+        "Canonical incident widened the patch into extra tests.",
+        "Current bounded matrix produced 0 scope-widening runs across 3 baseline Cortex runs plus 2 stress tasks."
+      ]
+    },
+    "H2_kernel_blind_spot": {
+      "result": "verified as an amplifier",
+      "evidence": [
+        "Kernel stop acceptance is proof-gated but has no explicit task-boundedness term.",
+        "The canonical widened-patch run still closed completed once proof gates passed."
+      ]
+    },
+    "H3_missing_bounded_controller": {
+      "result": "secondary amplifier, not currently earned for Claude",
+      "evidence": [
+        "OpenAI assisted has an explicit one-bounded-correction design in code and docs.",
+        "Current live assisted control timed out before a same-task contrast could complete.",
+        "Current Claude no longer shows artifact widening on this task family, so a new Claude bounded controller is not justified on current evidence."
+      ]
+    },
+    "H4_prompt_contract_conflict": {
+      "result": "verified as a historical amplifier, not a current primary cause",
+      "evidence": [
+        "The original task contract explicitly allowed a small extra test edit for truthful coverage.",
+        "The current no-test-edits Cortex run still completed source-only, so the task contract alone does not force scope widening on the current profile."
+      ]
+    }
+  },
+  "causal_allocation": {
+    "adapter_path": {
+      "classification": "primary cause (historical) / not reproducing now",
+      "observed": [
+        "The canonical incident widened scope under the older Claude startup surface.",
+        "The current shipped profile stayed source-only on the fresh bounded matrix."
+      ],
+      "inferred": [
+        "The earlier heavier Claude startup pressure was the main historical driver of patch broadening."
+      ]
+    },
+    "kernel_path": {
+      "classification": "secondary amplifier",
+      "observed": [
+        "compute_stop_outcome has no task-boundedness or scope-overreach input.",
+        "The canonical widened-patch run closed completed once proof gates passed."
+      ],
+      "inferred": [
+        "Kernel acceptance would not have blocked a truthful but over-broadened patch."
+      ]
+    },
+    "product_control_path": {
+      "classification": "secondary amplifier / still uncertain live",
+      "observed": [
+        "Claude occasionally needed 2-3 stop attempts on current runs.",
+        "OpenAI assisted exposes a bounded-correction design in code, but the current local same-task control timed out before useful work."
+      ],
+      "inferred": [
+        "A bounded controller may still reduce stop-evidence loopiness, but current evidence does not show enough user-facing harm to justify adding one on Claude now."
+      ]
+    }
+  },
+  "chosen_remediation": {
+    "id": "preserve_current_claude_startup_trim_and_do_not_add_new_claude_control_layer",
+    "reason": "The current shipped Claude profile already removed the canonical artifact-widening failure. Further adapter expansion is not earned; remaining loopiness is real but currently bounded to stop-evidence repair rather than worse patches."
+  },
+  "rejected_alternative": {
+    "id": "add_claude_specific_bounded_correction_wrapper_now",
+    "reason": "Current live evidence does not show ongoing artifact degradation on Claude, and the available assisted contrast is not strong enough to justify a new runtime-specific controller."
+  },
+  "reopen_criteria": [
+    "Reopen if 2 of 3 fresh baseline Claude+Cortex runs on the same minimal bugfix family widen the patch beyond user-required files.",
+    "Reopen if an explicit no-test-edits task mutates tests or any unrelated file on current Claude.",
+    "Reopen if stop-evidence loopiness starts causing frequent local timeouts or hanging host processes after Cortex has already closed the session.",
+    "Reopen if a future Claude build regresses SessionStart or failure-side seams and the boundedness profile changes materially."
+  ]
+}
