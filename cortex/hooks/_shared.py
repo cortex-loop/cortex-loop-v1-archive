@@ -158,19 +158,11 @@ def _legacy_hook_name_override(*, hook_name: str, result: dict[str, Any]) -> dic
 
 def _native_session_start_output(result: dict[str, Any]) -> dict[str, Any]:
     output: dict[str, Any] = {}
-    additional_parts: list[str] = []
     completion_preview = str(result.get("completion_preview") or "").strip()
     if completion_preview:
-        additional_parts.append(completion_preview)
-    raw_blocks = result.get("context_blocks")
-    if isinstance(raw_blocks, list):
-        additional_parts.extend(
-            str(item).strip() for item in raw_blocks if isinstance(item, str) and str(item).strip()
-        )
-    if additional_parts:
         output["hookSpecificOutput"] = {
             "hookEventName": "SessionStart",
-            "additionalContext": "\n\n".join(additional_parts),
+            "additionalContext": completion_preview,
         }
     warnings = _warning_strings(result)
     if warnings:

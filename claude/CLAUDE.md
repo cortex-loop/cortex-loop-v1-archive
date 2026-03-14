@@ -11,7 +11,7 @@ Cortex is enforcing completion-time quality gates on this project through Claude
 
 ## What Cortex Gives You Before `Stop`
 
-- Claude `SessionStart` now front-loads one short kernel-owned completion preview before the heavier Cortex session context.
+- Claude `SessionStart` now front-loads one short kernel-owned completion preview.
 - If Claude emits `InstructionsLoaded`, Cortex records it in session events for observability only. That hook is fail-open and does not change stop or tool semantics.
 - `PostToolUseFailure` can add narrow kernel-owned recovery context after a failed tool call without moving stop meaning out of Cortex.
 - If `Stop` blocks completion on a repairable gap, Claude may also receive a short kernel-derived repair focus through the same kernel-owned stop result.

@@ -50,7 +50,7 @@ Purpose:
 
 Behavior:
 - Maps legacy stop aliases (for example `cortex_stop`, `CORTEX_STOP_JSON`) into canonical `stop_fields` / `STOP_FIELDS_JSON`
-- Seeds Claude `SessionStart` with native runtime defaults so startup preview/context can flow through the installed hook surface
+- Seeds Claude `SessionStart` with native runtime defaults so the startup completion preview can flow through the installed hook surface
 - Records Claude `InstructionsLoaded` into session events as fail-open telemetry only when the host emits it
 - Normalizes Claude file-path tool payloads into canonical `target_files` / `planned_files`
 - Routes Claude `PostToolUseFailure` payloads through the canonical post-tool failure path without moving retry/stop meaning out of the kernel

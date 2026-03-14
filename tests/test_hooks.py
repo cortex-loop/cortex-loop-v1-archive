@@ -282,7 +282,7 @@ def test_session_start_claude_native_schema_emits_startup_context_and_warnings(
     assert data == {
         "hookSpecificOutput": {
             "hookEventName": "SessionStart",
-            "additionalContext": "- Finish truthfully.\n\nBlock A\n\nBlock B",
+            "additionalContext": "- Finish truthfully.",
         },
         "systemMessage": "Foundation warning.",
     }
