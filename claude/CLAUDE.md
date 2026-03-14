@@ -14,6 +14,7 @@ Cortex is enforcing completion-time quality gates on this project through Claude
 - Claude `SessionStart` now front-loads one short kernel-owned completion preview before the heavier Cortex session context.
 - If Claude emits `InstructionsLoaded`, Cortex records it in session events for observability only. That hook is fail-open and does not change stop or tool semantics.
 - `PostToolUseFailure` can add narrow kernel-owned recovery context after a failed tool call without moving stop meaning out of Cortex.
+- If `Stop` blocks completion on a repairable gap, Claude may also receive a short kernel-derived repair focus through the same kernel-owned stop result.
 - Use the early surfaces when you are heading toward completion: start gathering truthful `challenge_coverage` and `truth_claims` evidence, and prepare `requirement_audit` only when traceability is configured for the session.
 - The goal is to make the finish line clearer before `Stop`, not to add a repeated checklist. `Stop` remains the hard truthful boundary if completion evidence is missing or malformed.
 

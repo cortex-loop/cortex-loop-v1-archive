@@ -428,6 +428,130 @@ def test_stop_claude_native_non_stuck_block_still_uses_block_decision(
     }
 
 
+def test_stop_claude_native_repair_stage_surfaces_short_kernel_repair_brief(
+    tmp_project: Path, monkeypatch, capsys
+) -> None:
+    monkeypatch.chdir(tmp_project)
+
+    class _FakeKernel:
+        def __init__(self, **_: object) -> None:
+            pass
+
+        def dispatch(self, event: str, payload: dict[str, object]) -> dict[str, object]:
+            assert event == "stop"
+            return {
+                "proceed": False,
+                "stop_stage": "repair",
+                "warnings": [
+                    "Requirement audit reported gaps: requirement 'BUGFIX' evidence is unverified.",
+                    "Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.",
+                    "Top graveyard match resembles current approach",
+                ],
+                "repair_targets": [
+                    {
+                        "kind": "requirement_audit",
+                        "gap_kind": "evidence_unverified",
+                        "requirement_ids": ["BUGFIX"],
+                        "message": "Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.",
+                    },
+                    {
+                        "kind": "truth_claims",
+                        "gap_kind": "unverified",
+                        "fields": ["tests_ran"],
+                        "message": (
+                            "Keep `truth_claims` aligned with actual repository changes and executed commands, "
+                            "especially: tests_ran."
+                        ),
+                    },
+                    {
+                        "kind": "challenge_coverage",
+                        "gap_kind": "missing",
+                        "categories": ["null_inputs"],
+                        "message": "Provide category-specific `challenge_coverage` objects with evidence for: null_inputs.",
+                    },
+                ],
+            }
+
+    monkeypatch.setattr(shared_hooks, "CortexKernel", _FakeKernel)
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"session_id": "sess-repair-brief"})))
+
+    rc = stop.main(["--schema-version", "claude_native_v1"])
+    data = json.loads(capsys.readouterr().out)
+
+    assert rc == 0
+    assert data == {
+        "decision": "block",
+        "reason": "Requirement audit reported gaps: requirement 'BUGFIX' evidence is unverified.",
+        "systemMessage": (
+            "Repair focus:\n"
+            "- Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.\n"
+            "- Keep `truth_claims` aligned with actual repository changes and executed commands, especially: tests_ran.\n"
+            "Top graveyard match resembles current approach"
+        ),
+    }
+    assert "Provide category-specific `challenge_coverage` objects with evidence for: null_inputs." not in data[
+        "systemMessage"
+    ]
+
+
+def test_stop_claude_native_reorient_stage_keeps_objective_gap_reason_and_repair_brief(
+    tmp_project: Path, monkeypatch, capsys
+) -> None:
+    monkeypatch.chdir(tmp_project)
+
+    class _FakeKernel:
+        def __init__(self, **_: object) -> None:
+            pass
+
+        def dispatch(self, event: str, payload: dict[str, object]) -> dict[str, object]:
+            assert event == "stop"
+            return {
+                "proceed": False,
+                "stop_stage": "reorient",
+                "objective_gap_reason": (
+                    "Unresolved objective gap is unchanged across 2 failed stops; local activity is not reducing the real gap."
+                ),
+                "warnings": [
+                    "Unresolved objective gap is unchanged across 2 failed stops; local activity is not reducing the real gap.",
+                    "Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.",
+                ],
+                "repair_targets": [
+                    {
+                        "kind": "requirement_audit",
+                        "gap_kind": "evidence_unverified",
+                        "requirement_ids": ["BUGFIX"],
+                        "message": "Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.",
+                    },
+                    {
+                        "kind": "truth_claims",
+                        "gap_kind": "unverified",
+                        "fields": ["tests_ran"],
+                        "message": (
+                            "Keep `truth_claims` aligned with actual repository changes and executed commands, "
+                            "especially: tests_ran."
+                        ),
+                    },
+                ],
+            }
+
+    monkeypatch.setattr(shared_hooks, "CortexKernel", _FakeKernel)
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"session_id": "sess-stage-reorient"})))
+
+    rc = stop.main(["--schema-version", "claude_native_v1"])
+    data = json.loads(capsys.readouterr().out)
+
+    assert rc == 0
+    assert data == {
+        "decision": "block",
+        "reason": "Unresolved objective gap is unchanged across 2 failed stops; local activity is not reducing the real gap.",
+        "systemMessage": (
+            "Repair focus:\n"
+            "- Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.\n"
+            "- Keep `truth_claims` aligned with actual repository changes and executed commands, especially: tests_ran."
+        ),
+    }
+
+
 def test_stop_claude_native_terminate_session_uses_terminal_stop_output(
     tmp_project: Path, monkeypatch, capsys
 ) -> None:

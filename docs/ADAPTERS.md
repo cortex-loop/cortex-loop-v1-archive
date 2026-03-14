@@ -56,7 +56,7 @@ Behavior:
 - Routes Claude `PostToolUseFailure` payloads through the canonical post-tool failure path without moving retry/stop meaning out of the kernel
 - Preserves canonical stop-path inputs after normalization
 - Runtime hook bridge schema is versioned (`claude_native_v1`, rollback `legacy_json_v0`) and pinned in `.claude/settings.json`
-- Native `Stop` hook output renders kernel `stop_stage` directly: `repair` / `reorient` remain blocked completion, while `halt` and truthful `stuck` use `continue=false` with `stopReason` so Claude exits cleanly instead of retrying a blocked completion
+- Native `Stop` hook output renders kernel `stop_stage` directly: `repair` / `reorient` remain blocked completion but can now carry a short kernel-derived repair focus via `systemMessage`, while `halt` and truthful `stuck` use `continue=false` with `stopReason` so Claude exits cleanly instead of retrying a blocked completion
 
 Use when:
 - Running with Claude profile wiring installed by `cortex runtime install --profile claude`

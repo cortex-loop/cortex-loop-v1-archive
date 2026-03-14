@@ -224,6 +224,7 @@ def test_runtime_install_creates_claude_profile_and_updates_adapter(tmp_path: Pa
     assert "Claude `SessionStart` now front-loads one short kernel-owned completion preview" in claude_md
     assert "If Claude emits `InstructionsLoaded`, Cortex records it in session events" in claude_md
     assert "`PostToolUseFailure` can add narrow kernel-owned recovery context" in claude_md
+    assert "If `Stop` blocks completion on a repairable gap" in claude_md
     assert "prepare `requirement_audit` only when traceability is configured" in claude_md
     assert "The goal is to make the finish line clearer before `Stop`" in claude_md
     assert "Treat hook output as policy, not optional advice." in claude_md
