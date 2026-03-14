@@ -70,5 +70,6 @@ Use valid one-line JSON and keep the field names exact.
 - Status: `Shipped`. Claude is the strongest current runtime, the truthful boundary is live-proven, and the remaining caveat is minor.
 - If a host regression suppresses startup context on an older Claude Code build, rely on the installed tool hooks plus `Stop`, and run `cortex repomap --root .` explicitly when needed.
 - Permission mediation beyond `PreToolUse` is not part of the shipped Claude profile.
+- The current official Claude hook surface is broader than the shipped profile. `PreCompact` remains probe-only; notification, worktree, session-end, setup, and similar lifecycle hooks stay docs-only; prompt, elicitation, and multi-agent hooks stay unshipped unless they earn a narrow kernel-preserving gain.
 - Full runtime status and evidence stay in the main Cortex adapter reference and adapter validation ledger.
 - Each hook module also accepts `--root` and `--config` for manual testing.

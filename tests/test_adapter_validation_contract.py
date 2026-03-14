@@ -143,6 +143,32 @@ def test_adapter_validation_claude_supplemental_notes_and_fixtures_are_present()
         assert (FIXTURES_DIR / "claude" / f"{name}.json").exists()
 
 
+def test_adapter_validation_claude_latest_surface_classification_is_present() -> None:
+    text = CONTRACT_PATH.read_text(encoding="utf-8")
+
+    assert "current official Claude hooks surface is broader than the shipped Cortex profile" in text
+    for token in (
+        "`PreCompact`",
+        "`InstructionsLoaded`",
+        "`Notification`",
+        "`ConfigChange`",
+        "`WorktreeCreate`",
+        "`WorktreeRemove`",
+        "`SessionEnd`",
+        "`Setup`",
+        "`UserPromptSubmit`",
+        "`Elicitation`",
+        "`ElicitationResult`",
+        "`SubagentStart`",
+        "`SubagentStop`",
+        "`TaskCompleted`",
+        "`TeammateIdle`",
+    ):
+        assert token in text
+    for token in ("`probe-only`", "`docs/telemetry only`", "`reject for now`"):
+        assert token in text
+
+
 def test_adapter_validation_gemini_note_locks_strict_stop_guidance() -> None:
     text = (FIXTURES_DIR / "prompts" / "gemini_note.md").read_text(encoding="utf-8")
 

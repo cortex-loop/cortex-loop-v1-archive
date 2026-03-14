@@ -427,6 +427,19 @@ def test_active_docs_define_distinct_roles() -> None:
     assert "## Runtime Summary" not in adapter_validation
 
 
+def test_claude_phase_b_latest_surface_addendum_is_reflected_in_authority_docs() -> None:
+    adapters = (ROOT / "docs" / "ADAPTERS.md").read_text(encoding="utf-8")
+    adapter_validation = (ROOT / "docs" / "ADAPTER_VALIDATION.md").read_text(encoding="utf-8")
+    realization = (ROOT / "docs" / "CORTEX_REALIZATION_MODEL.md").read_text(encoding="utf-8")
+
+    for text in (adapters, adapter_validation):
+        for token in ("PreCompact", "Elicitation", "Setup"):
+            assert token in text
+
+    for token in ("PreCompact", "elicitation", "setup"):
+        assert token in realization
+
+
 def test_active_and_internal_entry_docs_do_not_reference_live_known_blockers_notes() -> None:
     offenders: dict[str, str] = {}
     for path in ACTIVE_DOCS + INTERNAL_ENTRY_DOCS:
