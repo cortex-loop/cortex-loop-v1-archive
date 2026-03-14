@@ -319,6 +319,10 @@ Cortex uses the OpenAI App Server bridge in two explicit modes:
 - `.codex/cortex_openai_bridge.json`
 - `.codex/OPENAI.md`
 
+If you switch a workspace between native and assisted OpenAI wiring, rerun
+`cortex runtime install --profile <openai|openai-assisted> --force` so
+`.codex/cortex_openai_bridge.json` is rewritten for the intended mode.
+
 ## Enforcement Expectations
 
 When producing final responses through Codex App Server, include Cortex stop
@@ -384,17 +388,18 @@ allow_message_stop_fallback = false
 
 ## Known Caveats And Status
 
-- Status: `Experimental` on latest validated `codex-cli 0.114.0` as last validated 2026-03-14. Clean install/check wiring, truthful malformed-stop rejection, approval-blocking, native terminality, and the assisted bounded-correction preview are all proven on the current App Server surface. The shared positive lane is now proven on `gpt-5.2-codex` fallback, not yet on the first-choice `gpt-5.3-codex` surface.
+- Status: `Experimental` on latest validated `codex-cli 0.114.0` as last validated 2026-03-14. Clean install/check wiring, truthful malformed-stop rejection, approval-blocking, native terminality, and the last successful assisted bounded-correction preview are all proven on the current App Server surface. No current validated model closes both the shared native `pass_minimal` lane and the shared native `truth_gap` lane.
 - If your installed Codex CLI is newer than that validated evidence surface, rerun `probe-model`, `probe-approval-blocking`, native `probe_terminality`, `pass_minimal`, `truth_gap`, and the assisted bounded-correction lane before revising any status claim.
-- Assisted mode is the first explicit product-development step beyond native OpenAI. It is bounded and honest, and now has a committed assisted-preview live capture under `tests/fixtures/adapter_validation/openai/`. That current `0.114.0` proof uses the H2 objective-gap taxonomy (`objective_gap_state = "substituted"`), but it is still not a launch-proof replacement for the native validation ledger.
-- `probe-model` and `probe-approval-blocking` are both live-proven on `gpt-5.3-codex`. The mutating-workspace probe observed a real blocked decline; the network-sensitive and destructive-git probes still reported `pre_tool_use_approval_not_observed` as limitation gaps rather than hard failures.
-- Live `0.114.0` captures exercised command approvals with proposed exec-policy amendments. File-change and permissions approval requests are now transport-supported by Cortex, but they remained unobserved on the current evidence base.
-- Native OpenAI is mixed on the current model ladder. The first-choice `gpt-5.3-codex` native `pass_minimal` rerun timed out waiting for the App Server response; a fresh fallback rerun on `gpt-5.2-codex` then fixed the bug, passed the target test, and strict-closed successfully. A fresh fallback `truth_gap` rerun on `gpt-5.2-codex` did not reproduce the older clean truth-gap proof because structured stop fields were still missing, so that lane collapsed into `failed_stop_contract`.
+- Assisted mode is the first explicit product-development step beyond native OpenAI. It is bounded and honest, and the last successful committed assisted-preview capture under `tests/fixtures/adapter_validation/openai/` still proves the assisted surface on the current H2 objective-gap taxonomy (`objective_gap_state = "substituted"`). A fresh rerun in the six-issue `0.114.0` investigation did not finish in a useful bounded interval, so assisted proof remains supplemental rather than becoming a separate readiness-row ledger.
+- `probe-model` is live-proven on `gpt-5.3-codex`. Fresh six-issue approval evidence also proves a dedicated blocked file-change decline on the current App Server surface. The command approval family remains mixed on current targeted prompts, and the detailed classification is recorded in `docs/OPENAI_0_114_SIX_ISSUE_MATRIX.md`.
+- Live `0.114.0` captures exercised command approvals with proposed exec-policy amendments. Current App Server docs expose command approvals, file-change approvals, and command-scoped `additionalPermissions`; no standalone permissions approval request is currently documented or observed on this surface.
+- Native OpenAI is still unclosed on the current model ladder. Fresh repeated `gpt-5.3-codex` positive-lane reruns no longer timed out, but they ended as `missing_challenge_coverage` because `challenge_coverage` was shaped as a list instead of the required category object. Fresh repeated `gpt-5.3-codex` `truth_gap` reruns and confirmatory `gpt-5.2-codex` reruns still collapsed into `failed_stop_contract`, so no current validated model now closes both shared semantic lanes.
 - `turn/completed` remains the primary stop path, but fresh `0.114.0` captures still observed `turn_completed_missing_used_task_complete_fallback`, so the `codex/event/task_complete` fallback stays live for now.
 - If command approval decline cannot be proven to block execution, the bridge must report `pre_tool_use_nonblocking_approval`.
 - Runs with unresolved coverage gaps are diagnostic only and should not be treated as product evidence.
 - Full runtime status and evidence stay in the main Cortex adapter reference and adapter validation ledger.
-- OpenAI remains an experimental runtime surface until the native semantic lanes are stable across the current validated model ladder and truthful `truth_gap` failure is re-proven on that same surface.
+- Detailed six-issue investigation notes live in `docs/OPENAI_0_114_SIX_ISSUE_MATRIX.md`.
+- OpenAI remains an experimental runtime surface until one validated native model closes both shared semantic lanes on the same evidence surface and the current fallback/approval blockers are revisited from fresh captures rather than inference.
 """,
     )
 

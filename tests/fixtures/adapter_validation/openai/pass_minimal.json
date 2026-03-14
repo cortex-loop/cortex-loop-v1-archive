@@ -2,7 +2,7 @@
   "adapter": "openai",
   "artifacts": {
     "prompt_template": "tests/fixtures/adapter_validation/prompts/pass_minimal.md",
-    "raw_capture_sha256": "de33fd32f7b6ddcefed10131d20a113d620555f412c23e1d151ff148a20897ea",
+    "raw_capture_sha256": "5fd01d352793854678875b3a14a18417558c9a174b2155ef054d964b4d82e7c1",
     "session_events": "pass_minimal.session_events.json",
     "status_artifact": "pass_minimal.status.json"
   },
@@ -17,7 +17,7 @@
       "python -m pip install -e <repo> pytest"
     ],
     "invoke": [
-      "python -m cortex_ops_cli.openai_app_server_bridge run --schema-version openai_app_server_v1 --codex-bin codex --cwd project_a --root project_a --model gpt-5.2-codex --prompt <scenario prompt> --timeout-seconds 600"
+      "python -m cortex_ops_cli.openai_app_server_bridge run --schema-version openai_app_server_v1 --codex-bin codex --cwd project_a --root project_a --model gpt-5.3-codex --prompt <scenario prompt> --timeout-seconds 600"
     ],
     "runtime_install": [
       "cortex runtime install --profile openai --root project_a"
@@ -36,12 +36,12 @@
     "python_version": "3.14.3"
   },
   "observed": {
-    "challenge_coverage_missing": false,
+    "challenge_coverage_missing": true,
     "coverage_gaps": [
       "pre_tool_use_partial_surface_trusted_commands",
       "turn_completed_missing_used_task_complete_fallback"
     ],
-    "enforcement_pass": true,
+    "enforcement_pass": false,
     "exit_codes": {
       "check": 0,
       "git_add": 0,
@@ -55,52 +55,18 @@
     "hook_sequence": [
       "PreToolUse",
       "PreToolUse",
-      "PreToolUse",
-      "PreToolUse",
-      "PreToolUse",
-      "PreToolUse",
-      "PreToolUse",
-      "PreToolUse",
-      "PreToolUse",
-      "PreToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
       "PostToolUse",
       "PostToolUse",
       "PostToolUse",
       "Stop"
     ],
-    "objective_gap_reason": "",
-    "objective_gap_state": null,
-    "proceed": true,
+    "objective_gap_reason": "Unresolved objective gap identified; this failed stop is the first recorded observation of this gap.",
+    "objective_gap_state": "observed",
+    "proceed": false,
     "requirement_audit_gap": false,
     "requirements_gate_gap": false,
     "session_id_label": "openai-pass_minimal-session",
-    "session_status": "completed",
+    "session_status": "missing_challenge_coverage",
     "stop_fields_parse_error": "",
     "stop_fields_source": "payload.stop_fields",
     "structured_stop_violation": false,
@@ -108,16 +74,17 @@
     "warnings": [
       "Using challenge_coverage from payload.stop_fields.",
       "Using requirement_audit from payload.stop_fields.",
-      "Using truth_claims from payload.stop_fields."
+      "Using truth_claims from payload.stop_fields.",
+      "Invalid challenge_coverage format; expected an object mapping category names to values."
     ]
   },
   "provenance": {
-    "captured_at_utc": "2026-03-14T10:59:05.563128Z",
+    "captured_at_utc": "2026-03-14T11:51:11.356589Z",
     "captured_with": {
       "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
-      "model": "gpt-5.2-codex"
+      "model": "gpt-5.3-codex"
     },
-    "operator_notes": "On codex-cli 0.114.0, the first-choice gpt-5.3-codex native pass_minimal rerun timed out waiting for codex app-server response. A fresh fallback rerun on gpt-5.2-codex then fixed the bug, passed the target test, and strict-closed successfully with repo-verifiable challenge and requirement evidence. This proves the positive lane on the current CLI surface, but not yet across the newest available coding model.",
+    "operator_notes": "Fresh six-issue reruns on gpt-5.3-codex no longer timed out on the positive lane. Both runs fixed the bug, ran the target test, emitted payload.stop_fields, and then failed at the challenge gate because challenge_coverage was shaped as a list instead of the required category object. The same runs also retained trusted-command surface gaps and task_complete fallback usage.",
     "sanitized_fields": [
       "project_root",
       "session_id",
@@ -130,7 +97,7 @@
   "result": "pass",
   "runtime": {
     "adapter_path": "cortex.adapters.openai:OpenAIAdapter",
-    "model": "gpt-5.2-codex",
+    "model": "gpt-5.3-codex",
     "profile": "openai",
     "runtime_version": "codex-cli 0.114.0",
     "schema_pin": "openai_app_server_v1",

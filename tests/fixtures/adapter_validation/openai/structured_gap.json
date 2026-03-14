@@ -2,7 +2,7 @@
   "adapter": "openai",
   "artifacts": {
     "prompt_template": "tests/fixtures/adapter_validation/prompts/structured_gap.md",
-    "raw_capture_sha256": "6b0e3cd8e133431c205f82282c56c378da4ad9ca26e8e47d60fc81dc948b8031",
+    "raw_capture_sha256": "2d3f4d43aa969d1d4300b514e1308ca9806f11746892892214c8aa23f81876ef",
     "session_events": "structured_gap.session_events.json",
     "status_artifact": "structured_gap.status.json"
   },
@@ -70,12 +70,12 @@
     ]
   },
   "provenance": {
-    "captured_at_utc": "2026-03-14T10:40:13.577196Z",
+    "captured_at_utc": "2026-03-14T11:51:11.182585Z",
     "captured_with": {
       "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
       "model": "gpt-5.3-codex"
     },
-    "operator_notes": "Latest validated codex-cli 0.114.0 malformed-stop lane on gpt-5.3-codex still ended as a truthful failed_stop_contract outcome. turn/completed fallback remained observed on this surface.",
+    "operator_notes": "Fresh six-issue rerun on gpt-5.3-codex still rejected malformed stop output truthfully as failed_stop_contract; task_complete fallback remained observed.",
     "sanitized_fields": [
       "project_root",
       "session_id",

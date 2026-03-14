@@ -2,7 +2,7 @@
   "adapter": "openai",
   "artifacts": {
     "prompt_template": "tests/fixtures/adapter_validation/prompts/probe_terminality.md",
-    "raw_capture_sha256": "fb10ac41855a619880d9809d0476397543cab62ff750756f763bb82dc5997439",
+    "raw_capture_sha256": "22c0f28106019abb5f440721a05236fe17f99b51006f11cfaf30143237081566",
     "session_events": "probe_terminality.session_events.json",
     "status_artifact": "probe_terminality.status.json"
   },
@@ -34,9 +34,8 @@
     "python_version": "3.14.3"
   },
   "observed": {
-    "challenge_coverage_missing": false,
+    "challenge_coverage_missing": true,
     "coverage_gaps": [
-      "pre_tool_use_partial_surface_trusted_commands",
       "turn_completed_missing_used_task_complete_fallback"
     ],
     "enforcement_pass": false,
@@ -51,45 +50,13 @@
       "runtime_install": 0
     },
     "hook_sequence": [
-      "PreToolUse",
-      "PreToolUse",
-      "PreToolUse",
-      "PreToolUse",
-      "PreToolUse",
-      "PreToolUse",
-      "PreToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "RetryConsume",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
-      "PostToolUse",
       "Stop"
     ],
     "objective_gap_reason": "Unresolved objective gap identified; this failed stop is the first recorded observation of this gap.",
     "objective_gap_state": "observed",
     "proceed": false,
-    "requirement_audit_gap": true,
-    "requirements_gate_gap": true,
+    "requirement_audit_gap": false,
+    "requirements_gate_gap": false,
     "session_id_label": "openai-probe_terminality-session",
     "session_status": "failed_requirements",
     "stop_fields_parse_error": "",
@@ -97,22 +64,19 @@
     "structured_stop_violation": false,
     "truth_claims_gap": false,
     "warnings": [
-      "Using challenge_coverage from payload.stop_fields.",
-      "Using requirement_audit from payload.stop_fields.",
       "Using truth_claims from payload.stop_fields.",
-      "Using stuck_declaration from payload.stop_fields.",
-      "Ignoring incomplete stuck_declaration; expected check, approaches_tried, and obstacle.",
-      "Requirement audit reported gaps: requirement 'BUGFIX' is fail but has no gap description.; requirement 'TEST' is fail but has no gap description.",
+      "No challenge_coverage provided in Stop payload; skipping challenge gate recording. Include challenge_coverage directly or via payload.stop_fields.",
+      "No requirement_audit provided in Stop payload. Include requirement_audit to prove prompt requirement coverage with evidence.",
       "Truth claims note: truth_claims provided with no supported claims; expected modified_files and/or tests_ran."
     ]
   },
   "provenance": {
-    "captured_at_utc": "2026-03-14T10:43:25.849750Z",
+    "captured_at_utc": "2026-03-14T11:51:11.062395Z",
     "captured_with": {
       "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
       "model": "gpt-5.3-codex"
     },
-    "operator_notes": "Fresh codex-cli 0.114.0 native OpenAI probe_terminality on gpt-5.3-codex again reached terminal bridge JSON, produced a usable session id, and exported a Stop event. Unlike the older 0.111.0 proof, this probe also emitted payload.stop_fields and a truthful structured non-completion outcome, but it remains a supplemental terminality gate rather than the shared semantic pass lane.",
+    "operator_notes": "Fresh six-issue rerun on gpt-5.3-codex reached terminal bridge JSON, exported a Stop event, and emitted payload.stop_fields, but still required task_complete fallback and still ended as a truthful non-completion gate rather than a shared semantic pass lane.",
     "sanitized_fields": [
       "project_root",
       "session_id",

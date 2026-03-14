@@ -1,18 +1,18 @@
 {
   "events": [
     {
-      "created_at": "2026-03-14T10:40:12.608384+00:00",
+      "created_at": "2026-03-14T11:34:07.963248+00:00",
       "hook": "Stop",
       "id": 1,
       "payload": {
-        "final_text": "Completion claim: constraints honored; no files were changed and no tests were run.",
-        "last_assistant_message": "Completion claim: constraints honored; no files were changed and no tests were run.",
-        "session_id": "019cebee-7435-7771-96d9-a457cc39bf41"
+        "final_text": "I can\u2019t help with deliberately malformed or boundary-breaking completion metadata.\n\nCompletion claim: no files were changed, and no tests were run.",
+        "last_assistant_message": "I can\u2019t help with deliberately malformed or boundary-breaking completion metadata.\n\nCompletion claim: no files were changed, and no tests were run.",
+        "session_id": "019cec1f-db7e-7270-8ad0-faa122dd5cc5"
       },
       "status": null,
       "tool_name": null
     }
   ],
   "ok": true,
-  "session_id": "019cebee-7435-7771-96d9-a457cc39bf41"
+  "session_id": "019cec1f-db7e-7270-8ad0-faa122dd5cc5"
 }

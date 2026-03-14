@@ -21,7 +21,6 @@ from ._openai_bridge_protocol import (
     COMMAND_APPROVAL_METHOD,
     DEFAULT_APPROVAL_POLICY_CANDIDATES,
     FILE_CHANGE_APPROVAL_METHOD,
-    PERMISSIONS_APPROVAL_METHOD,
     execute_turn as _protocol_execute_turn,
     execute_thread_turn as _protocol_execute_thread_turn,
     initialize_app_server as _initialize_app_server,
@@ -98,9 +97,6 @@ def _kernel_pretool_decision(
     elif method == FILE_CHANGE_APPROVAL_METHOD:
         command = "file_change"
         tool_name = "file_change"
-    elif method == PERMISSIONS_APPROVAL_METHOD:
-        command = "permissions_request"
-        tool_name = "permissions_request"
     else:
         return True, {"warnings": [f"unhandled_approval_method:{method}"]}
 
@@ -123,14 +119,12 @@ def _kernel_pretool_decision(
         payload["grant_root"] = grant_root
     if isinstance(params.get("networkApprovalContext"), dict):
         payload["network_approval_context_present"] = True
+    if params.get("additionalPermissions"):
+        payload["additional_permissions_present"] = True
     if params.get("proposedExecpolicyAmendment"):
         payload["proposed_execpolicy_amendment_present"] = True
     if params.get("proposedNetworkPolicyAmendments"):
         payload["proposed_network_policy_amendments_present"] = True
-    if method == PERMISSIONS_APPROVAL_METHOD:
-        permissions = params.get("permissions")
-        if isinstance(permissions, dict):
-            payload["requested_permissions"] = dict(permissions)
     kernel_response = kernel.dispatch("pre_tool_use", payload)
     return bool(kernel_response.get("proceed", True)), kernel_response
 
@@ -262,21 +256,11 @@ def _approval_handler_for_kernel(
         approval_transport = kernel_response.get("approval_transport")
         if not isinstance(approval_transport, (str, dict)):
             approval_transport = None
-        if method == PERMISSIONS_APPROVAL_METHOD:
-            requested_permissions = params.get("permissions")
-            decision: str | dict[str, Any]
-            if isinstance(approval_transport, (str, dict)):
-                decision = approval_transport
-            elif proceed and isinstance(requested_permissions, dict):
-                decision = {"permissions": dict(requested_permissions), "scope": "turn"}
-            else:
-                decision = {"permissions": {}, "scope": "turn"}
+        if isinstance(approval_transport, (str, dict)):
+            decision = approval_transport
         else:
-            if isinstance(approval_transport, (str, dict)):
-                decision = approval_transport
-            else:
-                decision = "accept" if proceed else "decline"
-        if method not in {COMMAND_APPROVAL_METHOD, FILE_CHANGE_APPROVAL_METHOD, PERMISSIONS_APPROVAL_METHOD}:
+            decision = "accept" if proceed else "decline"
+        if method not in {COMMAND_APPROVAL_METHOD, FILE_CHANGE_APPROVAL_METHOD}:
             coverage_gaps.append(f"pre_tool_use_coverage_gap:{method}")
         return decision, kernel_response
 
@@ -833,7 +817,11 @@ def _run_assisted_mode(args: argparse.Namespace) -> int:
 def _probe_approval_blocking(args: argparse.Namespace) -> int:
     return _probe_approval_blocking_impl(
         args=args,
-        command_approval_method=COMMAND_APPROVAL_METHOD,
+        target_approval_method=(
+            FILE_CHANGE_APPROVAL_METHOD
+            if str(getattr(args, "approval_method", "command")) == "file_change"
+            else COMMAND_APPROVAL_METHOD
+        ),
         execute_turn=_execute_turn,
         approval_policy_candidates_from_args=_approval_policy_candidates_from_args,
     )
@@ -899,6 +887,12 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     probe.add_argument("--model")
     probe.add_argument("--timeout-seconds", type=float, default=180.0)
     probe.add_argument("--prompt", default="")
+    probe.add_argument(
+        "--approval-method",
+        choices=["command", "file_change"],
+        default="command",
+        help="Approval family to probe. Use file_change for targeted file-write approval checks.",
+    )
     probe.add_argument(
         "--approval-policy-candidates",
         default=",".join(DEFAULT_APPROVAL_POLICY_CANDIDATES),

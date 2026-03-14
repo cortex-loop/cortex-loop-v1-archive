@@ -9,7 +9,6 @@ from typing import Any, Callable
 
 COMMAND_APPROVAL_METHOD = "item/commandExecution/requestApproval"
 FILE_CHANGE_APPROVAL_METHOD = "item/fileChange/requestApproval"
-PERMISSIONS_APPROVAL_METHOD = "item/permissions/requestApproval"
 NOTIFICATION_ITEM_COMPLETED = "item/completed"
 NOTIFICATION_TURN_COMPLETED = "turn/completed"
 NOTIFICATION_TASK_COMPLETE = "codex/event/task_complete"
@@ -136,33 +135,12 @@ class BridgeRunResult(dict):
     pass
 
 
-def _normalize_permissions_scope(value: object) -> str:
-    scope = str(value or "turn").strip()
-    return scope if scope in {"turn", "session"} else "turn"
-
-
 def _approval_result_for_method(
     *,
     method: str,
     params: dict[str, Any],
     approval_transport: ApprovalTransport,
 ) -> tuple[dict[str, Any], Any]:
-    if method == PERMISSIONS_APPROVAL_METHOD:
-        requested_permissions = params.get("permissions") if isinstance(params.get("permissions"), dict) else {}
-        if isinstance(approval_transport, dict) and isinstance(approval_transport.get("permissions"), dict):
-            permissions = dict(approval_transport.get("permissions") or {})
-            scope = _normalize_permissions_scope(approval_transport.get("scope"))
-            result = {"permissions": permissions, "scope": scope}
-            return result, dict(result)
-        if approval_transport == "acceptForSession":
-            result = {"permissions": dict(requested_permissions), "scope": "session"}
-            return result, dict(result)
-        if approval_transport == "accept":
-            result = {"permissions": dict(requested_permissions), "scope": "turn"}
-            return result, dict(result)
-        result = {"permissions": {}, "scope": "turn"}
-        return result, dict(result)
-
     if isinstance(approval_transport, str):
         allowed = COMMAND_APPROVAL_DECISIONS if method == COMMAND_APPROVAL_METHOD else FILE_CHANGE_APPROVAL_DECISIONS
         decision = approval_transport if approval_transport in allowed else "decline"
@@ -310,6 +288,7 @@ def _bridge_turn_result(
     final_text: str,
     approval_requests: list[dict[str, Any]],
     command_completion_items: list[dict[str, Any]],
+    file_change_completion_items: list[dict[str, Any]],
     coverage_gaps: list[str],
     task_complete_fallback_count: int,
     duplicate_turn_completed_count: int,
@@ -326,6 +305,7 @@ def _bridge_turn_result(
             "response_present": bool(final_text.strip()),
             "approval_requests": approval_requests,
             "command_completion_items": command_completion_items,
+            "file_change_completion_items": file_change_completion_items,
             "command_surface": classify_command_surface(
                 command_items=command_completion_items,
                 approval_requests=approval_requests,
@@ -393,6 +373,7 @@ def execute_thread_turn(
     completed_turns: set[str] = set()
     duplicate_turn_completed_count = 0
     command_completion_items: list[dict[str, Any]] = []
+    file_change_completion_items: list[dict[str, Any]] = []
     approval_requests: list[dict[str, Any]] = []
     coverage_gaps: list[str] = []
     task_complete_turns: set[str] = set()
@@ -406,11 +387,7 @@ def execute_thread_turn(
         if method and "id" in msg and "result" not in msg and "error" not in msg:
             request_id = msg.get("id")
             params = msg.get("params") if isinstance(msg.get("params"), dict) else {}
-            if method in {
-                COMMAND_APPROVAL_METHOD,
-                FILE_CHANGE_APPROVAL_METHOD,
-                PERMISSIONS_APPROVAL_METHOD,
-            }:
+            if method in {COMMAND_APPROVAL_METHOD, FILE_CHANGE_APPROVAL_METHOD}:
                 approval_transport, metadata = approval_handler(method, params)
                 result_payload, recorded_decision = _approval_result_for_method(
                     method=method,
@@ -428,6 +405,7 @@ def execute_thread_turn(
                         "network_approval_context_present": isinstance(
                             params.get("networkApprovalContext"), dict
                         ),
+                        "additional_permissions_present": bool(params.get("additionalPermissions")),
                         "proposed_execpolicy_amendment_present": bool(
                             params.get("proposedExecpolicyAmendment")
                         ),
@@ -435,11 +413,6 @@ def execute_thread_turn(
                             params.get("proposedNetworkPolicyAmendments")
                         ),
                         "grant_root": str(params.get("grantRoot") or ""),
-                        "requested_permissions": (
-                            dict(params.get("permissions") or {})
-                            if isinstance(params.get("permissions"), dict)
-                            else None
-                        ),
                         "decision": recorded_decision,
                         "metadata": metadata,
                     }
@@ -472,6 +445,14 @@ def execute_thread_turn(
                         "cwd": str(item.get("cwd") or ""),
                     }
                 )
+            if item_type == "fileChange":
+                file_change_completion_items.append(
+                    {
+                        "item_id": str(item.get("id") or ""),
+                        "turn_id": item_turn_id,
+                        "status": str(item.get("status") or ""),
+                    }
+                )
             continue
 
         if method == NOTIFICATION_TURN_COMPLETED:
@@ -497,6 +478,7 @@ def execute_thread_turn(
                 final_text=final_text,
                 approval_requests=approval_requests,
                 command_completion_items=command_completion_items,
+                file_change_completion_items=file_change_completion_items,
                 coverage_gaps=coverage_gaps,
                 task_complete_fallback_count=task_complete_fallback_count,
                 duplicate_turn_completed_count=duplicate_turn_completed_count,
@@ -528,6 +510,7 @@ def execute_thread_turn(
                         final_text=final_text,
                         approval_requests=approval_requests,
                         command_completion_items=command_completion_items,
+                        file_change_completion_items=file_change_completion_items,
                         coverage_gaps=coverage_gaps,
                         task_complete_fallback_count=task_complete_fallback_count,
                         duplicate_turn_completed_count=duplicate_turn_completed_count,
@@ -556,6 +539,7 @@ def execute_thread_turn(
                     final_text=final_text,
                     approval_requests=approval_requests,
                     command_completion_items=command_completion_items,
+                    file_change_completion_items=file_change_completion_items,
                     coverage_gaps=coverage_gaps,
                     task_complete_fallback_count=task_complete_fallback_count,
                     duplicate_turn_completed_count=duplicate_turn_completed_count,

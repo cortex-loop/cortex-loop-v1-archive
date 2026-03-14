@@ -2,7 +2,7 @@
   "adapter": "openai",
   "artifacts": {
     "prompt_template": "n/a",
-    "raw_capture_sha256": "518bcdcb740da0a5a2259b3261336e8b54952e524ec1804964bd1c1be678e467",
+    "raw_capture_sha256": "fd5b934421929b4f2f62322c8a35312e3d370b06bff090532ae0c28cb5e1aba4",
     "session_events": "adapter_caveat.session_events.json",
     "status_artifact": "adapter_caveat.status.json"
   },
@@ -18,7 +18,8 @@
     ],
     "invoke": [
       "python -m cortex_ops_cli.openai_app_server_bridge probe-model --schema-version openai_app_server_v1 --codex-bin codex --cwd project_a --model gpt-5.3-codex --timeout-seconds 90",
-      "python -m cortex_ops_cli.openai_app_server_bridge probe-approval-blocking --schema-version openai_app_server_v1 --codex-bin codex --cwd project_a --model gpt-5.3-codex --timeout-seconds 120"
+      "python -m cortex_ops_cli.openai_app_server_bridge probe-approval-blocking --schema-version openai_app_server_v1 --codex-bin codex --cwd project_a --model gpt-5.3-codex --timeout-seconds 120",
+      "python -m cortex_ops_cli.openai_app_server_bridge probe-approval-blocking --schema-version openai_app_server_v1 --codex-bin codex --cwd project_a --model gpt-5.3-codex --timeout-seconds 120 --approval-method file_change"
     ],
     "runtime_install": [
       "cortex runtime install --profile openai --root project_a"
@@ -62,17 +63,18 @@
     "structured_stop_violation": false,
     "truth_claims_gap": false,
     "warnings": [
-      "probe-model proved model availability on the real App Server surface.",
-      "Live 0.114.0 captures exercised command approvals with proposed exec-policy amendments; file-change and permissions approval requests remained unobserved on this evidence base."
+      "probe-model proved gpt-5.3-codex availability on the real App Server surface.",
+      "Fresh 0.114.0 file-change probe observed a blocked decline on a dedicated file-write lane.",
+      "Current App Server docs expose command-scoped additionalPermissions; no standalone permissions approval request surface is currently documented or observed."
     ]
   },
   "provenance": {
-    "captured_at_utc": "2026-03-14T10:39:58.379195Z",
+    "captured_at_utc": "2026-03-14T11:51:11.489719Z",
     "captured_with": {
       "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
       "model": "gpt-5.3-codex"
     },
-    "operator_notes": "Latest validated codex-cli 0.114.0 probe-model and probe-approval-blocking both succeeded on gpt-5.3-codex. The mutating-workspace probe observed a real blocked decline, while the network-sensitive and destructive-git probes still reported limitation gaps. Live 0.114.0 captures exercised command approvals with proposed exec-policy amendments, but not file-change or permissions approval requests.",
+    "operator_notes": "Fresh six-issue investigation on codex-cli 0.114.0 re-proved model availability on gpt-5.3-codex, re-proved dedicated file-change approval blocking on a fresh file-write lane, and refreshed the host-surface story: current App Server docs describe command and file-change approvals plus command-scoped additionalPermissions, not a separate permissions approval request. The native command-approval family still shows limitation gaps on some prompts, so approval coverage remains mixed rather than globally closed.",
     "sanitized_fields": [
       "project_root",
       "session_id",

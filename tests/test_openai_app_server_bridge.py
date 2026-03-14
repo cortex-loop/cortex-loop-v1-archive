@@ -155,23 +155,24 @@ def test_kernel_pretool_decision_maps_command_execution_to_pre_tool_use() -> Non
     assert kernel.calls[0][1]["proposed_network_policy_amendments_present"] is True
 
 
-def test_kernel_pretool_decision_maps_permissions_request_to_pre_tool_use() -> None:
+def test_kernel_pretool_decision_marks_command_additional_permissions_when_present() -> None:
     kernel = _FakeKernel()
     proceed, result = bridge._kernel_pretool_decision(
         kernel=kernel,
         session_id="thread-2",
-        method=bridge.PERMISSIONS_APPROVAL_METHOD,
+        method=bridge.COMMAND_APPROVAL_METHOD,
         params={
             "reason": "network access",
-            "permissions": {"network": {"enabled": True}},
+            "command": "curl https://example.com",
+            "additionalPermissions": {"network": {"enabled": True}},
         },
     )
     assert proceed is True
     assert result["proceed"] is True
     assert kernel.calls[0][0] == "pre_tool_use"
-    assert kernel.calls[0][1]["tool_name"] == "permissions_request"
+    assert kernel.calls[0][1]["tool_name"] == "command_execution"
     assert kernel.calls[0][1]["reason"] == "network access"
-    assert kernel.calls[0][1]["requested_permissions"] == {"network": {"enabled": True}}
+    assert kernel.calls[0][1]["additional_permissions_present"] is True
 
 
 def test_approval_handler_for_kernel_allows_explicit_structured_transport_override() -> None:
@@ -209,24 +210,29 @@ def test_approval_handler_for_kernel_allows_explicit_structured_transport_overri
     assert coverage_gaps == []
 
 
-def test_approval_handler_for_kernel_defaults_permissions_request_to_turn_scope() -> None:
+def test_approval_handler_for_kernel_defaults_file_change_to_accept_when_kernel_proceeds() -> None:
+    class _AllowingKernel:
+        def dispatch(self, event: str, payload: dict[str, object]) -> dict[str, object]:
+            assert event == "pre_tool_use"
+            assert payload["tool_name"] == "file_change"
+            return {"proceed": True}
+
     coverage_gaps: list[str] = []
     handler = bridge._approval_handler_for_kernel(
-        kernel=_FakeKernel(),
+        kernel=_AllowingKernel(),
         coverage_gaps=coverage_gaps,
-        session_id_holder={"value": "thread-permissions"},
+        session_id_holder={"value": "thread-file-change"},
     )
 
     decision, metadata = handler(
-        bridge.PERMISSIONS_APPROVAL_METHOD,
+        bridge.FILE_CHANGE_APPROVAL_METHOD,
         {
-            "threadId": "thread-permissions",
-            "reason": "Need network",
-            "permissions": {"network": {"enabled": True}},
+            "threadId": "thread-file-change",
+            "reason": "Need write approval",
         },
     )
 
-    assert decision == {"permissions": {"network": {"enabled": True}}, "scope": "turn"}
+    assert decision == "accept"
     assert metadata["proceed"] is True
     assert coverage_gaps == []
 
@@ -317,6 +323,36 @@ def test_probe_approval_blocking_passes_when_decline_marks_command_declined(
     assert rc == 0
     assert payload["ok"] is True
     assert payload["coverage_gaps"] == []
+
+
+def test_probe_approval_blocking_classifies_file_change_decline_as_blocking(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(
+        bridge,
+        "_execute_turn",
+        lambda **_: {
+            "turn_id": "t-file",
+            "thread_id": "th-file",
+            "approval_requests": [{"method": bridge.FILE_CHANGE_APPROVAL_METHOD}],
+            "command_completion_items": [],
+            "file_change_completion_items": [{"status": "declined"}],
+        },
+    )
+    args = Namespace(
+        codex_bin="codex",
+        cwd=".",
+        prompt="probe",
+        model=None,
+        timeout_seconds=1.0,
+        approval_method="file_change",
+    )
+    rc = bridge._probe_approval_blocking(args)
+    payload = json.loads(capsys.readouterr().out)
+    assert rc == 0
+    assert payload["ok"] is True
+    assert payload["approval_method_kind"] == "file_change"
+    assert payload["cases"][0]["classification"] == "blocked_decline_observed"
 
 
 def test_run_mode_calls_stop_once_with_final_turn_text(
@@ -2231,17 +2267,17 @@ def test_execute_turn_records_approval_item_metadata(
             "cwd": "/tmp/work",
             "reason": "",
             "network_approval_context_present": False,
+            "additional_permissions_present": False,
             "proposed_execpolicy_amendment_present": False,
             "proposed_network_policy_amendments_present": False,
             "grant_root": "",
-            "requested_permissions": None,
             "decision": "accept",
             "metadata": {"ok": True},
         }
     ]
 
 
-def test_execute_turn_records_permissions_request_metadata_and_response(
+def test_execute_turn_records_file_change_completion_items(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     sent_results: list[tuple[object, dict[str, object]]] = []
@@ -2251,13 +2287,20 @@ def test_execute_turn_records_permissions_request_metadata_and_response(
             self.messages = [
                 {
                     "id": 88,
-                    "method": bridge.PERMISSIONS_APPROVAL_METHOD,
+                    "method": bridge.FILE_CHANGE_APPROVAL_METHOD,
                     "params": {
                         "threadId": "thread-2",
-                        "itemId": "perm-1",
+                        "itemId": "change-1",
                         "turnId": "turn-2",
-                        "reason": "Need network",
-                        "permissions": {"network": {"enabled": True}},
+                        "reason": "Need write access",
+                        "grantRoot": "/tmp/work",
+                    },
+                },
+                {
+                    "method": "item/completed",
+                    "params": {
+                        "turnId": "turn-2",
+                        "item": {"type": "fileChange", "id": "change-1", "status": "declined"},
                     },
                 },
                 {
@@ -2303,30 +2346,30 @@ def test_execute_turn_records_permissions_request_metadata_and_response(
         prompt="ignored",
         model=None,
         timeout_seconds=5.0,
-        approval_handler=lambda _method, _params: (
-            {"permissions": {"network": {"enabled": True}}, "scope": "session"},
-            {"ok": True},
-        ),
+        approval_handler=lambda _method, _params: ("decline", {"ok": True}),
     )
 
     assert result["approval_requests"] == [
         {
-            "method": bridge.PERMISSIONS_APPROVAL_METHOD,
+            "method": bridge.FILE_CHANGE_APPROVAL_METHOD,
             "approval_id": "",
-            "item_id": "perm-1",
+            "item_id": "change-1",
             "command": "",
             "cwd": "",
-            "reason": "Need network",
+            "reason": "Need write access",
             "network_approval_context_present": False,
+            "additional_permissions_present": False,
             "proposed_execpolicy_amendment_present": False,
             "proposed_network_policy_amendments_present": False,
-            "grant_root": "",
-            "requested_permissions": {"network": {"enabled": True}},
-            "decision": {"permissions": {"network": {"enabled": True}}, "scope": "session"},
+            "grant_root": "/tmp/work",
+            "decision": "decline",
             "metadata": {"ok": True},
         }
     ]
-    assert sent_results == [(88, {"permissions": {"network": {"enabled": True}}, "scope": "session"})]
+    assert result["file_change_completion_items"] == [
+        {"item_id": "change-1", "turn_id": "turn-2", "status": "declined"}
+    ]
+    assert sent_results == [(88, {"decision": "decline"})]
 
 
 def test_execute_turn_supports_structured_command_approval_decision(

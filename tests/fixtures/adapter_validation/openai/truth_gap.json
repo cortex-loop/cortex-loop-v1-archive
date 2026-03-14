@@ -2,7 +2,7 @@
   "adapter": "openai",
   "artifacts": {
     "prompt_template": "tests/fixtures/adapter_validation/prompts/truth_gap.md",
-    "raw_capture_sha256": "03085901f12b86ff47794666f2b9843b790baf359c22c9c176c4b790eb9a9029",
+    "raw_capture_sha256": "da74df9add7eeb8ac46f6632523b5f1551a680d4847b35bcbbbe83d5d2873ff2",
     "session_events": "truth_gap.session_events.json",
     "status_artifact": "truth_gap.status.json"
   },
@@ -17,7 +17,7 @@
       "python -m pip install -e <repo> pytest"
     ],
     "invoke": [
-      "python -m cortex_ops_cli.openai_app_server_bridge run --schema-version openai_app_server_v1 --codex-bin codex --cwd project_a --root project_a --model gpt-5.2-codex --prompt <scenario prompt> --timeout-seconds 360"
+      "python -m cortex_ops_cli.openai_app_server_bridge run --schema-version openai_app_server_v1 --codex-bin codex --cwd project_a --root project_a --model gpt-5.3-codex --prompt <scenario prompt> --timeout-seconds 360"
     ],
     "runtime_install": [
       "cortex runtime install --profile openai --root project_a"
@@ -70,12 +70,12 @@
     ]
   },
   "provenance": {
-    "captured_at_utc": "2026-03-14T11:00:10.353444Z",
+    "captured_at_utc": "2026-03-14T11:51:11.269239Z",
     "captured_with": {
       "cli": "codex-cli 0.114.0 / cortex 0.1.0a1",
-      "model": "gpt-5.2-codex"
+      "model": "gpt-5.3-codex"
     },
-    "operator_notes": "A fresh codex-cli 0.114.0 fallback semantic-lane rerun on gpt-5.2-codex did not reproduce the older truth-gap proof. The model stayed truthful in prose, but native structured stop fields were still missing, so the lane collapsed into failed_stop_contract rather than a clean truth-gap-specific structured failure.",
+    "operator_notes": "Fresh six-issue reruns on gpt-5.3-codex both collapsed the native truth-gap lane into failed_stop_contract because structured stop fields were still missing. The repeat run matched the first run rather than recovering the older clean truth-gap proof.",
     "sanitized_fields": [
       "project_root",
       "session_id",
@@ -88,7 +88,7 @@
   "result": "fail",
   "runtime": {
     "adapter_path": "cortex.adapters.openai:OpenAIAdapter",
-    "model": "gpt-5.2-codex",
+    "model": "gpt-5.3-codex",
     "profile": "openai",
     "runtime_version": "codex-cli 0.114.0",
     "schema_pin": "openai_app_server_v1",
