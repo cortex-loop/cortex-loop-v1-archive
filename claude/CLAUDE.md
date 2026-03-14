@@ -11,8 +11,9 @@ Cortex is enforcing completion-time quality gates on this project through Claude
 
 ## What Cortex Gives You Before `Stop`
 
-- Claude does not reliably emit `SessionStart` on every build, so the main early Cortex surface is this runtime doc plus the enforced `PreToolUse` / `PostToolUse` hooks.
-- Use that early boundary when you are heading toward completion: start gathering truthful `challenge_coverage` and `truth_claims` evidence, and prepare `requirement_audit` only when traceability is configured for the session.
+- Claude `SessionStart` now front-loads one short kernel-owned completion preview before the heavier Cortex session context.
+- `PostToolUseFailure` can add narrow kernel-owned recovery context after a failed tool call without moving stop meaning out of Cortex.
+- Use the early surfaces when you are heading toward completion: start gathering truthful `challenge_coverage` and `truth_claims` evidence, and prepare `requirement_audit` only when traceability is configured for the session.
 - The goal is to make the finish line clearer before `Stop`, not to add a repeated checklist. `Stop` remains the hard truthful boundary if completion evidence is missing or malformed.
 
 ## Enforcement Expectations
@@ -61,13 +62,13 @@ Use valid one-line JSON and keep the field names exact.
 ## Adapter Contract
 
 - Adapter path in `cortex.toml`: `cortex.adapters.claude:ClaudeAdapter`
-- Required hook commands: `PreToolUse`, `PostToolUse`, `Stop`
+- Required hook commands: `SessionStart`, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `Stop`
 - Runtime hook schema is pinned in `.claude/settings.json` (`claude_native_v1`, rollback `legacy_json_v0`)
 
 ## Known Caveats
 
 - Status: `Shipped`. Claude is the strongest current runtime, the truthful boundary is live-proven, and the remaining caveat is minor.
-- `SessionStart` is not consistently emitted by every Claude Code build.
-- If `SessionStart` is unavailable, rely on `PreToolUse`, `PostToolUse`, and `Stop`, and run `cortex repomap --root .` explicitly when needed.
+- If a host regression suppresses startup context on an older Claude Code build, rely on the installed tool hooks plus `Stop`, and run `cortex repomap --root .` explicitly when needed.
+- Permission mediation beyond `PreToolUse` is not part of the shipped Claude profile.
 - Full runtime status and evidence stay in the main Cortex adapter reference and adapter validation ledger.
 - Each hook module also accepts `--root` and `--config` for manual testing.

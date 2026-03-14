@@ -18,8 +18,10 @@ from ._runtime_profile_templates import (
 )
 
 CLAUDE_REQUIRED_HOOK_COMMANDS = {
+    "SessionStart": "cortex.hooks.session_start",
     "PreToolUse": "cortex.hooks.pre_tool_use",
     "PostToolUse": "cortex.hooks.post_tool_use",
+    "PostToolUseFailure": "cortex.hooks.post_tool_use_failure",
     "Stop": "cortex.hooks.stop",
 }
 CLAUDE_HOOK_SCHEMA_NATIVE = "claude_native_v1"

@@ -89,6 +89,45 @@ def test_claude_adapter_promotes_stop_fields_json_trailer_to_payload_stop_fields
     assert contract.structured_stop_violation is False
 
 
+def test_claude_adapter_sets_native_session_start_defaults() -> None:
+    event = ClaudeAdapter().normalize("SessionStart", {"session_id": "sess-start"})
+    assert event.name == "session_start"
+    assert event.payload["runtime_mode"] == "native_preview"
+    assert event.payload["stop_trailer_marker"] == "STOP_FIELDS_JSON"
+
+
+def test_claude_adapter_normalizes_post_tool_use_failure_and_file_targets() -> None:
+    event = ClaudeAdapter().normalize(
+        "PostToolUseFailure",
+        {
+            "session_id": "sess-failure",
+            "hook_event_name": "PostToolUseFailure",
+            "tool_name": "Edit",
+            "tool_input": {"file_path": "src/app.py"},
+            "tool_response": {"error": "permission denied"},
+        },
+    )
+    assert event.name == "post_tool_use"
+    assert event.payload["status"] == "error"
+    assert event.payload["error"] == "permission denied"
+    assert event.payload["target_files"] == ["src/app.py"]
+    assert event.payload["planned_files"] == ["src/app.py"]
+
+
+def test_claude_adapter_derives_read_target_files_without_planned_files() -> None:
+    event = ClaudeAdapter().normalize(
+        "PreToolUse",
+        {
+            "session_id": "sess-read",
+            "tool_name": "Read",
+            "tool_input": {"file_path": "README.md"},
+        },
+    )
+    assert event.name == "pre_tool_use"
+    assert event.payload["target_files"] == ["README.md"]
+    assert "planned_files" not in event.payload
+
+
 def test_stop_event_normalization_uses_canonical_stop_fields_shape_across_adapters() -> None:
     generic = GenericAdapter().normalize(
         "stop",

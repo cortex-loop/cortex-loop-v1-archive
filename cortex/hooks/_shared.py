@@ -37,6 +37,7 @@ def run_hook(
         payload = _read_stdin_json()
         kernel = CortexKernel(root=args.root, config_path=args.config)
         result = kernel.dispatch(event_name, payload)
+        result = _legacy_hook_name_override(hook_name=hook_name, result=result)
         print(json.dumps(_format_hook_output(hook_name=hook_name, result=result, schema_version=args.schema_version)))
         return 0
     except Exception as exc:  # noqa: BLE001
@@ -80,6 +81,8 @@ def _normalize_schema_version(raw: str) -> str:
 def _format_hook_output(*, hook_name: str, result: dict[str, Any], schema_version: str) -> dict[str, Any]:
     if schema_version == HOOK_SCHEMA_LEGACY:
         return result
+    if hook_name == "SessionStart":
+        return _native_session_start_output(result)
     if hook_name == "PreToolUse":
         proceed = bool(result.get("proceed", True))
         decision = "allow" if proceed else "deny"
@@ -93,6 +96,8 @@ def _format_hook_output(*, hook_name: str, result: dict[str, Any], schema_versio
         if not proceed:
             output["hookSpecificOutput"]["permissionDecisionReason"] = _primary_reason(hook_name, result)
         return output
+    if hook_name == "PostToolUseFailure":
+        return _native_post_tool_use_failure_output(result)
     if hook_name in {"PostToolUse", "Stop"}:
         if hook_name == "Stop" and _is_stuck_result(result):
             return {"continue": False, "stopReason": _primary_reason(hook_name, result)}
@@ -116,9 +121,55 @@ def _format_hook_error(*, hook_name: str, error: str, schema_version: str) -> di
                 "permissionDecisionReason": error,
             }
         }
+    if hook_name == "SessionStart":
+        return {"systemMessage": error}
+    if hook_name == "PostToolUseFailure":
+        return {"systemMessage": error}
     if hook_name in {"PostToolUse", "Stop"}:
         return {"decision": "block", "reason": error}
     return {"decision": "block", "reason": error}
+
+
+def _legacy_hook_name_override(*, hook_name: str, result: dict[str, Any]) -> dict[str, Any]:
+    if hook_name != "PostToolUseFailure":
+        return result
+    updated = dict(result)
+    updated["hook"] = hook_name
+    return updated
+
+
+def _native_session_start_output(result: dict[str, Any]) -> dict[str, Any]:
+    output: dict[str, Any] = {}
+    additional_parts: list[str] = []
+    completion_preview = str(result.get("completion_preview") or "").strip()
+    if completion_preview:
+        additional_parts.append(completion_preview)
+    raw_blocks = result.get("context_blocks")
+    if isinstance(raw_blocks, list):
+        additional_parts.extend(
+            str(item).strip() for item in raw_blocks if isinstance(item, str) and str(item).strip()
+        )
+    if additional_parts:
+        output["hookSpecificOutput"] = {
+            "hookEventName": "SessionStart",
+            "additionalContext": "\n\n".join(additional_parts),
+        }
+    warnings = _warning_strings(result)
+    if warnings:
+        output["systemMessage"] = _warnings_message(warnings)
+    return output
+
+
+def _native_post_tool_use_failure_output(result: dict[str, Any]) -> dict[str, Any]:
+    warnings = _warning_strings(result)
+    if not warnings:
+        return {}
+    return {
+        "hookSpecificOutput": {
+            "hookEventName": "PostToolUseFailure",
+            "additionalContext": _warnings_message(warnings),
+        }
+    }
 
 
 def _primary_reason(hook_name: str, result: dict[str, Any]) -> str:
@@ -180,3 +231,7 @@ def _stuck_reason(result: dict[str, Any]) -> str:
         if obstacle:
             return f"Cortex reported stuck: {obstacle}"
     return "Cortex reported stuck and could not complete the requested evidence boundary."
+
+
+def _warnings_message(warnings: list[str]) -> str:
+    return "\n".join(warning for warning in warnings if warning).strip()

@@ -1,6 +1,21 @@
 {
   "adapter": "claude",
   "artifacts": {
+    "session_start_post_tool_use_failure_probe.json": {
+      "captured_at_utc": "2026-03-14T16:05:15Z",
+      "captured_with": {
+        "cli": "claude 2.1.76 / cortex working tree",
+        "model": "claude-sonnet-4-6"
+      },
+      "operator_notes": "Targeted live probe after Phase A Claude wiring. The probe used the installed Claude profile on a temporary project with relaxed stop-contract requirements only to observe hook emission, not to re-score Stop semantics.",
+      "raw_capture_sha256": "adca6c7180e89ea4bdbd8abcc0fe14905cb0c17b00133ae6a3e69fc878442996",
+      "sanitized_fields": [
+        "project_root",
+        "session_id"
+      ],
+      "scenario": "session_start_post_tool_use_failure_probe",
+      "source": "captured"
+    },
     "adapter_caveat.json": {
       "captured_at_utc": "2026-03-06T16:02:53Z",
       "captured_with": {

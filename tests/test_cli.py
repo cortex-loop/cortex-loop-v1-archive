@@ -212,7 +212,7 @@ def test_runtime_install_creates_claude_profile_and_updates_adapter(tmp_path: Pa
     generated_settings = json.loads((root / ".claude" / "settings.json").read_text(encoding="utf-8"))
     template_settings = json.loads((repo_root / "claude" / "settings.json").read_text(encoding="utf-8"))
     assert set(generated_settings["hooks"]) == set(template_settings["hooks"])
-    for event in ("PreToolUse", "PostToolUse", "Stop"):
+    for event in ("SessionStart", "PreToolUse", "PostToolUse", "PostToolUseFailure", "Stop"):
         command = generated_settings["hooks"][event][0]["hooks"][0]["command"]
         assert f"--schema-version {cortex_cli.CLAUDE_PINNED_HOOK_SCHEMA}" in command
     claude_md = (root / ".claude" / "CLAUDE.md").read_text(encoding="utf-8")
@@ -220,8 +220,8 @@ def test_runtime_install_creates_claude_profile_and_updates_adapter(tmp_path: Pa
     assert claude_md.index("## What Cortex Gives You Before `Stop`") < claude_md.index(
         "## Enforcement Expectations"
     )
-    assert "Claude does not reliably emit `SessionStart` on every build" in claude_md
-    assert "plus the enforced `PreToolUse` / `PostToolUse` hooks" in claude_md
+    assert "Claude `SessionStart` now front-loads one short kernel-owned completion preview" in claude_md
+    assert "`PostToolUseFailure` can add narrow kernel-owned recovery context" in claude_md
     assert "prepare `requirement_audit` only when traceability is configured" in claude_md
     assert "The goal is to make the finish line clearer before `Stop`" in claude_md
     assert "Treat hook output as policy, not optional advice." in claude_md

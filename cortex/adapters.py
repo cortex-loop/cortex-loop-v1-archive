@@ -31,6 +31,8 @@ CANONICAL_EVENT_ALIASES = {
     "pretooluse": "pre_tool_use",
     "post_tool_use": "post_tool_use",
     "posttooluse": "post_tool_use",
+    "post_tool_use_failure": "post_tool_use",
+    "posttoolusefailure": "post_tool_use",
     "stop": "stop",
 }
 
@@ -50,7 +52,7 @@ class ClaudeAdapter:
     def normalize(self, event_name: str, payload: Mapping[str, Any] | None = None) -> NormalizedEvent:
         name = _normalize_event_name(event_name, self.EVENT_ALIASES)
         data = dict(payload) if isinstance(payload, Mapping) else {}
-        data = _normalize_claude_payload(data)
+        data = _normalize_claude_payload(data, normalized_event_name=name)
         message = data.get("last_assistant_message")
         if isinstance(message, str):
             rewritten = _rewrite_legacy_trailer_markers(message)
@@ -197,12 +199,44 @@ def _normalize_event_name(event_name: str, aliases: dict[str, str]) -> str:
     return aliases.get(token) or aliases.get(token.replace("_", "")) or token
 
 
-def _normalize_claude_payload(payload: dict[str, Any]) -> dict[str, Any]:
+def _normalize_claude_payload(payload: dict[str, Any], *, normalized_event_name: str) -> dict[str, Any]:
     _normalize_tool_name(payload, candidate_keys=("tool_name", "tool", "toolName", "action"))
     _normalize_session_id(payload)
+    _normalize_claude_file_targets(payload)
+    if normalized_event_name == "session_start":
+        payload.setdefault("runtime_mode", "native_preview")
+        payload.setdefault("stop_trailer_marker", "STOP_FIELDS_JSON")
+    if normalized_event_name == "post_tool_use":
+        _normalize_claude_post_tool_status(payload)
     if "stop_fields" not in payload and "cortex_stop" in payload:
         payload["stop_fields"] = payload.get("cortex_stop")
     return payload
+
+
+def _normalize_claude_post_tool_status(payload: dict[str, Any]) -> None:
+    raw_hook = str(payload.get("hook_event_name") or "").strip()
+    if raw_hook == "PostToolUseFailure":
+        payload.setdefault("status", "error")
+    tool_response = payload.get("tool_response")
+    if isinstance(tool_response, Mapping):
+        response_error = tool_response.get("error")
+        if payload.get("status") is None and response_error:
+            payload["status"] = "error"
+        if payload.get("error") is None and isinstance(response_error, str) and response_error.strip():
+            payload["error"] = response_error.strip()
+
+
+def _normalize_claude_file_targets(payload: dict[str, Any]) -> None:
+    tool_input = payload.get("tool_input")
+    if not isinstance(tool_input, Mapping):
+        return
+    file_path = str(tool_input.get("file_path") or tool_input.get("path") or "").strip()
+    if not file_path:
+        return
+    payload.setdefault("target_files", [file_path])
+    tool_name = str(payload.get("tool_name") or "").strip().lower()
+    if tool_name in {"edit", "multiedit", "write", "notebookedit"}:
+        payload.setdefault("planned_files", [file_path])
 
 
 def _normalize_claude_stop_fields(message: str) -> tuple[dict[str, Any] | None, str]:

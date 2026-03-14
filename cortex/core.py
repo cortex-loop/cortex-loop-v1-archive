@@ -473,7 +473,7 @@ class CortexKernel:
         stop_trailer_marker: str,
         required_requirement_ids: list[str],
     ) -> str:
-        if runtime_mode not in {"assisted", "gemini_native"}:
+        if runtime_mode not in {"assisted", "gemini_native", "native_preview"}:
             return ""
 
         hooks_cfg = self.ctx.genome.hooks
@@ -488,7 +488,7 @@ class CortexKernel:
             else []
         )
         stop_marker = stop_trailer_marker or "STOP_FIELDS_JSON"
-        concise_native = runtime_mode == "gemini_native"
+        concise_native = runtime_mode in {"gemini_native", "native_preview"}
 
         lines = ["## Completion preview"]
         if concise_native:

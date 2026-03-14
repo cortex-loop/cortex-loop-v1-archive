@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 import cortex
-from cortex.hooks import post_tool_use, pre_tool_use, session_start, stop
+from cortex.hooks import post_tool_use, post_tool_use_failure, pre_tool_use, session_start, stop
 from cortex.hooks import _shared as shared_hooks
 
 
@@ -56,6 +56,11 @@ def _git_init_and_commit(root: Path) -> None:
         (session_start, {"session_id": "sess-hook", "objective": "Start"}, "SessionStart"),
         (pre_tool_use, {"session_id": "sess-hook", "tool_name": "Edit"}, "PreToolUse"),
         (post_tool_use, {"session_id": "sess-hook", "tool_name": "Edit", "status": "ok"}, "PostToolUse"),
+        (
+            post_tool_use_failure,
+            {"session_id": "sess-hook", "tool_name": "Edit", "status": "error", "error": "timeout"},
+            "PostToolUseFailure",
+        ),
         (
             stop,
             {
@@ -156,6 +161,7 @@ def test_post_tool_use_hard_gate_failure_is_terminal(
         (session_start, "SessionStart"),
         (pre_tool_use, "PreToolUse"),
         (post_tool_use, "PostToolUse"),
+        (post_tool_use_failure, "PostToolUseFailure"),
         (stop, "Stop"),
     ],
 )
@@ -204,6 +210,80 @@ def test_pre_tool_use_native_schema_aliases_emit_permission_decision(
     assert hs.get("hookEventName") == "PreToolUse"
     assert hs.get("permissionDecision") == "deny"
     assert isinstance(hs.get("permissionDecisionReason"), str) and hs["permissionDecisionReason"]
+
+
+def test_session_start_claude_native_schema_emits_startup_context_and_warnings(
+    tmp_project: Path, monkeypatch, capsys
+) -> None:
+    monkeypatch.chdir(tmp_project)
+
+    class _FakeKernel:
+        def __init__(self, **_: object) -> None:
+            pass
+
+        def dispatch(self, event: str, payload: dict[str, object]) -> dict[str, object]:
+            assert event == "session_start"
+            return {
+                "completion_preview": "- Finish truthfully.",
+                "context_blocks": ["Block A", "Block B"],
+                "warnings": ["Foundation warning."],
+            }
+
+    monkeypatch.setattr(shared_hooks, "CortexKernel", _FakeKernel)
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"session_id": "sess-native-start"})))
+
+    rc = session_start.main(["--schema-version", "claude_native_v1"])
+    data = json.loads(capsys.readouterr().out)
+
+    assert rc == 0
+    assert data == {
+        "hookSpecificOutput": {
+            "hookEventName": "SessionStart",
+            "additionalContext": "- Finish truthfully.\n\nBlock A\n\nBlock B",
+        },
+        "systemMessage": "Foundation warning.",
+    }
+
+
+def test_post_tool_use_failure_claude_native_schema_emits_failure_context_only(
+    tmp_project: Path, monkeypatch, capsys
+) -> None:
+    monkeypatch.chdir(tmp_project)
+
+    class _FakeKernel:
+        def __init__(self, **_: object) -> None:
+            pass
+
+        def dispatch(self, event: str, payload: dict[str, object]) -> dict[str, object]:
+            assert event == "post_tool_use"
+            return {
+                "proceed": False,
+                "warnings": [
+                    "Tool failure resembles 1 graveyard entry/entries; review before retrying.",
+                    "Retry budget exhausted; no further retries allowed.",
+                ],
+            }
+
+    monkeypatch.setattr(shared_hooks, "CortexKernel", _FakeKernel)
+    monkeypatch.setattr(
+        sys,
+        "stdin",
+        io.StringIO(json.dumps({"session_id": "sess-native-failure", "hook_event_name": "PostToolUseFailure"})),
+    )
+
+    rc = post_tool_use_failure.main(["--schema-version", "claude_native_v1"])
+    data = json.loads(capsys.readouterr().out)
+
+    assert rc == 0
+    assert data == {
+        "hookSpecificOutput": {
+            "hookEventName": "PostToolUseFailure",
+            "additionalContext": (
+                "Tool failure resembles 1 graveyard entry/entries; review before retrying.\n"
+                "Retry budget exhausted; no further retries allowed."
+            ),
+        }
+    }
 
 
 def test_stop_claude_native_schema_blocks_on_stop_contract_violation(

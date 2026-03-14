@@ -1,5 +1,15 @@
 {
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -m cortex.hooks.session_start --schema-version claude_native_v1"
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "hooks": [
@@ -16,6 +26,16 @@
           {
             "type": "command",
             "command": "python3 -m cortex.hooks.post_tool_use --schema-version claude_native_v1"
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -m cortex.hooks.post_tool_use_failure --schema-version claude_native_v1"
           }
         ]
       }

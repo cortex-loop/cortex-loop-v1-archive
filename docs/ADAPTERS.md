@@ -50,6 +50,9 @@ Purpose:
 
 Behavior:
 - Maps legacy stop aliases (for example `cortex_stop`, `CORTEX_STOP_JSON`) into canonical `stop_fields` / `STOP_FIELDS_JSON`
+- Seeds Claude `SessionStart` with native runtime defaults so startup preview/context can flow through the installed hook surface
+- Normalizes Claude file-path tool payloads into canonical `target_files` / `planned_files`
+- Routes Claude `PostToolUseFailure` payloads through the canonical post-tool failure path without moving retry/stop meaning out of the kernel
 - Preserves canonical stop-path inputs after normalization
 - Runtime hook bridge schema is versioned (`claude_native_v1`, rollback `legacy_json_v0`) and pinned in `.claude/settings.json`
 - Native `Stop` hook output renders kernel `stop_stage` directly: `repair` / `reorient` remain blocked completion, while `halt` and truthful `stuck` use `continue=false` with `stopReason` so Claude exits cleanly instead of retrying a blocked completion
@@ -59,8 +62,9 @@ Use when:
 
 Current live status:
 - Claude is the strongest current runtime. Real Claude Code runs prove truthful pass and truthful failure on the shared harness.
-- Claude is `Shipped` because the remaining caveat is minor and not boundary-critical.
-- Runtime caveat: `SessionStart` remains runtime-optional on some Claude Code builds; rely on `PreToolUse`, `PostToolUse`, and `Stop` as the enforced boundary.
+- Claude is `Shipped` because the remaining caveat is version-sensitivity, not a boundary-critical gap.
+- Supplemental local `claude-code 2.1.76` probe evidence now shows the shipped Claude profile emitting `SessionStart` on both `startup` and `resume`, and surfacing `PostToolUseFailure` on a controlled failing Bash call ([../tests/fixtures/adapter_validation/claude/session_start_post_tool_use_failure_probe.json](../tests/fixtures/adapter_validation/claude/session_start_post_tool_use_failure_probe.json)).
+- Remaining caveat: if a future or older Claude Code build regresses startup emission, rely on the installed tool hooks and `Stop` as the enforced boundary while revalidating the runtime.
 
 ## GeminiAdapter
 
