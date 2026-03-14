@@ -10,7 +10,8 @@ from pathlib import Path
 import pytest
 
 import cortex
-from cortex.hooks import post_tool_use, post_tool_use_failure, pre_tool_use, session_start, stop
+from cortex.core import CortexKernel
+from cortex.hooks import instructions_loaded, post_tool_use, post_tool_use_failure, pre_tool_use, session_start, stop
 from cortex.hooks import _shared as shared_hooks
 
 
@@ -110,6 +111,48 @@ def test_hook_main_supports_root_and_config_args(tmp_project: Path, monkeypatch,
     assert data["ok"] is True
     assert data["hook"] == "SessionStart"
     assert data["session_id"] == "sess-hook-args"
+
+
+def test_instructions_loaded_hook_records_event_and_fails_open(tmp_project: Path, monkeypatch, capsys) -> None:
+    monkeypatch.chdir(tmp_project)
+    payload = {
+        "session_id": "sess-instructions",
+        "hook_event_name": "InstructionsLoaded",
+        "transcript_path": "/tmp/local_artifact/claude-sess.jsonl",
+    }
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps(payload)))
+
+    rc = instructions_loaded.main()
+    out = capsys.readouterr().out
+
+    assert rc == 0
+    assert json.loads(out) == {}
+
+    db_path = CortexKernel(root=tmp_project).ctx.db_path
+    with sqlite3.connect(db_path) as conn:
+        row = conn.execute(
+            "SELECT hook, payload_json FROM events WHERE session_id = ? ORDER BY id ASC LIMIT 1",
+            ("sess-instructions",),
+        ).fetchone()
+    assert row is not None
+    assert row[0] == "InstructionsLoaded"
+    assert json.loads(row[1])["hook_event_name"] == "InstructionsLoaded"
+
+
+def test_instructions_loaded_hook_ignores_missing_session_id(tmp_project: Path, monkeypatch, capsys) -> None:
+    monkeypatch.chdir(tmp_project)
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"hook_event_name": "InstructionsLoaded"})))
+
+    rc = instructions_loaded.main()
+    out = capsys.readouterr().out
+
+    assert rc == 0
+    assert json.loads(out) == {}
+
+    db_path = CortexKernel(root=tmp_project).ctx.db_path
+    with sqlite3.connect(db_path) as conn:
+        count = conn.execute("SELECT COUNT(*) FROM events").fetchone()[0]
+    assert count == 0
 
 
 def test_post_tool_use_retry_budget_persists_across_hook_invocations(

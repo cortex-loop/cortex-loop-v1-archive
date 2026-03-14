@@ -1,5 +1,15 @@
 {
   "hooks": {
+    "InstructionsLoaded": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -m cortex.hooks.instructions_loaded --schema-version claude_native_v1"
+          }
+        ]
+      }
+    ],
     "SessionStart": [
       {
         "hooks": [

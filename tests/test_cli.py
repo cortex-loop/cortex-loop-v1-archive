@@ -15,6 +15,7 @@ from cortex.adapters import GenericAdapter
 from cortex.core import CortexKernel
 from cortex.store import SQLiteStore
 from cortex_ops_cli import _adapter_validation as adapter_validation
+from cortex_ops_cli._runtime_profiles import validate_claude_settings
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 HOST_EXECUTION_WARNING = (
@@ -212,7 +213,7 @@ def test_runtime_install_creates_claude_profile_and_updates_adapter(tmp_path: Pa
     generated_settings = json.loads((root / ".claude" / "settings.json").read_text(encoding="utf-8"))
     template_settings = json.loads((repo_root / "claude" / "settings.json").read_text(encoding="utf-8"))
     assert set(generated_settings["hooks"]) == set(template_settings["hooks"])
-    for event in ("SessionStart", "PreToolUse", "PostToolUse", "PostToolUseFailure", "Stop"):
+    for event in ("InstructionsLoaded", "SessionStart", "PreToolUse", "PostToolUse", "PostToolUseFailure", "Stop"):
         command = generated_settings["hooks"][event][0]["hooks"][0]["command"]
         assert f"--schema-version {cortex_cli.CLAUDE_PINNED_HOOK_SCHEMA}" in command
     claude_md = (root / ".claude" / "CLAUDE.md").read_text(encoding="utf-8")
@@ -221,11 +222,35 @@ def test_runtime_install_creates_claude_profile_and_updates_adapter(tmp_path: Pa
         "## Enforcement Expectations"
     )
     assert "Claude `SessionStart` now front-loads one short kernel-owned completion preview" in claude_md
+    assert "If Claude emits `InstructionsLoaded`, Cortex records it in session events" in claude_md
     assert "`PostToolUseFailure` can add narrow kernel-owned recovery context" in claude_md
     assert "prepare `requirement_audit` only when traceability is configured" in claude_md
     assert "The goal is to make the finish line clearer before `Stop`" in claude_md
     assert "Treat hook output as policy, not optional advice." in claude_md
     assert "cortex.adapters.claude:ClaudeAdapter" in (root / "cortex.toml").read_text(encoding="utf-8")
+
+
+def test_validate_claude_settings_accepts_missing_optional_instructions_loaded(tmp_path: Path) -> None:
+    settings_path = tmp_path / "settings.json"
+    settings = json.loads((REPO_ROOT / "claude" / "settings.json").read_text(encoding="utf-8"))
+    settings["hooks"].pop("InstructionsLoaded")
+    settings_path.write_text(json.dumps(settings), encoding="utf-8")
+
+    errors, warnings = validate_claude_settings(settings_path)
+
+    assert errors == []
+    assert warnings == []
+
+
+def test_validate_claude_settings_rejects_malformed_optional_instructions_loaded_hook(tmp_path: Path) -> None:
+    settings_path = tmp_path / "settings.json"
+    settings = json.loads((REPO_ROOT / "claude" / "settings.json").read_text(encoding="utf-8"))
+    settings["hooks"]["InstructionsLoaded"][0]["hooks"][0]["command"] = "python3 -m cortex.hooks.instructions_loaded"
+    settings_path.write_text(json.dumps(settings), encoding="utf-8")
+
+    errors, _warnings = validate_claude_settings(settings_path)
+
+    assert any("hooks.InstructionsLoaded command must pin --schema-version" in err for err in errors)
 
 
 def test_runtime_install_creates_gemini_profile_and_updates_adapter(tmp_path: Path, capsys) -> None:

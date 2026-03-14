@@ -24,6 +24,9 @@ CLAUDE_REQUIRED_HOOK_COMMANDS = {
     "PostToolUseFailure": "cortex.hooks.post_tool_use_failure",
     "Stop": "cortex.hooks.stop",
 }
+CLAUDE_OPTIONAL_HOOK_COMMANDS = {
+    "InstructionsLoaded": "cortex.hooks.instructions_loaded",
+}
 CLAUDE_HOOK_SCHEMA_NATIVE = "claude_native_v1"
 CLAUDE_HOOK_SCHEMA_LEGACY = "legacy_json_v0"
 CLAUDE_SUPPORTED_HOOK_SCHEMAS = {CLAUDE_HOOK_SCHEMA_NATIVE, CLAUDE_HOOK_SCHEMA_LEGACY}
@@ -173,45 +176,77 @@ def validate_claude_settings(settings_path: Path) -> tuple[list[str], list[str]]
         return [f"Invalid {settings_path}: missing top-level hooks object"], []
 
     for event_name, command_fragment in CLAUDE_REQUIRED_HOOK_COMMANDS.items():
-        event_entries = hooks.get(event_name)
-        if not isinstance(event_entries, list):
-            errors.append(f"Invalid {settings_path}: missing hooks.{event_name} list")
-            continue
-        commands = _event_hook_commands(event_entries)
-        if not any(command_fragment in command for command in commands):
-            errors.append(
-                f"Invalid {settings_path}: hooks.{event_name} does not contain "
-                f"command fragment '{command_fragment}'"
+        errors.extend(
+            _validate_claude_hook_event(
+                settings_path=settings_path,
+                hooks=hooks,
+                event_name=event_name,
+                command_fragment=command_fragment,
+                required=True,
             )
-            continue
-        matched = [command for command in commands if command_fragment in command]
-        schema_versions = {_command_schema_version(command) for command in matched}
-        schema_versions.discard(None)
-        if not schema_versions:
-            errors.append(
-                f"Invalid {settings_path}: hooks.{event_name} command must pin --schema-version "
-                f"{CLAUDE_PINNED_HOOK_SCHEMA}"
+        )
+    for event_name, command_fragment in CLAUDE_OPTIONAL_HOOK_COMMANDS.items():
+        errors.extend(
+            _validate_claude_hook_event(
+                settings_path=settings_path,
+                hooks=hooks,
+                event_name=event_name,
+                command_fragment=command_fragment,
+                required=False,
             )
-            continue
-        if len(schema_versions) != 1:
-            errors.append(
-                f"Invalid {settings_path}: hooks.{event_name} has mixed schema versions: "
-                + ", ".join(sorted(str(item) for item in schema_versions))
-            )
-            continue
-        schema_version = next(iter(schema_versions))
-        if schema_version not in CLAUDE_SUPPORTED_HOOK_SCHEMAS:
-            errors.append(
-                f"Invalid {settings_path}: hooks.{event_name} schema version '{schema_version}' "
-                f"is unsupported (supported: {', '.join(sorted(CLAUDE_SUPPORTED_HOOK_SCHEMAS))})"
-            )
-            continue
-        if schema_version != CLAUDE_PINNED_HOOK_SCHEMA:
-            errors.append(
-                f"Invalid {settings_path}: hooks.{event_name} schema version '{schema_version}' "
-                f"does not match pinned runtime schema '{CLAUDE_PINNED_HOOK_SCHEMA}'"
-            )
+        )
     return errors, warnings
+
+
+def _validate_claude_hook_event(
+    *,
+    settings_path: Path,
+    hooks: dict[str, Any],
+    event_name: str,
+    command_fragment: str,
+    required: bool,
+) -> list[str]:
+    errors: list[str] = []
+    event_entries = hooks.get(event_name)
+    if not isinstance(event_entries, list):
+        if required:
+            errors.append(f"Invalid {settings_path}: missing hooks.{event_name} list")
+        return errors
+    commands = _event_hook_commands(event_entries)
+    if not any(command_fragment in command for command in commands):
+        errors.append(
+            f"Invalid {settings_path}: hooks.{event_name} does not contain "
+            f"command fragment '{command_fragment}'"
+        )
+        return errors
+    matched = [command for command in commands if command_fragment in command]
+    schema_versions = {_command_schema_version(command) for command in matched}
+    schema_versions.discard(None)
+    if not schema_versions:
+        errors.append(
+            f"Invalid {settings_path}: hooks.{event_name} command must pin --schema-version "
+            f"{CLAUDE_PINNED_HOOK_SCHEMA}"
+        )
+        return errors
+    if len(schema_versions) != 1:
+        errors.append(
+            f"Invalid {settings_path}: hooks.{event_name} has mixed schema versions: "
+            + ", ".join(sorted(str(item) for item in schema_versions))
+        )
+        return errors
+    schema_version = next(iter(schema_versions))
+    if schema_version not in CLAUDE_SUPPORTED_HOOK_SCHEMAS:
+        errors.append(
+            f"Invalid {settings_path}: hooks.{event_name} schema version '{schema_version}' "
+            f"is unsupported (supported: {', '.join(sorted(CLAUDE_SUPPORTED_HOOK_SCHEMAS))})"
+        )
+        return errors
+    if schema_version != CLAUDE_PINNED_HOOK_SCHEMA:
+        errors.append(
+            f"Invalid {settings_path}: hooks.{event_name} schema version '{schema_version}' "
+            f"does not match pinned runtime schema '{CLAUDE_PINNED_HOOK_SCHEMA}'"
+        )
+    return errors
 
 
 def resolve_gemini_settings_path(root: Path) -> Path | None:

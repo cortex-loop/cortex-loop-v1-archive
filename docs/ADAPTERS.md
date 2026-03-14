@@ -51,6 +51,7 @@ Purpose:
 Behavior:
 - Maps legacy stop aliases (for example `cortex_stop`, `CORTEX_STOP_JSON`) into canonical `stop_fields` / `STOP_FIELDS_JSON`
 - Seeds Claude `SessionStart` with native runtime defaults so startup preview/context can flow through the installed hook surface
+- Records Claude `InstructionsLoaded` into session events as fail-open telemetry only when the host emits it
 - Normalizes Claude file-path tool payloads into canonical `target_files` / `planned_files`
 - Routes Claude `PostToolUseFailure` payloads through the canonical post-tool failure path without moving retry/stop meaning out of the kernel
 - Preserves canonical stop-path inputs after normalization
@@ -65,6 +66,7 @@ Current live status:
 - Claude is `Shipped` because the remaining caveat is version-sensitivity, not a boundary-critical gap.
 - Current local `claude-code 2.1.76` shared-harness evidence now shows the shipped Claude profile emitting `SessionStart` on startup in the pass and negative lanes, and the current `adapter_caveat` lane additionally proves `SessionStart` on `resume` plus failure-side tool handling via `payload.hook_event_name = PostToolUseFailure` ([../tests/fixtures/adapter_validation/claude/pass_minimal.json](../tests/fixtures/adapter_validation/claude/pass_minimal.json), [../tests/fixtures/adapter_validation/claude/adapter_caveat.json](../tests/fixtures/adapter_validation/claude/adapter_caveat.json)).
 - Supplemental Phase B live probes now add two more current-build facts without changing the shipped profile: default mutating-write flow still went straight through `PreToolUse` on the current surface, while a deliberate ask path emitted a real `PermissionRequest`; and real interactive `/clear` and `/compact` emitted `SessionStart(source=clear|compact)` with `PostCompact` on compact ([../tests/fixtures/adapter_validation/claude/probe_permission_path.json](../tests/fixtures/adapter_validation/claude/probe_permission_path.json), [../tests/fixtures/adapter_validation/claude/probe_lifecycle_hooks.json](../tests/fixtures/adapter_validation/claude/probe_lifecycle_hooks.json)).
+- Phase C now adds one shipped observability seam without changing semantics: `InstructionsLoaded` is installed as an optional fail-open telemetry hook, so current Claude builds can leave a session-event trace when they load `CLAUDE.md` or rules, but completion, tool, and stop meaning still stay kernel-owned.
 - Phase B latest-surface classification is now explicit instead of implied: `PreCompact` remains probe-only; `InstructionsLoaded`, `Notification`, `ConfigChange`, `WorktreeCreate`, `WorktreeRemove`, `SessionEnd`, `Setup`, and async hooks are docs/telemetry only; `UserPromptSubmit`, `Elicitation`, `ElicitationResult`, subagent hooks, teammate/task hooks, prompt hooks, and agent hooks are rejected for now because they would add host-local interaction or multi-agent policy rather than a kernel-preserving gain on the shipped Claude surface.
 - Remaining caveat: if a future or older Claude Code build regresses startup emission, rely on the installed tool hooks and `Stop` as the enforced boundary while revalidating the runtime.
 
