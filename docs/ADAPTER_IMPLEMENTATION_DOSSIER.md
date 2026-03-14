@@ -324,8 +324,9 @@ This is the shortest honest summary of what another agent should keep in mind:
 - Claude is the cleanest truthful stop boundary, but thin at startup.
 - Gemini is the strongest native humane-support surface.
 - OpenAI native is mostly a post-hoc audit bridge.
-- OpenAI assisted is the strongest humane-support runtime overall, but only
-  through an explicit bridge-shaped realization layer.
+- OpenAI assisted is the richest OpenAI-side humane-support surface, but only
+  through an explicit bridge-shaped realization layer and still firmly
+  experimental.
 
 ## 6. Company 1: Anthropic / Claude Code
 
@@ -621,8 +622,9 @@ Assisted OpenAI:
 - primary repair targets plus source-labeled residual stop findings in the
   bounded corrective pass
 
-This is why the repo treats OpenAI assisted as the strongest overall humane
-support runtime and OpenAI native as the weakest runtime surface.
+This is why the repo treats OpenAI assisted as the richest OpenAI-side humane
+support surface while still keeping both OpenAI modes firmly experimental, and
+why OpenAI native remains the weakest runtime surface.
 
 ### 8.4 What official docs suggest is coming
 
@@ -743,7 +745,9 @@ If another agent critiques this repo honestly, it should expect these limits:
   operationally fragile and fastest-moving host surface.
 - OpenAI native is still mostly a post-hoc audit path.
 - OpenAI assisted is real product work, but it is still bridge-shaped
-  realization over a weaker native host surface.
+  realization over a weaker native host surface, and the latest user-like
+  `0.114.0` comparison note did not show a reliable installed-path strict-close
+  advantage over native.
 - Adapter-preservation is closed for the current theorem-backed set, not as a
   universal result for every current or future runtime surface.
 - Current runtime status claims are evidence-window claims, not timeless truths.
@@ -3230,18 +3234,19 @@ allow_message_stop_fallback = false
 
 ## Known Caveats And Status
 
-- Status: `Experimental` on latest validated `codex-cli 0.114.0` as last validated 2026-03-14. Clean install/check wiring, truthful malformed-stop rejection, approval-blocking, native terminality, and the last successful assisted bounded-correction preview are all proven on the current App Server surface. No current validated model closes both the shared native `pass_minimal` lane and the shared native `truth_gap` lane.
+- Status: `Experimental` on latest validated `codex-cli 0.114.0` as last validated 2026-03-14. Clean install/check wiring, truthful malformed-stop rejection, approval-blocking, native terminality, and the last successful assisted bounded-correction preview are all proven on the current App Server surface. No current validated model closes both the shared native `pass_minimal` lane and the shared native `truth_gap` lane, and the latest user-like installed-path comparison note further reinforces that OpenAI is still strongly experimental on current repo truth.
 - If your installed Codex CLI is newer than that validated evidence surface, rerun `probe-model`, `probe-approval-blocking`, native `probe_terminality`, `pass_minimal`, `truth_gap`, and the assisted bounded-correction lane before revising any status claim.
-- Assisted mode is the first explicit product-development step beyond native OpenAI. It is bounded and honest, and the last successful committed assisted-preview capture under `tests/fixtures/adapter_validation/openai/` still proves the assisted surface on the current H2 objective-gap taxonomy (`objective_gap_state = "substituted"`). A fresh rerun in the six-issue `0.114.0` investigation did not finish in a useful bounded interval, so assisted proof remains supplemental rather than becoming a separate readiness-row ledger.
+- Assisted mode is the first explicit product-development step beyond native OpenAI. It is bounded and honest, and the last successful committed assisted-preview capture under `tests/fixtures/adapter_validation/openai/` still proves the assisted surface on the current H2 objective-gap taxonomy (`objective_gap_state = "substituted"`). But the latest user-like installed-path comparison still did not show a reliable strict-close advantage over Cortex native, so assisted proof remains supplemental rather than becoming a separate readiness-row ledger.
 - `probe-model` is live-proven on `gpt-5.3-codex`. Fresh six-issue approval evidence also proves a dedicated blocked file-change decline on the current App Server surface. The command approval family remains mixed on current targeted prompts, and the detailed classification is recorded in `docs/OPENAI_0_114_SIX_ISSUE_MATRIX.md`.
 - Live `0.114.0` captures exercised command approvals with proposed exec-policy amendments. Current App Server docs expose command approvals, file-change approvals, and command-scoped `additionalPermissions`; no standalone permissions approval request is currently documented or observed on this surface.
 - Native OpenAI is still unclosed on the current model ladder. Fresh repeated `gpt-5.3-codex` positive-lane reruns no longer timed out, but they ended as `missing_challenge_coverage` because `challenge_coverage` was shaped as a list instead of the required category object. Fresh repeated `gpt-5.3-codex` `truth_gap` reruns and confirmatory `gpt-5.2-codex` reruns still collapsed into `failed_stop_contract`, so no current validated model now closes both shared semantic lanes.
+- The user-like installed-path comparison note now also shows three narrower truths on the same `0.114.0` surface: raw/native/assisted tie on trivial bugfixes, native/assisted only modestly beat raw on lighter evidence formatting, and raw/native/assisted all fail an under-specified canonical `STOP_FIELDS_JSON` task. That strengthens, rather than weakens, the experimental classification on current repo truth. See `docs/OPENAI_0_114_USER_FLOW_COMPARISON.md`.
 - `turn/completed` remains the primary stop path, but fresh `0.114.0` captures still observed `turn_completed_missing_used_task_complete_fallback`, so the `codex/event/task_complete` fallback stays live for now.
 - If command approval decline cannot be proven to block execution, the bridge must report `pre_tool_use_nonblocking_approval`.
 - Runs with unresolved coverage gaps are diagnostic only and should not be treated as product evidence.
 - Full runtime status and evidence stay in the main Cortex adapter reference and adapter validation ledger.
 - Detailed six-issue investigation notes live in `docs/OPENAI_0_114_SIX_ISSUE_MATRIX.md`.
-- OpenAI remains an experimental runtime surface until one validated native model closes both shared semantic lanes on the same evidence surface and the current fallback/approval blockers are revisited from fresh captures rather than inference.
+- OpenAI remains an experimental runtime surface until one validated native model closes both shared semantic lanes on the same evidence surface and the current fallback/approval blockers are revisited from fresh captures rather than inference. The latest user-flow note also shows that user-like installed-path strict-close synthesis is not yet reliable enough to soften that judgment.
 """,
     )
 
