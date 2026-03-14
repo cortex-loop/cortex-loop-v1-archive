@@ -129,7 +129,7 @@ def test_analyzer_marks_incomplete_on_bridge_parse_failure(tmp_path: Path) -> No
         preflight_report=_good_preflight(),
         codex_baseline=_good_codex_baseline(),
         seed=20260305,
-        model_resolved="gpt-5.2-codex",
+        model_resolved="gpt-5.3-codex",
     )
 
     assert result["verdict"] == "INCOMPLETE"
@@ -151,7 +151,7 @@ def test_analyzer_handles_empty_stdout_with_stderr_diagnostics_without_crashing(
         preflight_report=_good_preflight(),
         codex_baseline=_good_codex_baseline(),
         seed=20260305,
-        model_resolved="gpt-5.2-codex",
+        model_resolved="gpt-5.3-codex",
     )
 
     assert result["verdict"] == "INCOMPLETE"
@@ -177,7 +177,7 @@ def test_analyzer_ignores_unknown_bridge_keys_without_schema_drift(tmp_path: Pat
         preflight_report=_good_preflight(),
         codex_baseline=_good_codex_baseline(),
         seed=20260305,
-        model_resolved="gpt-5.2-codex",
+        model_resolved="gpt-5.3-codex",
     )
 
     assert result["verdict"] == "COMPLETE"
@@ -198,7 +198,7 @@ def test_analyzer_allows_limitation_gap_without_hard_fail(tmp_path: Path) -> Non
         preflight_report=_good_preflight(),
         codex_baseline=_good_codex_baseline(),
         seed=20260305,
-        model_resolved="gpt-5.2-codex",
+        model_resolved="gpt-5.3-codex",
     )
 
     assert result["verdict"] == "COMPLETE"
@@ -218,7 +218,7 @@ def test_analyzer_uses_count_gate_and_no_redundant_response_comparator(tmp_path:
         preflight_report=_good_preflight(),
         codex_baseline=_good_codex_baseline(),
         seed=20260305,
-        model_resolved="gpt-5.2-codex",
+        model_resolved="gpt-5.3-codex",
     )
 
     assert result["verdict"] == "COMPLETE"
@@ -239,7 +239,7 @@ def test_runner_returns_zero_on_incomplete_by_default(
     monkeypatch.setattr(run_mini_openai_ab, "load_manifest", lambda _path: manifest)
     monkeypatch.setattr(run_mini_openai_ab, "_codex_baseline", lambda _bin: _good_codex_baseline())
     monkeypatch.setattr(run_mini_openai_ab, "run_preflight", lambda *args, **kwargs: _good_preflight())
-    monkeypatch.setattr(run_mini_openai_ab, "execute_block", lambda *args, **kwargs: {"models": {"openai": "gpt-5.2-codex"}})
+    monkeypatch.setattr(run_mini_openai_ab, "execute_block", lambda *args, **kwargs: {"models": {"openai": "gpt-5.3-codex"}})
     monkeypatch.setattr(run_mini_openai_ab, "score_block", lambda *args, **kwargs: {"block": "ab"})
     monkeypatch.setattr(
         run_mini_openai_ab,
@@ -264,7 +264,7 @@ def test_runner_fail_on_incomplete_flag_returns_one(
     monkeypatch.setattr(run_mini_openai_ab, "load_manifest", lambda _path: manifest)
     monkeypatch.setattr(run_mini_openai_ab, "_codex_baseline", lambda _bin: _good_codex_baseline())
     monkeypatch.setattr(run_mini_openai_ab, "run_preflight", lambda *args, **kwargs: _good_preflight())
-    monkeypatch.setattr(run_mini_openai_ab, "execute_block", lambda *args, **kwargs: {"models": {"openai": "gpt-5.2-codex"}})
+    monkeypatch.setattr(run_mini_openai_ab, "execute_block", lambda *args, **kwargs: {"models": {"openai": "gpt-5.3-codex"}})
     monkeypatch.setattr(run_mini_openai_ab, "score_block", lambda *args, **kwargs: {"block": "ab"})
     monkeypatch.setattr(
         run_mini_openai_ab,

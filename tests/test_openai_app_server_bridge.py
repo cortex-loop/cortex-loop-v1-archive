@@ -2365,7 +2365,7 @@ def test_probe_model_reports_available_when_model_list_contains_target(
             if method == "initialize":
                 return {"serverInfo": {"name": "fake"}}
             if method == "model/list":
-                return {"data": [{"id": "gpt-5.2-codex"}], "nextCursor": None}
+                return {"data": [{"id": "gpt-5.3-codex"}], "nextCursor": None}
             raise AssertionError(f"unexpected request {method}")
 
         def send_notification(self, method: str, params: dict[str, object] | None = None) -> None:
@@ -2378,7 +2378,7 @@ def test_probe_model_reports_available_when_model_list_contains_target(
     args = Namespace(
         codex_bin="codex",
         cwd=str(tmp_path),
-        model="gpt-5.2-codex",
+        model="gpt-5.3-codex",
         timeout_seconds=1.0,
     )
     rc = bridge._probe_model(args)
@@ -2419,7 +2419,7 @@ def test_probe_model_uses_exec_fallback_when_model_list_unavailable(
     args = Namespace(
         codex_bin="codex",
         cwd=str(tmp_path),
-        model="gpt-5.2-codex",
+        model="gpt-5.3-codex",
         timeout_seconds=1.0,
     )
     rc = bridge._probe_model(args)

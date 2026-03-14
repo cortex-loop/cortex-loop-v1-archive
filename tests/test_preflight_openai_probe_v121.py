@@ -45,7 +45,7 @@ def test_openai_probe_classifies_timeout_diagnostics_from_stderr_without_success
         "models": {
             "openai": {
                 "cli": "codex",
-                "probe_order": ["gpt-5.2-codex"],
+                "probe_order": ["gpt-5.3-codex", "gpt-5.2-codex", "gpt-5-codex"],
                 "timeout_seconds": 30,
             }
         }
@@ -98,7 +98,7 @@ def test_openai_probe_finds_three_consecutive_passes_within_bounded_window(
         "models": {
             "openai": {
                 "cli": "codex",
-                "probe_order": ["gpt-5.2-codex"],
+                "probe_order": ["gpt-5.3-codex", "gpt-5.2-codex", "gpt-5-codex"],
                 "timeout_seconds": 30,
             }
         }
@@ -150,7 +150,7 @@ def test_openai_probe_uses_matrix_aware_process_timeout(
         "models": {
             "openai": {
                 "cli": "codex",
-                "probe_order": ["gpt-5.2-codex"],
+                "probe_order": ["gpt-5.3-codex", "gpt-5.2-codex", "gpt-5-codex"],
                 "timeout_seconds": 30,
             }
         }

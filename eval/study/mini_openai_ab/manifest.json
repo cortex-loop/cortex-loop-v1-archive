@@ -16,9 +16,10 @@
       "cli": "codex",
       "cheap_tier_only": true,
       "probe_order": [
+        "gpt-5.3-codex",
         "gpt-5.2-codex",
-        "gpt-5-mini",
         "gpt-5-codex",
+        "gpt-5-mini",
         "o4-mini"
       ],
       "forbidden_tokens": [

@@ -62,6 +62,7 @@ allow_message_stop_fallback = false
 - Schema pin: `--schema-version openai_app_server_v1`
 - Profile file: `.codex/cortex_openai_bridge.json`
 - Adapter path in `cortex.toml`: `cortex.adapters.openai:OpenAIAdapter`
+- For fresh live reruns on newer Codex CLI builds, probe current coding models in this order: `gpt-5.3-codex`, `gpt-5.2-codex`, `gpt-5-codex`. Use cheaper non-codex fallbacks only when those are unavailable.
 
 ## Assisted Mode Contract
 
@@ -77,6 +78,7 @@ allow_message_stop_fallback = false
 ## Known Caveats And Status
 
 - Status: `Experimental` on latest-stable local `codex-cli 0.111.0` as last validated 2026-03-09. Several critical paths are proven on the current App Server surface, including install/check wiring, truthful malformed-stop rejection, truthful `truth_gap` failure, and approval-blocking.
+- If your installed Codex CLI is newer than that validated evidence surface, rerun `probe-model`, `probe-approval-blocking`, native terminality, and the assisted bounded-correction lane before revising any status claim.
 - Assisted mode is the first explicit product-development step beyond native OpenAI. It is bounded and honest, and now has a committed assisted-preview live capture under `tests/fixtures/adapter_validation/openai/`, but it is not yet a launch-proof replacement for the native validation ledger.
 - `probe-model` and `probe-approval-blocking` are both live-proven. The mutating-workspace probe observed a real blocked decline; the network-sensitive and destructive-git probes still reported `pre_tool_use_approval_not_observed` as limitation gaps rather than hard failures.
 - The remaining blocker is the positive strict close. That question is now split explicitly on the 2026-03-09 evidence base: a fresh native `probe_terminality` rerun reached terminal bridge JSON, a usable session id, and a Stop event, so terminality is separately proven on the tested stable surface. The shared `pass_minimal` lane was then rerun on a fresh project copy; that rerun fixed the bug and passed the target test, but strict close still failed at the challenge gate because `challenge_coverage` used invalid status-shaped objects and pytest node-id evidence instead of repo-verifiable challenge evidence.

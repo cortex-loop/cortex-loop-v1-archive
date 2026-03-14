@@ -228,7 +228,7 @@ def test_run_study_passes_task_set_to_execute_block(
     monkeypatch.setattr(
         run_study,
         "_load_or_create_frozen_model_map",
-        lambda **_kwargs: {"claude": "sonnet", "openai": "gpt-5.2-codex"},
+        lambda **_kwargs: {"claude": "sonnet", "openai": "gpt-5.3-codex"},
     )
     monkeypatch.setattr(run_study, "score_block", lambda *_args, **_kwargs: {"quality_flags": []})
     monkeypatch.setattr(run_study, "build_blind_packet", lambda *_args, **_kwargs: {"selected_cases": 0})
@@ -401,7 +401,7 @@ def test_openai_probe_requires_three_consecutive_passes_for_promotable(
         "models": {
             "openai": {
                 "cli": "codex",
-                "probe_order": ["gpt-5.2-codex"],
+                "probe_order": ["gpt-5.3-codex", "gpt-5.2-codex", "gpt-5-codex"],
                 "timeout_seconds": 30,
             }
         }
@@ -453,7 +453,7 @@ def test_openai_probe_marks_non_promotable_when_three_pass_bar_not_met(
         "models": {
             "openai": {
                 "cli": "codex",
-                "probe_order": ["gpt-5.2-codex"],
+                "probe_order": ["gpt-5.3-codex", "gpt-5.2-codex", "gpt-5-codex"],
                 "timeout_seconds": 30,
             }
         }
@@ -534,7 +534,7 @@ def test_run_model_openai_condition_a_uses_direct_exec(
     result = run_block._run_model(
         provider="openai",
         condition="A",
-        resolved_model="gpt-5.2-codex",
+        resolved_model="gpt-5.3-codex",
         prompt="solve task",
         workspace=workspace,
         manifest={"models": {"openai": {"cli": "codex", "timeout_seconds": 30}}},
@@ -570,7 +570,7 @@ def test_run_model_openai_condition_b_uses_bridge(
     result = run_block._run_model(
         provider="openai",
         condition="B",
-        resolved_model="gpt-5.2-codex",
+        resolved_model="gpt-5.3-codex",
         prompt="solve task",
         workspace=workspace,
         manifest={"models": {"openai": {"cli": "codex", "timeout_seconds": 30}}},
@@ -602,7 +602,7 @@ def test_probe_model_openai_uses_bridge_probe_model(
     probe = run_block._probe_model(
         "openai",
         {"cli": "codex", "timeout_seconds": 30},
-        "gpt-5.2-codex",
+        "gpt-5.3-codex",
     )
     assert captured["cmd"][0:3] == ["python3", "-m", "cortex_ops_cli.openai_app_server_bridge"]
     assert "probe-model" in captured["cmd"]
@@ -636,7 +636,7 @@ def test_run_model_respects_timeout_override(
     run_block._run_model(
         provider="openai",
         condition="A",
-        resolved_model="gpt-5.2-codex",
+        resolved_model="gpt-5.3-codex",
         prompt="solve task",
         workspace=workspace,
         manifest={"models": {"openai": {"cli": "codex", "timeout_seconds": 420}}},
