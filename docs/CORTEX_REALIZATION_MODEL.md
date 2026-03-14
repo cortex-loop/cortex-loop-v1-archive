@@ -185,7 +185,7 @@ Where Claude still under-realizes the canonical contract:
 
 Host-limited missing surfaces:
 
-- Claude still lacks a recurring Part B anchor and a bounded corrective pass after failed stop. The stop bridge now attaches a short repair brief on repairable blocked outcomes, but startup and failure-side support still remain version-sensitive across Claude builds rather than multi-build-proven (`cortex/hooks/_shared.py`, `tests/test_hooks.py`, `claude/settings.json`, `tests/fixtures/adapter_validation/claude/pass_minimal.json`, `tests/fixtures/adapter_validation/claude/adapter_caveat.json`).
+- Claude still lacks a recurring Part B anchor and a bounded corrective pass after failed stop. The stop bridge now attaches a short repair brief on repairable blocked outcomes, and a current-build supplemental probe now proves that host rendering path live, but startup and failure-side support still remain version-sensitive across Claude builds rather than multi-build-proven (`cortex/hooks/_shared.py`, `tests/test_hooks.py`, `claude/settings.json`, `tests/fixtures/adapter_validation/claude/pass_minimal.json`, `tests/fixtures/adapter_validation/claude/adapter_caveat.json`, `tests/fixtures/adapter_validation/claude/probe_stop_repair_brief.json`).
 
 Bridge-shaped realization:
 
@@ -193,7 +193,7 @@ Bridge-shaped realization:
 
 Most important blocker on this evidence base:
 
-- No bounded corrective pass or recurring anchor, plus remaining cross-build sensitivity on startup/failure seams. Claude now has a short repair brief, but Gemini still realizes humane support more fully on this evidence base (`cortex/hooks/_shared.py`, `tests/test_hooks.py`, `cortex/stop_runtime.py`, `tests/fixtures/adapter_validation/claude/adapter_caveat.json`).
+- No bounded corrective pass or recurring anchor, plus remaining cross-build sensitivity on startup/failure seams. Claude now has a live-proven short repair brief, but Gemini still realizes humane support more fully on this evidence base (`cortex/hooks/_shared.py`, `tests/test_hooks.py`, `cortex/stop_runtime.py`, `tests/fixtures/adapter_validation/claude/adapter_caveat.json`, `tests/fixtures/adapter_validation/claude/probe_stop_repair_brief.hook_outputs.json`).
 
 What would improve faithful realization most next:
 
@@ -316,7 +316,7 @@ Use this appendix when a future agent needs to answer "why is this row a 2 and n
 | Evidence contract clarity before failure | 2 | Partial because the startup preview now teaches the stop marker, challenge coverage, truth claims, and invariant expectations before failure, but Claude still lacks the assisted-only evidence-expectation surface. | `cortex/core.py#L472-L565`, `cortex/hooks/_shared.py#L122-L140`, `tests/fixtures/adapter_validation/claude/pass_minimal.json` |
 | Requirement-contract clarity when explicitly known | 1 | Requirement audit is clearer than before through the startup preview, but explicit known ids are still not surfaced dynamically through the shipped Claude profile. | `cortex/core.py#L507-L515`, `cortex/core.py#L124-L129`, `claude/CLAUDE.md#L44-L57` |
 | Task salience relative to support/context | 3 | The task now appears before heavier Cortex context because Claude receives the short startup preview first, but the longer context still follows immediately after it. | `cortex/core.py#L472-L533`, `cortex/hooks/_shared.py#L122-L140`, `tests/fixtures/adapter_validation/claude/pass_minimal.json` |
-| Exact repair help after failed stop | 2 | Failed stop now returns a short capped repair brief from kernel `repair_targets` on blocked `repair` / `reorient` outcomes, but it still has no bounded corrective pass and no live shared-harness rerun for that specific path yet. | `cortex/hooks/_shared.py`, `tests/test_hooks.py`, `cortex/stop_runtime.py#L528-L588` |
+| Exact repair help after failed stop | 2 | Failed stop now returns a short capped repair brief from kernel `repair_targets` on blocked `repair` / `reorient` outcomes, and a current-build supplemental Claude probe now proves the host renders that brief live, but it still has no bounded corrective pass. | `cortex/hooks/_shared.py`, `tests/test_hooks.py`, `cortex/stop_runtime.py#L528-L588`, `tests/fixtures/adapter_validation/claude/probe_stop_repair_brief.hook_outputs.json` |
 | Truthful stuck as a clean exit | 4 | Stuck exits cleanly with `continue=false`, which remains the canonical humane outcome here. | `cortex/hooks/_shared.py#L97-L103`, `tests/fixtures/adapter_validation/claude/truth_gap.json` |
 | Boundedness / non-ritualization | 4 | Claude does not add assisted correction loops, repeated reminders, or planner doctrine. | `cortex/hooks/_shared.py#L96-L103`, `claude/settings.json#L1-L49` |
 | Kernel-owned meaning vs bridge-authored meaning | 4 | The bridge mostly formats existing kernel decisions instead of inventing new product meaning. | `cortex/hooks/_shared.py#L80-L103`, `docs/ADAPTERS.md#L8-L12` |

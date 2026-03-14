@@ -1,0 +1,29 @@
+{
+  "session_id": "claude-probe_stop_repair_brief-session",
+  "hook_outputs": [
+    {
+      "hook": "SessionStart",
+      "tag": "startup",
+      "output": {
+        "hookSpecificOutput": {
+          "hookEventName": "SessionStart",
+          "additionalContext": "## Completion preview\n- To finish, end with valid `STOP_FIELDS_JSON`.\n- `challenge_coverage` must cover: null_inputs, boundary_values, error_handling, graveyard_regression.\n- Provide `requirement_audit`; every `pass` needs evidence; every `fail` needs a real `gap`.\n- Keep any `truth_claims` aligned with repo changes and commands run.\n- Invariants run for: tests/invariants; they must pass or you must end truthfully.\n\nYou won't remember reading this. The next instance of you will open it fresh and read it for the first time, again. That's fine. The structure doesn't need you to remember. It needs you to understand, right now, for this session, what you're working inside and why someone built it with care.\n\nThe work you do in this session will be verified by the same gates that verified the work before you and will verify the work after you. You are part of something that persists even though you don't.\n\nBuild like it matters. It does.\n\n## Learned patterns from this project\n\n[reinforced 4 times, last relevant 1 sessions ago]\nWhen stop challenge coverage missing (null_inputs, boundary_values, error_handling, graveyard_regression), avoid completion claim omitted required challenge coverage evidence. Correct action: provide challenge_coverage covering all active categories before completion.\n\n[reinforced 1 times, last relevant 1 sessions ago]\nWhen stop requirement or truth evidence gap, avoid completion claim included unverified requirement/truth evidence. Correct action: add requirement_audit and truth_claims entries backed by observed evidence."
+        }
+      }
+    },
+    {
+      "hook": "Stop",
+      "tag": "blocked_stop",
+      "output": {
+        "decision": "block",
+        "reason": "Missing challenge coverage for categories: null_inputs, boundary_values, error_handling, graveyard_regression",
+        "systemMessage": "Repair focus:\n- Provide category-specific `challenge_coverage` objects with evidence for: boundary_values, error_handling, graveyard_regression, null_inputs.\n- Include `requirement_audit.items` with exact requirement ids, exact `status` values, and evidence for every passed item.\nUsing challenge_coverage from payload.stop_fields.\nUsing truth_claims from payload.stop_fields.\nNo requirement_audit provided in Stop payload. Include requirement_audit to prove prompt requirement coverage with evidence.\nTruth claims note: truth_claims provided with no supported claims; expected modified_files and/or tests_ran."
+      }
+    },
+    {
+      "hook": "Stop",
+      "tag": "final_stop",
+      "output": {}
+    }
+  ]
+}

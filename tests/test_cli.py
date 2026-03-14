@@ -1367,7 +1367,7 @@ def test_adapter_validation_evidence_helper_accepts_openai_probe_terminality(tmp
     ]
 
 
-@pytest.mark.parametrize("scenario", ("probe_permission_path", "probe_lifecycle_hooks"))
+@pytest.mark.parametrize("scenario", ("probe_permission_path", "probe_lifecycle_hooks", "probe_stop_repair_brief"))
 def test_adapter_validation_evidence_helper_accepts_claude_supplemental_scenarios(
     tmp_path: Path,
     scenario: str,

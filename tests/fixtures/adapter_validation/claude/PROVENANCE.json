@@ -304,6 +304,78 @@
       "scenario": "probe_permission_path",
       "source": "captured"
     },
+    "probe_stop_repair_brief.hook_outputs.json": {
+      "captured_at_utc": "2026-03-14T18:27:33Z",
+      "captured_with": {
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
+        "model": "claude-sonnet-4-6"
+      },
+      "operator_notes": "Supplemental live Claude probe used the shipped project profile in print mode and captured the native SessionStart and blocked/final Stop hook outputs, including the live blocked-stop Repair focus brief.",
+      "raw_capture_sha256": "e6588cb8fe7929cde548cb59e5d1252551028ec5dd52ded4a8cfc80703fe67bf",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "probe_stop_repair_brief",
+      "source": "captured"
+    },
+    "probe_stop_repair_brief.json": {
+      "captured_at_utc": "2026-03-14T18:27:33Z",
+      "captured_with": {
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
+        "model": "claude-sonnet-4-6"
+      },
+      "operator_notes": "Supplemental live Claude probe used the shipped project profile in print mode and observed a real blocked Stop returning a kernel-derived Repair focus brief before the same session later converged to a clean native Stop after repairing the stop payload.",
+      "raw_capture_sha256": "7257cde9e3cce4eff0d175394132d4aa6f8e8a921fa367ffbfa95ca311cb6950",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "probe_stop_repair_brief",
+      "source": "captured"
+    },
+    "probe_stop_repair_brief.session_events.json": {
+      "captured_at_utc": "2026-03-14T18:27:33Z",
+      "captured_with": {
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
+        "model": "claude-sonnet-4-6"
+      },
+      "operator_notes": "Supplemental live Claude probe used the shipped project profile in print mode and observed a real blocked Stop returning a kernel-derived Repair focus brief before the same session later converged to a clean native Stop after repairing the stop payload.",
+      "raw_capture_sha256": "7257cde9e3cce4eff0d175394132d4aa6f8e8a921fa367ffbfa95ca311cb6950",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "probe_stop_repair_brief",
+      "source": "captured"
+    },
+    "probe_stop_repair_brief.status.json": {
+      "captured_at_utc": "2026-03-14T18:27:33Z",
+      "captured_with": {
+        "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
+        "model": "claude-sonnet-4-6"
+      },
+      "operator_notes": "Supplemental live Claude probe used the shipped project profile in print mode and observed a real blocked Stop returning a kernel-derived Repair focus brief before the same session later converged to a clean native Stop after repairing the stop payload.",
+      "raw_capture_sha256": "7257cde9e3cce4eff0d175394132d4aa6f8e8a921fa367ffbfa95ca311cb6950",
+      "sanitized_fields": [
+        "project_root",
+        "session_id",
+        "cwd",
+        "path",
+        "transcript_path"
+      ],
+      "scenario": "probe_stop_repair_brief",
+      "source": "captured"
+    },
     "structured_gap.json": {
       "captured_at_utc": "2026-03-14T16:34:43Z",
       "captured_with": {

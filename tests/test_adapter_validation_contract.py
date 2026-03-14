@@ -99,6 +99,10 @@ def test_adapter_validation_fixture_layout_exists() -> None:
         FIXTURES_DIR / "claude" / "probe_lifecycle_hooks.json",
         FIXTURES_DIR / "claude" / "probe_lifecycle_hooks.session_events.json",
         FIXTURES_DIR / "claude" / "probe_lifecycle_hooks.status.json",
+        FIXTURES_DIR / "claude" / "probe_stop_repair_brief.json",
+        FIXTURES_DIR / "claude" / "probe_stop_repair_brief.session_events.json",
+        FIXTURES_DIR / "claude" / "probe_stop_repair_brief.status.json",
+        FIXTURES_DIR / "claude" / "probe_stop_repair_brief.hook_outputs.json",
         FIXTURES_DIR / "claude" / "probe_permission_path.json",
         FIXTURES_DIR / "claude" / "probe_permission_path.session_events.json",
         FIXTURES_DIR / "claude" / "probe_permission_path.status.json",
@@ -137,7 +141,7 @@ def test_adapter_validation_openai_probe_terminality_note_and_fixture_are_presen
 def test_adapter_validation_claude_supplemental_notes_and_fixtures_are_present() -> None:
     text = CONTRACT_PATH.read_text(encoding="utf-8")
 
-    for name in ("probe_permission_path", "probe_lifecycle_hooks"):
+    for name in ("probe_permission_path", "probe_lifecycle_hooks", "probe_stop_repair_brief"):
         assert f"`{name}`" in text
         assert f"{name}.*" in text
         assert "does not populate the shared readiness rows" in text
@@ -158,6 +162,22 @@ def test_adapter_validation_claude_lifecycle_probe_locks_instructions_loaded_cap
         assert payload["hook_event_name"] == "InstructionsLoaded"
         assert payload["session_id"]
         assert payload["file_path"].endswith(".claude/CLAUDE.md")
+
+
+def test_adapter_validation_claude_stop_repair_probe_locks_live_repair_brief() -> None:
+    metadata = json.loads((FIXTURES_DIR / "claude" / "probe_stop_repair_brief.json").read_text(encoding="utf-8"))
+    hook_outputs = json.loads(
+        (FIXTURES_DIR / "claude" / "probe_stop_repair_brief.hook_outputs.json").read_text(encoding="utf-8")
+    )
+
+    assert "Stop" in metadata["observed"]["hook_sequence"]
+    blocked_stop = next(
+        item for item in hook_outputs["hook_outputs"] if item["hook"] == "Stop" and item["tag"] == "blocked_stop"
+    )
+    output = blocked_stop["output"]
+    assert output["decision"] == "block"
+    assert output["systemMessage"].startswith("Repair focus:")
+    assert "requirement_audit.items" in output["systemMessage"] or "challenge_coverage" in output["systemMessage"]
 
 
 def test_adapter_validation_claude_latest_surface_classification_is_present() -> None:

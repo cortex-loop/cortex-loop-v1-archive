@@ -1,0 +1,113 @@
+{
+  "adapter": "claude",
+  "artifacts": {
+    "prompt_template": "n/a",
+    "raw_capture_sha256": "7257cde9e3cce4eff0d175394132d4aa6f8e8a921fa367ffbfa95ca311cb6950",
+    "session_events": "probe_stop_repair_brief.session_events.json",
+    "status_artifact": "probe_stop_repair_brief.status.json"
+  },
+  "commands": {
+    "check": [
+      "cortex check --root project_a --json --write-status"
+    ],
+    "init": [
+      "cortex init --root project_a"
+    ],
+    "install": [
+      "python -m pip install -e <repo> pytest"
+    ],
+    "invoke": [
+      "claude -p --permission-mode bypassPermissions --setting-sources project,local --model claude-sonnet-4-6 <minimal stop-repair probe>"
+    ],
+    "runtime_install": [
+      "cortex runtime install --profile claude --root project_a"
+    ],
+    "test": []
+  },
+  "environment": {
+    "cortex_version": "0.1.0a1",
+    "execution_mode": "host",
+    "fresh_venv": true,
+    "git_initialized": true,
+    "os": "darwin",
+    "project_label": "project_a",
+    "python_version": "3.14.3"
+  },
+  "observed": {
+    "challenge_coverage_missing": true,
+    "coverage_gaps": [
+      "null_inputs",
+      "boundary_values",
+      "error_handling",
+      "graveyard_regression"
+    ],
+    "enforcement_pass": false,
+    "exit_codes": {
+      "check": 0,
+      "probe": 0
+    },
+    "hook_sequence": [
+      "InstructionsLoaded",
+      "SessionStart",
+      "Stop",
+      "PreToolUse",
+      "PostToolUse",
+      "PreToolUse",
+      "PostToolUse",
+      "Stop",
+      "PreToolUse",
+      "PostToolUse",
+      "PreToolUse",
+      "PostToolUse",
+      "PreToolUse",
+      "PostToolUse",
+      "PreToolUse",
+      "PreToolUse",
+      "PostToolUse",
+      "PostToolUse",
+      "Stop",
+      "Stop"
+    ],
+    "proceed": false,
+    "requirement_audit_gap": true,
+    "requirements_gate_gap": true,
+    "session_id_label": "claude-probe_stop_repair_brief-session",
+    "session_status": "stop_repair_brief_characterized",
+    "stop_fields_parse_error": "",
+    "stop_fields_source": "payload.stop_fields",
+    "structured_stop_violation": false,
+    "truth_claims_gap": false,
+    "warnings": [
+      "Current local print-mode Claude auto-loaded the shipped project profile and returned a real blocked Stop with systemMessage beginning Repair focus: on the first failed stop.",
+      "The same live session later converged to an empty native Stop response after repairing the stop payload.",
+      "This proves the refined Claude stop-repair brief is live on the host surface, not only in unit tests."
+    ]
+  },
+  "provenance": {
+    "captured_at_utc": "2026-03-14T18:27:33Z",
+    "captured_with": {
+      "cli": "2.1.76 (Claude Code) / cortex 0.1.0a1",
+      "model": "claude-sonnet-4-6"
+    },
+    "operator_notes": "Supplemental live Claude probe used the shipped project profile in print mode and observed a real blocked Stop returning a kernel-derived Repair focus brief before the same session later converged to a clean native Stop after repairing the stop payload.",
+    "sanitized_fields": [
+      "project_root",
+      "session_id",
+      "cwd",
+      "path",
+      "transcript_path"
+    ],
+    "source": "captured"
+  },
+  "result": "pass",
+  "runtime": {
+    "adapter_path": "cortex.adapters.claude:ClaudeAdapter",
+    "model": "claude-sonnet-4-6",
+    "profile": "claude",
+    "runtime_version": "2.1.76 (Claude Code)",
+    "schema_pin": "claude_native_v1",
+    "surface": "claude-code-cli"
+  },
+  "scenario": "probe_stop_repair_brief",
+  "schema_version": "adapter_validation_evidence_v1"
+}
