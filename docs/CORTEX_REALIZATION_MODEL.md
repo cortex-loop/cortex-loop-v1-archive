@@ -7,7 +7,7 @@ Ledger metadata:
 - Last revised: 2026-03-14.
 - Comparative claims in this document are anchored to this evidence window unless a runtime summary says otherwise:
   - Claude native: `claude-code 2.1.63` / `claude-sonnet-4-6`, last validated 2026-03-06 (`docs/ADAPTER_VALIDATION.md#L222-L224`, `tests/fixtures/adapter_validation/claude/install_bootstrap.json#L69-L79`).
-  - Gemini native: `gemini-cli 0.32.0` / `gemini-2.5-flash`, last validated 2026-03-06 (`docs/ADAPTER_VALIDATION.md#L224`, `tests/fixtures/adapter_validation/gemini/install_bootstrap.json#L73-L82`).
+  - Gemini native: current validated packet remains `gemini-cli 0.32.0` / `gemini-2.5-flash`, last validated 2026-03-06; latest stable `0.33.1` was reviewed on 2026-03-14 without a new docs-driven adapter seam, but the live rerun was blocked by repeated `MODEL_CAPACITY_EXHAUSTED` `429` failures before a shared lane could complete (`docs/ADAPTER_VALIDATION.md#L225`, `tests/fixtures/adapter_validation/gemini/install_bootstrap.json#L73-L82`, `docs/GEMINI_0_33_REVALIDATION_NOTE.md`).
   - OpenAI native and assisted: `codex-cli 0.114.0` / `gpt-5.3-codex`-first six-issue evidence with confirmatory `gpt-5.2-codex` reruns, last validated 2026-03-14 (`docs/ADAPTER_VALIDATION.md#L223`, `tests/fixtures/adapter_validation/openai/install_bootstrap.json#L75-L82`).
 - If those host/runtime versions move without a fresh review, treat the comparative claims below as stale pending review rather than timeless rankings (`docs/ADAPTER_VALIDATION.md#L220-L224`, `tests/fixtures/adapter_validation/openai/install_bootstrap.json#L75-L82`).
 - All uses of `current`, `strongest`, or `weakest` below mean "on this evidence window," not timeless platform rankings.
@@ -200,7 +200,7 @@ What would improve faithful realization most next:
 
 Status and evidence basis:
 
-- Status: `Shipped with watchlist` on `gemini-cli 0.32.0`, last validated 2026-03-06 (`docs/ADAPTER_VALIDATION.md#L224`).
+- Status: `Shipped with watchlist` on the current validated `gemini-cli 0.32.0` packet, last validated 2026-03-06. Latest stable `0.33.1` has been reviewed for staleness, but the shared rerun is still blocked by repeated `MODEL_CAPACITY_EXHAUSTED` `429` failures on `gemini-2.5-flash` (`docs/ADAPTER_VALIDATION.md#L225`, `docs/GEMINI_0_33_REVALIDATION_NOTE.md`).
 - Confidence: `High` for startup preview, native stop rendering, and truthful boundary; `Medium` for repair-help completeness because the current repair brief is intentionally capped (`docs/ADAPTER_VALIDATION.md#L224`, `cortex_ops_cli/gemini_hooks.py#L269-L285`).
 
 What the current evidence supports on Gemini:

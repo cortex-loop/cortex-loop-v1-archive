@@ -80,7 +80,8 @@ Use when:
 - Using the default Gemini profile context controls (`model.maxSessionTurns=50`, `model.compressionThreshold=0.35`)
 
 Current live status:
-- Gemini is a live-proven runtime surface. Local `gemini-cli 0.32.0` runs prove truthful pass, truthful malformed-stop rejection, and truthful `stuck` failure on the shared harness.
+- Current Gemini validation remains pinned to `gemini-cli 0.32.0` / `gemini-2.5-flash`, last validated 2026-03-06. Latest official stable is `0.33.1`, and the latest docs review still exposes the same Gemini hook family Cortex already uses, so no new adapter seam is earned from docs review alone.
+- A 2026-03-14 `0.33.1` rerun attempt authenticated but hit repeated `MODEL_CAPACITY_EXHAUSTED` `429` failures on `gemini-2.5-flash` before a shared-harness lane could complete, so the validated packet remains `0.32.0`. See [GEMINI_0_33_REVALIDATION_NOTE.md](GEMINI_0_33_REVALIDATION_NOTE.md).
 - Gemini remains `Shipped with watchlist` because one runtime quirk still matters operationally: after a blocked malformed stop, Gemini CLI can stay resident until the operator terminates it, even though Cortex has already closed the session truthfully.
 - That watchlist is about runtime behavior after truthful closure, not the kernel lying or the stop contract being weakened.
 

@@ -41,7 +41,8 @@ If markers are omitted or malformed, Cortex will treat the completion claim as i
 
 ## Known Caveats And Status
 
-- Status: `Shipped with watchlist`. Gemini is a live-proven runtime surface and preserves the truthful boundary.
+- Status: `Shipped with watchlist` on the current validated `gemini-cli 0.32.0` surface. Gemini is a live-proven runtime surface and preserves the truthful boundary.
+- Latest official stable is `gemini-cli 0.33.1`. The latest docs review did not reveal a new Gemini hook family Cortex needs to adopt, but the attempted `0.33.1` rerun on 2026-03-14 hit repeated `MODEL_CAPACITY_EXHAUSTED` `429` failures on `gemini-2.5-flash`, so the validated packet remains `0.32.0`.
 - The remaining watchlist is operational: after a blocked malformed stop, Gemini CLI can stay resident until the operator terminates it, even though Cortex has already closed the session truthfully.
 - Non-blocking Cortex warnings are surfaced back to Gemini as `systemMessage` text.
 - Blocking outcomes return hook `decision=deny` with a reason.
