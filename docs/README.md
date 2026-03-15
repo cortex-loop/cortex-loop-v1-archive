@@ -30,11 +30,12 @@ Active authority lives in the current product, launch, install, runtime, and mai
 
 ## External Review Dossiers
 
-These are critique-support packets for whole-system external review. They are not active authority surfaces, but they are the canonical place to find the current adapter, kernel, and kernel-math dossiers together.
+These are critique-support packets for whole-system external review. They are not active authority surfaces, but they are the canonical place to find the current whole-system state snapshot plus the adapter, kernel, and kernel-math dossiers together.
 
 | Path | Purpose |
 | --- | --- |
 | [dossiers/README.md](dossiers/README.md) | Index for the current dossier set. |
+| [dossiers/CORTEX_STATE_ANALYSIS.md](dossiers/CORTEX_STATE_ANALYSIS.md) | Concise whole-system state snapshot with current proof, current defects, and explicit proven-vs-unproven claims. |
 | [dossiers/ADAPTER_IMPLEMENTATION_DOSSIER.md](dossiers/ADAPTER_IMPLEMENTATION_DOSSIER.md) | Current adapter, runtime, and bridge packet. |
 | [dossiers/KERNEL_IMPLEMENTATION_DOSSIER.md](dossiers/KERNEL_IMPLEMENTATION_DOSSIER.md) | Current kernel implementation packet. |
 | [dossiers/KERNEL_MATH_STATUS_DOSSIER.md](dossiers/KERNEL_MATH_STATUS_DOSSIER.md) | Current kernel-math status packet. |

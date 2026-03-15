@@ -22,6 +22,7 @@ Current dossier set:
 
 | Path | Purpose |
 | --- | --- |
+| [CORTEX_STATE_ANALYSIS.md](CORTEX_STATE_ANALYSIS.md) | Concise whole-system state snapshot with current proof, current defects, and explicit proven-vs-unproven claims. |
 | [ADAPTER_IMPLEMENTATION_DOSSIER.md](ADAPTER_IMPLEMENTATION_DOSSIER.md) | Current adapter, runtime, and bridge implementation packet with full source appendix plus live validation summary. |
 | [KERNEL_IMPLEMENTATION_DOSSIER.md](KERNEL_IMPLEMENTATION_DOSSIER.md) | Current kernel implementation packet with current stop-model summary, test summary, runtime-evidence summary, and full source appendix. |
 | [KERNEL_MATH_STATUS_DOSSIER.md](KERNEL_MATH_STATUS_DOSSIER.md) | Current kernel-math status packet with live math-to-code map, theorem-status summary, and current boundedness critique. |

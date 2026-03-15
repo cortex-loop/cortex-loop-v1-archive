@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DOSSIER_DIR = ROOT / "docs" / "dossiers"
 DOSSIER_INDEX = DOSSIER_DIR / "README.md"
+STATE_DOC = DOSSIER_DIR / "CORTEX_STATE_ANALYSIS.md"
 KERNEL_DOC = DOSSIER_DIR / "KERNEL_IMPLEMENTATION_DOSSIER.md"
 MATH_DOC = DOSSIER_DIR / "KERNEL_MATH_STATUS_DOSSIER.md"
 MARKDOWN_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
@@ -23,8 +24,24 @@ def test_dossier_index_describes_the_review_packet_expectations() -> None:
     text = DOSSIER_INDEX.read_text(encoding="utf-8")
     assert "summarize the main backing tests and live runtime evidence" in text
     assert "provide a current code snapshot or exact file map" in text
+    assert "Concise whole-system state snapshot" in text
     assert "Current kernel implementation packet with current stop-model summary" in text
     assert "Current kernel-math status packet with live math-to-code map" in text
+
+
+def test_state_analysis_dossier_tracks_current_product_truth_and_limits() -> None:
+    text = STATE_DOC.read_text(encoding="utf-8")
+
+    assert "This dossier is the concise whole-system state snapshot for Cortex." in text
+    assert "strong on truthful completion-boundary enforcement" in text
+    assert "still lacks repo-backed proof that it improves artifact quality over the raw model" in text
+    assert "Kernel-Wide Anti-Patterns" in text
+    assert "Adapter-Specific Anti-Patterns" in text
+    assert "Repo-backed and current" in text
+    assert "Repo-backed but mixed or stale" in text
+    assert "Not yet proven" in text
+    assert "Evidence Comfort Check" in text
+    assert "current-vs-PyPI comparison does not support a broad regression claim" in text
 
 
 def test_kernel_dossier_tracks_current_kernel_shape_and_avoids_stale_program_claims() -> None:
@@ -77,7 +94,7 @@ def test_kernel_math_dossier_tracks_current_math_snapshot_and_current_failure_al
 
 def test_canonical_dossiers_have_resolving_links_and_no_absolute_local_paths() -> None:
     offenders: dict[str, list[str]] = {}
-    for path in (DOSSIER_INDEX, KERNEL_DOC, MATH_DOC):
+    for path in (DOSSIER_INDEX, STATE_DOC, KERNEL_DOC, MATH_DOC):
         text = path.read_text(encoding="utf-8")
         assert "/Users/" not in text
         assert "/private/" not in text

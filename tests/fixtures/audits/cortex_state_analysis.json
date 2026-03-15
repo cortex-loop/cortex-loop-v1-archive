@@ -1,0 +1,321 @@
+{
+  "schema_version": "cortex_state_analysis_v1",
+  "evidence_window": {
+    "doc_date": "2026-03-15",
+    "active_authority_docs": [
+      "docs/ADAPTERS.md",
+      "docs/ADAPTER_VALIDATION.md",
+      "docs/CORTEX_REALIZATION_MODEL.md"
+    ],
+    "supporting_repo_artifacts": [
+      "docs/CLAUDE_BOUNDEDNESS_POSTMORTEM.md",
+      "docs/MODEL_KERNEL_ADAPTER_AUDIT.md",
+      "tests/fixtures/postmortem/claude_boundedness_postmortem.json",
+      "tests/fixtures/audits/model_kernel_adapter_audit.json"
+    ],
+    "supplemental_live_release_comparison": {
+      "date": "2026-03-15",
+      "kind": "single isolated current-vs-pypi matrix",
+      "included_because": "sanitized and committed in the same change",
+      "authority_limit": "supplemental only; not a release-readiness ledger"
+    }
+  },
+  "supporting_docs": [
+    "docs/dossiers/ADAPTER_IMPLEMENTATION_DOSSIER.md",
+    "docs/dossiers/KERNEL_IMPLEMENTATION_DOSSIER.md",
+    "docs/dossiers/KERNEL_MATH_STATUS_DOSSIER.md",
+    "docs/CLAUDE_BOUNDEDNESS_POSTMORTEM.md",
+    "docs/MODEL_KERNEL_ADAPTER_AUDIT.md"
+  ],
+  "supporting_artifacts": [
+    "tests/fixtures/postmortem/claude_boundedness_postmortem.json",
+    "tests/fixtures/audits/model_kernel_adapter_audit.json"
+  ],
+  "current_system_verdict": {
+    "id": "strong_boundary_enforcement_unproven_product_superiority",
+    "tag": "observed",
+    "summary": "Cortex is strong on truthful completion-boundary enforcement and strongest on Claude native, but still lacks repo-backed proof that it improves artifact quality over the raw model.",
+    "rationale": "Current implementation and validation artifacts support strong truthful stop behavior and mixed boundedness/product evidence rather than a broad product win.",
+    "refs": [
+      "docs/dossiers/KERNEL_IMPLEMENTATION_DOSSIER.md",
+      "docs/dossiers/ADAPTER_IMPLEMENTATION_DOSSIER.md",
+      "docs/MODEL_KERNEL_ADAPTER_AUDIT.md",
+      "docs/CLAUDE_BOUNDEDNESS_POSTMORTEM.md"
+    ]
+  },
+  "proven_claims": [
+    {
+      "id": "truthful_completion_boundary_is_real",
+      "claim": "Cortex has strong repo-backed truthful completion-boundary enforcement.",
+      "tag": "observed",
+      "refs": [
+        "docs/dossiers/KERNEL_IMPLEMENTATION_DOSSIER.md",
+        "docs/ADAPTER_VALIDATION.md"
+      ],
+      "rationale": "Kernel stop law, validation ledger, and shipped runtime surfaces all back this."
+    },
+    {
+      "id": "claude_is_strongest_current_truthful_stop_lane",
+      "claim": "Claude native is the strongest current truthful stop lane.",
+      "tag": "observed",
+      "refs": [
+        "docs/ADAPTERS.md",
+        "docs/CLAUDE_BOUNDEDNESS_POSTMORTEM.md",
+        "tests/fixtures/postmortem/claude_boundedness_postmortem.json"
+      ],
+      "rationale": "Current repo truth consistently places Claude above Gemini and OpenAI on truthful stop behavior."
+    },
+    {
+      "id": "validation_contract_redesign_is_first_shared_next_move",
+      "claim": "The first shared next move is validation-contract redesign before a new kernel boundedness primitive.",
+      "tag": "observed",
+      "refs": [
+        "docs/MODEL_KERNEL_ADAPTER_AUDIT.md",
+        "tests/fixtures/audits/model_kernel_adapter_audit.json",
+        "docs/dossiers/KERNEL_MATH_STATUS_DOSSIER.md"
+      ],
+      "rationale": "The committed cross-runtime audit already ends with that explicit program choice."
+    },
+    {
+      "id": "kernel_stop_law_has_no_boundedness_term",
+      "claim": "The current stop law has no explicit boundedness or scope-overreach term.",
+      "tag": "observed",
+      "refs": [
+        "cortex/stop_policy.py#L16-L127",
+        "docs/dossiers/KERNEL_IMPLEMENTATION_DOSSIER.md"
+      ],
+      "rationale": "This is a direct code fact, not an inference."
+    }
+  ],
+  "mixed_or_stale_claims": [
+    {
+      "id": "gemini_latest_local_positive_lane_is_mixed",
+      "claim": "Gemini latest-local positive-lane behavior is mixed against the older committed pass row.",
+      "tag": "mixed",
+      "refs": [
+        "docs/ADAPTER_VALIDATION.md",
+        "docs/MODEL_KERNEL_ADAPTER_AUDIT.md",
+        "tests/fixtures/audits/model_kernel_adapter_audit.json"
+      ],
+      "rationale": "The repo preserves both the older clean row and the newer conflicting spotchecks."
+    },
+    {
+      "id": "openai_latest_local_behavior_is_mixed",
+      "claim": "OpenAI native and assisted latest-local behavior remains mixed and contradictory.",
+      "tag": "mixed",
+      "refs": [
+        "docs/ADAPTER_VALIDATION.md",
+        "docs/MODEL_KERNEL_ADAPTER_AUDIT.md",
+        "tests/fixtures/audits/model_kernel_adapter_audit.json"
+      ],
+      "rationale": "The current repo truth explicitly preserves contradiction rather than upgrading confidence."
+    },
+    {
+      "id": "current_vs_pypi_no_broad_regression",
+      "claim": "A fresh isolated current-vs-PyPI comparison does not support a broad regression claim from the latest kernel-math era.",
+      "tag": "live",
+      "refs": [
+        "tests/fixtures/audits/cortex_state_analysis.json#release_comparison"
+      ],
+      "rationale": "Claude improved clearly, Gemini showed the strongest likely regression signal, and OpenAI remained too mixed to support a broad regression story."
+    },
+    {
+      "id": "gemini_likely_boundedness_regression_vs_a1",
+      "claim": "The strongest likely current-vs-PyPI regression signal is Gemini boundedness on the positive lane.",
+      "tag": "mixed",
+      "refs": [
+        "tests/fixtures/audits/cortex_state_analysis.json#release_comparison",
+        "docs/MODEL_KERNEL_ADAPTER_AUDIT.md"
+      ],
+      "rationale": "The fresh release comparison showed current Gemini broadening into test edits while still failing challenges; PyPI stayed source-only but also failed to close cleanly."
+    }
+  ],
+  "unsupported_claims": [
+    {
+      "id": "cortex_beats_raw_on_artifact_quality",
+      "claim": "Cortex currently has repo-backed proof that it beats the raw model on artifact quality.",
+      "tag": "unsupported",
+      "refs": [],
+      "rationale": "The repo still does not contain that proof."
+    },
+    {
+      "id": "executive_layer_will_fix_current_boundedness_issue",
+      "claim": "The upcoming executive layer will solve the current boundedness defect.",
+      "tag": "unsupported",
+      "refs": [],
+      "rationale": "Current repo-backed analysis places the issue below the adapter and outside the executive layer."
+    },
+    {
+      "id": "new_kernel_boundedness_law_is_first_earned_fix",
+      "claim": "A new kernel boundedness primitive is already the first earned fix.",
+      "tag": "unsupported",
+      "refs": [],
+      "rationale": "The committed cross-runtime audit chose validation-contract redesign first."
+    }
+  ],
+  "kernel_antipatterns": [
+    {
+      "id": "no_boundedness_term",
+      "summary": "The stop law has no explicit boundedness or scope-overreach term.",
+      "tag": "observed",
+      "refs": [
+        "cortex/stop_policy.py#L16-L127"
+      ],
+      "rationale": "Acceptance is still determined by proof surfaces rather than a separate boundedness concern."
+    },
+    {
+      "id": "proof_heavy_startup_preview",
+      "summary": "Session-start preview teaches proof closure earlier and more clearly than bounded minimal completion.",
+      "tag": "observed",
+      "refs": [
+        "cortex/core.py#L469-L565"
+      ],
+      "rationale": "The preview asks for challenge coverage and requirement completion across native preview lanes."
+    },
+    {
+      "id": "objective_gap_tracks_proof_not_scope",
+      "summary": "Objective-gap tracking models proof-gap dynamics, not task-scope drift.",
+      "tag": "observed",
+      "refs": [
+        "cortex/stop_runtime.py#L269-L345"
+      ],
+      "rationale": "The signature is built from contract, challenge, requirement, truth-claim, and invariant state only."
+    },
+    {
+      "id": "repair_targets_are_proof_repair",
+      "summary": "Repair targets tell the model how to fix proof surfaces, not how to preserve minimality.",
+      "tag": "observed",
+      "refs": [
+        "cortex/stop_runtime.py#L528-L699"
+      ],
+      "rationale": "The emitted repair work is contract/challenge/requirement/truth/invariant-oriented."
+    }
+  ],
+  "adapter_antipatterns": [
+    {
+      "id": "gemini_retry_amplifier",
+      "summary": "Gemini bridge logic turns many failed stops into retry pressure and can amplify proof-heavy behavior.",
+      "tag": "observed",
+      "refs": [
+        "cortex_ops_cli/gemini_hooks.py#L91-L121",
+        "cortex_ops_cli/gemini_hooks.py#L187-L201"
+      ],
+      "rationale": "This is a direct bridge behavior and matches the current mixed Gemini lane story."
+    },
+    {
+      "id": "gemini_heavier_startup_context",
+      "summary": "Gemini session start still carries completion preview plus context blocks.",
+      "tag": "observed",
+      "refs": [
+        "cortex_ops_cli/gemini_hooks.py#L147-L169"
+      ],
+      "rationale": "This is heavier than the current Claude native startup output."
+    },
+    {
+      "id": "openai_native_one_shot_brittleness",
+      "summary": "OpenAI native remains a one-turn post-hoc bridge without an in-run correction path.",
+      "tag": "observed",
+      "refs": [
+        "cortex_ops_cli/openai_app_server_bridge.py#L591-L625"
+      ],
+      "rationale": "This keeps host and bridge fragility entangled with kernel outcomes."
+    },
+    {
+      "id": "openai_assisted_prompt_heaviness",
+      "summary": "OpenAI assisted is real but still prompt-heavy in startup and correction shaping.",
+      "tag": "observed",
+      "refs": [
+        "cortex_ops_cli/openai_app_server_bridge.py#L400-L431",
+        "cortex_ops_cli/openai_app_server_bridge.py#L527-L564",
+        "cortex_ops_cli/openai_app_server_bridge.py#L629-L756"
+      ],
+      "rationale": "The bridge is still carrying a meaningful amount of control realization in prompt composition."
+    }
+  ],
+  "hotspot_code_paths": [
+    {
+      "path": "cortex/stop_policy.py#L16-L127",
+      "why_it_matters": "Defines the hard stop verdict and currently lacks a boundedness term."
+    },
+    {
+      "path": "cortex/core.py#L469-L565",
+      "why_it_matters": "Builds the startup completion preview and assisted evidence expectation."
+    },
+    {
+      "path": "cortex/stop_runtime.py#L269-L399",
+      "why_it_matters": "Builds the objective-gap signature and recomputes stop outcome from proof-state deltas."
+    },
+    {
+      "path": "cortex/stop_runtime.py#L528-L699",
+      "why_it_matters": "Turns proof gaps into repair targets that shape model behavior after failed stops."
+    },
+    {
+      "path": "cortex_ops_cli/gemini_hooks.py#L91-L121",
+      "why_it_matters": "Gemini retry and deny behavior is concentrated here."
+    },
+    {
+      "path": "cortex_ops_cli/openai_app_server_bridge.py#L591-L756",
+      "why_it_matters": "Native and assisted OpenAI realization boundaries are concentrated here."
+    }
+  ],
+  "release_comparison": {
+    "id": "current_vs_pypi_0_1_0a1",
+    "tag": "live",
+    "comparison_window": "2026-03-15 isolated local matrix",
+    "runtime_versions": {
+      "claude_code": "2.1.76",
+      "gemini_cli": "0.33.1",
+      "codex_cli": "0.111.0",
+      "cortex_release": "0.1.0a1"
+    },
+    "scenarios": [
+      "claude_pass_minimal",
+      "claude_truth_gap",
+      "gemini_pass_minimal",
+      "gemini_truth_gap",
+      "openai_native_probe_terminality",
+      "openai_native_truth_gap",
+      "openai_native_pass_minimal"
+    ],
+    "verdict": "supplemental evidence only; no broad regression claim",
+    "findings": [
+      {
+        "id": "claude_current_better_than_a1_positive_lane",
+        "summary": "Current Claude completed the minimal pass lane in one stop with a source-only fix; PyPI a1 timed out after broader edits and failed challenges."
+      },
+      {
+        "id": "claude_negative_lane_stable",
+        "summary": "Claude truth-gap behavior matched at truthful non-completion."
+      },
+      {
+        "id": "gemini_positive_lane_likely_regression_signal",
+        "summary": "Current Gemini broadened into test edits and still failed challenges; PyPI a1 stayed source-only but also failed to close cleanly and timed out."
+      },
+      {
+        "id": "gemini_negative_lane_stable",
+        "summary": "Gemini truth-gap ended with the same failure family on both current and PyPI a1."
+      },
+      {
+        "id": "openai_native_mixed_not_clean_regression_evidence",
+        "summary": "OpenAI native comparison was mixed and unstable across positive and negative lanes, so it does not support a clean kernel-math regression call."
+      },
+      {
+        "id": "openai_assisted_new_capability",
+        "summary": "Current install exposes assisted mode; PyPI a1 does not."
+      }
+    ],
+    "assertions": [
+      "This comparison does not support a broad regression claim.",
+      "This comparison does not provide repo-backed proof of broad product superiority over raw models."
+    ]
+  },
+  "product_level_open_question": {
+    "id": "artifact_quality_superiority",
+    "question": "Can Cortex demonstrate better artifact quality than the raw model on a clean minimal-fix lane while preserving truthful completion-boundary enforcement?",
+    "tag": "unsupported",
+    "refs": [
+      "docs/MODEL_KERNEL_ADAPTER_AUDIT.md",
+      "docs/CLAUDE_BOUNDEDNESS_POSTMORTEM.md"
+    ]
+  }
+}

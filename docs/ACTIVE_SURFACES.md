@@ -57,7 +57,7 @@ These notes inform future refactors, graft evaluation, and maintainer judgment. 
 
 - `docs/dossiers/**`
 
-These are whole-system external-review packets for the adapter, kernel, and kernel-math state. They are convenience synthesis surfaces, not active authority. Use them to package the current state for critique, not to override active docs or live code.
+These are whole-system external-review packets for the concise current state plus the adapter, kernel, and kernel-math state. They are convenience synthesis surfaces, not active authority. Use them to package the current state for critique, not to override active docs or live code.
 
 ## 5) Historical Archives
 
