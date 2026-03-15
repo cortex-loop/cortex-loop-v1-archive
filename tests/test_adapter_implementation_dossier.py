@@ -20,14 +20,20 @@ def test_adapter_implementation_dossier_exists_and_tracks_current_runtime_truth(
     text = DOC.read_text(encoding="utf-8")
 
     assert "This dossier is the implementation map for the current shipped adapter layer." in text
+    assert "This repo copy is the active, current replacement for the older critique-support packet." in text
     assert "Claude: local `claude-code 2.1.76`" in text
-    assert "OpenAI: local `codex-cli 0.111.0`" in text
+    assert "Gemini: local `gemini-cli 0.32.0`" in text
+    assert "OpenAI native and assisted: local `codex-cli 0.111.0`" in text
+    assert "## 3. Runtime Roster And Current Repo Status" in text
+    assert "## 5. Cross-Runtime Capability Matrix" in text
+    assert "## 7. Google / Gemini CLI" in text
     assert "[../cortex/adapters.py](../cortex/adapters.py)" in text
     assert "[../cortex/hooks/_shared.py](../cortex/hooks/_shared.py)" in text
     assert "[../cortex_ops_cli/openai_app_server_bridge.py](../cortex_ops_cli/openai_app_server_bridge.py)" in text
+    assert "[../cortex_ops_cli/gemini_hooks.py](../cortex_ops_cli/gemini_hooks.py)" in text
     assert "The current surviving Claude boundedness issue is no longer primarily a missing adapter seam." in text
     assert "The main remaining native blocker is semantic strict close, not missing bridge plumbing." in text
-    assert "The adapter evidence does not yet prove that Cortex as a product beats the raw model on artifact quality." in text
+    assert "the adapter evidence does not yet prove that Cortex as a product beats the raw model on artifact quality" in text
 
 
 def test_adapter_implementation_dossier_has_no_absolute_local_paths_and_resolving_links() -> None:
