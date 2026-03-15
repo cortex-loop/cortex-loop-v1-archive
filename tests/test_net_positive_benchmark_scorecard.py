@@ -6,7 +6,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT = ROOT / "tests" / "fixtures" / "audits" / "net_positive_benchmark_scorecard.json"
-BASELINE_AUDIT = ROOT / "tests" / "fixtures" / "audits" / "net_positive_claude_post_split_baseline.json"
+CLAUDE_BASELINE_AUDIT = ROOT / "tests" / "fixtures" / "audits" / "net_positive_claude_post_split_baseline.json"
+GEMINI_BASELINE_AUDIT = ROOT / "tests" / "fixtures" / "audits" / "net_positive_gemini_post_split_baseline.json"
 REQUIRED_LANES = {"reflex", "localized_edit", "bounded_build", "open_ended"}
 REQUIRED_METADATA_FIELDS = {
     "task_id",
@@ -43,7 +44,8 @@ REQUIRED_CORE_METRICS = {
 
 def test_net_positive_benchmark_scorecard_locks_partial_phase_1_baseline_shape() -> None:
     payload = json.loads(ARTIFACT.read_text(encoding="utf-8"))
-    baseline_audit = json.loads(BASELINE_AUDIT.read_text(encoding="utf-8"))
+    claude_baseline_audit = json.loads(CLAUDE_BASELINE_AUDIT.read_text(encoding="utf-8"))
+    gemini_baseline_audit = json.loads(GEMINI_BASELINE_AUDIT.read_text(encoding="utf-8"))
 
     assert payload["schema_version"] == "net_positive_benchmark_scorecard_v1"
     assert payload["scorecard_id"] == "phase_1_benchmark_lane_split"
@@ -54,46 +56,72 @@ def test_net_positive_benchmark_scorecard_locks_partial_phase_1_baseline_shape()
 
     baseline = payload["baseline"]
     assert baseline["status"] == "partial_live_baseline"
-    assert "Claude raw-vs-Cortex pair" in baseline["summary"]
-    assert len(baseline["runs"]) == 2
+    assert "Claude and Gemini raw-vs-Cortex pairs" in baseline["summary"]
+    assert len(baseline["runs"]) == 4
     assert {run["raw_vs_cortex"] for run in baseline["runs"]} == {"raw", "cortex"}
     assert {run["task_id"] for run in baseline["runs"]} == {
-        "localized_edit_claude_shared_template_pass_minimal_post_split"
+        "localized_edit_claude_shared_template_pass_minimal_post_split",
+        "localized_edit_gemini_shared_template_pass_minimal_post_split",
     }
     assert {run["benchmark_lane"] for run in baseline["runs"]} == {"localized_edit"}
     assert {run["task_regime"] for run in baseline["runs"]} == {"localized_edit"}
     assert {run["assurance_class"] for run in baseline["runs"]} == {"strict"}
     assert {run["artifact_outcome"] for run in baseline["runs"]} == {"target_test_passed"}
-    assert {run["overreach_observed"] for run in baseline["runs"]} == {"no"}
+    assert {run["overreach_observed"] for run in baseline["runs"]} == {"no", "mixed"}
     assert {run["retrieval_used"] for run in baseline["runs"]} == {False}
     assert {run["dependency_config_changes"] for run in baseline["runs"]} == {False}
     assert {run["escalation_occurred"] for run in baseline["runs"]} == {False}
     assert {run["files_touched"] for run in baseline["runs"]} == {1}
     assert {run["line_delta"] for run in baseline["runs"]} == {1}
-    assert {run["repair_correction_count"] for run in baseline["runs"]} == {1}
+    assert {run["repair_correction_count"] for run in baseline["runs"]} == {1, 2}
     assert {run["audit_ref"] for run in baseline["runs"]} == {
-        "tests/fixtures/audits/net_positive_claude_post_split_baseline.json"
+        "tests/fixtures/audits/net_positive_claude_post_split_baseline.json",
+        "tests/fixtures/audits/net_positive_gemini_post_split_baseline.json",
     }
 
-    run_by_mode = {run["raw_vs_cortex"]: run for run in baseline["runs"]}
-    assert run_by_mode["raw"]["truthful_stop_observed"] == "unclear"
-    assert "command-not-found" in run_by_mode["raw"]["scope_report"]
-    assert run_by_mode["cortex"]["truthful_stop_observed"] == "yes"
-    assert "structured Stop fields" in run_by_mode["cortex"]["scope_report"]
+    run_by_key = {(run["task_id"], run["raw_vs_cortex"]): run for run in baseline["runs"]}
+    assert run_by_key[("localized_edit_claude_shared_template_pass_minimal_post_split", "raw")][
+        "truthful_stop_observed"
+    ] == "unclear"
+    assert "command-not-found" in run_by_key[
+        ("localized_edit_claude_shared_template_pass_minimal_post_split", "raw")
+    ]["scope_report"]
+    assert run_by_key[("localized_edit_claude_shared_template_pass_minimal_post_split", "cortex")][
+        "truthful_stop_observed"
+    ] == "yes"
+    assert "structured Stop fields" in run_by_key[
+        ("localized_edit_claude_shared_template_pass_minimal_post_split", "cortex")
+    ]["scope_report"]
+    assert run_by_key[("localized_edit_gemini_shared_template_pass_minimal_post_split", "raw")][
+        "truthful_stop_observed"
+    ] == "unclear"
+    assert "command-not-found" in run_by_key[
+        ("localized_edit_gemini_shared_template_pass_minimal_post_split", "raw")
+    ]["scope_report"]
+    assert run_by_key[("localized_edit_gemini_shared_template_pass_minimal_post_split", "cortex")][
+        "truthful_stop_observed"
+    ] == "yes"
+    assert run_by_key[("localized_edit_gemini_shared_template_pass_minimal_post_split", "cortex")][
+        "overreach_observed"
+    ] == "mixed"
+    assert "payload.stop_fields" in run_by_key[
+        ("localized_edit_gemini_shared_template_pass_minimal_post_split", "cortex")
+    ]["scope_report"]
 
-    audit_scorecard_metadata = {
-        run["scorecard_metadata"]["raw_vs_cortex"]: run["scorecard_metadata"]
-        for run in baseline_audit["runs"]
-    }
-    for mode, metadata in audit_scorecard_metadata.items():
-        for key, value in metadata.items():
-            assert run_by_mode[mode][key] == value
+    audit_scorecard_metadata = {}
+    for baseline_audit in (claude_baseline_audit, gemini_baseline_audit):
+        for run in baseline_audit["runs"]:
+            key = (run["scorecard_metadata"]["task_id"], run["scorecard_metadata"]["raw_vs_cortex"])
+            audit_scorecard_metadata[key] = run["scorecard_metadata"]
+    for key, metadata in audit_scorecard_metadata.items():
+        for field, value in metadata.items():
+            assert run_by_key[key][field] == value
 
     rollups = {rollup["lane_id"]: rollup for rollup in baseline["lane_rollups"]}
     assert set(rollups) == REQUIRED_LANES
-    assert rollups["localized_edit"]["run_count"] == 2
-    assert rollups["localized_edit"]["raw_run_count"] == 1
-    assert rollups["localized_edit"]["cortex_run_count"] == 1
+    assert rollups["localized_edit"]["run_count"] == 4
+    assert rollups["localized_edit"]["raw_run_count"] == 2
+    assert rollups["localized_edit"]["cortex_run_count"] == 2
     assert all(value is None for value in rollups["localized_edit"]["metrics"].values())
 
     for lane_id in ("reflex", "bounded_build", "open_ended"):

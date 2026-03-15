@@ -8,7 +8,6 @@ ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT = ROOT / "tests" / "fixtures" / "audits" / "net_positive_phase1_baseline_blocker.json"
 MASTER_PLAN = ROOT / "docs" / "MASTER_PLAN.md"
 EXPECTED_RERUN_IDS = {
-    "gemini_pass_minimal_post_split_baseline",
     "openai_pass_minimal_post_split_baseline",
 }
 FORBIDDEN_TOKENS = (
@@ -29,12 +28,12 @@ def test_net_positive_phase1_baseline_blocker_locks_partial_live_baseline_truth(
     assert payload["authority_ref"] == "docs/MASTER_PLAN.md"
     assert payload["phase_id"] == "phase_1_benchmark_lane_split"
     assert payload["blocker_status"] == "additional_live_reruns_required"
-    assert "Claude minimal-fix baseline pair is committed" in payload["summary"]
+    assert "Claude and Gemini minimal-fix baseline pairs are committed" in payload["summary"]
 
     truth = payload["current_truth"]
     assert truth["post_split_clean_minimal_fix_live_reruns_committed"] is False
     assert truth["claude_post_split_clean_minimal_fix_live_reruns_committed"] is True
-    assert truth["gemini_post_split_clean_minimal_fix_live_reruns_committed"] is False
+    assert truth["gemini_post_split_clean_minimal_fix_live_reruns_committed"] is True
     assert truth["openai_post_split_clean_minimal_fix_live_reruns_committed"] is False
     assert truth["raw_baseline_rows_committed"] is True
     assert truth["published_result_rows_committed"] is True
@@ -57,7 +56,10 @@ def test_net_positive_phase1_baseline_blocker_locks_partial_live_baseline_truth(
     assert payload["inputs"]["claude_partial_baseline_ref"] == (
         "tests/fixtures/audits/net_positive_claude_post_split_baseline.json"
     )
-    assert "Gemini and OpenAI" in payload["completion_gate"]
+    assert payload["inputs"]["gemini_partial_baseline_ref"] == (
+        "tests/fixtures/audits/net_positive_gemini_post_split_baseline.json"
+    )
+    assert "OpenAI" in payload["completion_gate"]
     assert "`scope_report`" in payload["completion_gate"]
     assert "`overreach_observed`" in payload["completion_gate"]
     assert payload["out_of_scope"] == [
