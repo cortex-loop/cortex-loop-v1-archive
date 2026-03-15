@@ -512,7 +512,7 @@ Do not freeze these as eternal law, but use them as an initial gate:
 | Phase | Name | Goal | Current status |
 | --- | --- | --- | --- |
 | 0 | Authority and baseline | make the campaign official and establish one scoreboard | active |
-| 1 | Benchmark lane split | separate regime lanes and capture raw-vs-Cortex baseline | open |
+| 1 | Benchmark lane split | separate regime lanes and capture raw-vs-Cortex baseline | active |
 | 2 | Regime / assurance typing | add `task_regime` and `assurance_class` as non-claim-bearing state | open |
 | 3 | Host-aware friction routing | use regime + assurance + host affordance to reduce unnecessary support | open |
 | 4 | Derived evidence and pre-stop review | cut authored burden by projecting witness-backed evidence and reflecting it once before stop | open |
