@@ -22,12 +22,15 @@ def test_adapter_implementation_dossier_exists_and_tracks_current_runtime_truth(
 
     assert "This dossier is the implementation map for the current shipped adapter layer." in text
     assert "This repo copy is the active, current replacement for the older critique-support packet." in text
+    assert "adds a full current source appendix" in text
     assert "Claude: local `claude-code 2.1.76`" in text
-    assert "Gemini: local `gemini-cli 0.32.0`" in text
+    assert "Gemini: local `gemini-cli 0.33.1`" in text
     assert "OpenAI native and assisted: local `codex-cli 0.111.0`" in text
+    assert "the newer `0.33.1` local install has not yet been revalidated in the committed ledger" in text
     assert "## 3. Runtime Roster And Current Repo Status" in text
     assert "## 5. Cross-Runtime Capability Matrix" in text
     assert "## 7. Google / Gemini CLI" in text
+    assert "## 10.5 Test And Live Evidence Summary" in text
     assert "## 11. Full Source Appendix" in text
     assert "### `cortex/adapters.py`" in text
     assert "### `cortex_ops_cli/openai_app_server_bridge.py`" in text

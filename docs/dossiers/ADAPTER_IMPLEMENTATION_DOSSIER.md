@@ -3,7 +3,7 @@
 This dossier is the implementation map for the current shipped adapter layer.
 It does not replace [ADAPTERS.md](../ADAPTERS.md), [ADAPTER_VALIDATION.md](../ADAPTER_VALIDATION.md), or [CORTEX_REALIZATION_MODEL.md](../CORTEX_REALIZATION_MODEL.md), which remain the active status and realization authority surfaces.
 
-This repo copy is the active, current replacement for the older critique-support packet. It keeps the useful structure of that packet, but it does not inline full source snapshots or preserve stale branch-specific claims. Live code and active authority docs win if any wording here drifts.
+This repo copy is the active, current replacement for the older critique-support packet. It keeps the useful structure of that packet, adds a full current source appendix, and strips stale branch-specific claims. Live code and active authority docs win if any wording here drifts.
 
 ## Quick Navigation
 
@@ -16,9 +16,17 @@ This repo copy is the active, current replacement for the older critique-support
 
 ## 0. Evidence Window
 
-- Claude: local `claude-code 2.1.76`, shipped profile `claude`, current live proof under [../tests/fixtures/adapter_validation/claude/](../../tests/fixtures/adapter_validation/claude/)
-- Gemini: local `gemini-cli 0.32.0`, shipped profile `gemini`, current live proof under [../tests/fixtures/adapter_validation/gemini/](../../tests/fixtures/adapter_validation/gemini/)
-- OpenAI native and assisted: local `codex-cli 0.111.0`, shipped profiles `openai` and `openai-assisted`, current live proof under [../tests/fixtures/adapter_validation/openai/](../../tests/fixtures/adapter_validation/openai/)
+Current local installs observed during this dossier audit:
+
+- Claude: local `claude-code 2.1.76`
+- Gemini: local `gemini-cli 0.33.1`
+- OpenAI native and assisted: local `codex-cli 0.111.0`
+
+Current repo-backed validation window:
+
+- Claude: shared-harness and supplemental live proof are current on local `claude-code 2.1.76` under [../tests/fixtures/adapter_validation/claude/](../../tests/fixtures/adapter_validation/claude/)
+- Gemini: the shipped watchlist and shared-harness evidence are still anchored to local `gemini-cli 0.32.0` under [../tests/fixtures/adapter_validation/gemini/](../../tests/fixtures/adapter_validation/gemini/); the newer `0.33.1` local install has not yet been revalidated in the committed ledger
+- OpenAI native and assisted: the current bridge evidence remains anchored to local `codex-cli 0.111.0` under [../tests/fixtures/adapter_validation/openai/](../../tests/fixtures/adapter_validation/openai/)
 
 ## 1. Scope
 
@@ -383,6 +391,20 @@ Current honest answers on the repo evidence base:
 - Claude’s missing product win is not another obvious shipped seam
 - OpenAI native is still semantically blocked
 - the current surviving boundedness failure is below the current Claude adapter
+
+## 10.5 Test And Live Evidence Summary
+
+The adapter layer is backed by two different evidence families:
+
+- code-level normalization and bridge tests in [../tests/test_adapters.py](../../tests/test_adapters.py), [../tests/test_hooks.py](../../tests/test_hooks.py), and [../tests/test_cli.py](../../tests/test_cli.py)
+- runtime-proof and readiness artifacts in [ADAPTER_VALIDATION.md](../ADAPTER_VALIDATION.md), [../tests/test_adapter_validation_contract.py](../../tests/test_adapter_validation_contract.py), and the committed fixture trees under [../tests/fixtures/adapter_validation/](../../tests/fixtures/adapter_validation/)
+
+The current real-world adapter behavior summary is:
+
+- Claude: live-proven shipped startup, failure-side post-tool handling, truthful stop, telemetry-only `InstructionsLoaded`, and a still-mixed boundedness story under proof pressure
+- Gemini: live-proven truthful pass and truthful failure on the shared harness, with an operational retry-residency watchlist rather than a semantic blocker
+- OpenAI native: live-proven App Server terminality and truthful failure lanes, but positive strict close still fails semantically at the challenge gate
+- OpenAI assisted: stronger humane-support realization than native OpenAI, but still supplemental rather than a replacement for the native readiness ledger
 
 ## Current Sweep Verdict
 

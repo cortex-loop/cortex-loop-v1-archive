@@ -4,6 +4,12 @@ This folder is the canonical home for the external-review dossiers for Cortex as
 
 They are critique-support packets, not active authority. If a dossier disagrees with active authority or live code, the authority docs and code win.
 
+Each canonical dossier is expected to do three things at once:
+
+- summarize the current implementation boundary in plain language
+- summarize the main backing tests and live runtime evidence
+- provide a current code snapshot or exact file map strong enough for external review without reopening the whole repo tree first
+
 Active authority remains:
 
 - [../ADAPTERS.md](../ADAPTERS.md)
@@ -16,9 +22,9 @@ Current dossier set:
 
 | Path | Purpose |
 | --- | --- |
-| [ADAPTER_IMPLEMENTATION_DOSSIER.md](ADAPTER_IMPLEMENTATION_DOSSIER.md) | Current adapter, runtime, and bridge implementation packet with full source appendix. |
-| [KERNEL_IMPLEMENTATION_DOSSIER.md](KERNEL_IMPLEMENTATION_DOSSIER.md) | Current kernel implementation packet for whole-kernel external critique. |
-| [KERNEL_MATH_STATUS_DOSSIER.md](KERNEL_MATH_STATUS_DOSSIER.md) | Current kernel-math status and theorem packet for whole-system external critique. |
+| [ADAPTER_IMPLEMENTATION_DOSSIER.md](ADAPTER_IMPLEMENTATION_DOSSIER.md) | Current adapter, runtime, and bridge implementation packet with full source appendix plus live validation summary. |
+| [KERNEL_IMPLEMENTATION_DOSSIER.md](KERNEL_IMPLEMENTATION_DOSSIER.md) | Current kernel implementation packet with current stop-model summary, test summary, runtime-evidence summary, and full source appendix. |
+| [KERNEL_MATH_STATUS_DOSSIER.md](KERNEL_MATH_STATUS_DOSSIER.md) | Current kernel-math status packet with live math-to-code map, theorem-status summary, and current boundedness critique. |
 
 Root-level redirect docs still exist at:
 
