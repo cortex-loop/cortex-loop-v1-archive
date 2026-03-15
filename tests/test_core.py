@@ -319,6 +319,53 @@ def test_on_session_start_persists_requirement_contract_ids(kernel: CortexKernel
     assert metadata["required_requirement_ids"] == ["R1", "R2"]
 
 
+def test_on_session_start_task_summary_uses_first_nonempty_payload_field(kernel: CortexKernel) -> None:
+    result = kernel.on_session_start(
+        {
+            "session_id": "sess-task-summary-fallback",
+            "task": "   ",
+            "objective": "\n\t",
+            "prompt": "  Fix \n parser\t now  ",
+            "message": "Ignore this later fallback",
+            "input": "Ignore this too",
+        }
+    )
+
+    assert "task_summary" not in result
+    with kernel.ctx.store.connection() as conn:
+        row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            ("sess-task-summary-fallback",),
+        ).fetchone()
+    metadata = json.loads(row["metadata_json"])
+    assert metadata["task_summary"] == "Fix parser now"
+
+
+def test_on_session_start_task_summary_caps_task_and_keeps_it_out_of_response(kernel: CortexKernel) -> None:
+    long_task = "Patch parser regressions " * 20
+    normalized = " ".join(long_task.split())
+    result = kernel.on_session_start(
+        {
+            "session_id": "sess-task-summary-cap",
+            "task": f"  {long_task}  ",
+            "objective": "Ignore objective fallback",
+            "prompt": "Ignore prompt fallback",
+        }
+    )
+
+    assert "task_summary" not in result
+    with kernel.ctx.store.connection() as conn:
+        row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            ("sess-task-summary-cap",),
+        ).fetchone()
+    metadata = json.loads(row["metadata_json"])
+    assert metadata["task_summary"] == core_module._truncate_context_text(normalized, 280)
+    assert metadata["task_summary"] != "Ignore objective fallback"
+    assert len(metadata["task_summary"]) <= 280
+    assert metadata["task_summary"].endswith("...")
+
+
 def test_on_session_start_regime_assurance_accepts_explicit_reflex_override(
     kernel: CortexKernel,
 ) -> None:

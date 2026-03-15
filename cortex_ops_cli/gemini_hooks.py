@@ -37,21 +37,29 @@ def main(argv: list[str] | None = None) -> int:
         prior_retry_pending = False
         reflex_light_after_agent = False
         localized_edit_light_after_agent = False
+        after_agent_task_summary = ""
         if args.event == "AfterAgent":
+            root = Path(args.root)
+            session_id = str(payload.get("session_id") or "").strip()
             prior_retry_pending = _session_has_pending_after_agent_retry(
-                root=Path(args.root),
+                root=root,
                 db_path=args.db_path,
-                session_id=str(payload.get("session_id") or "").strip(),
+                session_id=session_id,
             )
             reflex_light_after_agent = _session_is_reflex_light_route_state(
-                root=Path(args.root),
+                root=root,
                 db_path=args.db_path,
-                session_id=str(payload.get("session_id") or "").strip(),
+                session_id=session_id,
             )
             localized_edit_light_after_agent = _session_is_localized_edit_light_route_state(
-                root=Path(args.root),
+                root=root,
                 db_path=args.db_path,
-                session_id=str(payload.get("session_id") or "").strip(),
+                session_id=session_id,
+            )
+            after_agent_task_summary = _session_task_summary(
+                root=root,
+                db_path=args.db_path,
+                session_id=session_id,
             )
         kernel = CortexKernel(root=args.root, config_path=args.config_path, db_path=args.db_path)
         result = kernel.dispatch(args.event, payload)
@@ -64,6 +72,7 @@ def main(argv: list[str] | None = None) -> int:
                     prior_retry_pending=prior_retry_pending,
                     reflex_light_after_agent=reflex_light_after_agent,
                     localized_edit_light_after_agent=localized_edit_light_after_agent,
+                    task_summary=after_agent_task_summary,
                 )
             )
         )
@@ -100,6 +109,7 @@ def _to_gemini_output(
     prior_retry_pending: bool = False,
     reflex_light_after_agent: bool = False,
     localized_edit_light_after_agent: bool = False,
+    task_summary: str = "",
 ) -> dict[str, Any]:
     warnings = [str(item).strip() for item in (result.get("warnings") or []) if str(item).strip()]
     repair_messages = _kernel_repair_target_messages(result)
@@ -139,6 +149,7 @@ def _to_gemini_output(
                 {"decision": "deny", "reason": reason},
                 warnings=warnings,
                 primary=reason,
+                task_summary=task_summary,
                 repair_brief=_localized_edit_light_repair_brief(
                     first_repair_message=repair_messages[0] if repair_messages else "",
                     scope_report=result.get("scope_report"),
@@ -149,6 +160,7 @@ def _to_gemini_output(
             {"decision": "deny", "reason": reason},
             warnings=warnings,
             primary=reason,
+            task_summary=task_summary,
             repair_brief=repair_brief,
             repair_messages=repair_messages,
         )
@@ -359,12 +371,16 @@ def _attach_advisories(
     *,
     warnings: list[str],
     primary: str,
+    task_summary: str = "",
     repair_brief: str = "",
     repair_messages: list[str] | None = None,
 ) -> dict[str, Any]:
     repair_tokens = set(repair_messages or [])
     additional = [warning for warning in warnings if warning and warning != primary and warning not in repair_tokens]
     advisory_sections: list[str] = []
+    task_line = str(task_summary or "").strip()
+    if task_line:
+        advisory_sections.append(f"[cortex] User task: {task_line}")
     if repair_brief:
         advisory_sections.append(repair_brief)
     if additional:
@@ -428,6 +444,13 @@ def _scope_is_overbroad(scope_report: Any) -> bool:
     if not isinstance(scope_report, dict):
         return False
     return str(scope_report.get("classification") or "").strip() == "overbroad"
+
+
+def _session_task_summary(*, root: Path, db_path: str | None, session_id: str) -> str:
+    metadata = _session_metadata(root=root, db_path=db_path, session_id=session_id)
+    if not isinstance(metadata, dict):
+        return ""
+    return str(metadata.get("task_summary") or "").strip()
 
 
 def _session_metadata(*, root: Path, db_path: str | None, session_id: str) -> dict[str, Any] | None:

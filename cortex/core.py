@@ -50,10 +50,22 @@ class KernelContext:
 _TASK_REGIME_VALUES = frozenset({"reflex", "localized_edit", "bounded_build", "open_ended"})
 _ASSURANCE_CLASS_VALUES = frozenset({"light", "standard", "strict"})
 _ROUTE_ESCALATION_FIELDS = frozenset({"task_regime", "assurance_class"})
+_TASK_SUMMARY_MAX_CHARS = 280
 
 
 def _route_file_targets(payload: Mapping[str, Any]) -> list[str]:
     return _unique_list(_as_string_list(payload.get("target_files")) + _as_string_list(payload.get("planned_files")))
+
+
+def _task_summary(payload: Mapping[str, Any]) -> str:
+    for field_name in ("task", "objective", "prompt", "message", "input"):
+        raw_value = payload.get(field_name)
+        if not isinstance(raw_value, str):
+            continue
+        normalized = " ".join(raw_value.split())
+        if normalized:
+            return _truncate_context_text(normalized, _TASK_SUMMARY_MAX_CHARS)
+    return ""
 
 
 def _validated_route_override(
@@ -377,6 +389,9 @@ class CortexKernel:
         session_meta["route_observed_file_targets"] = _route_file_targets(payload)
         if required_requirement_ids:
             session_meta["required_requirement_ids"] = required_requirement_ids
+        task_summary = _task_summary(payload)
+        if task_summary:
+            session_meta["task_summary"] = task_summary
         session_meta["git_snapshot"] = session_git_snapshot(self.ctx.root)
         self._record_event(session_id, "SessionStart", payload)
 
@@ -413,9 +428,9 @@ class CortexKernel:
             metadata=session_meta,
         )
         self._known_sessions.add(session_id)
-        task_summary = str(payload.get("task") or payload.get("objective") or "")
+        graveyard_task = str(payload.get("task") or payload.get("objective") or "")
         target_files = _as_string_list(payload.get("target_files"))
-        graveyard_matches = [m.to_dict() for m in self.graveyard.find_similar(task_summary, target_files)]
+        graveyard_matches = [m.to_dict() for m in self.graveyard.find_similar(graveyard_task, target_files)]
         repomap_summary = self._session_start_repomap(session_id=session_id, payload=payload)
 
         warnings = list(foundation_report.warnings)
