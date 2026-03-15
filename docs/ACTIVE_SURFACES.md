@@ -53,6 +53,12 @@ originals remain canonical if translation wording ever drifts.
 
 These notes inform future refactors, graft evaluation, and maintainer judgment. They are not product contracts by themselves.
 
+## 4.5) Critique-Support Dossiers
+
+- `docs/dossiers/**`
+
+These are whole-system external-review packets for the adapter, kernel, and kernel-math state. They are convenience synthesis surfaces, not active authority. Use them to package the current state for critique, not to override active docs or live code.
+
 ## 5) Historical Archives
 
 These are retained for context/provenance and are non-authoritative for current implementation decisions:

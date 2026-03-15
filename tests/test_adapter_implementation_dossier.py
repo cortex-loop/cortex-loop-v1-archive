@@ -5,7 +5,8 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DOC = ROOT / "docs" / "ADAPTER_IMPLEMENTATION_DOSSIER.md"
+DOC = ROOT / "docs" / "dossiers" / "ADAPTER_IMPLEMENTATION_DOSSIER.md"
+REDIRECT = ROOT / "docs" / "ADAPTER_IMPLEMENTATION_DOSSIER.md"
 MARKDOWN_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 
 
@@ -31,13 +32,19 @@ def test_adapter_implementation_dossier_exists_and_tracks_current_runtime_truth(
     assert "### `cortex/adapters.py`" in text
     assert "### `cortex_ops_cli/openai_app_server_bridge.py`" in text
     assert "### `openai/OPENAI.md`" in text
-    assert "[../cortex/adapters.py](../cortex/adapters.py)" in text
-    assert "[../cortex/hooks/_shared.py](../cortex/hooks/_shared.py)" in text
-    assert "[../cortex_ops_cli/openai_app_server_bridge.py](../cortex_ops_cli/openai_app_server_bridge.py)" in text
-    assert "[../cortex_ops_cli/gemini_hooks.py](../cortex_ops_cli/gemini_hooks.py)" in text
+    assert "[../cortex/adapters.py](../../cortex/adapters.py)" in text
+    assert "[../cortex/hooks/_shared.py](../../cortex/hooks/_shared.py)" in text
+    assert "[../cortex_ops_cli/openai_app_server_bridge.py](../../cortex_ops_cli/openai_app_server_bridge.py)" in text
+    assert "[../cortex_ops_cli/gemini_hooks.py](../../cortex_ops_cli/gemini_hooks.py)" in text
     assert "The current surviving Claude boundedness issue is no longer primarily a missing adapter seam." in text
     assert "The main remaining native blocker is semantic strict close, not missing bridge plumbing." in text
     assert "the adapter evidence does not yet prove that Cortex as a product beats the raw model on artifact quality" in text
+
+
+def test_adapter_implementation_dossier_redirect_points_to_canonical_folder() -> None:
+    text = REDIRECT.read_text(encoding="utf-8")
+    assert "Canonical dossier location: [dossiers/ADAPTER_IMPLEMENTATION_DOSSIER.md]" in text
+    assert "[dossiers/](dossiers/README.md)" in text
 
 
 def test_adapter_implementation_dossier_has_no_absolute_local_paths_and_resolving_links() -> None:

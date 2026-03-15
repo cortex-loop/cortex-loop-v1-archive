@@ -3,7 +3,7 @@
 This document defines the runtime adapter boundary in Cortex and records the current runtime status of shipped profiles.
 
 Release-contract and readiness evidence for `0.1` adapter claims lives in [ADAPTER_VALIDATION.md](ADAPTER_VALIDATION.md). This file remains the user-facing runtime status and caveat reference.
-Implementation-map detail for the current shipped adapter code lives in [ADAPTER_IMPLEMENTATION_DOSSIER.md](ADAPTER_IMPLEMENTATION_DOSSIER.md).
+Implementation-map detail for the current shipped adapter code lives in [dossiers/ADAPTER_IMPLEMENTATION_DOSSIER.md](dossiers/ADAPTER_IMPLEMENTATION_DOSSIER.md).
 Committed provenance for the current status claims lives under [../tests/fixtures/adapter_validation/claude/PROVENANCE.json](../tests/fixtures/adapter_validation/claude/PROVENANCE.json), [../tests/fixtures/adapter_validation/gemini/PROVENANCE.json](../tests/fixtures/adapter_validation/gemini/PROVENANCE.json), and [../tests/fixtures/adapter_validation/openai/PROVENANCE.json](../tests/fixtures/adapter_validation/openai/PROVENANCE.json).
 
 Kernel rule:

@@ -294,6 +294,7 @@ def test_reading_path_is_indexed_for_new_humans_and_agents() -> None:
     assert "[../SOUL_ADDENDUM.md](../SOUL_ADDENDUM.md)" in docs_index
     assert "[../AGENTS.md](../AGENTS.md)" in docs_index
     assert "[../REPO_WORKFLOW.md](../REPO_WORKFLOW.md)" in docs_index
+    assert "[dossiers/README.md](dossiers/README.md)" in docs_index
 
 
 def test_japanese_user_doc_mirrors_are_indexed_and_cross_linked() -> None:
@@ -425,6 +426,32 @@ def test_active_docs_define_distinct_roles() -> None:
     assert "supporting proof only" in adapter_validation
     assert "starts at `Unvalidated` and only changes when live evidence exists" in adapter_validation
     assert "## Runtime Summary" not in adapter_validation
+    assert "[dossiers/README.md](dossiers/README.md)" in docs_index
+    assert "[dossiers/ADAPTER_IMPLEMENTATION_DOSSIER.md](dossiers/ADAPTER_IMPLEMENTATION_DOSSIER.md)" in docs_index
+    assert "[dossiers/KERNEL_IMPLEMENTATION_DOSSIER.md](dossiers/KERNEL_IMPLEMENTATION_DOSSIER.md)" in docs_index
+    assert "[dossiers/KERNEL_MATH_STATUS_DOSSIER.md](dossiers/KERNEL_MATH_STATUS_DOSSIER.md)" in docs_index
+
+
+def test_dossier_folder_is_indexed_but_non_authoritative() -> None:
+    docs_index = (ROOT / "docs" / "README.md").read_text(encoding="utf-8")
+    active_surfaces = (ROOT / "docs" / "ACTIVE_SURFACES.md").read_text(encoding="utf-8")
+    dossier_index = (ROOT / "docs" / "dossiers" / "README.md").read_text(encoding="utf-8")
+
+    assert "## External Review Dossiers" in docs_index
+    assert "[dossiers/README.md](dossiers/README.md)" in docs_index
+    assert "`docs/dossiers/**`" in active_surfaces
+    assert "whole-system external-review packets" in active_surfaces
+    assert "They are critique-support packets, not active authority." in dossier_index
+    assert "[ADAPTER_IMPLEMENTATION_DOSSIER.md](ADAPTER_IMPLEMENTATION_DOSSIER.md)" in dossier_index
+    assert "[KERNEL_IMPLEMENTATION_DOSSIER.md](KERNEL_IMPLEMENTATION_DOSSIER.md)" in dossier_index
+    assert "[KERNEL_MATH_STATUS_DOSSIER.md](KERNEL_MATH_STATUS_DOSSIER.md)" in dossier_index
+
+
+def test_dossier_folder_contains_three_canonical_dossiers() -> None:
+    dossier_dir = ROOT / "docs" / "dossiers"
+    assert (dossier_dir / "ADAPTER_IMPLEMENTATION_DOSSIER.md").is_file()
+    assert (dossier_dir / "KERNEL_IMPLEMENTATION_DOSSIER.md").is_file()
+    assert (dossier_dir / "KERNEL_MATH_STATUS_DOSSIER.md").is_file()
 
 
 def test_claude_phase_b_latest_surface_addendum_is_reflected_in_authority_docs() -> None:
