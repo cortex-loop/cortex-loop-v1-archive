@@ -37,6 +37,7 @@ def main(argv: list[str] | None = None) -> int:
         prior_retry_pending = False
         reflex_light_after_agent = False
         localized_edit_light_after_agent = False
+        localized_edit_strict_after_agent = False
         after_agent_task_summary = ""
         if args.event == "AfterAgent":
             root = Path(args.root)
@@ -52,6 +53,11 @@ def main(argv: list[str] | None = None) -> int:
                 session_id=session_id,
             )
             localized_edit_light_after_agent = _session_is_localized_edit_light_route_state(
+                root=root,
+                db_path=args.db_path,
+                session_id=session_id,
+            )
+            localized_edit_strict_after_agent = _session_is_localized_edit_strict_route_state(
                 root=root,
                 db_path=args.db_path,
                 session_id=session_id,
@@ -72,6 +78,7 @@ def main(argv: list[str] | None = None) -> int:
                     prior_retry_pending=prior_retry_pending,
                     reflex_light_after_agent=reflex_light_after_agent,
                     localized_edit_light_after_agent=localized_edit_light_after_agent,
+                    localized_edit_strict_after_agent=localized_edit_strict_after_agent,
                     task_summary=after_agent_task_summary,
                 )
             )
@@ -109,6 +116,7 @@ def _to_gemini_output(
     prior_retry_pending: bool = False,
     reflex_light_after_agent: bool = False,
     localized_edit_light_after_agent: bool = False,
+    localized_edit_strict_after_agent: bool = False,
     task_summary: str = "",
 ) -> dict[str, Any]:
     warnings = [str(item).strip() for item in (result.get("warnings") or []) if str(item).strip()]
@@ -153,6 +161,20 @@ def _to_gemini_output(
                 repair_brief=_localized_edit_light_repair_brief(
                     first_repair_message=repair_messages[0] if repair_messages else "",
                     scope_report=result.get("scope_report"),
+                ),
+                repair_messages=repair_messages,
+            )
+        if localized_edit_strict_after_agent:
+            return _attach_advisories(
+                {"decision": "deny", "reason": reason},
+                warnings=warnings,
+                primary=reason,
+                task_summary=task_summary,
+                repair_brief=_localized_edit_strict_repair_brief(
+                    first_repair_message=repair_messages[0] if repair_messages else "",
+                    remaining_repair_messages=repair_messages[1:] if repair_messages else [],
+                    scope_report=result.get("scope_report"),
+                    pre_stop_review_card=result.get("pre_stop_review_card"),
                 ),
                 repair_messages=repair_messages,
             )
@@ -366,6 +388,45 @@ def _localized_edit_light_repair_brief(
     return "\n".join(lines)
 
 
+def _localized_edit_strict_repair_brief(
+    *,
+    first_repair_message: str,
+    remaining_repair_messages: list[str],
+    scope_report: Any,
+    pre_stop_review_card: Any,
+) -> str:
+    lines: list[str] = []
+    first_message = str(first_repair_message or "").strip()
+    if first_message:
+        lines.append(f"[cortex] Smallest remaining action: {first_message}")
+    if _scope_is_overbroad(scope_report):
+        lines.append("[cortex] Do not broaden scope beyond declared task targets.")
+    review_line = _pre_stop_review_line(pre_stop_review_card)
+    if review_line:
+        lines.append(review_line)
+    remaining = [str(message).strip() for message in remaining_repair_messages if str(message).strip()]
+    if remaining:
+        lines.append("[cortex] Remaining repair targets:")
+        lines.extend(f"[cortex] - {message}" for message in remaining)
+    return "\n".join(lines)
+
+
+def _pre_stop_review_line(pre_stop_review_card: Any) -> str:
+    if not isinstance(pre_stop_review_card, dict):
+        return ""
+    scope_judgment = str(pre_stop_review_card.get("scope_judgment") or "").strip() or "unassessable"
+    completion_judgment = (
+        str(pre_stop_review_card.get("completion_judgment") or "").strip() or "completion_blocked"
+    )
+    remaining_blocker = pre_stop_review_card.get("remaining_blocker")
+    blocker_text = str(remaining_blocker).strip() if remaining_blocker is not None else ""
+    blocker_text = blocker_text or "none"
+    return (
+        "[cortex] Pre-stop review: "
+        f"scope={scope_judgment}; completion={completion_judgment}; blocker={blocker_text}."
+    )
+
+
 def _attach_advisories(
     response: dict[str, Any],
     *,
@@ -438,6 +499,20 @@ def _session_is_localized_edit_light_route_state(
     task_regime = str(metadata.get("task_regime") or "").strip()
     assurance_class = str(metadata.get("assurance_class") or "").strip()
     return assurance_class == "light" and task_regime == "localized_edit"
+
+
+def _session_is_localized_edit_strict_route_state(
+    *,
+    root: Path,
+    db_path: str | None,
+    session_id: str,
+) -> bool:
+    metadata = _session_metadata(root=root, db_path=db_path, session_id=session_id)
+    if not isinstance(metadata, dict):
+        return False
+    task_regime = str(metadata.get("task_regime") or "").strip()
+    assurance_class = str(metadata.get("assurance_class") or "").strip()
+    return assurance_class == "strict" and task_regime == "localized_edit"
 
 
 def _scope_is_overbroad(scope_report: Any) -> bool:

@@ -816,6 +816,185 @@ def test_gemini_bridge_after_agent_task_visibility_fails_open_without_task_summa
     assert "[cortex] User task:" not in payload["systemMessage"]
 
 
+def test_gemini_bridge_after_agent_strict_route_renders_bounded_explicit_brief(
+    monkeypatch, capsys, tmp_project: Path
+) -> None:
+    _write_bridge_session_metadata(
+        root=tmp_project,
+        session_id="sess-localized-strict-brief",
+        metadata={
+            "hook": "Stop",
+            "task_regime": "localized_edit",
+            "assurance_class": "strict",
+            "task_summary": "Repair the parser contract.",
+        },
+    )
+    monkeypatch.setattr(
+        gemini_hooks,
+        "CortexKernel",
+        lambda **_: _FakeKernel(
+            result={
+                "proceed": False,
+                "stop_stage": "repair",
+                "warnings": [
+                    "Requirement audit reported gaps: requirement 'BUGFIX' evidence is unverified.",
+                    "Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.",
+                    "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: tests_ran.",
+                    "Top graveyard match resembles current approach",
+                ],
+                "scope_report": {"classification": "overbroad"},
+                "pre_stop_review_card": {
+                    "scope_judgment": "unexpected_changes_present",
+                    "completion_judgment": "completion_blocked",
+                    "unexpected_changes": ["docs/guide.md"],
+                    "remaining_blocker": "requirements_gate_gap",
+                },
+                "repair_targets": [
+                    {
+                        "kind": "requirement_audit",
+                        "gap_kind": "evidence_unverified",
+                        "requirement_ids": ["BUGFIX"],
+                        "message": "Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.",
+                    },
+                    {
+                        "kind": "truth_claims",
+                        "gap_kind": "unverified",
+                        "fields": ["tests_ran"],
+                        "message": "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: tests_ran.",
+                    },
+                    {
+                        "kind": "challenge_coverage",
+                        "gap_kind": "missing",
+                        "categories": ["null_inputs"],
+                        "message": "Provide category-specific `challenge_coverage` objects with evidence for: null_inputs.",
+                    },
+                ],
+            }
+        ),
+    )
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"session_id": "sess-localized-strict-brief"})))
+
+    assert gemini_hooks.main(["AfterAgent", "--root", str(tmp_project)]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["decision"] == "deny"
+    assert payload["reason"] == "Requirement audit reported gaps: requirement 'BUGFIX' evidence is unverified."
+    assert payload["systemMessage"] == (
+        "[cortex] User task: Repair the parser contract.\n"
+        "[cortex] Smallest remaining action: Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.\n"
+        "[cortex] Do not broaden scope beyond declared task targets.\n"
+        "[cortex] Pre-stop review: scope=unexpected_changes_present; completion=completion_blocked; blocker=requirements_gate_gap.\n"
+        "[cortex] Remaining repair targets:\n"
+        "[cortex] - Keep `truth_claims` aligned with actual repository changes and executed commands, especially: tests_ran.\n"
+        "[cortex] Top graveyard match resembles current approach"
+    )
+    assert "Provide category-specific `challenge_coverage` objects with evidence for: null_inputs." not in payload["systemMessage"]
+
+
+def test_gemini_bridge_after_agent_strict_route_omits_user_task_without_task_summary(
+    monkeypatch, capsys, tmp_project: Path
+) -> None:
+    _write_bridge_session_metadata(
+        root=tmp_project,
+        session_id="sess-localized-strict-no-task",
+        metadata={
+            "hook": "Stop",
+            "task_regime": "localized_edit",
+            "assurance_class": "strict",
+        },
+    )
+    monkeypatch.setattr(
+        gemini_hooks,
+        "CortexKernel",
+        lambda **_: _FakeKernel(
+            result={
+                "proceed": False,
+                "stop_stage": "repair",
+                "warnings": [
+                    "Structured stop payload is required.",
+                    "End with exactly one final line beginning `STOP_FIELDS_JSON:` followed by valid JSON.",
+                ],
+                "pre_stop_review_card": {
+                    "scope_judgment": "consistent_with_declared_targets",
+                    "completion_judgment": "truthful_stop_only",
+                    "unexpected_changes": None,
+                    "remaining_blocker": None,
+                },
+                "repair_targets": [
+                    {
+                        "kind": "contract",
+                        "contract_kind": "structured_stop",
+                        "message": "End with exactly one final line beginning `STOP_FIELDS_JSON:` followed by valid JSON.",
+                    }
+                ],
+            }
+        ),
+    )
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"session_id": "sess-localized-strict-no-task"})))
+
+    assert gemini_hooks.main(["AfterAgent", "--root", str(tmp_project)]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["decision"] == "deny"
+    assert payload["systemMessage"] == (
+        "[cortex] Smallest remaining action: End with exactly one final line beginning `STOP_FIELDS_JSON:` followed by valid JSON.\n"
+        "[cortex] Pre-stop review: scope=consistent_with_declared_targets; completion=truthful_stop_only; blocker=none."
+    )
+    assert "[cortex] User task:" not in payload["systemMessage"]
+
+
+def test_gemini_bridge_after_agent_strict_route_fails_open_without_route_state(
+    monkeypatch, capsys, tmp_project: Path
+) -> None:
+    _write_bridge_session_metadata(
+        root=tmp_project,
+        session_id="sess-localized-strict-missing-route",
+        metadata={
+            "hook": "Stop",
+            "task_summary": "Repair the parser contract.",
+        },
+    )
+    monkeypatch.setattr(
+        gemini_hooks,
+        "CortexKernel",
+        lambda **_: _FakeKernel(
+            result={
+                "proceed": False,
+                "stop_stage": "repair",
+                "warnings": [
+                    "Requirement audit reported gaps: requirement 'BUGFIX' evidence is unverified.",
+                    "Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.",
+                    "Top graveyard match resembles current approach",
+                ],
+                "repair_targets": [
+                    {
+                        "kind": "requirement_audit",
+                        "gap_kind": "evidence_unverified",
+                        "requirement_ids": ["BUGFIX"],
+                        "message": "Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.",
+                    },
+                    {
+                        "kind": "truth_claims",
+                        "gap_kind": "unverified",
+                        "fields": ["tests_ran"],
+                        "message": "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: tests_ran.",
+                    },
+                ],
+            }
+        ),
+    )
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"session_id": "sess-localized-strict-missing-route"})))
+
+    assert gemini_hooks.main(["AfterAgent", "--root", str(tmp_project)]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["decision"] == "deny"
+    assert payload["systemMessage"] == (
+        "[cortex] User task: Repair the parser contract.\n"
+        "[cortex] Repair focus:\n"
+        "[cortex] - Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.\n"
+        "[cortex] - Keep `truth_claims` aligned with actual repository changes and executed commands, especially: tests_ran.\n"
+        "[cortex] Top graveyard match resembles current approach"
+    )
+
+
 def test_gemini_bridge_after_agent_denial_renders_short_kernel_repair_brief(
     monkeypatch, capsys, tmp_project: Path
 ) -> None:
