@@ -284,6 +284,7 @@ def test_runtime_install_creates_gemini_profile_and_updates_adapter(tmp_path: Pa
         "## Enforcement Expectations"
     )
     assert "It appears once only." in gemini_md
+    assert "low-friction route state suppresses that recurring anchor" in gemini_md
     assert "Do not emit the marker through a shell command" in gemini_md
     assert "Bare booleans are not enough." in gemini_md
     assert "Gemini `SessionStart` front-loads one short kernel-owned completion preview" in gemini_md

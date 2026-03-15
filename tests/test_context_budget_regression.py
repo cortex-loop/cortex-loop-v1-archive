@@ -107,6 +107,40 @@ def test_before_agent_anchor_exact_source_parity(tmp_path: Path, capsys) -> None
     assert data["hookSpecificOutput"]["additionalContext"] == part_b
 
 
+def test_before_agent_route_friction_low_friction_budget(tmp_path: Path, capsys) -> None:
+    root = tmp_path / "before-agent-route-friction"
+    _init_gemini_runtime(root, capsys)
+    kernel = CortexKernel(root=root, config_path=root / "cortex.toml", db_path=root / ".cortex" / "cortex.db")
+    kernel.dispatch(
+        "session_start",
+        {
+            "session_id": "before-agent-route-friction",
+            "objective": "Quick local fix",
+            "task_regime": "localized_edit",
+            "assurance_class": "light",
+        },
+    )
+
+    proc = _run_bridge(
+        root=root,
+        event="BeforeAgent",
+        payload={
+            "session_id": "before-agent-route-friction",
+            "hook_event_name": "BeforeAgent",
+            "prompt": "Continue.",
+        },
+    )
+    assert proc.returncode == 0
+    data = _parse_stdout_json(proc)
+    additional_context = (
+        data.get("hookSpecificOutput", {}).get("additionalContext", "")
+        if isinstance(data.get("hookSpecificOutput"), dict)
+        else ""
+    )
+    assert additional_context == ""
+    assert _approx_tokens(additional_context) <= 1
+
+
 def test_session_start_blocks_order_and_presence(tmp_path: Path, capsys) -> None:
     root = tmp_path / "session-order"
     _init_gemini_runtime(root, capsys)

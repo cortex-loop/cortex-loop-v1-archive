@@ -28,7 +28,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.event not in KERNEL_EVENT_NAMES:
         if args.event == "BeforeAgent":
-            print(json.dumps(_before_agent_output(payload)))
+            print(json.dumps(_before_agent_output(payload, root=Path(args.root), db_path=args.db_path)))
             return 0
         print(json.dumps({}))
         return 0
@@ -127,9 +127,20 @@ def _to_gemini_output(
     return {}
 
 
-def _before_agent_output(payload: dict[str, Any]) -> dict[str, Any]:
+def _before_agent_output(
+    payload: dict[str, Any],
+    *,
+    root: Path,
+    db_path: str | None,
+) -> dict[str, Any]:
     _part_a, part_b = get_base_executive_function()
     if _payload_already_contains_anchor(payload, part_b):
+        return {}
+    if _session_is_low_friction_route_state(
+        root=root,
+        db_path=db_path,
+        session_id=str(payload.get("session_id") or "").strip(),
+    ):
         return {}
     return {"hookSpecificOutput": {"additionalContext": part_b}}
 
@@ -317,25 +328,7 @@ def _attach_advisories(
 
 
 def _session_has_pending_after_agent_retry(*, root: Path, db_path: str | None, session_id: str) -> bool:
-    if not session_id:
-        return False
-    db_file = Path(db_path) if db_path else (root / ".cortex" / "cortex.db")
-    if not db_file.exists():
-        return False
-    try:
-        with sqlite3.connect(db_file) as conn:
-            row = conn.execute(
-                "SELECT metadata_json FROM sessions WHERE session_id = ? LIMIT 1",
-                (session_id,),
-            ).fetchone()
-    except sqlite3.Error:
-        return False
-    if not row or not row[0]:
-        return False
-    try:
-        metadata = json.loads(str(row[0]))
-    except (json.JSONDecodeError, TypeError, ValueError):
-        return False
+    metadata = _session_metadata(root=root, db_path=db_path, session_id=session_id)
     if not isinstance(metadata, dict) or str(metadata.get("hook") or "") != "Stop":
         return False
     if bool(metadata.get("stuck_declared")) or str(metadata.get("feedback_mode") or "") == "stuck":
@@ -350,6 +343,38 @@ def _session_has_pending_after_agent_retry(*, root: Path, db_path: str | None, s
         or bool(metadata.get("requirements_gate_gap"))
         or challenge_ok is False
     )
+
+
+def _session_is_low_friction_route_state(*, root: Path, db_path: str | None, session_id: str) -> bool:
+    metadata = _session_metadata(root=root, db_path=db_path, session_id=session_id)
+    if not isinstance(metadata, dict):
+        return False
+    task_regime = str(metadata.get("task_regime") or "").strip()
+    assurance_class = str(metadata.get("assurance_class") or "").strip()
+    return assurance_class == "light" and task_regime in {"reflex", "localized_edit"}
+
+
+def _session_metadata(*, root: Path, db_path: str | None, session_id: str) -> dict[str, Any] | None:
+    if not session_id:
+        return None
+    db_file = Path(db_path) if db_path else (root / ".cortex" / "cortex.db")
+    if not db_file.exists():
+        return None
+    try:
+        with sqlite3.connect(db_file) as conn:
+            row = conn.execute(
+                "SELECT metadata_json FROM sessions WHERE session_id = ? LIMIT 1",
+                (session_id,),
+            ).fetchone()
+    except sqlite3.Error:
+        return None
+    if not row or not row[0]:
+        return None
+    try:
+        metadata = json.loads(str(row[0]))
+    except (json.JSONDecodeError, TypeError, ValueError):
+        return None
+    return metadata if isinstance(metadata, dict) else None
 
 
 def _stop_stage(result: dict[str, Any]) -> str:

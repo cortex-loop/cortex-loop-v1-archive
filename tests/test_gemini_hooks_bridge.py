@@ -33,6 +33,37 @@ class _CapturingKernel:
         return dict(self._result)
 
 
+def _write_bridge_session_metadata(
+    *,
+    root: Path,
+    session_id: str,
+    metadata: dict[str, object],
+) -> None:
+    db_path = root / ".cortex" / "cortex.db"
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    with sqlite3.connect(db_path) as conn:
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS sessions (
+                session_id TEXT PRIMARY KEY,
+                status TEXT NOT NULL,
+                metadata_json TEXT NOT NULL
+            )
+            """
+        )
+        conn.execute(
+            """
+            INSERT INTO sessions (session_id, status, metadata_json)
+            VALUES (?, ?, ?)
+            ON CONFLICT(session_id) DO UPDATE SET
+              status=excluded.status,
+              metadata_json=excluded.metadata_json
+            """,
+            (session_id, "running", json.dumps(metadata)),
+        )
+        conn.commit()
+
+
 def test_gemini_bridge_maps_before_tool_policy_denial_to_deny(monkeypatch, capsys, tmp_project: Path) -> None:
     monkeypatch.setattr(
         gemini_hooks,
@@ -112,6 +143,73 @@ def test_gemini_bridge_before_agent_keeps_part_b_without_completion_preview(monk
     payload = json.loads(capsys.readouterr().out)
     assert payload == {"hookSpecificOutput": {"additionalContext": part_b}}
     assert "Completion preview" not in payload["hookSpecificOutput"]["additionalContext"]
+
+
+def test_gemini_bridge_before_agent_route_friction_suppresses_anchor_for_low_friction_route_state(
+    monkeypatch, capsys, tmp_project: Path
+) -> None:
+    _write_bridge_session_metadata(
+        root=tmp_project,
+        session_id="sess-before-agent-low",
+        metadata={
+            "hook": "PreToolUse",
+            "task_regime": "localized_edit",
+            "assurance_class": "light",
+        },
+    )
+    monkeypatch.setattr(
+        sys,
+        "stdin",
+        io.StringIO(json.dumps({"session_id": "sess-before-agent-low", "prompt": "Continue."})),
+    )
+
+    assert gemini_hooks.main(["BeforeAgent", "--root", str(tmp_project)]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload == {}
+
+
+def test_gemini_bridge_before_agent_route_friction_keeps_anchor_for_high_friction_route_state(
+    monkeypatch, capsys, tmp_project: Path
+) -> None:
+    _write_bridge_session_metadata(
+        root=tmp_project,
+        session_id="sess-before-agent-high",
+        metadata={
+            "hook": "PreToolUse",
+            "task_regime": "bounded_build",
+            "assurance_class": "light",
+        },
+    )
+    _part_a, part_b = get_base_executive_function()
+    monkeypatch.setattr(
+        sys,
+        "stdin",
+        io.StringIO(json.dumps({"session_id": "sess-before-agent-high", "prompt": "Continue."})),
+    )
+
+    assert gemini_hooks.main(["BeforeAgent", "--root", str(tmp_project)]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload == {"hookSpecificOutput": {"additionalContext": part_b}}
+
+
+def test_gemini_bridge_before_agent_route_friction_fails_open_without_route_state(
+    monkeypatch, capsys, tmp_project: Path
+) -> None:
+    _write_bridge_session_metadata(
+        root=tmp_project,
+        session_id="sess-before-agent-missing-route",
+        metadata={"hook": "PreToolUse"},
+    )
+    _part_a, part_b = get_base_executive_function()
+    monkeypatch.setattr(
+        sys,
+        "stdin",
+        io.StringIO(json.dumps({"session_id": "sess-before-agent-missing-route", "prompt": "Continue."})),
+    )
+
+    assert gemini_hooks.main(["BeforeAgent", "--root", str(tmp_project)]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload == {"hookSpecificOutput": {"additionalContext": part_b}}
 
 
 def test_gemini_bridge_returns_empty_payload_for_clean_pass(monkeypatch, capsys, tmp_project: Path) -> None:

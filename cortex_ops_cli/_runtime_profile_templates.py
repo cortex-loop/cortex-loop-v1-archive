@@ -265,7 +265,7 @@ Cortex is enforcing completion-time quality gates on this project through Gemini
 
 - Gemini `SessionStart` front-loads one short kernel-owned completion preview before the heavier Cortex session context.
 - That preview is there to make the finish line clearer before the first failed stop, not to add a repeated checklist.
-- It appears once only. The per-turn `BeforeAgent` hook still handles Part B executive anchoring separately and does not repeat the preview.
+- It appears once only. On higher-friction Gemini turns, the per-turn `BeforeAgent` hook still handles Part B executive anchoring separately; low-friction route state suppresses that recurring anchor and does not repeat the preview.
 
 ## Enforcement Expectations
 
@@ -297,7 +297,7 @@ If markers are omitted or malformed, Cortex will treat the completion claim as i
 - The remaining watchlist is operational: after a blocked malformed stop, Gemini CLI can stay resident until the operator terminates it, even though Cortex has already closed the session truthfully.
 - Non-blocking Cortex warnings are surfaced back to Gemini as `systemMessage` text.
 - Blocking outcomes return hook `decision=deny` with a reason.
-- Per-turn executive anchor delivery is handled by the `BeforeAgent` hook (`hookSpecificOutput.additionalContext`).
+- Recurring executive anchor delivery, when active, is handled by the `BeforeAgent` hook (`hookSpecificOutput.additionalContext`). Low-friction Gemini route state suppresses that recurring Part B anchor.
 - Full runtime status and watchlist evidence stay in the main Cortex adapter reference and adapter validation ledger.
 """,
     )
