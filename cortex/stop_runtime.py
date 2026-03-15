@@ -398,6 +398,9 @@ class StopPathRunner:
             session_metadata=session_meta,
             derived_evidence=derived_evidence,
         )
+        scope_warning = _scope_overreach_warning(scope_report)
+        if scope_warning:
+            warnings.append(scope_warning)
 
         return StopPathOutcome(
             warnings=warnings,
@@ -499,6 +502,7 @@ class StopPathRunner:
             "objective_gap_signature": outcome.objective_gap_signature,
             "objective_gap_reason": outcome.objective_gap_reason,
             "repair_targets": outcome.repair_targets,
+            "warnings": outcome.warnings,
             "derived_evidence": outcome.derived_evidence,
             "pre_stop_review_card": outcome.pre_stop_review_card,
             "scope_report": outcome.scope_report,
@@ -728,6 +732,19 @@ def _build_scope_report(
             ),
         },
     }
+
+
+def _scope_overreach_warning(scope_report: Mapping[str, Any]) -> str | None:
+    if str(scope_report.get("classification") or "").strip() != "overbroad":
+        return None
+    out_of_scope_changes = _as_string_list(scope_report.get("out_of_scope_changes"))
+    if not out_of_scope_changes:
+        return "Observed changes extend beyond declared task targets."
+    return (
+        "Observed changes extend beyond declared task targets: "
+        + ", ".join(out_of_scope_changes)
+        + "."
+    )
 
 
 def _scope_report_classification(

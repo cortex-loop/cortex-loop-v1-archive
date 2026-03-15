@@ -575,6 +575,151 @@ def test_stop_runner_scope_report_classifies_overbroad_for_nonadjacent_changes(t
     assert outcome.scope_report["out_of_scope_changes"] == ["docs/guide.md"]
 
 
+def test_stop_runner_scope_warning_emits_for_overbroad_scope_report(tmp_path: Path) -> None:
+    runner = _derived_evidence_runner(
+        tmp_path,
+        observed_modified_files=["src/app.py", "docs/guide.md", "notes/todo.md"],
+        observed_modified_files_reason=None,
+        declared_targets=["src/app.py"],
+    )
+
+    outcome = runner.run(
+        session_id="sess-scope-warning-overbroad",
+        payload={"run_invariants": False},
+        stop_contract=StopContract(
+            warnings=[],
+            stop_source="native",
+            stop_fields_source="native",
+            stop_fields_fallback_used=False,
+            stop_key_normalization_count=0,
+            challenge_coverage=None,
+            requirement_audit=None,
+            truth_claims={"modified_files": ["src/app.py", "docs/guide.md", "notes/todo.md"]},
+            required_requirement_ids=[],
+            failed_approach=None,
+            stuck_declaration=None,
+            structured_stop_violation=False,
+            contract_diagnostic=None,
+        ),
+    )
+
+    assert outcome.warnings == [
+        "Observed changes extend beyond declared task targets: docs/guide.md, notes/todo.md."
+    ]
+    metadata = StopPathRunner.close_session_metadata(
+        outcome=outcome,
+        stop_contract=_sample_stop_contract(),
+        executive_signature=None,
+        executive_record=None,
+    )
+    assert metadata["warnings"] == outcome.warnings
+
+
+def test_stop_runner_scope_warning_omits_for_within_expected_scope(tmp_path: Path) -> None:
+    runner = _derived_evidence_runner(
+        tmp_path,
+        observed_modified_files=["src/app.py"],
+        observed_modified_files_reason=None,
+        declared_targets=["src/app.py"],
+    )
+
+    outcome = runner.run(
+        session_id="sess-scope-warning-within",
+        payload={"run_invariants": False},
+        stop_contract=StopContract(
+            warnings=[],
+            stop_source="native",
+            stop_fields_source="native",
+            stop_fields_fallback_used=False,
+            stop_key_normalization_count=0,
+            challenge_coverage=None,
+            requirement_audit=None,
+            truth_claims={"modified_files": ["src/app.py"]},
+            required_requirement_ids=[],
+            failed_approach=None,
+            stuck_declaration=None,
+            structured_stop_violation=False,
+            contract_diagnostic=None,
+        ),
+    )
+
+    assert outcome.scope_report["classification"] == "within_expected_scope"
+    assert not any(
+        warning.startswith("Observed changes extend beyond declared task targets")
+        for warning in outcome.warnings
+    )
+
+
+def test_stop_runner_scope_warning_omits_for_expanded_but_adjacent(tmp_path: Path) -> None:
+    runner = _derived_evidence_runner(
+        tmp_path,
+        observed_modified_files=["src/app.py", "src/helper.py"],
+        observed_modified_files_reason=None,
+        declared_targets=["src/app.py"],
+    )
+
+    outcome = runner.run(
+        session_id="sess-scope-warning-adjacent",
+        payload={"run_invariants": False},
+        stop_contract=StopContract(
+            warnings=[],
+            stop_source="native",
+            stop_fields_source="native",
+            stop_fields_fallback_used=False,
+            stop_key_normalization_count=0,
+            challenge_coverage=None,
+            requirement_audit=None,
+            truth_claims={"modified_files": ["src/app.py", "src/helper.py"]},
+            required_requirement_ids=[],
+            failed_approach=None,
+            stuck_declaration=None,
+            structured_stop_violation=False,
+            contract_diagnostic=None,
+        ),
+    )
+
+    assert outcome.scope_report["classification"] == "expanded_but_adjacent"
+    assert not any(
+        warning.startswith("Observed changes extend beyond declared task targets")
+        for warning in outcome.warnings
+    )
+
+
+def test_stop_runner_scope_warning_omits_for_unassessable(tmp_path: Path) -> None:
+    runner = _derived_evidence_runner(
+        tmp_path,
+        observed_modified_files=None,
+        observed_modified_files_reason="session baseline snapshot unavailable",
+        declared_targets=["src/app.py"],
+    )
+
+    outcome = runner.run(
+        session_id="sess-scope-warning-unassessable",
+        payload={"run_invariants": False},
+        stop_contract=StopContract(
+            warnings=[],
+            stop_source="native",
+            stop_fields_source="native",
+            stop_fields_fallback_used=False,
+            stop_key_normalization_count=0,
+            challenge_coverage=None,
+            requirement_audit=None,
+            truth_claims={"modified_files": ["src/app.py"]},
+            required_requirement_ids=[],
+            failed_approach=None,
+            stuck_declaration=None,
+            structured_stop_violation=False,
+            contract_diagnostic=None,
+        ),
+    )
+
+    assert outcome.scope_report["classification"] == "unassessable"
+    assert not any(
+        warning.startswith("Observed changes extend beyond declared task targets")
+        for warning in outcome.warnings
+    )
+
+
 def test_stop_runner_scope_report_classifies_unassessable_without_observed_modified_files(
     tmp_path: Path,
 ) -> None:
