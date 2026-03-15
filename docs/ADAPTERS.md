@@ -111,7 +111,7 @@ Behavior:
 
 Mode split:
 - Native mode (`openai`) remains the experimental honest baseline: one App Server turn, then post-hoc stop evaluation.
-- Assisted mode (`openai-assisted`) is explicit and bounded: Cortex front-loads one short kernel-owned completion preview plus one short kernel-owned evidence expectation before the longer session context, then may run one corrective turn when the first stop returns kernel-owned `stop_stage = repair` or `reorient`.
+- Assisted mode (`openai-assisted`) is explicit and bounded: Cortex starts with the runtime banner, then the user task, then one short kernel-owned completion preview plus one short kernel-owned evidence expectation before the longer session context, then may run one corrective turn when the first stop returns kernel-owned `stop_stage = repair` or `reorient`.
 - The shipped assisted profile may carry explicit requirement-contract ids in `.codex/cortex_openai_bridge.json` under `required_requirement_ids`; assisted OpenAI passes that explicit set into kernel `session_start` and does not infer requirement ids from prompt prose.
 - Direct/integrating callers may also pass repeated `--required-requirement-id <ID>` values to `run-assisted`; explicit CLI ids override the profile value for that run.
 - That corrective turn is derived from kernel-owned stop outputs, especially the unresolved-gap signature and structured-stop failures. The bridge is shaping one bounded repair brief, not inventing planner doctrine or repeated retries.

@@ -411,11 +411,11 @@ def _compose_assisted_initial_prompt(
     evidence_expectation = str(session_start_result.get("evidence_expectation") or "").strip()
     warnings = [str(item).strip() for item in session_start_result.get("warnings", []) if str(item).strip()]
     lines = ["Cortex assisted runtime is active for this run."]
+    lines.extend(["", "User task:", prompt])
     if completion_preview:
         lines.extend(["", completion_preview])
     if evidence_expectation:
         lines.extend(["", evidence_expectation])
-    lines.extend(["", "User task:", prompt])
     if context_blocks:
         lines.append("")
         lines.append("Cortex session context:")

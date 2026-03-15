@@ -363,6 +363,8 @@ def test_run_assisted_mode_uses_session_start_context_and_one_bounded_correction
     assert "Cortex assisted runtime is active for this run." in prompts[0]
     assert prompts[0].count("## Completion preview") == 1
     assert prompts[0].count("Evidence expectation:") == 1
+    assert prompts[0].index("User task:") < prompts[0].index("## Completion preview")
+    assert prompts[0].index("User task:") < prompts[0].index("Evidence expectation:")
     assert prompts[0].index("## Completion preview") < prompts[0].index("Cortex session context:")
     assert prompts[0].index("## Completion preview") < prompts[0].index("Identity preamble")
     assert prompts[0].index("Evidence expectation:") < prompts[0].index("Cortex session context:")
@@ -629,7 +631,7 @@ def test_assisted_required_requirement_ids_prefers_explicit_cli_ids(tmp_path: Pa
     assert resolved == ["CLI_BUGFIX", "CLI_TEST"]
 
 
-def test_compose_assisted_initial_prompt_renders_completion_preview_once() -> None:
+def test_compose_assisted_initial_prompt_order_keeps_user_task_primary() -> None:
     prompt = bridge._compose_assisted_initial_prompt(
         prompt="repair the bug",
         session_start_result={
@@ -656,11 +658,11 @@ def test_compose_assisted_initial_prompt_renders_completion_preview_once() -> No
     assert prompt.index("User task:") < prompt.index("Cortex session context:")
     assert prompt.index("User task:") < prompt.index("Session-start notes:")
     assert prompt.index("repair the bug") > prompt.index("User task:")
+    assert prompt.index("User task:") < prompt.index("## Completion preview")
+    assert prompt.index("User task:") < prompt.index("Evidence expectation:")
     assert prompt.index("## Completion preview") < prompt.index("Cortex session context:")
     assert prompt.index("## Completion preview") < prompt.index("Identity preamble")
     assert prompt.index("## Completion preview") < prompt.index("Session-start notes:")
-    assert prompt.index("## Completion preview") < prompt.index("User task:")
-    assert prompt.index("Evidence expectation:") < prompt.index("User task:")
     assert prompt.index("Evidence expectation:") < prompt.index("Cortex session context:")
     assert prompt.index("Evidence expectation:") < prompt.index("Identity preamble")
     assert prompt.index("Evidence expectation:") > prompt.index("## Completion preview")
