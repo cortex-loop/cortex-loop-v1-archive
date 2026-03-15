@@ -509,9 +509,9 @@ Do not freeze these as eternal law, but use them as an initial gate:
 
 ## 9. Phase map
 
-| Phase | Name | Goal | Initial status |
+| Phase | Name | Goal | Current status |
 | --- | --- | --- | --- |
-| 0 | Authority and baseline | make the campaign official and establish one scoreboard | open |
+| 0 | Authority and baseline | make the campaign official and establish one scoreboard | active |
 | 1 | Benchmark lane split | separate regime lanes and capture raw-vs-Cortex baseline | open |
 | 2 | Regime / assurance typing | add `task_regime` and `assurance_class` as non-claim-bearing state | open |
 | 3 | Host-aware friction routing | use regime + assurance + host affordance to reduce unnecessary support | open |
@@ -519,9 +519,9 @@ Do not freeze these as eternal law, but use them as an initial gate:
 | 5 | Scope diagnostics | add adjacency-aware non-blocking scope reporting | open |
 | 6 | Humane repair and retry narrowing | keep failure translation supportive, task-centered, and bounded | open |
 | 7 | Typed deficit groundwork | replace transitional string maps with a minimal typed deficit carrier | open |
-| 8 | Hard boundedness law (only if earned) | promote a minimal boundedness predicate into hard law where locality belongs to task truth | blocked-by-proof |
+| 8 | Hard boundedness law (only if earned) | promote a minimal boundedness predicate into hard law where locality belongs to task truth | blocked |
 | 9 | Cross-runtime product proof | rerun A/B, report truthfully, decide net positivity | open |
-| 10 | Executive re-entry gate | reopen broader executive work only after net-positive proof | closed-until-earned |
+| 10 | Executive re-entry gate | reopen broader executive work only after net-positive proof | blocked |
 
 ---
 

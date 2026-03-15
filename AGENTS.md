@@ -52,6 +52,19 @@ To keep the repository looking professionally maintained:
 - Maintainer workflow authority: `REPO_WORKFLOW.md`
 - Historical context only: `docs/archive/plans/` and `_governance_archive/`
 
+## Cortex Net-Positive Architect / Worker Workflow
+
+- `docs/MASTER_PLAN.md` is the active campaign authority and default status-board surface for the net-positive program.
+- The architect chooses one exact seam at a time, maps it to the master plan, and emits one worker prompt.
+- The worker lands one seam or one blocker artifact only; do not widen scope.
+- Keep benchmark truth current. If a slice changes benchmark interpretation, fixtures, or scorecards, update that status in the same slice or mark it stale.
+- Do not do release, publish, or reconcile work by default during this campaign.
+- Do not open executive expansion before the master plan re-entry gate is earned.
+- Route process, not truth: regime, assurance, routing, and review objects stay control-only and do not rewrite kernel truth carriers.
+- Keep regime and assurance separate; do not collapse assurance need into task size or boundedness.
+- Do not add hard boundedness law before benchmark lane split, routing objects, and diagnostic evidence are live enough to justify promotion.
+- If hard-law objects move, re-earn theorem closure, benchmark proof, and affected realization claims.
+
 ## Realization model guard
 
 - `docs/CORTEX_REALIZATION_MODEL.md` is a protected truth surface. Do not edit realization scores, runtime-strength claims, blocker summaries, or host-limitation claims casually.
