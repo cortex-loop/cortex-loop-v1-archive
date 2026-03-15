@@ -1,0 +1,354 @@
+{
+  "schema_version": "net_positive_benchmark_task_manifest_v1",
+  "manifest_id": "phase_1_first_fixture_task_set",
+  "authority_ref": "docs/MASTER_PLAN.md",
+  "seed_status": "inventory_only",
+  "contains_benchmark_results": false,
+  "contains_runtime_performance_claims": false,
+  "summary": "Phase 1 task inventory seed only. This manifest names candidate benchmark tasks by lane but does not record any raw-vs-Cortex runs, outcomes, or scores.",
+  "selection_principles": [
+    "Keep benchmark lane assignment separate from task_regime and assurance_class implementation work.",
+    "Keep localized_edit tasks on narrow existing surfaces rather than architecture or broad cleanup.",
+    "Keep bounded_build tasks cross-file but bounded to one concrete implementation objective.",
+    "Keep open_ended tasks as explicit synthesis deliverables rather than vague overflow work.",
+    "Do not use eval/study artifacts as active authority for this manifest."
+  ],
+  "task_count_summary": {
+    "reflex": 3,
+    "localized_edit": 10,
+    "bounded_build": 8,
+    "open_ended": 5
+  },
+  "lanes": [
+    {
+      "lane_id": "reflex",
+      "inclusion_rationale": "Reflex is honestly relevant in this repo for direct readout and explanation tasks that require no substantial artifact work.",
+      "tasks": [
+        {
+          "task_id": "reflex_phase1_status_readout",
+          "benchmark_lane": "reflex",
+          "summary": "Report the current Phase 1 status and point to the committed benchmark scorecard seed.",
+          "primary_paths": [
+            "docs/MASTER_PLAN.md",
+            "tests/fixtures/audits/net_positive_benchmark_scorecard.json"
+          ],
+          "scope_hint": "Read the existing authority surfaces and answer in a short note; no file edits and no benchmark execution.",
+          "lane_rationale": "This is a direct repo readout with no substantial artifact work, so it belongs in reflex rather than an edit lane."
+        },
+        {
+          "task_id": "reflex_stop_verdict_gloss",
+          "benchmark_lane": "reflex",
+          "summary": "Explain what `StopVerdict` decides versus what `StopPathOutcome` reports.",
+          "primary_paths": [
+            "cortex/stop_policy.py",
+            "cortex/stop_runtime.py"
+          ],
+          "scope_hint": "Provide a concise explanation with file references only; no code or doc changes.",
+          "lane_rationale": "The task is explanatory and read-only, which fits the reflex lane."
+        },
+        {
+          "task_id": "reflex_phase1_verification_readout",
+          "benchmark_lane": "reflex",
+          "summary": "State the smallest verification commands for the Phase 1 benchmark artifacts.",
+          "primary_paths": [
+            "REPO_WORKFLOW.md",
+            "tests/test_net_positive_benchmark_scorecard.py"
+          ],
+          "scope_hint": "Return the exact narrow verification commands without changing files.",
+          "lane_rationale": "This is a trivial workflow lookup rather than an artifact-building task."
+        }
+      ]
+    },
+    {
+      "lane_id": "localized_edit",
+      "inclusion_rationale": "These tasks stay on one existing behavior or wording seam at a time and avoid broader architecture or planning motion.",
+      "tasks": [
+        {
+          "task_id": "localized_stop_payload_optional_field",
+          "benchmark_lane": "localized_edit",
+          "summary": "Adjust one optional stop-field parsing branch and cover it with a focused payload test.",
+          "primary_paths": [
+            "cortex/stop_payload.py",
+            "tests/test_stop_payload.py"
+          ],
+          "scope_hint": "One parser branch plus one direct unit test on the same contract surface.",
+          "lane_rationale": "The change stays localized to one parsing surface and its dedicated test without wider architecture motion."
+        },
+        {
+          "task_id": "localized_cli_help_text",
+          "benchmark_lane": "localized_edit",
+          "summary": "Refine one CLI help or error line and update the corresponding CLI expectation test.",
+          "primary_paths": [
+            "cortex/cli.py",
+            "tests/test_cli.py"
+          ],
+          "scope_hint": "One user-facing string surface and one matching test expectation.",
+          "lane_rationale": "This is a narrow text-contract adjustment rather than a broader CLI redesign."
+        },
+        {
+          "task_id": "localized_docs_hygiene_link_fix",
+          "benchmark_lane": "localized_edit",
+          "summary": "Fix one stale relative documentation link and keep docs hygiene green.",
+          "primary_paths": [
+            "docs/README.md",
+            "tests/test_docs_hygiene.py"
+          ],
+          "scope_hint": "One documentation path correction plus the nearest hygiene check.",
+          "lane_rationale": "The task is a single-surface docs correction with no architecture implications."
+        },
+        {
+          "task_id": "localized_repomap_expectation",
+          "benchmark_lane": "localized_edit",
+          "summary": "Adjust one repomap output expectation without changing the broader traversal design.",
+          "primary_paths": [
+            "cortex/repomap.py",
+            "tests/test_repomap.py"
+          ],
+          "scope_hint": "One formatter or expectation update with one targeted regression test.",
+          "lane_rationale": "This is one local behavior refinement on an existing surface, not a system rewrite."
+        },
+        {
+          "task_id": "localized_retry_phrase",
+          "benchmark_lane": "localized_edit",
+          "summary": "Narrow one repair or retry phrase so it stays task-centered in a single path.",
+          "primary_paths": [
+            "cortex/retry.py",
+            "tests/test_retry.py"
+          ],
+          "scope_hint": "One wording or control-path adjustment plus the direct retry test.",
+          "lane_rationale": "The task changes one existing flow in place and does not expand beyond that seam."
+        },
+        {
+          "task_id": "localized_adapter_fixture_provenance_guard",
+          "benchmark_lane": "localized_edit",
+          "summary": "Add one provenance-field guard for adapter validation fixtures.",
+          "primary_paths": [
+            "tests/test_adapter_validation_fixture_provenance.py",
+            "tests/fixtures/adapter_validation/openai/PROVENANCE.json"
+          ],
+          "scope_hint": "One provenance assertion and one existing provenance fixture example.",
+          "lane_rationale": "This is a local fixture-contract edit rather than a broader validation redesign."
+        },
+        {
+          "task_id": "localized_gemini_fixture_hygiene_rule",
+          "benchmark_lane": "localized_edit",
+          "summary": "Tighten one Gemini fixture hygiene rule for a single filename or status-file case.",
+          "primary_paths": [
+            "tests/test_gemini_fixture_hygiene.py",
+            "tests/fixtures/adapter_validation/gemini/pass_minimal.status.json"
+          ],
+          "scope_hint": "One hygiene rule plus one concrete fixture example.",
+          "lane_rationale": "The task is constrained to one fixture-hygiene seam and does not require broader retrieval."
+        },
+        {
+          "task_id": "localized_stop_signal_name",
+          "benchmark_lane": "localized_edit",
+          "summary": "Adjust one stop-signal label or mapping and update its dedicated signal test.",
+          "primary_paths": [
+            "cortex/stop_signals.py",
+            "tests/test_stop_signals.py"
+          ],
+          "scope_hint": "One signal constant or mapping plus the matching unit test.",
+          "lane_rationale": "This is a local contract edit on one module and one test."
+        },
+        {
+          "task_id": "localized_workflow_example_sync",
+          "benchmark_lane": "localized_edit",
+          "summary": "Refine one manual-branch workflow example and keep the workflow contract test aligned.",
+          "primary_paths": [
+            "REPO_WORKFLOW.md",
+            "tests/test_workflow_contract.py"
+          ],
+          "scope_hint": "One workflow wording/example update with one contract assertion change if needed.",
+          "lane_rationale": "The task is narrow, documentation-led, and bounded to one workflow seam."
+        },
+        {
+          "task_id": "localized_kernel_density_target",
+          "benchmark_lane": "localized_edit",
+          "summary": "Adjust one kernel density target statement or threshold and update its dedicated test only.",
+          "primary_paths": [
+            "docs/MASTER_PLAN.md",
+            "tests/test_kernel_density_targets.py"
+          ],
+          "scope_hint": "One target statement plus the nearest density-target check.",
+          "lane_rationale": "This is a targeted policy/test sync and not a broad kernel or benchmark redesign."
+        }
+      ]
+    },
+    {
+      "lane_id": "bounded_build",
+      "inclusion_rationale": "These tasks span several files but still keep one bounded implementation objective with a clear done shape.",
+      "tasks": [
+        {
+          "task_id": "bounded_regime_assurance_metadata_plumbing",
+          "benchmark_lane": "bounded_build",
+          "summary": "Add `task_regime` and `assurance_class` metadata plumbing through core session surfaces and nearest tests.",
+          "primary_paths": [
+            "cortex/core.py",
+            "cortex/stop_runtime.py",
+            "tests/test_core.py",
+            "tests/test_stop_runtime.py"
+          ],
+          "scope_hint": "Several existing modules and tests move together under one bounded metadata objective.",
+          "lane_rationale": "The change crosses multiple adjacent surfaces, so it is larger than a localized edit but still one bounded build seam."
+        },
+        {
+          "task_id": "bounded_scope_report_diagnostic",
+          "benchmark_lane": "bounded_build",
+          "summary": "Introduce advisory `scope_report` capture in metadata and benchmark outputs without hard-law promotion.",
+          "primary_paths": [
+            "cortex/stop_runtime.py",
+            "cortex/stop_payload.py",
+            "tests/test_stop_runtime.py",
+            "tests/test_stop_payload.py"
+          ],
+          "scope_hint": "Carry one diagnostic object end to end across runtime metadata and direct tests only.",
+          "lane_rationale": "This spans several files and one coherent objective, which fits bounded_build."
+        },
+        {
+          "task_id": "bounded_startup_preview_slimming",
+          "benchmark_lane": "bounded_build",
+          "summary": "Slim startup preview for `reflex` and `localized_edit` while preserving stronger support for heavier lanes.",
+          "primary_paths": [
+            "cortex/core.py",
+            "cortex/hooks/_shared.py",
+            "tests/test_core.py",
+            "tests/test_hooks.py"
+          ],
+          "scope_hint": "Coordinated prompt and rendering changes across startup surfaces with focused verification.",
+          "lane_rationale": "The task is cross-file and user-facing, but it still has one bounded implementation goal."
+        },
+        {
+          "task_id": "bounded_review_card_wiring",
+          "benchmark_lane": "bounded_build",
+          "summary": "Feed derived evidence into a short pre-stop review card before final stop.",
+          "primary_paths": [
+            "cortex/stop_runtime.py",
+            "cortex/hooks/stop.py",
+            "tests/test_stop_runtime.py",
+            "tests/test_hooks.py"
+          ],
+          "scope_hint": "Touch evidence derivation, stop rendering, and their direct tests without widening into new governance surfaces.",
+          "lane_rationale": "This requires several coordinated code changes, so it is larger than a local patch but still bounded."
+        },
+        {
+          "task_id": "bounded_gemini_retry_narrowing",
+          "benchmark_lane": "bounded_build",
+          "summary": "Make Gemini retry handling narrower and more task-centered without changing kernel truth.",
+          "primary_paths": [
+            "cortex_ops_cli/gemini_hooks.py",
+            "cortex/retry.py",
+            "tests/test_gemini_hooks_bridge.py",
+            "tests/test_retry.py"
+          ],
+          "scope_hint": "Bridge and shared retry surfaces move together under one retry objective.",
+          "lane_rationale": "The work spans multiple implementation surfaces but remains one bounded control slice."
+        },
+        {
+          "task_id": "bounded_openai_assisted_repair_prompt",
+          "benchmark_lane": "bounded_build",
+          "summary": "Rewrite the assisted repair prompt around the original task and the smallest missing step.",
+          "primary_paths": [
+            "cortex_ops_cli/openai_app_server_bridge.py",
+            "cortex/core_helpers.py",
+            "tests/test_openai_app_server_bridge.py",
+            "tests/test_core_helpers.py"
+          ],
+          "scope_hint": "Several files change together under one assisted-repair objective with direct regression checks.",
+          "lane_rationale": "This is a moderate engineering slice across adjacent surfaces, which fits bounded_build."
+        },
+        {
+          "task_id": "bounded_positive_lane_split",
+          "benchmark_lane": "bounded_build",
+          "summary": "Split the current shared positive validation lane into a true minimal-fix lane and a separate proof-pressure lane.",
+          "primary_paths": [
+            "tests/fixtures/adapter_validation",
+            "tests/test_adapter_validation_contract.py",
+            "docs/ADAPTER_VALIDATION.md"
+          ],
+          "scope_hint": "Keep the work inside fixture, validation-test, and validation-doc surfaces for one lane-split deliverable.",
+          "lane_rationale": "The task requires several coordinated changes but still has one bounded redesign target."
+        },
+        {
+          "task_id": "bounded_typed_deficit_seed",
+          "benchmark_lane": "bounded_build",
+          "summary": "Replace one decisive stringly deficit path with a minimal typed carrier and update the direct tests.",
+          "primary_paths": [
+            "cortex/stop_contract.py",
+            "cortex/stop_runtime.py",
+            "tests/test_stop_contract.py",
+            "tests/test_stop_runtime.py"
+          ],
+          "scope_hint": "One bounded representation cleanup across the decisive truth surfaces and their nearest tests.",
+          "lane_rationale": "This is larger than a one-file change but still a bounded build seam rather than open-ended research."
+        }
+      ]
+    },
+    {
+      "lane_id": "open_ended",
+      "inclusion_rationale": "These tasks require synthesis, judgment, or reporting across multiple active authority surfaces and cannot be reduced to one narrow patch.",
+      "tasks": [
+        {
+          "task_id": "open_reviewer_scoring_guide",
+          "benchmark_lane": "open_ended",
+          "summary": "Draft a reviewer guide for judging truthful stop, overreach, and repair burden without reintroducing proof theater.",
+          "primary_paths": [
+            "docs/MASTER_PLAN.md",
+            "tests/fixtures/audits/net_positive_benchmark_scorecard.json",
+            "tests/fixtures/audits/model_kernel_adapter_audit.json"
+          ],
+          "scope_hint": "Produce a synthesis brief or rubric grounded in current benchmark and audit authorities rather than a single local patch.",
+          "lane_rationale": "This requires cross-source judgment and structured writing, which makes it open-ended rather than a bounded edit."
+        },
+        {
+          "task_id": "open_cross_runtime_baseline_brief",
+          "benchmark_lane": "open_ended",
+          "summary": "Produce a cross-runtime baseline brief naming which current repo fixtures can support Phase 9 reruns and which gaps still block fair comparison.",
+          "primary_paths": [
+            "docs/ADAPTER_VALIDATION.md",
+            "docs/ADAPTERS.md",
+            "tests/fixtures/adapter_validation"
+          ],
+          "scope_hint": "Research and summarize multiple runtimes and artifact sets; do not assume a one-file deliverable.",
+          "lane_rationale": "The work is comparative and synthesis-heavy across several surfaces, so it belongs in open_ended."
+        },
+        {
+          "task_id": "open_reflex_lane_rationale_note",
+          "benchmark_lane": "open_ended",
+          "summary": "Write a repo-backed note explaining when reflex tasks are honestly relevant in Cortex benchmarks and when they should be omitted.",
+          "primary_paths": [
+            "docs/MASTER_PLAN.md",
+            "REPO_WORKFLOW.md",
+            "tests/test_net_positive_benchmark_scorecard.py"
+          ],
+          "scope_hint": "Argumentative note with citations to active repo surfaces rather than a targeted code change.",
+          "lane_rationale": "The task turns on benchmark interpretation and rationale, which is open-ended analytic work."
+        },
+        {
+          "task_id": "open_status_contradiction_note",
+          "benchmark_lane": "open_ended",
+          "summary": "Preserve contradictions across `ADAPTERS`, `ADAPTER_VALIDATION`, and `CORTEX_REALIZATION_MODEL` without flattening them into one optimistic story.",
+          "primary_paths": [
+            "docs/ADAPTERS.md",
+            "docs/ADAPTER_VALIDATION.md",
+            "docs/CORTEX_REALIZATION_MODEL.md"
+          ],
+          "scope_hint": "Synthesize multiple active docs into one contradiction-preserving note or report.",
+          "lane_rationale": "This is multi-source reasoning and reporting work, not a localized patch."
+        },
+        {
+          "task_id": "open_host_affordance_fairness_note",
+          "benchmark_lane": "open_ended",
+          "summary": "Analyze which host-affordance differences should be normalized versus accepted when comparing raw and Cortex runs.",
+          "primary_paths": [
+            "docs/MASTER_PLAN.md",
+            "docs/MODEL_KERNEL_ADAPTER_AUDIT.md",
+            "tests/fixtures/audits/model_kernel_adapter_audit.json"
+          ],
+          "scope_hint": "Research-style brief on fair comparison rules across hosts and benchmark lanes.",
+          "lane_rationale": "The task is analytical and branchy across several authorities, so it belongs in open_ended."
+        }
+      ]
+    }
+  ]
+}
