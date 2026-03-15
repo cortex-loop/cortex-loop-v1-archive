@@ -516,8 +516,8 @@ Do not freeze these as eternal law, but use them as an initial gate:
 | 2 | Regime / assurance typing | add `task_regime` and `assurance_class` as non-claim-bearing state | landed |
 | 3 | Host-aware friction routing | use regime + assurance + host affordance to reduce unnecessary support | landed |
 | 4 | Derived evidence and pre-stop review | cut authored burden by projecting witness-backed evidence and reflecting it once before stop | landed |
-| 5 | Scope diagnostics | add adjacency-aware non-blocking scope reporting | active |
-| 6 | Humane repair and retry narrowing | keep failure translation supportive, task-centered, and bounded | open |
+| 5 | Scope diagnostics | add adjacency-aware non-blocking scope reporting | landed |
+| 6 | Humane repair and retry narrowing | keep failure translation supportive, task-centered, and bounded | active |
 | 7 | Typed deficit groundwork | replace transitional string maps with a minimal typed deficit carrier | open |
 | 8 | Hard boundedness law (only if earned) | promote a minimal boundedness predicate into hard law where locality belongs to task truth | blocked |
 | 9 | Cross-runtime product proof | rerun A/B, report truthfully, decide net positivity | open |

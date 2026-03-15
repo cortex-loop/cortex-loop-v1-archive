@@ -680,6 +680,7 @@ def test_compose_assisted_initial_prompt_does_not_repeat_evidence_expectation() 
         },
     )
     correction_prompt = bridge._compose_assisted_correction_prompt(
+        original_task="repair the bug",
         stop_result={"stop_stage": "repair", "objective_gap_reason": "Need better evidence."}
     )
 
@@ -689,6 +690,7 @@ def test_compose_assisted_initial_prompt_does_not_repeat_evidence_expectation() 
 
 def test_compose_assisted_correction_prompt_renders_kernel_repair_targets() -> None:
     prompt = bridge._compose_assisted_correction_prompt(
+        original_task="repair the bug",
         stop_result={
             "stop_stage": "repair",
             "objective_gap_reason": "Completion is still unsupported.",
@@ -737,6 +739,7 @@ def test_compose_assisted_correction_prompt_renders_kernel_repair_targets() -> N
 
 def test_compose_assisted_correction_prompt_renders_pre_stop_review_card_before_repair_targets() -> None:
     prompt = bridge._compose_assisted_correction_prompt(
+        original_task="repair the bug",
         stop_result={
             "stop_stage": "repair",
             "objective_gap_reason": "Completion is still unsupported.",
@@ -761,11 +764,15 @@ def test_compose_assisted_correction_prompt_renders_pre_stop_review_card_before_
     assert "- completion_judgment: completion_blocked" in prompt
     assert "- unexpected_changes: docs/notes.md" in prompt
     assert "- remaining_blocker: requirements_gate_gap" in prompt
-    assert prompt.index("Pre-stop review card:") < prompt.index("Repair targets:")
+    assert "Smallest remaining action:" in prompt
+    assert "Add `evidence` arrays for passed `requirement_audit.items`: BUGFIX." in prompt
+    assert "Repair targets:" not in prompt
+    assert prompt.index("Pre-stop review card:") > prompt.index("Unresolved gap:")
 
 
 def test_compose_assisted_correction_prompt_uses_readable_diagnostic_text() -> None:
     prompt = bridge._compose_assisted_correction_prompt(
+        original_task="repair the bug",
         stop_result={
             "stop_stage": "repair",
             "objective_gap_reason": "Completion is still unsupported.",
@@ -795,6 +802,7 @@ def test_compose_assisted_correction_prompt_uses_readable_diagnostic_text() -> N
 
 def test_compose_assisted_correction_prompt_omits_placeholder_and_duplicate_secondary_findings() -> None:
     prompt = bridge._compose_assisted_correction_prompt(
+        original_task="repair the bug",
         stop_result={
             "stop_stage": "reorient",
             "objective_gap_reason": "The unresolved completion gap did not materially move.",
@@ -838,6 +846,7 @@ def test_compose_assisted_correction_prompt_omits_placeholder_and_duplicate_seco
 
 def test_compose_assisted_correction_prompt_keeps_only_nonduplicate_secondary_findings_when_targets_exist() -> None:
     prompt = bridge._compose_assisted_correction_prompt(
+        original_task="repair the bug",
         stop_result={
             "stop_stage": "repair",
             "objective_gap_reason": "Completion is still unsupported.",
@@ -872,6 +881,7 @@ def test_compose_assisted_correction_prompt_keeps_only_nonduplicate_secondary_fi
 
 def test_compose_assisted_correction_prompt_renders_broader_kernel_gap_families() -> None:
     prompt = bridge._compose_assisted_correction_prompt(
+        original_task="repair the bug",
         stop_result={
             "stop_stage": "reorient",
             "objective_gap_reason": "The unresolved completion gap did not materially move.",
@@ -916,6 +926,61 @@ def test_compose_assisted_correction_prompt_renders_broader_kernel_gap_families(
     assert 'Use exact `status: "pass"` or `status: "fail"` for: BUGFIX.' in prompt
     assert "Either resolve these failed requirements with evidence or keep them truthfully failed with real gap descriptions: TEST." in prompt
     assert "Resolve the invariant failures before claiming completion, or end truthfully if the invariant gap is still real." in prompt
+
+
+def test_compose_assisted_correction_prompt_task_first_promotes_user_task_and_smallest_action() -> None:
+    prompt = bridge._compose_assisted_correction_prompt(
+        original_task="repair the bug",
+        stop_result={
+            "stop_stage": "repair",
+            "objective_gap_reason": "Completion is still unsupported.",
+            "scope_report": {"classification": "overbroad"},
+            "pre_stop_review_card": {
+                "scope_judgment": "unexpected_changes_present",
+                "completion_judgment": "completion_blocked",
+                "unexpected_changes": ["docs/notes.md"],
+                "remaining_blocker": "requirements_gate_gap",
+            },
+            "repair_targets": [
+                {
+                    "kind": "requirement_audit",
+                    "gap_kind": "evidence_missing",
+                    "message": "Add `evidence` arrays for passed `requirement_audit.items`: BUGFIX.",
+                },
+                {
+                    "kind": "truth_claims",
+                    "gap_kind": "unverified",
+                    "message": "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: modified_files.",
+                },
+            ],
+        },
+    )
+
+    assert prompt.index("User task:") < prompt.index("Smallest remaining action:")
+    assert prompt.index("Smallest remaining action:") < prompt.index("Do not broaden scope beyond declared task targets.")
+    assert prompt.index("Do not broaden scope beyond declared task targets.") < prompt.index("Unresolved gap:")
+    assert prompt.index("Unresolved gap:") < prompt.index("Pre-stop review card:")
+    assert prompt.index("Pre-stop review card:") < prompt.index("Repair targets:")
+    assert "repair the bug" in prompt
+    assert prompt.count("Add `evidence` arrays for passed `requirement_audit.items`: BUGFIX.") == 1
+    assert "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: modified_files." in prompt
+
+
+def test_compose_assisted_correction_prompt_task_first_keeps_user_task_without_inventing_smallest_action() -> None:
+    prompt = bridge._compose_assisted_correction_prompt(
+        original_task="repair the bug",
+        stop_result={
+            "stop_stage": "repair",
+            "objective_gap_reason": "Completion is still unsupported.",
+            "scope_report": {"classification": "expanded_but_adjacent"},
+            "warnings": ["Truth claims reported gaps: modified_files did not match the repo delta."],
+        },
+    )
+
+    assert "User task:" in prompt
+    assert "repair the bug" in prompt
+    assert "Smallest remaining action:" not in prompt
+    assert "Do not broaden scope beyond declared task targets." not in prompt
 
 
 def test_run_assisted_mode_stops_after_bounded_failed_correction(
@@ -1250,10 +1315,121 @@ def test_run_assisted_mode_correction_prompt_includes_pre_stop_review_card(
     assert out["runtime_mode"] == bridge.RUNTIME_MODE_ASSISTED
     assert len(prompts) == 2
     assert "Pre-stop review card:" in prompts[1]
-    assert prompts[1].index("Pre-stop review card:") < prompts[1].index("Repair targets:")
+    assert "Smallest remaining action:" in prompts[1]
+    assert "Repair targets:" not in prompts[1]
     assert "- scope_judgment: consistent_with_declared_targets" in prompts[1]
     assert "- unexpected_changes: none" in prompts[1]
     assert "- remaining_blocker: requirements_gate_gap" in prompts[1]
+
+
+def test_run_assisted_mode_correction_prompt_task_first_uses_original_task(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    class _KernelWithTaskFirstCorrection:
+        def __init__(self) -> None:
+            self.stop_calls = 0
+
+        def dispatch(self, event: str, payload: dict[str, object]) -> dict[str, object]:
+            if event == "session_start":
+                return {"context_blocks": [], "warnings": []}
+            if event == "stop":
+                self.stop_calls += 1
+                if self.stop_calls == 1:
+                    return {
+                        "enforcement_pass": False,
+                        "proceed": False,
+                        "feedback_mode": "reconsider_approach",
+                        "terminate_session": False,
+                        "stop_stage": "repair",
+                        "objective_gap_reason": "Completion is still unsupported.",
+                        "scope_report": {"classification": "overbroad"},
+                        "repair_targets": [
+                            {
+                                "kind": "requirement_audit",
+                                "gap_kind": "evidence_missing",
+                                "message": "Add `evidence` arrays for passed `requirement_audit.items`: BUGFIX.",
+                            }
+                        ],
+                    }
+                return {
+                    "enforcement_pass": True,
+                    "proceed": True,
+                    "feedback_mode": "normal",
+                    "terminate_session": False,
+                    "stop_stage": None,
+                    "objective_gap_reason": "",
+                }
+            return {"proceed": True}
+
+    class _FakeClient:
+        def close(self) -> None:
+            return None
+
+    prompts: list[str] = []
+    turn_results = iter(
+        [
+            {
+                "thread_id": "thread-assisted-task-first",
+                "turn_id": "turn-1",
+                "text": "First attempt",
+                "coverage_gaps": [],
+                "duplicate_turn_completed_count": 0,
+                "approval_requests": [],
+                "command_completion_items": [],
+                "elapsed_seconds": 0.2,
+                "command_surface": {},
+            },
+            {
+                "thread_id": "thread-assisted-task-first",
+                "turn_id": "turn-2",
+                "text": 'STOP_FIELDS_JSON: {"challenge_coverage":{"null_inputs":true}}',
+                "coverage_gaps": [],
+                "duplicate_turn_completed_count": 0,
+                "approval_requests": [],
+                "command_completion_items": [],
+                "elapsed_seconds": 0.2,
+                "command_surface": {},
+            },
+        ]
+    )
+
+    monkeypatch.setattr(bridge, "CortexKernel", lambda **_: _KernelWithTaskFirstCorrection())
+    monkeypatch.setattr(
+        bridge,
+        "_open_bridge_session",
+        lambda **_: (_FakeClient(), "thread-assisted-task-first", "unlessTrusted"),
+    )
+
+    def _fake_execute_thread_turn(**kwargs: object) -> dict[str, object]:
+        prompts.append(str(kwargs["prompt"]))
+        return next(turn_results)
+
+    monkeypatch.setattr(bridge, "_execute_thread_turn", _fake_execute_thread_turn)
+
+    args = Namespace(
+        command="run-assisted",
+        codex_bin="codex",
+        cwd=str(tmp_path),
+        root=str(tmp_path),
+        config_path=None,
+        db_path=None,
+        model=None,
+        prompt="repair the bug",
+        timeout_seconds=1.0,
+        approval_policy_candidates="untrusted,unlessTrusted,on-request",
+        schema_version=bridge.SCHEMA_VERSION,
+    )
+
+    rc = bridge._run_assisted_mode(args)
+    out = json.loads(capsys.readouterr().out)
+
+    assert rc == 0
+    assert out["runtime_mode"] == bridge.RUNTIME_MODE_ASSISTED
+    assert len(prompts) == 2
+    assert "User task:" in prompts[1]
+    assert "repair the bug" in prompts[1]
+    assert prompts[1].index("User task:") < prompts[1].index("Smallest remaining action:")
+    assert "Do not broaden scope beyond declared task targets." in prompts[1]
 
 
 def test_run_assisted_mode_suppresses_correction_after_terminal_first_stop(
