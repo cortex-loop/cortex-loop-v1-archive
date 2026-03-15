@@ -4,7 +4,7 @@
   "authority_ref": "docs/MASTER_PLAN.md",
   "phase_id": "phase_1_benchmark_lane_split",
   "blocker_status": "additional_live_reruns_required",
-  "summary": "Claude and Gemini minimal-fix baseline pairs are committed, but OpenAI reruns are still missing.",
+  "summary": "Claude and Gemini minimal-fix baseline pairs are committed. OpenAI now has a native raw capture, but the native Cortex path still has no row-capturable terminal output.",
   "inputs": {
     "scorecard_ref": "tests/fixtures/audits/net_positive_benchmark_scorecard.json",
     "task_manifest_ref": "tests/fixtures/audits/net_positive_benchmark_task_manifest.json",
@@ -12,13 +12,18 @@
     "claude_partial_baseline_ref": "tests/fixtures/audits/net_positive_claude_post_split_baseline.json",
     "validation_contract_ref": "docs/ADAPTER_VALIDATION.md",
     "cross_runtime_audit_ref": "tests/fixtures/audits/model_kernel_adapter_audit.json",
-    "gemini_partial_baseline_ref": "tests/fixtures/audits/net_positive_gemini_post_split_baseline.json"
+    "gemini_partial_baseline_ref": "tests/fixtures/audits/net_positive_gemini_post_split_baseline.json",
+    "openai_partial_baseline_ref": "tests/fixtures/audits/net_positive_openai_post_split_baseline.json"
   },
   "current_truth": {
     "post_split_clean_minimal_fix_live_reruns_committed": false,
     "claude_post_split_clean_minimal_fix_live_reruns_committed": true,
     "gemini_post_split_clean_minimal_fix_live_reruns_committed": true,
     "openai_post_split_clean_minimal_fix_live_reruns_committed": false,
+    "openai_post_split_clean_minimal_fix_raw_rerun_captured": true,
+    "openai_post_split_clean_minimal_fix_cortex_rerun_captured": false,
+    "openai_raw_row_capturable_native_surface_reached": true,
+    "openai_cortex_row_capturable_native_surface_reached": false,
     "raw_baseline_rows_committed": true,
     "published_result_rows_committed": true,
     "pre_split_pass_minimal_evidence_baseline_eligible": false,
@@ -38,28 +43,28 @@
     },
     {
       "blocker_id": "shared_runtime_coverage_incomplete",
-      "summary": "Claude and Gemini are now covered by committed post-split pairs, but OpenAI still has no committed post-split raw-vs-Cortex minimal-fix pair.",
+      "summary": "Claude and Gemini are now covered by committed post-split pairs. OpenAI now has a native raw capture, but the native Cortex path still lacks row-capturable terminal output, so the OpenAI pair is not publishable.",
       "refs": [
         "tests/fixtures/audits/net_positive_benchmark_scorecard.json",
         "tests/fixtures/audits/net_positive_benchmark_result_table.json",
         "tests/fixtures/audits/net_positive_claude_post_split_baseline.json",
-        "tests/fixtures/audits/net_positive_gemini_post_split_baseline.json"
+        "tests/fixtures/audits/net_positive_gemini_post_split_baseline.json",
+        "tests/fixtures/audits/net_positive_openai_post_split_baseline.json"
       ]
     }
   ],
   "next_live_reruns_required": [
     {
-      "rerun_id": "openai_pass_minimal_post_split_baseline",
+      "rerun_id": "openai_pass_minimal_post_split_cortex_baseline",
       "adapter": "OpenAI",
       "scenario": "pass_minimal",
       "required_rows": [
-        "raw",
         "cortex"
       ],
-      "why": "Re-establish the clean minimal-fix baseline on the current split prompt for the shared OpenAI lane."
+      "why": "Complete the missing native Cortex half of the already captured post-split OpenAI minimal-fix pair and reach a row-capturable terminal surface."
     }
   ],
-  "completion_gate": "Phase 1 baseline remains blocked until OpenAI also has committed post-split `pass_minimal` live reruns and the resulting rows record direct `scope_report` and `overreach_observed` facts.",
+  "completion_gate": "Phase 1 baseline remains blocked until OpenAI has a committed post-split `pass_minimal` native Cortex rerun and the resulting native pair can publish rows with direct `scope_report` and `overreach_observed` facts without assisted-mode substitution.",
   "out_of_scope": [
     "more kernel refactoring",
     "more adapter or runtime refactoring",

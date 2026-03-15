@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT = ROOT / "tests" / "fixtures" / "audits" / "net_positive_phase1_baseline_blocker.json"
 MASTER_PLAN = ROOT / "docs" / "MASTER_PLAN.md"
 EXPECTED_RERUN_IDS = {
-    "openai_pass_minimal_post_split_baseline",
+    "openai_pass_minimal_post_split_cortex_baseline",
 }
 FORBIDDEN_TOKENS = (
     "artifact_success_rate",
@@ -29,12 +29,18 @@ def test_net_positive_phase1_baseline_blocker_locks_partial_live_baseline_truth(
     assert payload["phase_id"] == "phase_1_benchmark_lane_split"
     assert payload["blocker_status"] == "additional_live_reruns_required"
     assert "Claude and Gemini minimal-fix baseline pairs are committed" in payload["summary"]
+    assert "OpenAI now has a native raw capture" in payload["summary"]
+    assert "row-capturable terminal output" in payload["summary"]
 
     truth = payload["current_truth"]
     assert truth["post_split_clean_minimal_fix_live_reruns_committed"] is False
     assert truth["claude_post_split_clean_minimal_fix_live_reruns_committed"] is True
     assert truth["gemini_post_split_clean_minimal_fix_live_reruns_committed"] is True
     assert truth["openai_post_split_clean_minimal_fix_live_reruns_committed"] is False
+    assert truth["openai_post_split_clean_minimal_fix_raw_rerun_captured"] is True
+    assert truth["openai_post_split_clean_minimal_fix_cortex_rerun_captured"] is False
+    assert truth["openai_raw_row_capturable_native_surface_reached"] is True
+    assert truth["openai_cortex_row_capturable_native_surface_reached"] is False
     assert truth["raw_baseline_rows_committed"] is True
     assert truth["published_result_rows_committed"] is True
     assert truth["pre_split_pass_minimal_evidence_baseline_eligible"] is False
@@ -50,7 +56,7 @@ def test_net_positive_phase1_baseline_blocker_locks_partial_live_baseline_truth(
     assert {item["rerun_id"] for item in payload["next_live_reruns_required"]} == EXPECTED_RERUN_IDS
     for item in payload["next_live_reruns_required"]:
         assert item["scenario"] == "pass_minimal"
-        assert item["required_rows"] == ["raw", "cortex"]
+        assert item["required_rows"] == ["cortex"]
         assert item["why"]
 
     assert payload["inputs"]["claude_partial_baseline_ref"] == (
@@ -59,9 +65,14 @@ def test_net_positive_phase1_baseline_blocker_locks_partial_live_baseline_truth(
     assert payload["inputs"]["gemini_partial_baseline_ref"] == (
         "tests/fixtures/audits/net_positive_gemini_post_split_baseline.json"
     )
+    assert payload["inputs"]["openai_partial_baseline_ref"] == (
+        "tests/fixtures/audits/net_positive_openai_post_split_baseline.json"
+    )
     assert "OpenAI" in payload["completion_gate"]
     assert "`scope_report`" in payload["completion_gate"]
     assert "`overreach_observed`" in payload["completion_gate"]
+    assert "native Cortex rerun" in payload["completion_gate"]
+    assert "without assisted-mode substitution" in payload["completion_gate"]
     assert payload["out_of_scope"] == [
         "more kernel refactoring",
         "more adapter or runtime refactoring",
@@ -74,5 +85,6 @@ def test_net_positive_phase1_baseline_blocker_locks_partial_live_baseline_truth(
     assert "/private/" not in text
     assert "/var/folders/" not in text
     assert "eval/study/" not in text
+    assert "openai-assisted" not in text
     for token in FORBIDDEN_TOKENS:
         assert token not in text
