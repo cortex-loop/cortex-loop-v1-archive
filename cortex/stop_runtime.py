@@ -19,6 +19,7 @@ from .invariants import InvariantReport, InvariantRunner
 from .requirements import (
     RequirementAuditEvaluation,
     TruthClaimsEvaluation,
+    _normalize_command,
     evaluate_requirement_audit_payload,
     evaluate_truth_claims_payload,
 )
@@ -36,7 +37,7 @@ from .stop_signals import (
     stop_attempt_similarity,
 )
 from .store import SQLiteStore
-from .utils import _as_bool, _as_string_list
+from .utils import _as_bool, _as_string_list, _unique_list
 
 LOOP_WARNING = (
     "Stop attempt is highly similar to the previous failed Stop; reconsider the approach "
@@ -75,6 +76,7 @@ class StopPathOutcome:
     objective_gap_signature: dict[str, list[str]]
     objective_gap_reason: str
     repair_targets: list[dict[str, Any]]
+    derived_evidence: dict[str, Any]
 
 
 class StopPathRunner:
@@ -151,11 +153,12 @@ class StopPathRunner:
             or stop_contract.requirement_audit is not None
             or stop_contract.truth_claims is not None
         )
-        witness = (
+        observed_witness = (
             self._session_witness_context(self.store, session_id)
             if needs_witness
             else {"commands": [], "tools": []}
         )
+        witness = observed_witness
         if isinstance(coverage_payload, Mapping):
             challenge_report = self.challenges.evaluate(
                 session_id=session_id,
@@ -211,6 +214,8 @@ class StopPathRunner:
                 baseline_snapshot=baseline_git_snapshot,
                 current_snapshot=current_git_snapshot,
             )
+        else:
+            modified_files_error = "truth_claims.modified_files not present in stop payload"
 
         requirement_audit = evaluate_requirement_audit_payload(
             stop_contract.requirement_audit,
@@ -366,6 +371,12 @@ class StopPathRunner:
             truth_claims=truth_claims,
             invariant_report=invariant_report,
         )
+        derived_evidence = _build_derived_evidence(
+            witness=observed_witness,
+            observed_modified_files=observed_modified_files,
+            observed_modified_files_reason=modified_files_error,
+            required_requirement_ids=required_requirement_ids,
+        )
 
         return StopPathOutcome(
             warnings=warnings,
@@ -397,6 +408,7 @@ class StopPathRunner:
             objective_gap_signature=objective_gap_signature,
             objective_gap_reason=objective_gap_reason,
             repair_targets=repair_targets,
+            derived_evidence=derived_evidence,
         )
 
     @staticmethod
@@ -464,6 +476,7 @@ class StopPathRunner:
             "objective_gap_signature": outcome.objective_gap_signature,
             "objective_gap_reason": outcome.objective_gap_reason,
             "repair_targets": outcome.repair_targets,
+            "derived_evidence": outcome.derived_evidence,
             "executive_last_stop_signature": executive_signature,
             "executive_memory_recorded": bool(executive_record),
             "executive_memory_record_id": None if executive_record is None else executive_record["id"],
@@ -513,9 +526,42 @@ class StopPathRunner:
             "objective_gap_signature": outcome.objective_gap_signature,
             "objective_gap_reason": outcome.objective_gap_reason,
             "repair_targets": outcome.repair_targets,
+            "derived_evidence": outcome.derived_evidence,
             "recommend_revert": outcome.recommend_revert,
             "proceed": outcome.proceed,
         }
+
+
+def _build_derived_evidence(
+    *,
+    witness: Mapping[str, Any] | None,
+    observed_modified_files: list[str] | None,
+    observed_modified_files_reason: str | None,
+    required_requirement_ids: list[str],
+) -> dict[str, Any]:
+    observed_commands = _unique_list(
+        [
+            normalized
+            for value in _as_string_list((witness or {}).get("commands"))
+            if (normalized := _normalize_command(value))
+        ]
+    )
+    observed_tools = _unique_list(_as_string_list((witness or {}).get("tools")))
+    unavailable_reason = None
+    if observed_modified_files is None:
+        unavailable_reason = (
+            str(observed_modified_files_reason or "").strip()
+            or "session-scoped modified-files evidence unavailable"
+        )
+    return {
+        "observed_commands": observed_commands,
+        "observed_tools": observed_tools,
+        "observed_modified_files": (
+            None if observed_modified_files is None else _unique_list(_as_string_list(observed_modified_files))
+        ),
+        "observed_modified_files_reason": unavailable_reason,
+        "required_requirement_ids": _unique_list(_as_string_list(required_requirement_ids)),
+    }
 
 
 def _safe_int(value: Any, *, default: int) -> int:

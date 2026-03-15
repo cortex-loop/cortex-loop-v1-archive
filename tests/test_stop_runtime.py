@@ -1,10 +1,14 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 from cortex.challenges import ChallengeCoverage, ChallengeReport
+from cortex.genome import CortexGenome
 from cortex.invariants import InvariantCaseResult, InvariantReport
 from cortex.requirements import RequirementAuditEvaluation, TruthClaimsEvaluation
 from cortex.stop_contract import StopContract
 from cortex.stop_runtime import StopPathOutcome, StopPathRunner, _build_repair_targets
+from cortex.store import SQLiteStore
 
 
 def _sample_stop_contract() -> StopContract:
@@ -124,6 +128,69 @@ def _sample_stop_outcome() -> StopPathOutcome:
                 "message": "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: modified_files.",
             }
         ],
+        derived_evidence={
+            "observed_commands": ["pytest -q"],
+            "observed_tools": ["Bash"],
+            "observed_modified_files": None,
+            "observed_modified_files_reason": "session baseline snapshot unavailable",
+            "required_requirement_ids": ["REQ-1"],
+        },
+    )
+
+
+class _UnusedChallenges:
+    def invalid_coverage_diagnostics(self, payload: object) -> list[dict[str, str]]:
+        raise AssertionError("challenge diagnostics should stay unused in derived_evidence tests")
+
+    def missing_coverage_diagnostics(self) -> list[dict[str, str]]:
+        raise AssertionError("challenge diagnostics should stay unused in derived_evidence tests")
+
+
+class _UnusedInvariants:
+    def run(self, session_id: str, extra_pytest_args: list[str] | None = None) -> InvariantReport:
+        raise AssertionError("invariants should stay unused in derived_evidence tests")
+
+
+class _UnusedGraveyard:
+    def record_failure(self, session_id: str, summary: str, reason: str, files: list[str] | None = None) -> None:
+        raise AssertionError("graveyard should stay unused in derived_evidence tests")
+
+
+def _derived_evidence_runner(
+    tmp_path: Path,
+    *,
+    observed_modified_files: list[str] | None,
+    observed_modified_files_reason: str | None,
+) -> StopPathRunner:
+    store = SQLiteStore(tmp_path / ".cortex" / "cortex.db")
+    store.initialize()
+    genome = CortexGenome()
+    genome.challenges.require_coverage = False
+    genome.invariants.run_on_stop = False
+    return StopPathRunner(
+        root=tmp_path,
+        store=store,
+        genome=genome,
+        challenges=_UnusedChallenges(),
+        invariants=_UnusedInvariants(),
+        graveyard=_UnusedGraveyard(),
+        session_metadata_loader=lambda active_store, session_id: {
+            "git_snapshot": {"available": True, "changed_files": ["README.md"], "error": None}
+        },
+        session_git_snapshotter=lambda root: {
+            "available": True,
+            "changed_files": ["README.md", "src/app.py"],
+            "error": None,
+        },
+        session_changed_files_since_baseline_fn=lambda **kwargs: (
+            observed_modified_files,
+            observed_modified_files_reason,
+        ),
+        session_required_requirement_ids_loader=lambda active_store, session_id: ["REQ-2", "REQ-2", "REQ-1"],
+        session_witness_context_loader=lambda active_store, session_id: {
+            "commands": [" Pytest -q tests/test_example.py ", "pytest -q tests/test_example.py"],
+            "tools": ["Bash", "Edit", "Bash"],
+        },
     )
 
 
@@ -179,6 +246,108 @@ def test_response_payload_preserves_stop_result_surface() -> None:
     ]
     assert response["recommend_revert"] is False
     assert response["proceed"] is False
+
+
+def test_stop_runner_derived_evidence_uses_witnessed_stop_facts(tmp_path: Path) -> None:
+    runner = _derived_evidence_runner(
+        tmp_path,
+        observed_modified_files=["src/app.py"],
+        observed_modified_files_reason=None,
+    )
+
+    outcome = runner.run(
+        session_id="sess-derived-evidence",
+        payload={"run_invariants": False},
+        stop_contract=StopContract(
+            warnings=[],
+            stop_source="native",
+            stop_fields_source="native",
+            stop_fields_fallback_used=False,
+            stop_key_normalization_count=0,
+            challenge_coverage=None,
+            requirement_audit=None,
+            truth_claims={
+                "tests_ran": ["pytest -q tests/test_example.py"],
+                "modified_files": ["src/app.py"],
+            },
+            required_requirement_ids=["REQ-3"],
+            failed_approach=None,
+            stuck_declaration=None,
+            structured_stop_violation=False,
+            contract_diagnostic=None,
+        ),
+    )
+
+    assert outcome.derived_evidence == {
+        "observed_commands": ["pytest -q tests/test_example.py"],
+        "observed_tools": ["Bash", "Edit"],
+        "observed_modified_files": ["src/app.py"],
+        "observed_modified_files_reason": None,
+        "required_requirement_ids": ["REQ-2", "REQ-1"],
+    }
+
+
+def test_stop_runner_derived_evidence_reports_unavailable_modified_files(tmp_path: Path) -> None:
+    runner = _derived_evidence_runner(
+        tmp_path,
+        observed_modified_files=None,
+        observed_modified_files_reason="session baseline snapshot unavailable",
+    )
+
+    outcome = runner.run(
+        session_id="sess-derived-evidence-unavailable",
+        payload={"run_invariants": False},
+        stop_contract=StopContract(
+            warnings=[],
+            stop_source="native",
+            stop_fields_source="native",
+            stop_fields_fallback_used=False,
+            stop_key_normalization_count=0,
+            challenge_coverage=None,
+            requirement_audit=None,
+            truth_claims={"modified_files": ["src/app.py"]},
+            required_requirement_ids=[],
+            failed_approach=None,
+            stuck_declaration=None,
+            structured_stop_violation=False,
+            contract_diagnostic=None,
+        ),
+    )
+
+    assert outcome.derived_evidence["observed_modified_files"] is None
+    assert outcome.derived_evidence["observed_modified_files_reason"] == "session baseline snapshot unavailable"
+
+
+def test_close_session_metadata_includes_derived_evidence() -> None:
+    metadata = StopPathRunner.close_session_metadata(
+        outcome=_sample_stop_outcome(),
+        stop_contract=_sample_stop_contract(),
+        executive_signature="sig-1",
+        executive_record={"id": 7},
+    )
+
+    assert metadata["derived_evidence"] == {
+        "observed_commands": ["pytest -q"],
+        "observed_tools": ["Bash"],
+        "observed_modified_files": None,
+        "observed_modified_files_reason": "session baseline snapshot unavailable",
+        "required_requirement_ids": ["REQ-1"],
+    }
+
+
+def test_response_payload_includes_derived_evidence() -> None:
+    response = StopPathRunner.response_payload(
+        outcome=_sample_stop_outcome(),
+        stop_contract=_sample_stop_contract(),
+    )
+
+    assert response["derived_evidence"] == {
+        "observed_commands": ["pytest -q"],
+        "observed_tools": ["Bash"],
+        "observed_modified_files": None,
+        "observed_modified_files_reason": "session baseline snapshot unavailable",
+        "required_requirement_ids": ["REQ-1"],
+    }
 
 
 def test_build_repair_targets_covers_current_kernel_gap_taxonomy() -> None:
