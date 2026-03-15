@@ -62,6 +62,7 @@ def test_kernel_math_dossier_tracks_current_math_snapshot_and_current_failure_al
     assert "`StopVerdict`" in text
     assert "`StopPathOutcome`" in text
     assert "kernel / validation-contract failure to preserve minimal-task boundedness under proof pressure" in text
+    assert "validation-lane split because the current shared positive lane is already a proof-hardening benchmark" in text
     assert "the upcoming executive layer should not be treated as the fix" in text
     assert "Cortex still does not have repo-backed proof that it outperforms the raw model on artifact quality" in text
 

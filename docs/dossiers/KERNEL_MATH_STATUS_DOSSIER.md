@@ -5,6 +5,7 @@ It is a critique-support packet, not active authority.
 
 Active authority remains [../KERNEL_MATH_NOTE.md](../KERNEL_MATH_NOTE.md), [../KERNEL_MATH_IMPLEMENTATION_DECISION.md](../KERNEL_MATH_IMPLEMENTATION_DECISION.md), [../ADAPTERS.md](../ADAPTERS.md), [../ADAPTER_VALIDATION.md](../ADAPTER_VALIDATION.md), and [../CORTEX_REALIZATION_MODEL.md](../CORTEX_REALIZATION_MODEL.md).
 Use this packet with [KERNEL_IMPLEMENTATION_DOSSIER.md](KERNEL_IMPLEMENTATION_DOSSIER.md) and [ADAPTER_IMPLEMENTATION_DOSSIER.md](ADAPTER_IMPLEMENTATION_DOSSIER.md) when you want the current whole-system critique set.
+The broader cross-runtime interaction diagnosis that now sharpens the boundedness allocation lives in [../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md).
 
 ## Quick Navigation
 
@@ -16,7 +17,7 @@ Use this packet with [KERNEL_IMPLEMENTATION_DOSSIER.md](KERNEL_IMPLEMENTATION_DO
 ## 0. Evidence Window
 
 This packet was refreshed against the current repo tree on `2026-03-15`.
-It is anchored to the current code in [KERNEL_IMPLEMENTATION_DOSSIER.md](KERNEL_IMPLEMENTATION_DOSSIER.md), the current adapter/runtime proof in [../ADAPTER_VALIDATION.md](../ADAPTER_VALIDATION.md), and the current boundedness RCA in [../CLAUDE_BOUNDEDNESS_POSTMORTEM.md](../CLAUDE_BOUNDEDNESS_POSTMORTEM.md).
+It is anchored to the current code in [KERNEL_IMPLEMENTATION_DOSSIER.md](KERNEL_IMPLEMENTATION_DOSSIER.md), the current adapter/runtime proof in [../ADAPTER_VALIDATION.md](../ADAPTER_VALIDATION.md), the current boundedness RCA in [../CLAUDE_BOUNDEDNESS_POSTMORTEM.md](../CLAUDE_BOUNDEDNESS_POSTMORTEM.md), and the broader cross-runtime audit in [../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md).
 
 Important freshness note:
 
@@ -121,7 +122,7 @@ Native OpenAI remains outside the strongest preservation story because semantic 
 
 This is the main current mathematical defect.
 The kernel has no explicit acceptance term for “truthful but over-broad relative to the smallest user task.”
-That is why a proof-pressure task can still end `completed` after the patch widened beyond the best minimal fix.
+The newer cross-runtime audit sharpens the ordering around that defect: before adding new kernel law, the product first needs a validation-lane split because the current shared positive lane is already a proof-hardening benchmark rather than a clean minimal-fix benchmark.
 
 ### 4.2 The current deficit carrier is still coarse
 
@@ -155,13 +156,14 @@ Runtime-backed preservation evidence:
 
 - [../ADAPTER_VALIDATION.md](../ADAPTER_VALIDATION.md) plus the fixture trees under [../../tests/fixtures/adapter_validation/](../../tests/fixtures/adapter_validation/) show the kernel carried through live Claude, Gemini, and OpenAI host surfaces
 - [../CLAUDE_BOUNDEDNESS_POSTMORTEM.md](../CLAUDE_BOUNDEDNESS_POSTMORTEM.md) plus [../../tests/fixtures/postmortem/claude_boundedness_postmortem.json](../../tests/fixtures/postmortem/claude_boundedness_postmortem.json) show the current mixed boundedness story directly rather than by inference
+- [../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md) plus [../../tests/fixtures/audits/model_kernel_adapter_audit.json](../../tests/fixtures/audits/model_kernel_adapter_audit.json) now show that the same overloaded positive lane destabilizes multiple runtimes differently, so the first shared issue is validation-contract design rather than a new adapter seam
 
 ## 6. Root-Cause Allocation For The Current Product Failure
 
 Current repo truth now supports this allocation:
 
 - historical primary cause: Claude adapter startup pressure
-- current primary cause: kernel / validation-contract failure to preserve minimal-task boundedness under proof pressure
+- current primary cause: validation-contract design first, with kernel / validation-contract failure to preserve minimal-task boundedness under proof pressure as the surviving product defect
 - secondary amplifier: the strict proof contract can still make broadening look like the easiest path to valid completion
 - rejected as primary cause on current evidence: a missing Claude-native bounded-correction layer
 
@@ -182,5 +184,6 @@ After auditing current code, tests, runtime validation, and the boundedness RCA:
 - the current kernel-math story is no longer the old explicit carrier story; it is a flatter, distributed state/control story
 - the kernel has earned strong local support for structured-stop enforcement, verdict law, and repeated-failure relation tracking
 - the main remaining product defect is not “missing more math” and not “missing more hooks”; it is the absence of minimal-task boundedness as an explicit acceptance concern
+- the broader cross-runtime audit adds one more correction: before introducing new kernel law for boundedness, Cortex should first separate a true minimal-fix lane from the current proof-hardening lane
 - the upcoming executive layer should not be treated as the fix for that defect
 - Cortex still does not have repo-backed proof that it outperforms the raw model on artifact quality

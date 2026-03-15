@@ -4,6 +4,7 @@ This document defines the runtime adapter boundary in Cortex and records the cur
 
 Release-contract and readiness evidence for `0.1` adapter claims lives in [ADAPTER_VALIDATION.md](ADAPTER_VALIDATION.md). This file remains the user-facing runtime status and caveat reference.
 Implementation-map detail for the current shipped adapter code lives in [dossiers/ADAPTER_IMPLEMENTATION_DOSSIER.md](dossiers/ADAPTER_IMPLEMENTATION_DOSSIER.md).
+Cross-runtime interaction diagnosis and current mixed latest-local evidence live in [MODEL_KERNEL_ADAPTER_AUDIT.md](MODEL_KERNEL_ADAPTER_AUDIT.md).
 Committed provenance for the current status claims lives under [../tests/fixtures/adapter_validation/claude/PROVENANCE.json](../tests/fixtures/adapter_validation/claude/PROVENANCE.json), [../tests/fixtures/adapter_validation/gemini/PROVENANCE.json](../tests/fixtures/adapter_validation/gemini/PROVENANCE.json), and [../tests/fixtures/adapter_validation/openai/PROVENANCE.json](../tests/fixtures/adapter_validation/openai/PROVENANCE.json).
 
 Kernel rule:
@@ -91,9 +92,10 @@ Use when:
 - Using the default Gemini profile context controls (`model.maxSessionTurns=50`, `model.compressionThreshold=0.35`)
 
 Current live status:
-- Gemini is a live-proven runtime surface. Local `gemini-cli 0.32.0` runs prove truthful pass, truthful malformed-stop rejection, and truthful `stuck` failure on the shared harness.
+- Gemini remains `Shipped with watchlist` on the committed validation row anchored to local `gemini-cli 0.32.0`, where the shared harness proved truthful pass, truthful malformed-stop rejection, and truthful `stuck` failure.
 - Gemini remains `Shipped with watchlist` because one runtime quirk still matters operationally: after a blocked malformed stop, Gemini CLI can stay resident until the operator terminates it, even though Cortex has already closed the session truthfully.
-- That watchlist is about runtime behavior after truthful closure, not the kernel lying or the stop contract being weakened.
+- Fresh 2026-03-15 cross-runtime audit spotchecks on current local `gemini-cli 0.33.1` now preserve a contradiction instead of silently extending the older row: the negative lanes still failed truthfully, but the shared positive lane no longer reproduced the older clean pass and instead ended `failed_requirements` with semantically unsupported proof, no persisted bugfix, and a resident CLI process. Treat Gemini latest-local status as mixed/stale pending revalidation and a cleaner minimal-fix lane ([MODEL_KERNEL_ADAPTER_AUDIT.md](MODEL_KERNEL_ADAPTER_AUDIT.md), [../tests/fixtures/audits/model_kernel_adapter_audit.json](../tests/fixtures/audits/model_kernel_adapter_audit.json)).
+- The watchlist therefore remains about runtime behavior after truthful closure, but the broader current shared issue is also that the positive lane itself is overloaded with proof-hardening pressure.
 
 ## OpenAIAdapter
 
@@ -120,7 +122,8 @@ Current experimental status:
 - `probe-model` and `probe-approval-blocking` are both live-proven. The mutating-workspace probe observed a real blocked decline; the network-sensitive and destructive-git probes still reported `pre_tool_use_approval_not_observed` as limitation gaps rather than hard failures.
 - OpenAI remains `Experimental` because one boundary-critical part is still unstable on the latest stable surface: the positive strict close.
 - The native positive lane is now split into a terminality gate and the shared semantic pass lane. On the latest stable surface, `probe_terminality` reached terminal bridge JSON, a usable session id, and a Stop event, so the shared `pass_minimal` lane was rerun on a fresh project copy. That rerun fixed the bug and passed the target test, but strict close still failed because `challenge_coverage` used invalid status-shaped objects and pytest node-id evidence instead of repo-verifiable challenge evidence.
-- Assisted mode exists to make the product more real on this weak native surface, not to overclaim launch readiness. It is the first explicit assisted runtime path and now has committed assisted-preview proof under the OpenAI fixture set, but it is not yet a replacement for the native validation ledger.
+- Fresh 2026-03-15 cross-runtime audit spotchecks now preserve a second contradiction on the same nominal local `codex-cli 0.111.0`: native truthful negative lanes again omitted recoverable structured stop transport, the current positive lane fixed the file and passed the target test without ever reaching `Stop`, and the fresh assisted repair-cycle spotcheck stalled after `SessionStart`. That means latest-local OpenAI status is mixed/stale rather than a clean “terminality solved, semantic strict close only” story ([MODEL_KERNEL_ADAPTER_AUDIT.md](MODEL_KERNEL_ADAPTER_AUDIT.md), [../tests/fixtures/audits/model_kernel_adapter_audit.json](../tests/fixtures/audits/model_kernel_adapter_audit.json)).
+- Assisted mode still exists to make the product more real on this weak native surface, not to overclaim launch readiness. It remains the first explicit assisted runtime path, but the latest-local audit says to treat it as a design contrast with mixed current live reliability, not as a replacement for the native validation ledger.
 
 ## Known Runtime Watchlist (Gemini)
 

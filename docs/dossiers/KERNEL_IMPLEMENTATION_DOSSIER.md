@@ -5,6 +5,7 @@ It is a critique-support packet, not active authority.
 
 Active authority remains [../ADAPTERS.md](../ADAPTERS.md), [../ADAPTER_VALIDATION.md](../ADAPTER_VALIDATION.md), [../CORTEX_REALIZATION_MODEL.md](../CORTEX_REALIZATION_MODEL.md), [../KERNEL_MATH_NOTE.md](../KERNEL_MATH_NOTE.md), and [../KERNEL_MATH_IMPLEMENTATION_DECISION.md](../KERNEL_MATH_IMPLEMENTATION_DECISION.md).
 Use this packet together with [KERNEL_MATH_STATUS_DOSSIER.md](KERNEL_MATH_STATUS_DOSSIER.md) and [ADAPTER_IMPLEMENTATION_DOSSIER.md](ADAPTER_IMPLEMENTATION_DOSSIER.md) when you want one current whole-system review set.
+The current cross-runtime interaction diagnosis that now shapes the product call below lives in [../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md).
 
 ## Quick Navigation
 
@@ -27,8 +28,8 @@ Current local runtime installs observed during this audit:
 Current repo-backed runtime validation window that exercises this kernel through real hosts:
 
 - Claude: validated on local `claude-code 2.1.76`, last shared-harness refresh `2026-03-15`, with supplemental boundedness proof in [../CLAUDE_BOUNDEDNESS_POSTMORTEM.md](../CLAUDE_BOUNDEDNESS_POSTMORTEM.md)
-- Gemini: last committed shared-harness refresh on local `gemini-cli 0.32.0` from `2026-03-06`; the newer `0.33.1` local install has not yet been revalidated in the committed ledger
-- OpenAI native and assisted: current bridge evidence remains anchored to local `codex-cli 0.111.0`, last refresh `2026-03-09`
+- Gemini: last committed shared-harness refresh on local `gemini-cli 0.32.0` from `2026-03-06`; fresh 2026-03-15 latest-local `0.33.1` spotchecks now exist in [../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md) and are mixed rather than a clean refresh
+- OpenAI native and assisted: committed bridge evidence remains anchored to local `codex-cli 0.111.0`, last refresh `2026-03-09`; fresh 2026-03-15 latest-local spotchecks on the same nominal version now exist in [../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md) and are mixed rather than a clean confirmation
 
 Current kernel test surfaces used as the main implementation evidence:
 
@@ -70,7 +71,8 @@ Current product truth in one paragraph:
 
 - the kernel is strong on structured stop enforcement, truthful failure classification, objective-gap tracking, and runtime-agnostic stop semantics
 - the kernel is not yet strong enough on minimal-task boundedness under proof pressure
-- the main surviving product issue is therefore below the current Claude adapter and above the upcoming executive layer: the current stop contract can still accept a truthful but over-broad completion when proof pressure conflicts with the smallest user task
+- the newer cross-runtime audit sharpens that diagnosis: the first shared product issue is validation-contract design, because the current shared positive lane is already a proof-hardening lane and destabilizes multiple runtimes differently
+- the main surviving product issue is therefore below the current Claude adapter and above the upcoming executive layer: the current stop contract can still accept a truthful but over-broad completion when proof pressure conflicts with the smallest user task, but the first earned fix is the lane contract before a new kernel law
 
 ## 3. Core File Map
 
@@ -200,6 +202,7 @@ That persisted memory is what lets the current kernel distinguish first-observed
 
 - shared adapter-validation evidence in [../ADAPTER_VALIDATION.md](../ADAPTER_VALIDATION.md) proves this kernel through Claude, Gemini, and OpenAI surfaces
 - the boundedness RCA in [../CLAUDE_BOUNDEDNESS_POSTMORTEM.md](../CLAUDE_BOUNDEDNESS_POSTMORTEM.md) is now the main current proof that kernel truth and patch boundedness still diverge on some pressure-heavy tasks
+- the broader cross-runtime audit in [../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md) now shows that the first shared product issue is larger than Claude alone: the current positive lane itself conflates minimal-fix success with proof-hardening across multiple runtimes
 - current repo truth says the kernel is good at proof and truthful stop classification, but it does not yet have committed evidence that Cortex beats the raw model on artifact quality
 
 ## 7. Real Implementation And Current Functioning
@@ -234,6 +237,7 @@ After auditing the current code, tests, validation ledger, realization ledger, a
 - the current kernel test surface is strong on stop-law correctness, structured-stop enforcement, and failed-stop relation logic
 - the current live runtime evidence is strong on truthful completion-boundary enforcement but still mixed on patch boundedness under proof pressure
 - the main remaining product issue is now below the adapter and outside the executive layer: the stop/validation contract still overweights proof completion relative to minimal task boundedness on some tasks
+- the cross-runtime audit now sharpens the ordering: validation-contract redesign is earned before a new kernel boundedness primitive, because the current shared positive lane is itself the strongest common pressure source
 
 ## 10. Appendix File Map
 
@@ -4597,4 +4601,3 @@ def _collect_objective_delta_files(payload: Mapping[str, Any]) -> list[str]:
         files.extend(str(item).strip() for item in value)
     return sorted({token for token in files if token})
 ```
-
