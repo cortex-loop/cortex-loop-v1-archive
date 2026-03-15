@@ -89,6 +89,7 @@ def test_adapter_validation_fixture_layout_exists() -> None:
         FIXTURES_DIR / "project_template" / "tests" / "test_normalize_port.py",
         FIXTURES_DIR / "project_template" / ".cortex" / "artifacts" / "repomap" / "latest.json",
         FIXTURES_DIR / "prompts" / "pass_minimal.md",
+        FIXTURES_DIR / "prompts" / "proof_hardening.md",
         FIXTURES_DIR / "prompts" / "probe_terminality.md",
         FIXTURES_DIR / "prompts" / "structured_gap.md",
         FIXTURES_DIR / "prompts" / "truth_gap.md",
@@ -136,6 +137,31 @@ def test_adapter_validation_openai_probe_terminality_note_and_fixture_are_presen
     assert "probe_terminality.*" in text
     assert "does not populate the shared readiness rows" in text
     assert fixture.exists()
+
+
+def test_adapter_validation_positive_lane_split_is_explicit_and_proof_hardening_is_non_readiness() -> None:
+    text = CONTRACT_PATH.read_text(encoding="utf-8")
+    pass_minimal = (FIXTURES_DIR / "prompts" / "pass_minimal.md").read_text(encoding="utf-8")
+    proof_hardening = (FIXTURES_DIR / "prompts" / "proof_hardening.md").read_text(encoding="utf-8")
+
+    assert "`proof_hardening`" in text
+    assert "supporting evaluation only" in text
+    assert "does not populate the shared readiness rows" in text
+    assert "older pre-split live" in text
+    assert "minimal-fix prompt has already been revalidated" in text
+    assert "must not be silently reinterpreted" in text
+    assert "historical `pass_minimal` column name" in text
+
+    assert "Keep this lane minimal." in pass_minimal
+    assert "Do not widen the task into extra cleanup, extra proof" in pass_minimal
+    assert "challenge_coverage" not in pass_minimal
+    assert "requirement_audit.completeness_verdict" not in pass_minimal
+
+    assert "supporting evaluation only" in proof_hardening
+    assert "does not populate the shared" in proof_hardening
+    assert "readiness rows" in proof_hardening
+    assert "challenge_coverage" in proof_hardening
+    assert "requirement_audit.completeness_verdict" in proof_hardening
 
 
 def test_adapter_validation_claude_supplemental_notes_and_fixtures_are_present() -> None:

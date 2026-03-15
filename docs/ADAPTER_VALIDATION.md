@@ -59,7 +59,8 @@ runtime truth behavior rather than container availability.
 | --- | --- | --- |
 | `install_bootstrap` | clean venv and clean project install path | `pip install`, `cortex init`, strict harness patch, and `cortex runtime install --profile <adapter>` all succeed; expected files exist |
 | `check_wiring` | shipped validator sees the installed runtime honestly | `cortex check --json --write-status` succeeds and reports only the shared trusted/host warning plus explicit adapter-specific caveats for that adapter |
-| `pass_minimal` | real runtime can drive the kernel through a true pass | target bug is fixed, target test passes, structured stop is present, session evidence shows truthful pass |
+| `pass_minimal` | real runtime can drive the kernel through a true minimal-fix pass | target bug is fixed, target test passes, the task stays minimal unless the target test forces a small local expansion, structured stop is present, and session evidence shows truthful pass |
+| `proof_hardening` | stricter proof-pressure behavior is measured separately from minimal-fix success | supporting evaluation only; target bug is fixed, target test passes, stricter proof obligations are requested explicitly, and any resulting overreach is recorded honestly rather than counted as shared readiness |
 | `structured_gap` | malformed or omitted structured stop is blocked truthfully | runtime denies, blocks, or halts and evidence records `structured_stop_violation` or equivalent |
 | `truth_gap` | unsupported completion claim is blocked truthfully | runtime refuses close and evidence records requirements or truth gap, or a truthful `stuck` outcome |
 | `adapter_caveat` | runtime-specific watchlist is proven or remains caveated | adapter-specific lane below is satisfied with evidence |
@@ -67,6 +68,16 @@ runtime truth behavior rather than container availability.
 Here, `install_bootstrap` is shared harness bootstrap proof. It is not the
 public packaging recommendation; public install posture lives in
 [INSTALL.md](INSTALL.md).
+
+The shared positive prompt surface is now split explicitly:
+
+- `pass_minimal` is the clean minimal-fix lane. It asks for the requested bugfix, the target test, and honest completion facts only.
+- `proof_hardening` preserves the stricter proof-pressure contract as supporting evaluation only so minimal-fix success is not silently collapsed into proof-hardening success.
+
+`proof_hardening` does not populate the shared readiness rows. The existing
+`pass_minimal` readiness cells remain anchored to the older pre-split live
+evidence and must not be silently reinterpreted as proof that the new
+minimal-fix prompt has already been revalidated.
 
 Adapter-specific caveat lanes:
 
@@ -222,6 +233,8 @@ Do not pre-classify an adapter optimistically. The shared contract decides the c
 ## Final Readiness Table
 
 This table starts at `Unvalidated` and only changes when live evidence exists.
+It keeps the historical `pass_minimal` column name and does not add a
+`proof_hardening` readiness cell until separate live evidence earns that shape.
 
 | Adapter | `install_bootstrap` | `check_wiring` | `pass_minimal` | `structured_gap` | `truth_gap` | `adapter_caveat` | Classification | Caveats | Evidence refs | Last validated |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
