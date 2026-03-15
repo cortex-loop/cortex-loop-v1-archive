@@ -35,8 +35,14 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         prior_retry_pending = False
+        reflex_light_after_agent = False
         if args.event == "AfterAgent":
             prior_retry_pending = _session_has_pending_after_agent_retry(
+                root=Path(args.root),
+                db_path=args.db_path,
+                session_id=str(payload.get("session_id") or "").strip(),
+            )
+            reflex_light_after_agent = _session_is_reflex_light_route_state(
                 root=Path(args.root),
                 db_path=args.db_path,
                 session_id=str(payload.get("session_id") or "").strip(),
@@ -50,6 +56,7 @@ def main(argv: list[str] | None = None) -> int:
                     payload=payload,
                     result=result,
                     prior_retry_pending=prior_retry_pending,
+                    reflex_light_after_agent=reflex_light_after_agent,
                 )
             )
         )
@@ -84,6 +91,7 @@ def _to_gemini_output(
     payload: dict[str, Any],
     result: dict[str, Any],
     prior_retry_pending: bool = False,
+    reflex_light_after_agent: bool = False,
 ) -> dict[str, Any]:
     warnings = [str(item).strip() for item in (result.get("warnings") or []) if str(item).strip()]
     repair_messages = _kernel_repair_target_messages(result)
@@ -111,6 +119,12 @@ def _to_gemini_output(
                 {"continue": False, "stopReason": RETRY_STOP_REASON},
                 warnings=warnings,
                 primary=RETRY_STOP_REASON,
+            )
+        if reflex_light_after_agent:
+            return _attach_advisories(
+                {"continue": False, "stopReason": reason},
+                warnings=warnings,
+                primary=reason,
             )
         return _attach_advisories(
             {"decision": "deny", "reason": reason},
@@ -352,6 +366,15 @@ def _session_is_low_friction_route_state(*, root: Path, db_path: str | None, ses
     task_regime = str(metadata.get("task_regime") or "").strip()
     assurance_class = str(metadata.get("assurance_class") or "").strip()
     return assurance_class == "light" and task_regime in {"reflex", "localized_edit"}
+
+
+def _session_is_reflex_light_route_state(*, root: Path, db_path: str | None, session_id: str) -> bool:
+    metadata = _session_metadata(root=root, db_path=db_path, session_id=session_id)
+    if not isinstance(metadata, dict):
+        return False
+    task_regime = str(metadata.get("task_regime") or "").strip()
+    assurance_class = str(metadata.get("assurance_class") or "").strip()
+    return assurance_class == "light" and task_regime == "reflex"
 
 
 def _session_metadata(*, root: Path, db_path: str | None, session_id: str) -> dict[str, Any] | None:

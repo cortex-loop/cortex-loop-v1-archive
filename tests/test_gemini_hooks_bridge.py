@@ -391,6 +391,108 @@ def test_gemini_bridge_after_agent_repair_stage_denies_without_shadow_policy_fie
     assert payload == {"decision": "deny", "reason": "Structured stop payload is required."}
 
 
+def test_gemini_bridge_after_agent_route_retry_reflex_light_stops_without_retry_turn(
+    monkeypatch, capsys, tmp_project: Path
+) -> None:
+    _write_bridge_session_metadata(
+        root=tmp_project,
+        session_id="sess-reflex-light-retry",
+        metadata={
+            "hook": "Stop",
+            "task_regime": "reflex",
+            "assurance_class": "light",
+        },
+    )
+    monkeypatch.setattr(
+        gemini_hooks,
+        "CortexKernel",
+        lambda **_: _FakeKernel(
+            result={
+                "proceed": False,
+                "stop_stage": "repair",
+                "warnings": [
+                    "Requirement audit reported gaps: requirement 'BUGFIX' evidence is unverified.",
+                    "Top graveyard match resembles current approach",
+                ],
+                "repair_targets": [
+                    {
+                        "kind": "requirement_audit",
+                        "gap_kind": "evidence_unverified",
+                        "requirement_ids": ["BUGFIX"],
+                        "message": "Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.",
+                    }
+                ],
+            }
+        ),
+    )
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"session_id": "sess-reflex-light-retry"})))
+
+    assert gemini_hooks.main(["AfterAgent", "--root", str(tmp_project)]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["continue"] is False
+    assert payload["stopReason"] == "Requirement audit reported gaps: requirement 'BUGFIX' evidence is unverified."
+    assert "decision" not in payload
+    assert "Repair focus" not in payload.get("systemMessage", "")
+
+
+def test_gemini_bridge_after_agent_route_retry_localized_edit_light_keeps_retry_deny_behavior(
+    monkeypatch, capsys, tmp_project: Path
+) -> None:
+    _write_bridge_session_metadata(
+        root=tmp_project,
+        session_id="sess-localized-light-retry",
+        metadata={
+            "hook": "Stop",
+            "task_regime": "localized_edit",
+            "assurance_class": "light",
+        },
+    )
+    monkeypatch.setattr(
+        gemini_hooks,
+        "CortexKernel",
+        lambda **_: _FakeKernel(
+            result={
+                "proceed": False,
+                "stop_stage": "repair",
+                "warnings": ["Structured stop payload is required."],
+            }
+        ),
+    )
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"session_id": "sess-localized-light-retry"})))
+
+    assert gemini_hooks.main(["AfterAgent", "--root", str(tmp_project)]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["decision"] == "deny"
+    assert payload["reason"] == "Structured stop payload is required."
+
+
+def test_gemini_bridge_after_agent_route_retry_fails_open_without_route_state(
+    monkeypatch, capsys, tmp_project: Path
+) -> None:
+    _write_bridge_session_metadata(
+        root=tmp_project,
+        session_id="sess-missing-route-retry",
+        metadata={"hook": "Stop"},
+    )
+    monkeypatch.setattr(
+        gemini_hooks,
+        "CortexKernel",
+        lambda **_: _FakeKernel(
+            result={
+                "proceed": False,
+                "stop_stage": "repair",
+                "warnings": ["Structured stop payload is required."],
+            }
+        ),
+    )
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"session_id": "sess-missing-route-retry"})))
+
+    assert gemini_hooks.main(["AfterAgent", "--root", str(tmp_project)]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["decision"] == "deny"
+    assert payload["reason"] == "Structured stop payload is required."
+
+
 def test_gemini_bridge_after_agent_denial_renders_short_kernel_repair_brief(
     monkeypatch, capsys, tmp_project: Path
 ) -> None:
