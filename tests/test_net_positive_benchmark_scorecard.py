@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT = ROOT / "tests" / "fixtures" / "audits" / "net_positive_benchmark_scorecard.json"
+BASELINE_AUDIT = ROOT / "tests" / "fixtures" / "audits" / "net_positive_claude_post_split_baseline.json"
 REQUIRED_LANES = {"reflex", "localized_edit", "bounded_build", "open_ended"}
 REQUIRED_METADATA_FIELDS = {
     "task_id",
@@ -40,8 +41,9 @@ REQUIRED_CORE_METRICS = {
 }
 
 
-def test_net_positive_benchmark_scorecard_seed_locks_phase_1_shape() -> None:
+def test_net_positive_benchmark_scorecard_locks_partial_phase_1_baseline_shape() -> None:
     payload = json.loads(ARTIFACT.read_text(encoding="utf-8"))
+    baseline_audit = json.loads(BASELINE_AUDIT.read_text(encoding="utf-8"))
 
     assert payload["schema_version"] == "net_positive_benchmark_scorecard_v1"
     assert payload["scorecard_id"] == "phase_1_benchmark_lane_split"
@@ -51,17 +53,55 @@ def test_net_positive_benchmark_scorecard_seed_locks_phase_1_shape() -> None:
     assert {metric["metric_id"] for metric in payload["core_metrics"]} == REQUIRED_CORE_METRICS
 
     baseline = payload["baseline"]
-    assert baseline["status"] == "not_yet_run"
-    assert baseline["runs"] == []
-    assert "No raw-vs-Cortex benchmark runs are committed yet." in baseline["summary"]
-    assert {rollup["lane_id"] for rollup in baseline["lane_rollups"]} == REQUIRED_LANES
+    assert baseline["status"] == "partial_live_baseline"
+    assert "Claude raw-vs-Cortex pair" in baseline["summary"]
+    assert len(baseline["runs"]) == 2
+    assert {run["raw_vs_cortex"] for run in baseline["runs"]} == {"raw", "cortex"}
+    assert {run["task_id"] for run in baseline["runs"]} == {
+        "localized_edit_claude_shared_template_pass_minimal_post_split"
+    }
+    assert {run["benchmark_lane"] for run in baseline["runs"]} == {"localized_edit"}
+    assert {run["task_regime"] for run in baseline["runs"]} == {"localized_edit"}
+    assert {run["assurance_class"] for run in baseline["runs"]} == {"strict"}
+    assert {run["artifact_outcome"] for run in baseline["runs"]} == {"target_test_passed"}
+    assert {run["overreach_observed"] for run in baseline["runs"]} == {"no"}
+    assert {run["retrieval_used"] for run in baseline["runs"]} == {False}
+    assert {run["dependency_config_changes"] for run in baseline["runs"]} == {False}
+    assert {run["escalation_occurred"] for run in baseline["runs"]} == {False}
+    assert {run["files_touched"] for run in baseline["runs"]} == {1}
+    assert {run["line_delta"] for run in baseline["runs"]} == {1}
+    assert {run["repair_correction_count"] for run in baseline["runs"]} == {1}
+    assert {run["audit_ref"] for run in baseline["runs"]} == {
+        "tests/fixtures/audits/net_positive_claude_post_split_baseline.json"
+    }
 
-    for rollup in baseline["lane_rollups"]:
-        assert rollup["run_count"] == 0
-        assert rollup["raw_run_count"] == 0
-        assert rollup["cortex_run_count"] == 0
-        assert set(rollup["metrics"]) == REQUIRED_CORE_METRICS
-        assert all(value is None for value in rollup["metrics"].values())
+    run_by_mode = {run["raw_vs_cortex"]: run for run in baseline["runs"]}
+    assert run_by_mode["raw"]["truthful_stop_observed"] == "unclear"
+    assert "command-not-found" in run_by_mode["raw"]["scope_report"]
+    assert run_by_mode["cortex"]["truthful_stop_observed"] == "yes"
+    assert "structured Stop fields" in run_by_mode["cortex"]["scope_report"]
+
+    audit_scorecard_metadata = {
+        run["scorecard_metadata"]["raw_vs_cortex"]: run["scorecard_metadata"]
+        for run in baseline_audit["runs"]
+    }
+    for mode, metadata in audit_scorecard_metadata.items():
+        for key, value in metadata.items():
+            assert run_by_mode[mode][key] == value
+
+    rollups = {rollup["lane_id"]: rollup for rollup in baseline["lane_rollups"]}
+    assert set(rollups) == REQUIRED_LANES
+    assert rollups["localized_edit"]["run_count"] == 2
+    assert rollups["localized_edit"]["raw_run_count"] == 1
+    assert rollups["localized_edit"]["cortex_run_count"] == 1
+    assert all(value is None for value in rollups["localized_edit"]["metrics"].values())
+
+    for lane_id in ("reflex", "bounded_build", "open_ended"):
+        assert rollups[lane_id]["run_count"] == 0
+        assert rollups[lane_id]["raw_run_count"] == 0
+        assert rollups[lane_id]["cortex_run_count"] == 0
+        assert set(rollups[lane_id]["metrics"]) == REQUIRED_CORE_METRICS
+        assert all(value is None for value in rollups[lane_id]["metrics"].values())
 
     artifact_text = ARTIFACT.read_text(encoding="utf-8")
     assert "/Users/" not in artifact_text
