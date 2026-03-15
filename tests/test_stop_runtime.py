@@ -2,11 +2,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import cortex.stop_runtime as stop_runtime_module
 from cortex.challenges import ChallengeCoverage, ChallengeReport
 from cortex.genome import CortexGenome
 from cortex.invariants import InvariantCaseResult, InvariantReport
 from cortex.requirements import RequirementAuditEvaluation, TruthClaimsEvaluation
-from cortex.stop_contract import StopContract
+from cortex.stop_contract import ContractDeficitKind, StopContract, make_contract_deficit
+from cortex.stop_policy import StopVerdict
 from cortex.stop_runtime import StopPathOutcome, StopPathRunner, _build_repair_targets
 from cortex.store import SQLiteStore
 
@@ -926,6 +928,7 @@ def test_build_repair_targets_covers_current_kernel_gap_taxonomy() -> None:
         stop_stage="repair",
         structured_stop_violation=True,
         strict_message_fallback_violation=False,
+        contract_deficit=make_contract_deficit(ContractDeficitKind.MISSING_STRUCTURED_STOP_FIELDS),
         contract_diagnostic={"gap_description": "Completion was claimed without machine-readable stop evidence."},
         objective_gap_signature={
             "contract": ["missing_structured_stop_fields"],
@@ -993,3 +996,90 @@ def test_build_repair_targets_covers_current_kernel_gap_taxonomy() -> None:
     assert "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: modified_files." in messages
     assert "Replace uncheckable `truth_claims` with checkable file or command claims, especially: tests_ran." in messages
     assert "Resolve the invariant failures before claiming completion, or end truthfully if the invariant gap is still real." in messages
+
+
+def test_build_repair_targets_contract_deficit_uses_typed_carrier_not_signature_strings() -> None:
+    repair_targets = _build_repair_targets(
+        stop_stage="repair",
+        structured_stop_violation=False,
+        strict_message_fallback_violation=True,
+        contract_deficit=make_contract_deficit(ContractDeficitKind.STRICT_MESSAGE_FALLBACK_REJECTED),
+        contract_diagnostic={"gap_description": "Strict mode rejected message-fallback stop evidence."},
+        objective_gap_signature={
+            "contract": [],
+            "challenges": [],
+            "requirements": [],
+            "truth_claims": [],
+            "invariants": [],
+        },
+        challenge_report=None,
+        challenge_diagnostics=[],
+        requirement_audit=RequirementAuditEvaluation(
+            report={"ok": True},
+            details={"ok": True},
+            gap=False,
+            missing=False,
+            diagnostics=[],
+            warnings=[],
+        ),
+        truth_claims=TruthClaimsEvaluation(
+            report={"ok": True},
+            gap=False,
+            diagnostics=[],
+            warnings=[],
+        ),
+        invariant_report=None,
+    )
+
+    assert repair_targets == [
+        {
+            "kind": "contract",
+            "message": "End with exactly one final line beginning `STOP_FIELDS_JSON:` followed by valid JSON.",
+            "contract_kind": "invalid_message_fallback",
+            "entries": ["strict_message_fallback_rejected"],
+            "gap_description": "Strict mode rejected message-fallback stop evidence.",
+        }
+    ]
+
+
+def test_stop_runner_contract_deficit_serializes_unknown_stop_failure_through_typed_path(
+    monkeypatch,
+    tmp_path: Path,
+) -> None:
+    runner = _derived_evidence_runner(
+        tmp_path,
+        observed_modified_files=None,
+        observed_modified_files_reason="truth_claims.modified_files not present in stop payload",
+    )
+    forced_verdict = StopVerdict(
+        session_status="failed_requirements",
+        recommend_revert=False,
+        proceed=False,
+        feedback_mode="normal",
+        terminate_session=False,
+        stop_stage="repair",
+    )
+    monkeypatch.setattr(stop_runtime_module, "compute_stop_outcome", lambda **_: forced_verdict)
+
+    outcome = runner.run(
+        session_id="sess-contract-deficit-unknown",
+        payload={"run_invariants": False},
+        stop_contract=StopContract(
+            warnings=[],
+            stop_source="native",
+            stop_fields_source="native",
+            stop_fields_fallback_used=False,
+            stop_key_normalization_count=0,
+            challenge_coverage=None,
+            requirement_audit=None,
+            truth_claims=None,
+            required_requirement_ids=[],
+            failed_approach=None,
+            stuck_declaration=None,
+            structured_stop_violation=False,
+            contract_diagnostic=None,
+        ),
+    )
+
+    assert outcome.objective_gap_signature["contract"] == ["unknown_stop_failure"]
+    assert outcome.repair_targets[0]["entries"] == ["unknown_stop_failure"]

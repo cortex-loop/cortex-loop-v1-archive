@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from enum import Enum
 from typing import Any
 
 from .stop_payload import extract_stop_fields, resolve_stop_value
@@ -15,6 +16,18 @@ STOP_PAYLOAD_KEYS = (
     "failed_approach",
     "stuck_declaration",
 )
+
+
+class ContractDeficitKind(str, Enum):
+    MISSING_STRUCTURED_STOP_FIELDS = "missing_structured_stop_fields"
+    TRAILER_FALLBACK_REJECTED = "trailer_fallback_rejected"
+    STRICT_MESSAGE_FALLBACK_REJECTED = "strict_message_fallback_rejected"
+    UNKNOWN_STOP_FAILURE = "unknown_stop_failure"
+
+
+@dataclass(frozen=True, slots=True)
+class ContractDeficit:
+    kind: ContractDeficitKind
 
 
 @dataclass(slots=True)
@@ -32,6 +45,7 @@ class StopContract:
     stuck_declaration: dict[str, Any] | None
     structured_stop_violation: bool
     contract_diagnostic: dict[str, Any] | None
+    contract_deficit: ContractDeficit | None = None
 
 
 def resolve_stop_contract(
@@ -67,17 +81,20 @@ def resolve_stop_contract(
     has_structured_stop_source = _has_structured_stop_source(payload, stop_fields_source)
     structured_stop_violation = bool(require_structured_stop_payload and not has_structured_stop_source)
     contract_diagnostic = None
+    contract_deficit = None
     if structured_stop_violation:
         if used_message_stop_fallback:
             warnings.append(
                 "Structured stop payload is required; trailer-only STOP_FIELDS_JSON fallback is rejected."
             )
-            contract_diagnostic = structured_stop_contract_diagnostic("trailer_fallback_rejected")
+            contract_deficit = make_contract_deficit(ContractDeficitKind.TRAILER_FALLBACK_REJECTED)
+            contract_diagnostic = structured_stop_contract_diagnostic(contract_deficit.kind)
         else:
             warnings.append(
                 "Structured stop payload is required; include stop fields directly or via payload.stop_fields."
             )
-            contract_diagnostic = structured_stop_contract_diagnostic("missing_structured_stop_fields")
+            contract_deficit = make_contract_deficit(ContractDeficitKind.MISSING_STRUCTURED_STOP_FIELDS)
+            contract_diagnostic = structured_stop_contract_diagnostic(contract_deficit.kind)
 
     return StopContract(
         warnings=warnings,
@@ -96,6 +113,7 @@ def resolve_stop_contract(
         ),
         structured_stop_violation=structured_stop_violation,
         contract_diagnostic=contract_diagnostic,
+        contract_deficit=contract_deficit,
     )
 
 
@@ -209,9 +227,18 @@ def _has_structured_stop_source(payload: Mapping[str, Any], stop_fields_source: 
     )
 
 
-def structured_stop_contract_diagnostic(kind: str) -> dict[str, Any]:
-    if kind == "trailer_fallback_rejected":
+def make_contract_deficit(kind: ContractDeficitKind) -> ContractDeficit:
+    return ContractDeficit(kind=kind)
+
+
+def serialize_contract_deficit(contract_deficit: ContractDeficit | None) -> list[str]:
+    return [contract_deficit.kind.value] if contract_deficit is not None else []
+
+
+def structured_stop_contract_diagnostic(kind: ContractDeficitKind | str) -> dict[str, Any]:
+    kind_value = kind.value if isinstance(kind, ContractDeficitKind) else str(kind).strip()
+    if kind_value == ContractDeficitKind.TRAILER_FALLBACK_REJECTED.value:
         return {"evidence_found": ["stop fields only via last_assistant_message STOP_FIELDS_JSON trailer"], "evidence_expected": ["native structured stop fields or payload.stop_fields"], "gap_description": "Structured stop evidence was only provided through trailer fallback.", "gap_characterization": "execution_gap", "distance_signal": "close"}
-    if kind == "strict_message_fallback_rejected":
+    if kind_value == ContractDeficitKind.STRICT_MESSAGE_FALLBACK_REJECTED.value:
         return {"evidence_found": ["stop_source=message_fallback"], "evidence_expected": ["stop_source=native or payload.stop_fields"], "gap_description": "Strict mode rejected message-fallback stop evidence.", "gap_characterization": "execution_gap", "distance_signal": "close"}
     return {"evidence_found": ["no machine-readable stop fields"], "evidence_expected": ["native structured stop fields or payload.stop_fields"], "gap_description": "Completion was claimed without machine-readable stop evidence.", "gap_characterization": "comprehension_gap", "distance_signal": "far"}

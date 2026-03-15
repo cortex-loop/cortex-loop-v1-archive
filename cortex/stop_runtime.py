@@ -24,8 +24,12 @@ from .requirements import (
     evaluate_truth_claims_payload,
 )
 from .stop_contract import (
+    ContractDeficit,
+    ContractDeficitKind,
     StopContract,
+    make_contract_deficit,
     reconcile_required_requirement_ids,
+    serialize_contract_deficit,
     structured_stop_contract_diagnostic,
 )
 from .stop_policy import compute_stop_outcome
@@ -133,13 +137,20 @@ class StopPathRunner:
             self.genome.hooks.mode == "strict" and stop_contract.stop_source == "message_fallback"
         )
         contract_diagnostic = stop_contract.contract_diagnostic
+        contract_deficit = stop_contract.contract_deficit
+        if stop_contract.structured_stop_violation and contract_deficit is None:
+            if stop_contract.stop_fields_fallback_used or stop_contract.stop_source == "message_fallback":
+                contract_deficit = make_contract_deficit(ContractDeficitKind.TRAILER_FALLBACK_REJECTED)
+            else:
+                contract_deficit = make_contract_deficit(ContractDeficitKind.MISSING_STRUCTURED_STOP_FIELDS)
         if strict_message_fallback_violation:
             warnings.append(
                 "Strict mode rejects Stop message-fallback payloads; send stop fields natively or via payload.stop_fields."
             )
+            contract_deficit = make_contract_deficit(ContractDeficitKind.STRICT_MESSAGE_FALLBACK_REJECTED)
             if contract_diagnostic is None:
                 contract_diagnostic = structured_stop_contract_diagnostic(
-                    "strict_message_fallback_rejected"
+                    ContractDeficitKind.STRICT_MESSAGE_FALLBACK_REJECTED
                 )
 
         coverage_payload = stop_contract.challenge_coverage
@@ -287,6 +298,13 @@ class StopPathRunner:
             truth_claims_gap=truth_claims.gap,
             invariant_report=invariant_report,
         )
+        if contract_deficit is not None:
+            objective_gap_signature = normalize_objective_gap_signature(
+                {
+                    **objective_gap_signature,
+                    "contract": serialize_contract_deficit(contract_deficit),
+                }
+            )
         verdict = compute_stop_outcome(
             mode=self.genome.hooks.mode,
             fail_on_missing_challenge_coverage=self.genome.hooks.fail_on_missing_challenge_coverage,
@@ -308,10 +326,11 @@ class StopPathRunner:
             and verdict.session_status != "stuck"
             and not any(objective_gap_signature.values())
         ):
+            contract_deficit = make_contract_deficit(ContractDeficitKind.UNKNOWN_STOP_FAILURE)
             objective_gap_signature = normalize_objective_gap_signature(
                 {
                     **objective_gap_signature,
-                    "contract": [*objective_gap_signature.get("contract", []), "unknown_stop_failure"],
+                    "contract": serialize_contract_deficit(contract_deficit),
                 }
             )
         previous_objective_gap_signature = (
@@ -365,6 +384,7 @@ class StopPathRunner:
             stop_stage=verdict.stop_stage,
             structured_stop_violation=structured_stop_violation,
             strict_message_fallback_violation=strict_message_fallback_violation,
+            contract_deficit=contract_deficit,
             contract_diagnostic=contract_diagnostic,
             objective_gap_signature=objective_gap_signature,
             challenge_report=challenge_report,
@@ -864,6 +884,7 @@ def _build_repair_targets(
     stop_stage: str | None,
     structured_stop_violation: bool,
     strict_message_fallback_violation: bool,
+    contract_deficit: ContractDeficit | None,
     contract_diagnostic: Mapping[str, Any] | None,
     objective_gap_signature: Mapping[str, list[str]],
     challenge_report: ChallengeReport | None,
@@ -884,14 +905,14 @@ def _build_repair_targets(
                 entry[key] = value
         targets.append(entry)
 
-    contract_entries = set(objective_gap_signature.get("contract", []))
-    if structured_stop_violation or contract_entries:
+    contract_entries = serialize_contract_deficit(contract_deficit)
+    if structured_stop_violation or contract_deficit is not None:
         contract_kind = "invalid_message_fallback" if strict_message_fallback_violation else "structured_stop"
         _append(
             "contract",
             "End with exactly one final line beginning `STOP_FIELDS_JSON:` followed by valid JSON.",
             contract_kind=contract_kind,
-            entries=sorted(contract_entries),
+            entries=contract_entries,
             gap_description=_gap_description(contract_diagnostic),
         )
 
