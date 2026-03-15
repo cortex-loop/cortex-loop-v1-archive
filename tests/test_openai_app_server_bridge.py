@@ -735,6 +735,35 @@ def test_compose_assisted_correction_prompt_renders_kernel_repair_targets() -> N
     assert "Resolve the invariant failures before claiming completion, or end truthfully if the invariant gap is still real." in prompt
 
 
+def test_compose_assisted_correction_prompt_renders_pre_stop_review_card_before_repair_targets() -> None:
+    prompt = bridge._compose_assisted_correction_prompt(
+        stop_result={
+            "stop_stage": "repair",
+            "objective_gap_reason": "Completion is still unsupported.",
+            "pre_stop_review_card": {
+                "scope_judgment": "unexpected_changes_present",
+                "completion_judgment": "completion_blocked",
+                "unexpected_changes": ["docs/notes.md"],
+                "remaining_blocker": "requirements_gate_gap",
+            },
+            "repair_targets": [
+                {
+                    "kind": "requirement_audit",
+                    "gap_kind": "evidence_missing",
+                    "message": "Add `evidence` arrays for passed `requirement_audit.items`: BUGFIX.",
+                }
+            ],
+        }
+    )
+
+    assert "Pre-stop review card:" in prompt
+    assert "- scope_judgment: unexpected_changes_present" in prompt
+    assert "- completion_judgment: completion_blocked" in prompt
+    assert "- unexpected_changes: docs/notes.md" in prompt
+    assert "- remaining_blocker: requirements_gate_gap" in prompt
+    assert prompt.index("Pre-stop review card:") < prompt.index("Repair targets:")
+
+
 def test_compose_assisted_correction_prompt_uses_readable_diagnostic_text() -> None:
     prompt = bridge._compose_assisted_correction_prompt(
         stop_result={
@@ -1109,6 +1138,122 @@ def test_run_assisted_mode_reports_bounded_incomplete_when_second_failure_substi
     assert out["stop_stage"] == "repair"
     assert len(prompts) == 2
     assert [event for event, _payload in fake_kernel.calls].count("stop") == 2
+
+
+def test_run_assisted_mode_correction_prompt_includes_pre_stop_review_card(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    class _KernelWithReviewCard:
+        def __init__(self) -> None:
+            self.stop_calls = 0
+
+        def dispatch(self, event: str, payload: dict[str, object]) -> dict[str, object]:
+            if event == "session_start":
+                return {"context_blocks": [], "warnings": []}
+            if event == "stop":
+                self.stop_calls += 1
+                if self.stop_calls == 1:
+                    return {
+                        "enforcement_pass": False,
+                        "proceed": False,
+                        "feedback_mode": "reconsider_approach",
+                        "terminate_session": False,
+                        "stop_stage": "repair",
+                        "objective_gap_reason": "Completion is still unsupported.",
+                        "pre_stop_review_card": {
+                            "scope_judgment": "consistent_with_declared_targets",
+                            "completion_judgment": "completion_blocked",
+                            "unexpected_changes": [],
+                            "remaining_blocker": "requirements_gate_gap",
+                        },
+                        "repair_targets": [
+                            {
+                                "kind": "requirement_audit",
+                                "gap_kind": "evidence_missing",
+                                "message": "Add `evidence` arrays for passed `requirement_audit.items`: BUGFIX.",
+                            }
+                        ],
+                    }
+                return {
+                    "enforcement_pass": True,
+                    "proceed": True,
+                    "feedback_mode": "normal",
+                    "terminate_session": False,
+                    "stop_stage": None,
+                    "objective_gap_reason": "",
+                }
+            return {"proceed": True}
+
+    class _FakeClient:
+        def close(self) -> None:
+            return None
+
+    prompts: list[str] = []
+    turn_results = iter(
+        [
+            {
+                "thread_id": "thread-assisted-review-card",
+                "turn_id": "turn-1",
+                "text": "First attempt",
+                "coverage_gaps": [],
+                "duplicate_turn_completed_count": 0,
+                "approval_requests": [],
+                "command_completion_items": [],
+                "elapsed_seconds": 0.2,
+                "command_surface": {},
+            },
+            {
+                "thread_id": "thread-assisted-review-card",
+                "turn_id": "turn-2",
+                "text": 'STOP_FIELDS_JSON: {"challenge_coverage":{"null_inputs":true}}',
+                "coverage_gaps": [],
+                "duplicate_turn_completed_count": 0,
+                "approval_requests": [],
+                "command_completion_items": [],
+                "elapsed_seconds": 0.2,
+                "command_surface": {},
+            },
+        ]
+    )
+
+    monkeypatch.setattr(bridge, "CortexKernel", lambda **_: _KernelWithReviewCard())
+    monkeypatch.setattr(
+        bridge,
+        "_open_bridge_session",
+        lambda **_: (_FakeClient(), "thread-assisted-review-card", "unlessTrusted"),
+    )
+
+    def _fake_execute_thread_turn(**kwargs: object) -> dict[str, object]:
+        prompts.append(str(kwargs["prompt"]))
+        return next(turn_results)
+
+    monkeypatch.setattr(bridge, "_execute_thread_turn", _fake_execute_thread_turn)
+
+    args = Namespace(
+        command="run-assisted",
+        codex_bin="codex",
+        cwd=str(tmp_path),
+        root=str(tmp_path),
+        config_path=None,
+        db_path=None,
+        model=None,
+        prompt="repair the bug",
+        timeout_seconds=1.0,
+        approval_policy_candidates="untrusted,unlessTrusted,on-request",
+        schema_version=bridge.SCHEMA_VERSION,
+    )
+
+    rc = bridge._run_assisted_mode(args)
+    out = json.loads(capsys.readouterr().out)
+
+    assert rc == 0
+    assert out["runtime_mode"] == bridge.RUNTIME_MODE_ASSISTED
+    assert len(prompts) == 2
+    assert "Pre-stop review card:" in prompts[1]
+    assert prompts[1].index("Pre-stop review card:") < prompts[1].index("Repair targets:")
+    assert "- scope_judgment: consistent_with_declared_targets" in prompts[1]
+    assert "- unexpected_changes: none" in prompts[1]
+    assert "- remaining_blocker: requirements_gate_gap" in prompts[1]
 
 
 def test_run_assisted_mode_suppresses_correction_after_terminal_first_stop(

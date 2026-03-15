@@ -37,7 +37,7 @@ from .stop_signals import (
     stop_attempt_similarity,
 )
 from .store import SQLiteStore
-from .utils import _as_bool, _as_string_list, _unique_list
+from .utils import _as_bool, _as_string_list, _normalize_repo_relative_path, _unique_list
 
 LOOP_WARNING = (
     "Stop attempt is highly similar to the previous failed Stop; reconsider the approach "
@@ -77,6 +77,7 @@ class StopPathOutcome:
     objective_gap_reason: str
     repair_targets: list[dict[str, Any]]
     derived_evidence: dict[str, Any]
+    pre_stop_review_card: dict[str, Any]
 
 
 class StopPathRunner:
@@ -377,6 +378,20 @@ class StopPathRunner:
             observed_modified_files_reason=modified_files_error,
             required_requirement_ids=required_requirement_ids,
         )
+        pre_stop_review_card = _build_pre_stop_review_card(
+            root=self.root,
+            session_metadata=session_meta,
+            derived_evidence=derived_evidence,
+            enforcement_pass=enforcement_pass,
+            session_status=verdict.session_status,
+            structured_stop_violation=structured_stop_violation,
+            missing_challenge_coverage=missing_challenge_coverage,
+            requirement_audit=requirement_audit,
+            truth_claims=truth_claims,
+            invariant_report=invariant_report,
+            objective_gap_state=objective_gap_state,
+            loop_detected=loop_detected,
+        )
 
         return StopPathOutcome(
             warnings=warnings,
@@ -409,6 +424,7 @@ class StopPathRunner:
             objective_gap_reason=objective_gap_reason,
             repair_targets=repair_targets,
             derived_evidence=derived_evidence,
+            pre_stop_review_card=pre_stop_review_card,
         )
 
     @staticmethod
@@ -477,6 +493,7 @@ class StopPathRunner:
             "objective_gap_reason": outcome.objective_gap_reason,
             "repair_targets": outcome.repair_targets,
             "derived_evidence": outcome.derived_evidence,
+            "pre_stop_review_card": outcome.pre_stop_review_card,
             "executive_last_stop_signature": executive_signature,
             "executive_memory_recorded": bool(executive_record),
             "executive_memory_record_id": None if executive_record is None else executive_record["id"],
@@ -527,6 +544,7 @@ class StopPathRunner:
             "objective_gap_reason": outcome.objective_gap_reason,
             "repair_targets": outcome.repair_targets,
             "derived_evidence": outcome.derived_evidence,
+            "pre_stop_review_card": outcome.pre_stop_review_card,
             "recommend_revert": outcome.recommend_revert,
             "proceed": outcome.proceed,
         }
@@ -562,6 +580,137 @@ def _build_derived_evidence(
         "observed_modified_files_reason": unavailable_reason,
         "required_requirement_ids": _unique_list(_as_string_list(required_requirement_ids)),
     }
+
+
+def _build_pre_stop_review_card(
+    *,
+    root: Path,
+    session_metadata: Mapping[str, Any],
+    derived_evidence: Mapping[str, Any],
+    enforcement_pass: bool,
+    session_status: str,
+    structured_stop_violation: bool,
+    missing_challenge_coverage: bool,
+    requirement_audit: RequirementAuditEvaluation,
+    truth_claims: TruthClaimsEvaluation,
+    invariant_report: InvariantReport | None,
+    objective_gap_state: str | None,
+    loop_detected: bool,
+) -> dict[str, Any]:
+    unexpected_changes = _pre_stop_unexpected_changes(
+        root=root,
+        session_metadata=session_metadata,
+        derived_evidence=derived_evidence,
+    )
+    observed_modified_files = derived_evidence.get("observed_modified_files")
+    scope_judgment = _pre_stop_scope_judgment(
+        observed_modified_files_available=isinstance(observed_modified_files, list),
+        declared_targets_present=bool(_declared_route_file_targets(root=root, session_metadata=session_metadata)),
+        unexpected_changes=unexpected_changes,
+    )
+    return {
+        "scope_judgment": scope_judgment,
+        "completion_judgment": _pre_stop_completion_judgment(
+            enforcement_pass=enforcement_pass,
+            session_status=session_status,
+        ),
+        "unexpected_changes": unexpected_changes,
+        "remaining_blocker": _pre_stop_remaining_blocker(
+            enforcement_pass=enforcement_pass,
+            structured_stop_violation=structured_stop_violation,
+            missing_challenge_coverage=missing_challenge_coverage,
+            requirement_audit=requirement_audit,
+            truth_claims=truth_claims,
+            invariant_report=invariant_report,
+            objective_gap_state=objective_gap_state,
+            loop_detected=loop_detected,
+        ),
+    }
+
+
+def _declared_route_file_targets(*, root: Path, session_metadata: Mapping[str, Any]) -> list[str]:
+    normalized_targets: list[str] = []
+    for raw_target in _as_string_list(session_metadata.get("route_observed_file_targets")):
+        normalized = _normalize_repo_relative_path(raw_target, root=root)
+        if normalized:
+            normalized_targets.append(normalized)
+            continue
+        fallback = raw_target.strip().replace("\\", "/").removeprefix("./")
+        if fallback and not Path(fallback).is_absolute():
+            normalized_targets.append(fallback)
+    return _unique_list(normalized_targets)
+
+
+def _pre_stop_unexpected_changes(
+    *,
+    root: Path,
+    session_metadata: Mapping[str, Any],
+    derived_evidence: Mapping[str, Any],
+) -> list[str] | None:
+    observed_modified_files = derived_evidence.get("observed_modified_files")
+    if not isinstance(observed_modified_files, list):
+        return None
+    declared_targets = set(_declared_route_file_targets(root=root, session_metadata=session_metadata))
+    if not declared_targets:
+        return None
+    return [path for path in _as_string_list(observed_modified_files) if path not in declared_targets]
+
+
+def _pre_stop_scope_judgment(
+    *,
+    observed_modified_files_available: bool,
+    declared_targets_present: bool,
+    unexpected_changes: list[str] | None,
+) -> str:
+    if not observed_modified_files_available or not declared_targets_present:
+        return "unassessable"
+    if unexpected_changes:
+        return "unexpected_changes_present"
+    return "consistent_with_declared_targets"
+
+
+def _pre_stop_completion_judgment(
+    *,
+    enforcement_pass: bool,
+    session_status: str,
+) -> str:
+    if enforcement_pass:
+        return "completion_supported"
+    if session_status == "stuck":
+        return "truthful_stop_only"
+    return "completion_blocked"
+
+
+def _pre_stop_remaining_blocker(
+    *,
+    enforcement_pass: bool,
+    structured_stop_violation: bool,
+    missing_challenge_coverage: bool,
+    requirement_audit: RequirementAuditEvaluation,
+    truth_claims: TruthClaimsEvaluation,
+    invariant_report: InvariantReport | None,
+    objective_gap_state: str | None,
+    loop_detected: bool,
+) -> str | None:
+    if enforcement_pass:
+        return None
+    if structured_stop_violation:
+        return "structured_stop_violation"
+    if missing_challenge_coverage:
+        return "missing_challenge_coverage"
+    if requirement_audit.missing:
+        return "requirement_audit_missing"
+    if requirement_audit.gap or truth_claims.gap:
+        return "requirements_gate_gap"
+    if invariant_report is not None and not invariant_report.ok:
+        return "invariants_failed"
+    if objective_gap_state == "misaligned":
+        return "objective_gap_misaligned"
+    if objective_gap_state == "stagnant":
+        return "objective_gap_stagnant"
+    if loop_detected:
+        return "repeated_stop_attempt"
+    return "unresolved_stop_gap"
 
 
 def _safe_int(value: Any, *, default: int) -> int:

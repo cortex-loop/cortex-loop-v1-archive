@@ -135,6 +135,12 @@ def _sample_stop_outcome() -> StopPathOutcome:
             "observed_modified_files_reason": "session baseline snapshot unavailable",
             "required_requirement_ids": ["REQ-1"],
         },
+        pre_stop_review_card={
+            "scope_judgment": "unassessable",
+            "completion_judgment": "truthful_stop_only",
+            "unexpected_changes": None,
+            "remaining_blocker": "requirements_gate_gap",
+        },
     )
 
 
@@ -161,6 +167,7 @@ def _derived_evidence_runner(
     *,
     observed_modified_files: list[str] | None,
     observed_modified_files_reason: str | None,
+    declared_targets: list[str] | None = None,
 ) -> StopPathRunner:
     store = SQLiteStore(tmp_path / ".cortex" / "cortex.db")
     store.initialize()
@@ -175,7 +182,8 @@ def _derived_evidence_runner(
         invariants=_UnusedInvariants(),
         graveyard=_UnusedGraveyard(),
         session_metadata_loader=lambda active_store, session_id: {
-            "git_snapshot": {"available": True, "changed_files": ["README.md"], "error": None}
+            "git_snapshot": {"available": True, "changed_files": ["README.md"], "error": None},
+            "route_observed_file_targets": list(declared_targets or []),
         },
         session_git_snapshotter=lambda root: {
             "available": True,
@@ -318,6 +326,81 @@ def test_stop_runner_derived_evidence_reports_unavailable_modified_files(tmp_pat
     assert outcome.derived_evidence["observed_modified_files_reason"] == "session baseline snapshot unavailable"
 
 
+def test_stop_runner_pre_stop_review_card_reports_unexpected_changes_beyond_declared_targets(
+    tmp_path: Path,
+) -> None:
+    runner = _derived_evidence_runner(
+        tmp_path,
+        observed_modified_files=["src/app.py", "docs/notes.md"],
+        observed_modified_files_reason=None,
+        declared_targets=["src/app.py"],
+    )
+
+    outcome = runner.run(
+        session_id="sess-pre-stop-review-card",
+        payload={"run_invariants": False},
+        stop_contract=StopContract(
+            warnings=[],
+            stop_source="native",
+            stop_fields_source="native",
+            stop_fields_fallback_used=False,
+            stop_key_normalization_count=0,
+            challenge_coverage=None,
+            requirement_audit=None,
+            truth_claims={"modified_files": ["src/app.py", "docs/notes.md"]},
+            required_requirement_ids=[],
+            failed_approach=None,
+            stuck_declaration=None,
+            structured_stop_violation=False,
+            contract_diagnostic=None,
+        ),
+    )
+
+    assert outcome.pre_stop_review_card == {
+        "scope_judgment": "unexpected_changes_present",
+        "completion_judgment": "completion_supported",
+        "unexpected_changes": ["docs/notes.md"],
+        "remaining_blocker": None,
+    }
+
+
+def test_stop_runner_pre_stop_review_card_stays_unassessable_without_declared_targets(
+    tmp_path: Path,
+) -> None:
+    runner = _derived_evidence_runner(
+        tmp_path,
+        observed_modified_files=["src/app.py"],
+        observed_modified_files_reason=None,
+    )
+
+    outcome = runner.run(
+        session_id="sess-pre-stop-review-card-unassessable",
+        payload={"run_invariants": False},
+        stop_contract=StopContract(
+            warnings=[],
+            stop_source="native",
+            stop_fields_source="native",
+            stop_fields_fallback_used=False,
+            stop_key_normalization_count=0,
+            challenge_coverage=None,
+            requirement_audit=None,
+            truth_claims={"modified_files": ["src/app.py"]},
+            required_requirement_ids=[],
+            failed_approach=None,
+            stuck_declaration=None,
+            structured_stop_violation=False,
+            contract_diagnostic=None,
+        ),
+    )
+
+    assert outcome.pre_stop_review_card == {
+        "scope_judgment": "unassessable",
+        "completion_judgment": "completion_supported",
+        "unexpected_changes": None,
+        "remaining_blocker": None,
+    }
+
+
 def test_close_session_metadata_includes_derived_evidence() -> None:
     metadata = StopPathRunner.close_session_metadata(
         outcome=_sample_stop_outcome(),
@@ -347,6 +430,36 @@ def test_response_payload_includes_derived_evidence() -> None:
         "observed_modified_files": None,
         "observed_modified_files_reason": "session baseline snapshot unavailable",
         "required_requirement_ids": ["REQ-1"],
+    }
+
+
+def test_close_session_metadata_includes_pre_stop_review_card() -> None:
+    metadata = StopPathRunner.close_session_metadata(
+        outcome=_sample_stop_outcome(),
+        stop_contract=_sample_stop_contract(),
+        executive_signature="sig-1",
+        executive_record={"id": 7},
+    )
+
+    assert metadata["pre_stop_review_card"] == {
+        "scope_judgment": "unassessable",
+        "completion_judgment": "truthful_stop_only",
+        "unexpected_changes": None,
+        "remaining_blocker": "requirements_gate_gap",
+    }
+
+
+def test_response_payload_includes_pre_stop_review_card() -> None:
+    response = StopPathRunner.response_payload(
+        outcome=_sample_stop_outcome(),
+        stop_contract=_sample_stop_contract(),
+    )
+
+    assert response["pre_stop_review_card"] == {
+        "scope_judgment": "unassessable",
+        "completion_judgment": "truthful_stop_only",
+        "unexpected_changes": None,
+        "remaining_blocker": "requirements_gate_gap",
     }
 
 

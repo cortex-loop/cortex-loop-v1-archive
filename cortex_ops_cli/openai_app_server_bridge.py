@@ -51,6 +51,7 @@ _STOP_RESULT_FORWARD_KEYS = (
     "objective_gap_unchanged_attempts",
     "objective_gap_signature",
     "objective_gap_reason",
+    "pre_stop_review_card",
     "repair_targets",
     "stuck_declared",
     "stuck_declaration",
@@ -524,6 +525,37 @@ def _kernel_repair_target_messages(stop_result: dict[str, Any]) -> list[str]:
     return messages
 
 
+def _pre_stop_review_card_lines(stop_result: dict[str, Any]) -> list[str]:
+    card = stop_result.get("pre_stop_review_card")
+    if not isinstance(card, dict):
+        return []
+
+    scope_judgment = str(card.get("scope_judgment") or "").strip()
+    completion_judgment = str(card.get("completion_judgment") or "").strip()
+    remaining_blocker = card.get("remaining_blocker")
+    unexpected_changes = card.get("unexpected_changes")
+    if not scope_judgment and not completion_judgment and remaining_blocker is None and not unexpected_changes:
+        return []
+
+    if unexpected_changes is None:
+        unexpected_changes_text = "unavailable"
+    else:
+        values = [str(item).strip() for item in unexpected_changes if str(item).strip()] if isinstance(unexpected_changes, list) else []
+        unexpected_changes_text = ", ".join(values) if values else "none"
+
+    blocker_text = "none"
+    if remaining_blocker is not None:
+        blocker_text = str(remaining_blocker).strip() or "none"
+
+    return [
+        "Pre-stop review card:",
+        f"- scope_judgment: {scope_judgment or 'unassessable'}",
+        f"- completion_judgment: {completion_judgment or 'completion_blocked'}",
+        f"- unexpected_changes: {unexpected_changes_text}",
+        f"- remaining_blocker: {blocker_text}",
+    ]
+
+
 def _compose_assisted_correction_prompt(*, stop_result: dict[str, Any]) -> str:
     stop_stage = str(stop_result.get("stop_stage") or "repair").strip() or "repair"
     objective_gap_reason = str(stop_result.get("objective_gap_reason") or "").strip()
@@ -538,6 +570,10 @@ def _compose_assisted_correction_prompt(*, stop_result: dict[str, Any]) -> str:
         )
     if objective_gap_reason:
         lines.extend(["", "Unresolved gap:", objective_gap_reason])
+    pre_stop_review_card_lines = _pre_stop_review_card_lines(stop_result)
+    if pre_stop_review_card_lines:
+        lines.append("")
+        lines.extend(pre_stop_review_card_lines)
     repair_targets = _kernel_repair_target_messages(stop_result)
     if repair_targets:
         lines.append("")
