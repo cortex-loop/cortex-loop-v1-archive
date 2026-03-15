@@ -1,0 +1,89 @@
+{
+  "schema_version": "net_positive_phase1_baseline_blocker_v1",
+  "blocker_id": "phase_1_post_split_baseline_not_yet_live",
+  "authority_ref": "docs/MASTER_PLAN.md",
+  "phase_id": "phase_1_benchmark_lane_split",
+  "blocker_status": "live_reruns_required",
+  "summary": "Phase 1 benchmark design surfaces are committed, but no clean post-split minimal-fix baseline data is live yet.",
+  "inputs": {
+    "scorecard_ref": "tests/fixtures/audits/net_positive_benchmark_scorecard.json",
+    "task_manifest_ref": "tests/fixtures/audits/net_positive_benchmark_task_manifest.json",
+    "result_table_ref": "tests/fixtures/audits/net_positive_benchmark_result_table.json",
+    "validation_contract_ref": "docs/ADAPTER_VALIDATION.md",
+    "cross_runtime_audit_ref": "tests/fixtures/audits/model_kernel_adapter_audit.json"
+  },
+  "current_truth": {
+    "post_split_clean_minimal_fix_live_reruns_committed": false,
+    "raw_baseline_rows_committed": false,
+    "published_result_rows_committed": false,
+    "pre_split_pass_minimal_evidence_baseline_eligible": false,
+    "proof_hardening_reruns_required_for_clean_minimal_fix_baseline": false,
+    "next_required_move_is_live_post_split_reruns": true,
+    "next_required_move_is_more_kernel_or_runtime_refactoring": false
+  },
+  "blockers": [
+    {
+      "blocker_id": "pre_split_positive_lane_is_historical_only",
+      "summary": "Older `pass_minimal` readiness evidence predates the clean minimal-fix versus proof-hardening split and cannot count as split-lane baseline evidence.",
+      "refs": [
+        "docs/ADAPTER_VALIDATION.md",
+        "docs/MODEL_KERNEL_ADAPTER_AUDIT.md",
+        "tests/fixtures/audits/model_kernel_adapter_audit.json"
+      ]
+    },
+    {
+      "blocker_id": "no_committed_baseline_rows",
+      "summary": "The scorecard still says `not_yet_run`, and the compact result table still contains zero published rows.",
+      "refs": [
+        "tests/fixtures/audits/net_positive_benchmark_scorecard.json",
+        "tests/fixtures/audits/net_positive_benchmark_result_table.json"
+      ]
+    },
+    {
+      "blocker_id": "split_prompt_has_not_been_rerun_live",
+      "summary": "The shared validation contract now defines a clean `pass_minimal` prompt, but no live post-split reruns are committed for that prompt yet.",
+      "refs": [
+        "docs/ADAPTER_VALIDATION.md",
+        "tests/fixtures/adapter_validation/prompts/pass_minimal.md"
+      ]
+    }
+  ],
+  "next_live_reruns_required": [
+    {
+      "rerun_id": "claude_pass_minimal_post_split_baseline",
+      "adapter": "Claude",
+      "scenario": "pass_minimal",
+      "required_rows": [
+        "raw",
+        "cortex"
+      ],
+      "why": "Establish the clean minimal-fix baseline on the current split prompt for the shipped Claude lane."
+    },
+    {
+      "rerun_id": "gemini_pass_minimal_post_split_baseline",
+      "adapter": "Gemini",
+      "scenario": "pass_minimal",
+      "required_rows": [
+        "raw",
+        "cortex"
+      ],
+      "why": "Re-establish the clean minimal-fix baseline on the current split prompt for the shared Gemini lane."
+    },
+    {
+      "rerun_id": "openai_pass_minimal_post_split_baseline",
+      "adapter": "OpenAI",
+      "scenario": "pass_minimal",
+      "required_rows": [
+        "raw",
+        "cortex"
+      ],
+      "why": "Re-establish the clean minimal-fix baseline on the current split prompt for the shared OpenAI lane."
+    }
+  ],
+  "completion_gate": "Phase 1 baseline remains blocked until committed post-split `pass_minimal` live reruns exist for the shared runtime lanes and the resulting rows record direct `scope_report` and `overreach_observed` facts.",
+  "out_of_scope": [
+    "more kernel refactoring",
+    "more adapter or runtime refactoring",
+    "additional empty benchmark scaffolding"
+  ]
+}
