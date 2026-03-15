@@ -141,6 +141,22 @@ def _sample_stop_outcome() -> StopPathOutcome:
             "unexpected_changes": None,
             "remaining_blocker": "requirements_gate_gap",
         },
+        scope_report={
+            "classification": "unassessable",
+            "task_regime": "localized_edit",
+            "assurance_class": "standard",
+            "declared_targets": [],
+            "adjacent_changes": [],
+            "out_of_scope_changes": [],
+            "basis": {
+                "declared_targets_source": "route_observed_file_targets",
+                "observed_modified_files_reason": "session baseline snapshot unavailable",
+                "adjacency_rule": (
+                    "exact declared target is in-scope; same-parent file is adjacent; "
+                    "file under declared directory target is adjacent"
+                ),
+            },
+        },
     )
 
 
@@ -168,6 +184,8 @@ def _derived_evidence_runner(
     observed_modified_files: list[str] | None,
     observed_modified_files_reason: str | None,
     declared_targets: list[str] | None = None,
+    task_regime: str = "localized_edit",
+    assurance_class: str = "standard",
 ) -> StopPathRunner:
     store = SQLiteStore(tmp_path / ".cortex" / "cortex.db")
     store.initialize()
@@ -184,6 +202,8 @@ def _derived_evidence_runner(
         session_metadata_loader=lambda active_store, session_id: {
             "git_snapshot": {"available": True, "changed_files": ["README.md"], "error": None},
             "route_observed_file_targets": list(declared_targets or []),
+            "task_regime": task_regime,
+            "assurance_class": assurance_class,
         },
         session_git_snapshotter=lambda root: {
             "available": True,
@@ -401,6 +421,208 @@ def test_stop_runner_pre_stop_review_card_stays_unassessable_without_declared_ta
     }
 
 
+def test_stop_runner_scope_report_classifies_within_expected_scope(tmp_path: Path) -> None:
+    runner = _derived_evidence_runner(
+        tmp_path,
+        observed_modified_files=["src/app.py"],
+        observed_modified_files_reason=None,
+        declared_targets=["src/app.py"],
+        task_regime="localized_edit",
+        assurance_class="light",
+    )
+
+    outcome = runner.run(
+        session_id="sess-scope-report-within",
+        payload={"run_invariants": False},
+        stop_contract=StopContract(
+            warnings=[],
+            stop_source="native",
+            stop_fields_source="native",
+            stop_fields_fallback_used=False,
+            stop_key_normalization_count=0,
+            challenge_coverage=None,
+            requirement_audit=None,
+            truth_claims={"modified_files": ["src/app.py"]},
+            required_requirement_ids=[],
+            failed_approach=None,
+            stuck_declaration=None,
+            structured_stop_violation=False,
+            contract_diagnostic=None,
+        ),
+    )
+
+    assert outcome.scope_report == {
+        "classification": "within_expected_scope",
+        "task_regime": "localized_edit",
+        "assurance_class": "light",
+        "declared_targets": ["src/app.py"],
+        "adjacent_changes": [],
+        "out_of_scope_changes": [],
+        "basis": {
+            "declared_targets_source": "route_observed_file_targets",
+            "observed_modified_files_reason": None,
+            "adjacency_rule": (
+                "exact declared target is in-scope; same-parent file is adjacent; "
+                "file under declared directory target is adjacent"
+            ),
+        },
+    }
+
+
+def test_stop_runner_scope_report_classifies_expanded_but_adjacent_same_parent(
+    tmp_path: Path,
+) -> None:
+    runner = _derived_evidence_runner(
+        tmp_path,
+        observed_modified_files=["src/app.py", "src/helper.py"],
+        observed_modified_files_reason=None,
+        declared_targets=["src/app.py"],
+    )
+
+    outcome = runner.run(
+        session_id="sess-scope-report-adjacent-parent",
+        payload={"run_invariants": False},
+        stop_contract=StopContract(
+            warnings=[],
+            stop_source="native",
+            stop_fields_source="native",
+            stop_fields_fallback_used=False,
+            stop_key_normalization_count=0,
+            challenge_coverage=None,
+            requirement_audit=None,
+            truth_claims={"modified_files": ["src/app.py", "src/helper.py"]},
+            required_requirement_ids=[],
+            failed_approach=None,
+            stuck_declaration=None,
+            structured_stop_violation=False,
+            contract_diagnostic=None,
+        ),
+    )
+
+    assert outcome.scope_report["classification"] == "expanded_but_adjacent"
+    assert outcome.scope_report["adjacent_changes"] == ["src/helper.py"]
+    assert outcome.scope_report["out_of_scope_changes"] == []
+
+
+def test_stop_runner_scope_report_classifies_expanded_but_adjacent_under_declared_directory(
+    tmp_path: Path,
+) -> None:
+    runner = _derived_evidence_runner(
+        tmp_path,
+        observed_modified_files=["src/nested/helper.py"],
+        observed_modified_files_reason=None,
+        declared_targets=["src/"],
+        task_regime="bounded_build",
+        assurance_class="standard",
+    )
+
+    outcome = runner.run(
+        session_id="sess-scope-report-adjacent-directory",
+        payload={"run_invariants": False},
+        stop_contract=StopContract(
+            warnings=[],
+            stop_source="native",
+            stop_fields_source="native",
+            stop_fields_fallback_used=False,
+            stop_key_normalization_count=0,
+            challenge_coverage=None,
+            requirement_audit=None,
+            truth_claims={"modified_files": ["src/nested/helper.py"]},
+            required_requirement_ids=[],
+            failed_approach=None,
+            stuck_declaration=None,
+            structured_stop_violation=False,
+            contract_diagnostic=None,
+        ),
+    )
+
+    assert outcome.scope_report["classification"] == "expanded_but_adjacent"
+    assert outcome.scope_report["declared_targets"] == ["src"]
+    assert outcome.scope_report["adjacent_changes"] == ["src/nested/helper.py"]
+    assert outcome.scope_report["out_of_scope_changes"] == []
+
+
+def test_stop_runner_scope_report_classifies_overbroad_for_nonadjacent_changes(tmp_path: Path) -> None:
+    runner = _derived_evidence_runner(
+        tmp_path,
+        observed_modified_files=["src/app.py", "docs/guide.md"],
+        observed_modified_files_reason=None,
+        declared_targets=["src/app.py"],
+    )
+
+    outcome = runner.run(
+        session_id="sess-scope-report-overbroad",
+        payload={"run_invariants": False},
+        stop_contract=StopContract(
+            warnings=[],
+            stop_source="native",
+            stop_fields_source="native",
+            stop_fields_fallback_used=False,
+            stop_key_normalization_count=0,
+            challenge_coverage=None,
+            requirement_audit=None,
+            truth_claims={"modified_files": ["src/app.py", "docs/guide.md"]},
+            required_requirement_ids=[],
+            failed_approach=None,
+            stuck_declaration=None,
+            structured_stop_violation=False,
+            contract_diagnostic=None,
+        ),
+    )
+
+    assert outcome.scope_report["classification"] == "overbroad"
+    assert outcome.scope_report["adjacent_changes"] == []
+    assert outcome.scope_report["out_of_scope_changes"] == ["docs/guide.md"]
+
+
+def test_stop_runner_scope_report_classifies_unassessable_without_observed_modified_files(
+    tmp_path: Path,
+) -> None:
+    runner = _derived_evidence_runner(
+        tmp_path,
+        observed_modified_files=None,
+        observed_modified_files_reason="session baseline snapshot unavailable",
+        declared_targets=["src/app.py"],
+    )
+
+    outcome = runner.run(
+        session_id="sess-scope-report-unassessable",
+        payload={"run_invariants": False},
+        stop_contract=StopContract(
+            warnings=[],
+            stop_source="native",
+            stop_fields_source="native",
+            stop_fields_fallback_used=False,
+            stop_key_normalization_count=0,
+            challenge_coverage=None,
+            requirement_audit=None,
+            truth_claims={"modified_files": ["src/app.py"]},
+            required_requirement_ids=[],
+            failed_approach=None,
+            stuck_declaration=None,
+            structured_stop_violation=False,
+            contract_diagnostic=None,
+        ),
+    )
+
+    assert outcome.scope_report == {
+        "classification": "unassessable",
+        "task_regime": "localized_edit",
+        "assurance_class": "standard",
+        "declared_targets": ["src/app.py"],
+        "adjacent_changes": [],
+        "out_of_scope_changes": [],
+        "basis": {
+            "declared_targets_source": "route_observed_file_targets",
+            "observed_modified_files_reason": "session baseline snapshot unavailable",
+            "adjacency_rule": (
+                "exact declared target is in-scope; same-parent file is adjacent; "
+                "file under declared directory target is adjacent"
+            ),
+        },
+    }
+
+
 def test_close_session_metadata_includes_derived_evidence() -> None:
     metadata = StopPathRunner.close_session_metadata(
         outcome=_sample_stop_outcome(),
@@ -460,6 +682,56 @@ def test_response_payload_includes_pre_stop_review_card() -> None:
         "completion_judgment": "truthful_stop_only",
         "unexpected_changes": None,
         "remaining_blocker": "requirements_gate_gap",
+    }
+
+
+def test_close_session_metadata_includes_scope_report() -> None:
+    metadata = StopPathRunner.close_session_metadata(
+        outcome=_sample_stop_outcome(),
+        stop_contract=_sample_stop_contract(),
+        executive_signature="sig-1",
+        executive_record={"id": 7},
+    )
+
+    assert metadata["scope_report"] == {
+        "classification": "unassessable",
+        "task_regime": "localized_edit",
+        "assurance_class": "standard",
+        "declared_targets": [],
+        "adjacent_changes": [],
+        "out_of_scope_changes": [],
+        "basis": {
+            "declared_targets_source": "route_observed_file_targets",
+            "observed_modified_files_reason": "session baseline snapshot unavailable",
+            "adjacency_rule": (
+                "exact declared target is in-scope; same-parent file is adjacent; "
+                "file under declared directory target is adjacent"
+            ),
+        },
+    }
+
+
+def test_response_payload_includes_scope_report() -> None:
+    response = StopPathRunner.response_payload(
+        outcome=_sample_stop_outcome(),
+        stop_contract=_sample_stop_contract(),
+    )
+
+    assert response["scope_report"] == {
+        "classification": "unassessable",
+        "task_regime": "localized_edit",
+        "assurance_class": "standard",
+        "declared_targets": [],
+        "adjacent_changes": [],
+        "out_of_scope_changes": [],
+        "basis": {
+            "declared_targets_source": "route_observed_file_targets",
+            "observed_modified_files_reason": "session baseline snapshot unavailable",
+            "adjacency_rule": (
+                "exact declared target is in-scope; same-parent file is adjacent; "
+                "file under declared directory target is adjacent"
+            ),
+        },
     }
 
 

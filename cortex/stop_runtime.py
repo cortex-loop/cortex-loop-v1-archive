@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from .challenges import ChallengeEnforcer, ChallengeReport
@@ -78,6 +78,7 @@ class StopPathOutcome:
     repair_targets: list[dict[str, Any]]
     derived_evidence: dict[str, Any]
     pre_stop_review_card: dict[str, Any]
+    scope_report: dict[str, Any]
 
 
 class StopPathRunner:
@@ -392,6 +393,11 @@ class StopPathRunner:
             objective_gap_state=objective_gap_state,
             loop_detected=loop_detected,
         )
+        scope_report = _build_scope_report(
+            root=self.root,
+            session_metadata=session_meta,
+            derived_evidence=derived_evidence,
+        )
 
         return StopPathOutcome(
             warnings=warnings,
@@ -425,6 +431,7 @@ class StopPathRunner:
             repair_targets=repair_targets,
             derived_evidence=derived_evidence,
             pre_stop_review_card=pre_stop_review_card,
+            scope_report=scope_report,
         )
 
     @staticmethod
@@ -494,6 +501,7 @@ class StopPathRunner:
             "repair_targets": outcome.repair_targets,
             "derived_evidence": outcome.derived_evidence,
             "pre_stop_review_card": outcome.pre_stop_review_card,
+            "scope_report": outcome.scope_report,
             "executive_last_stop_signature": executive_signature,
             "executive_memory_recorded": bool(executive_record),
             "executive_memory_record_id": None if executive_record is None else executive_record["id"],
@@ -545,6 +553,7 @@ class StopPathRunner:
             "repair_targets": outcome.repair_targets,
             "derived_evidence": outcome.derived_evidence,
             "pre_stop_review_card": outcome.pre_stop_review_card,
+            "scope_report": outcome.scope_report,
             "recommend_revert": outcome.recommend_revert,
             "proceed": outcome.proceed,
         }
@@ -629,16 +638,129 @@ def _build_pre_stop_review_card(
 
 
 def _declared_route_file_targets(*, root: Path, session_metadata: Mapping[str, Any]) -> list[str]:
-    normalized_targets: list[str] = []
+    return [spec["path"] for spec in _declared_route_target_specs(root=root, session_metadata=session_metadata)]
+
+
+def _declared_route_target_specs(*, root: Path, session_metadata: Mapping[str, Any]) -> list[dict[str, str]]:
+    seen_paths: set[str] = set()
+    specs: list[dict[str, str]] = []
     for raw_target in _as_string_list(session_metadata.get("route_observed_file_targets")):
         normalized = _normalize_repo_relative_path(raw_target, root=root)
         if normalized:
-            normalized_targets.append(normalized)
+            target_path = normalized
+        else:
+            fallback = raw_target.strip().replace("\\", "/").removeprefix("./").rstrip("/")
+            if not fallback or Path(fallback).is_absolute():
+                continue
+            target_path = fallback
+        if target_path in seen_paths:
             continue
-        fallback = raw_target.strip().replace("\\", "/").removeprefix("./")
-        if fallback and not Path(fallback).is_absolute():
-            normalized_targets.append(fallback)
-    return _unique_list(normalized_targets)
+        seen_paths.add(target_path)
+        raw_text = str(raw_target).strip().replace("\\", "/")
+        candidate = root / target_path
+        target_kind = "directory" if raw_text.endswith("/") or candidate.is_dir() else "file"
+        specs.append({"path": target_path, "kind": target_kind})
+    return specs
+
+
+def _scope_report_route_value(
+    session_metadata: Mapping[str, Any],
+    *,
+    field_name: str,
+    allowed: frozenset[str],
+) -> str | None:
+    value = session_metadata.get(field_name)
+    if isinstance(value, str) and value in allowed:
+        return value
+    return None
+
+
+def _build_scope_report(
+    *,
+    root: Path,
+    session_metadata: Mapping[str, Any],
+    derived_evidence: Mapping[str, Any],
+) -> dict[str, Any]:
+    declared_target_specs = _declared_route_target_specs(root=root, session_metadata=session_metadata)
+    declared_targets = [spec["path"] for spec in declared_target_specs]
+    observed_modified_files = derived_evidence.get("observed_modified_files")
+    adjacent_changes: list[str] = []
+    out_of_scope_changes: list[str] = []
+    if isinstance(observed_modified_files, list) and declared_targets:
+        for path in _as_string_list(observed_modified_files):
+            if path in declared_targets:
+                continue
+            if _is_scope_adjacent_change(path, declared_target_specs=declared_target_specs):
+                adjacent_changes.append(path)
+            else:
+                out_of_scope_changes.append(path)
+    classification = _scope_report_classification(
+        observed_modified_files=observed_modified_files,
+        declared_targets=declared_targets,
+        adjacent_changes=adjacent_changes,
+        out_of_scope_changes=out_of_scope_changes,
+    )
+    return {
+        "classification": classification,
+        "task_regime": _scope_report_route_value(
+            session_metadata,
+            field_name="task_regime",
+            allowed=frozenset({"reflex", "localized_edit", "bounded_build", "open_ended"}),
+        ),
+        "assurance_class": _scope_report_route_value(
+            session_metadata,
+            field_name="assurance_class",
+            allowed=frozenset({"light", "standard", "strict"}),
+        ),
+        "declared_targets": declared_targets,
+        "adjacent_changes": adjacent_changes,
+        "out_of_scope_changes": out_of_scope_changes,
+        "basis": {
+            "declared_targets_source": "route_observed_file_targets",
+            "observed_modified_files_reason": (
+                None
+                if isinstance(observed_modified_files, list)
+                else str(derived_evidence.get("observed_modified_files_reason") or "").strip() or None
+            ),
+            "adjacency_rule": (
+                "exact declared target is in-scope; same-parent file is adjacent; "
+                "file under declared directory target is adjacent"
+            ),
+        },
+    }
+
+
+def _scope_report_classification(
+    *,
+    observed_modified_files: Any,
+    declared_targets: list[str],
+    adjacent_changes: list[str],
+    out_of_scope_changes: list[str],
+) -> str:
+    if not isinstance(observed_modified_files, list) or not declared_targets:
+        return "unassessable"
+    if out_of_scope_changes:
+        return "overbroad"
+    if adjacent_changes:
+        return "expanded_but_adjacent"
+    return "within_expected_scope"
+
+
+def _is_scope_adjacent_change(
+    path: str,
+    *,
+    declared_target_specs: list[dict[str, str]],
+) -> bool:
+    change_path = PurePosixPath(path)
+    for spec in declared_target_specs:
+        target_path = PurePosixPath(spec["path"])
+        if spec["kind"] == "directory":
+            if target_path in change_path.parents:
+                return True
+            continue
+        if change_path.parent == target_path.parent:
+            return True
+    return False
 
 
 def _pre_stop_unexpected_changes(
