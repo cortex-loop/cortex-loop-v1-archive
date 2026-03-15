@@ -1,0 +1,46 @@
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+DOC = ROOT / "docs" / "ADAPTER_IMPLEMENTATION_DOSSIER.md"
+MARKDOWN_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+
+
+def _resolve_link(target: str) -> Path | None:
+    token = target.split("#", 1)[0].strip()
+    if not token or token.startswith(("http://", "https://", "mailto:", "#", ".")):
+        return (DOC.parent / token).resolve() if token.startswith(".") else None
+    return (DOC.parent / token).resolve()
+
+
+def test_adapter_implementation_dossier_exists_and_tracks_current_runtime_truth() -> None:
+    text = DOC.read_text(encoding="utf-8")
+
+    assert "This dossier is the implementation map for the current shipped adapter layer." in text
+    assert "Claude: local `claude-code 2.1.76`" in text
+    assert "OpenAI: local `codex-cli 0.111.0`" in text
+    assert "[../cortex/adapters.py](../cortex/adapters.py)" in text
+    assert "[../cortex/hooks/_shared.py](../cortex/hooks/_shared.py)" in text
+    assert "[../cortex_ops_cli/openai_app_server_bridge.py](../cortex_ops_cli/openai_app_server_bridge.py)" in text
+    assert "The current surviving Claude boundedness issue is no longer primarily a missing adapter seam." in text
+    assert "The main remaining native blocker is semantic strict close, not missing bridge plumbing." in text
+    assert "The adapter evidence does not yet prove that Cortex as a product beats the raw model on artifact quality." in text
+
+
+def test_adapter_implementation_dossier_has_no_absolute_local_paths_and_resolving_links() -> None:
+    text = DOC.read_text(encoding="utf-8")
+    assert "/Users/" not in text
+    assert "/private/" not in text
+    assert "/var/folders/" not in text
+
+    missing: list[str] = []
+    for target in MARKDOWN_LINK_RE.findall(text):
+        resolved = _resolve_link(target)
+        if resolved is None:
+            continue
+        if not resolved.exists():
+            missing.append(target)
+    assert missing == []
