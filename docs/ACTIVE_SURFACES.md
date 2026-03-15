@@ -14,6 +14,8 @@ These are the primary maintain/ship surfaces for Cortex as a runtime-agnostic en
 - Localized user-doc mirrors under `docs/ja/**`
 - Root maintainer workflow docs (`CONTRIBUTING.md`, `REPO_WORKFLOW.md`, `AGENTS.md`)
 - Active docs in `docs/` (`README.md`, `ACTIVE_SURFACES.md`, `LAUNCH_PLAN.md`, `ALPHA_RELEASE_PLAN.md`, `INSTALL.md`, `ALPHA_TESTER_ONBOARDING.md`, `LAUNCH_SITE_COPY.md`, `HARDENING_INTAKE.md`, `TRUST_BOUNDARY.md`, `PACK_POLICY.md`, `ADAPTERS.md`, `ADAPTER_VALIDATION.md`, `AGENT_EVENT_SCHEMA.md`, `SECURE_DEFAULTS.md`)
+- Active net-positive campaign docs in `docs/` (`MASTER_PLAN.md`, `ARCHITECT_AUDITOR_INIT_PROMPT.md`, `WORKER_PROMPT_TEMPLATE.md`, `FINAL_INTEGRATED_AUDIT.md`)
+- Executive compatibility packet in `docs/` (`EXECUTIVE_CONSTITUTION.md`, `EXECUTIVE_STATE_SPEC.md`, `EXECUTIVE_INTERFACES.md`, `EXECUTIVE_PROOF_SKETCHES.md`, `EXECUTIVE_PACKET_FINISHED_AUDIT.md`, `EXECUTIVE_MECHANISM_TRACKER.md`, `ARBITRATION_AND_CONTROL_ALLOCATION.md`, `BIOLOGY_TO_MATH_TO_CODE.md`, `GEOMETRY_AND_EVALUATION_SPEC.md`, `OFFLINE_CONSOLIDATION_AND_BMR.md`)
 - Runtime profile templates under `claude/`, `gemini/`, and `openai/`
 - Pack manifests under `packs/`
 - Repo workflow tooling (`scripts/repo_workflow.py`, `.githooks/`)
@@ -44,6 +46,13 @@ Trust-boundary authority lives in `docs/TRUST_BOUNDARY.md`.
 Pack policy authority lives in `docs/PACK_POLICY.md`.
 Runtime posture and runtime proof live in `docs/ADAPTERS.md` and
 `docs/ADAPTER_VALIDATION.md`.
+Net-positive campaign authority lives in `docs/MASTER_PLAN.md`,
+`docs/ARCHITECT_AUDITOR_INIT_PROMPT.md`, and
+`docs/WORKER_PROMPT_TEMPLATE.md`.
+Executive compatibility authority lives in `docs/EXECUTIVE_CONSTITUTION.md`,
+`docs/EXECUTIVE_STATE_SPEC.md`, and `docs/EXECUTIVE_INTERFACES.md`; the rest
+of the executive packet in `docs/` is compatibility-support material rather
+than launch/runtime authority.
 Japanese user-doc mirrors are active public teaching surfaces, but the English
 originals remain canonical if translation wording ever drifts.
 

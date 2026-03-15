@@ -45,6 +45,9 @@ To keep the repository looking professionally maintained:
 ## Authority and planning
 
 - Active launch/status authority: `docs/LAUNCH_PLAN.md`, `docs/ALPHA_RELEASE_PLAN.md`, `docs/INSTALL.md`, `docs/ADAPTERS.md`, `docs/ADAPTER_VALIDATION.md`, `docs/CORTEX_REALIZATION_MODEL.md`
+- Active net-positive campaign authority: `docs/MASTER_PLAN.md`, `docs/ARCHITECT_AUDITOR_INIT_PROMPT.md`, `docs/WORKER_PROMPT_TEMPLATE.md`
+- Executive compatibility authority: `docs/EXECUTIVE_CONSTITUTION.md`, `docs/EXECUTIVE_STATE_SPEC.md`, `docs/EXECUTIVE_INTERFACES.md`
+- Executive compatibility support: `docs/EXECUTIVE_MECHANISM_TRACKER.md`, `docs/EXECUTIVE_PACKET_FINISHED_AUDIT.md`, `docs/EXECUTIVE_PROOF_SKETCHES.md`, `docs/ARBITRATION_AND_CONTROL_ALLOCATION.md`, `docs/BIOLOGY_TO_MATH_TO_CODE.md`, `docs/GEOMETRY_AND_EVALUATION_SPEC.md`, `docs/OFFLINE_CONSOLIDATION_AND_BMR.md`, `docs/FINAL_INTEGRATED_AUDIT.md`
 - Critique-support only: `docs/dossiers/`, `docs/CLAUDE_BOUNDEDNESS_POSTMORTEM.md`, `docs/MODEL_KERNEL_ADAPTER_AUDIT.md`
 - Maintainer workflow authority: `REPO_WORKFLOW.md`
 - Historical context only: `docs/archive/plans/` and `_governance_archive/`

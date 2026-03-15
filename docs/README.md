@@ -2,7 +2,7 @@
 
 Japanese user-doc mirrors: [ja/README.md](ja/README.md)
 
-Active authority lives in the current product, launch, install, runtime, and maintainer docs listed here. Each active file should have one clear job. Launch doctrine lives in [LAUNCH_PLAN.md](LAUNCH_PLAN.md); two-phase `0.1` alpha sequencing lives in [ALPHA_RELEASE_PLAN.md](ALPHA_RELEASE_PLAN.md); install truth and live proof live in [INSTALL.md](INSTALL.md); runtime truth lives in [ADAPTERS.md](ADAPTERS.md) and [ADAPTER_VALIDATION.md](ADAPTER_VALIDATION.md). Archive docs are historical context and non-authoritative unless a document explicitly says otherwise.
+Active authority lives in the current product, launch, install, runtime, campaign, executive-compatibility, and maintainer docs listed here. Each active file should have one clear job. Launch doctrine lives in [LAUNCH_PLAN.md](LAUNCH_PLAN.md); two-phase `0.1` alpha sequencing lives in [ALPHA_RELEASE_PLAN.md](ALPHA_RELEASE_PLAN.md); install truth and live proof live in [INSTALL.md](INSTALL.md); runtime truth lives in [ADAPTERS.md](ADAPTERS.md) and [ADAPTER_VALIDATION.md](ADAPTER_VALIDATION.md); the active net-positive campaign authority lives in [MASTER_PLAN.md](MASTER_PLAN.md), [ARCHITECT_AUDITOR_INIT_PROMPT.md](ARCHITECT_AUDITOR_INIT_PROMPT.md), and [WORKER_PROMPT_TEMPLATE.md](WORKER_PROMPT_TEMPLATE.md); executive compatibility authority lives in [EXECUTIVE_CONSTITUTION.md](EXECUTIVE_CONSTITUTION.md), [EXECUTIVE_STATE_SPEC.md](EXECUTIVE_STATE_SPEC.md), and [EXECUTIVE_INTERFACES.md](EXECUTIVE_INTERFACES.md). Archive docs are historical context and non-authoritative unless a document explicitly says otherwise.
 
 ## Active Product Docs
 
@@ -27,6 +27,32 @@ Active authority lives in the current product, launch, install, runtime, and mai
 | [ADAPTER_VALIDATION.md](ADAPTER_VALIDATION.md) | Shared `0.1` adapter release contract, evidence schema, and readiness ledger. |
 | [AGENT_EVENT_SCHEMA.md](AGENT_EVENT_SCHEMA.md) | Canonical hook events and normalized payload conventions. |
 | [SECURE_DEFAULTS.md](SECURE_DEFAULTS.md) | Trusted/untrusted baseline configuration defaults. |
+
+## Active Campaign Docs
+
+| Path | Purpose |
+| --- | --- |
+| [MASTER_PLAN.md](MASTER_PLAN.md) | Active master plan for the net-positive kernel campaign and phase map for implementation. |
+| [ARCHITECT_AUDITOR_INIT_PROMPT.md](ARCHITECT_AUDITOR_INIT_PROMPT.md) | Startup contract for the architect or auditor chat that owns seam selection and verification. |
+| [WORKER_PROMPT_TEMPLATE.md](WORKER_PROMPT_TEMPLATE.md) | Canonical one-seam worker prompt template for implementing the active master plan. |
+| [FINAL_INTEGRATED_AUDIT.md](FINAL_INTEGRATED_AUDIT.md) | Final coherence audit for the active net-positive campaign packet after the Gemini critique pass. |
+
+## Executive Compatibility Docs
+
+These documents describe the planned executive layer boundary that may reopen only after the master-plan re-entry gate is earned. They are active compatibility surfaces, not permission to skip the kernel campaign.
+
+| Path | Purpose |
+| --- | --- |
+| [EXECUTIVE_CONSTITUTION.md](EXECUTIVE_CONSTITUTION.md) | Compatibility authority for the executive layer's lawful role and ownership boundaries. |
+| [EXECUTIVE_STATE_SPEC.md](EXECUTIVE_STATE_SPEC.md) | State-carrier and control-surface specification for the planned executive layer. |
+| [EXECUTIVE_INTERFACES.md](EXECUTIVE_INTERFACES.md) | Interface definitions and control contracts for executive compatibility work. |
+| [EXECUTIVE_PROOF_SKETCHES.md](EXECUTIVE_PROOF_SKETCHES.md) | Proof sketches for the executive packet's invariants and compatibility claims. |
+| [EXECUTIVE_PACKET_FINISHED_AUDIT.md](EXECUTIVE_PACKET_FINISHED_AUDIT.md) | Short completion audit for the current executive packet. |
+| [EXECUTIVE_MECHANISM_TRACKER.md](EXECUTIVE_MECHANISM_TRACKER.md) | Minimal tracker for the executive packet's mechanism surfaces. |
+| [ARBITRATION_AND_CONTROL_ALLOCATION.md](ARBITRATION_AND_CONTROL_ALLOCATION.md) | Arbitration and control-allocation note for executive compatibility design. |
+| [BIOLOGY_TO_MATH_TO_CODE.md](BIOLOGY_TO_MATH_TO_CODE.md) | Translation note from biological framing to mathematical and code-level executive surfaces. |
+| [GEOMETRY_AND_EVALUATION_SPEC.md](GEOMETRY_AND_EVALUATION_SPEC.md) | Geometry and evaluation specification used by the executive compatibility packet. |
+| [OFFLINE_CONSOLIDATION_AND_BMR.md](OFFLINE_CONSOLIDATION_AND_BMR.md) | Offline consolidation and baseline-memory-rate note for executive compatibility planning. |
 
 ## External Review Dossiers
 
@@ -81,6 +107,7 @@ Cortex exists to answer one narrow question: when an agent says it is done, shou
 4. [../SOUL.md](../SOUL.md) — why the stop path exists
 5. [../SOUL_ADDENDUM.md](../SOUL_ADDENDUM.md) — what healthy executive function and healthy failure handling mean
 6. [../AGENTS.md](../AGENTS.md) and [../REPO_WORKFLOW.md](../REPO_WORKFLOW.md) — how to work in this repo without drifting the doctrine
+7. [MASTER_PLAN.md](MASTER_PLAN.md) — the active net-positive implementation campaign and phase map
 
 ## Runtime Profile Docs
 
