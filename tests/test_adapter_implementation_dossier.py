@@ -27,6 +27,10 @@ def test_adapter_implementation_dossier_exists_and_tracks_current_runtime_truth(
     assert "## 3. Runtime Roster And Current Repo Status" in text
     assert "## 5. Cross-Runtime Capability Matrix" in text
     assert "## 7. Google / Gemini CLI" in text
+    assert "## 11. Full Source Appendix" in text
+    assert "### `cortex/adapters.py`" in text
+    assert "### `cortex_ops_cli/openai_app_server_bridge.py`" in text
+    assert "### `openai/OPENAI.md`" in text
     assert "[../cortex/adapters.py](../cortex/adapters.py)" in text
     assert "[../cortex/hooks/_shared.py](../cortex/hooks/_shared.py)" in text
     assert "[../cortex_ops_cli/openai_app_server_bridge.py](../cortex_ops_cli/openai_app_server_bridge.py)" in text
