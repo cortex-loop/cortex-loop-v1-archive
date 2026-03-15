@@ -29,7 +29,7 @@ system, the change is right.
 
 ## Current Truth
 
-As of 2026-03-07, the launch question is no longer whether the kernel works.
+As of 2026-03-15, the launch question is no longer whether the kernel works.
 The kernel works. The active adapter proof surfaces are:
 
 - [ADAPTERS.md](ADAPTERS.md) for user-facing runtime posture
@@ -53,7 +53,11 @@ Adapter planning is closed for this phase. Runtime work remains active only as:
 - watchlist maintenance when upstream runtime behavior changes
 - proof-backed wording updates to the active runtime docs
 
-The launch problem is now external legibility, not adapter speculation.
+The launch problem is no longer adapter speculation alone. It is external
+legibility plus the product proof gap: the repo still lacks repo-backed proof
+that Cortex beats the raw model on artifact quality, and the strongest shared
+current product issue is the proof-heavy validation contract around the
+positive lane.
 
 ## Launch Question
 

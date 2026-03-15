@@ -36,15 +36,20 @@ That is the center.
 What changed is the strategic understanding of where Cortex is weak.
 
 The kernel is ahead of the product.
-The main weakness is runtime realization.
+The main remaining weakness is not just runtime realization.
+Current repo-backed evidence says Cortex is stronger at truthful completion
+proof than at proving better artifact quality than the raw model, and the
+strongest shared cross-runtime pressure source is the proof-heavy validation
+contract around the current positive lane.
 
 Current truth:
 
 - Claude is the strongest native-mode product fit.
-- Gemini realizes much of the philosophy, but operational roughness still leaks
-  into the user experience.
-- OpenAI is the weakest realization and currently lands too much as post-hoc
-  audit rather than live humane executive support.
+- Gemini and OpenAI latest-local evidence are both mixed rather than cleanly
+  progressive.
+- The first shared product fix is validation-contract redesign for clean
+  minimal-fix versus proof-hardening lanes, not another runtime seam by
+  default.
 
 The release strategy should follow that truth instead of hiding from it.
 
@@ -67,12 +72,13 @@ Phase 2 exists because launch honesty is not the same thing as product arrival.
 If Cortex stops at native-mode polish, it risks becoming elegant and admirable
 while remaining capped by weak runtime surfaces. If it jumps too early into
 runtime ownership, it risks becoming coercive, muddy, or secretly bridge-driven.
+And if it skips the shared validation-contract problem, it risks optimizing
+proof shape without proving better actual task output.
 
 The right sequence is:
 
-1. make native mode maximally honest, lean, and launch-worthy
-2. then create the first explicit assisted runtime mode where native surfaces are
-   weakest
+1. make the current product truth and validation target honest
+2. then decide whether further runtime ownership is still the right next move
 
 That ordering matters.
 

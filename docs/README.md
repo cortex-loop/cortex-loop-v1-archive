@@ -40,6 +40,15 @@ These are critique-support packets for whole-system external review. They are no
 | [dossiers/KERNEL_IMPLEMENTATION_DOSSIER.md](dossiers/KERNEL_IMPLEMENTATION_DOSSIER.md) | Current kernel implementation packet. |
 | [dossiers/KERNEL_MATH_STATUS_DOSSIER.md](dossiers/KERNEL_MATH_STATUS_DOSSIER.md) | Current kernel-math status packet. |
 
+## Critique-Support Analyses
+
+These are current supporting analyses for whole-system critique. They are not active launch/runtime authority, but they are the canonical supporting reads when you need the current boundedness or cross-runtime diagnosis behind the active docs.
+
+| Path | Purpose |
+| --- | --- |
+| [CLAUDE_BOUNDEDNESS_POSTMORTEM.md](CLAUDE_BOUNDEDNESS_POSTMORTEM.md) | Current root-cause analysis of the Claude boundedness failure shape and why the first shared next move is not a new Claude seam. |
+| [MODEL_KERNEL_ADAPTER_AUDIT.md](MODEL_KERNEL_ADAPTER_AUDIT.md) | Current cross-runtime audit of Claude, Gemini, OpenAI native, and OpenAI assisted with the current validation-contract verdict. |
+
 ## Project Operations Docs
 
 | Path | Purpose |
@@ -106,6 +115,15 @@ These are internal validation surfaces. They help measure and diagnose Cortex, b
 | Path | Purpose |
 | --- | --- |
 | [../research/README.md](../research/README.md) | Active maintainer research inputs for future refactors. |
+
+## Maintainer Technical References
+
+These are technical reference notes for maintainers. They are not launch/runtime authority and they are not current milestone plans.
+
+| Path | Purpose |
+| --- | --- |
+| [KERNEL_MATH_NOTE.md](KERNEL_MATH_NOTE.md) | Internal kernel-math reference note from the post-`a1` hardening phase. |
+| [KERNEL_MATH_IMPLEMENTATION_DECISION.md](KERNEL_MATH_IMPLEMENTATION_DECISION.md) | Internal kernel-math implementation-decision note from the same phase. |
 
 ## Archives
 

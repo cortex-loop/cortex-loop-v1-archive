@@ -2,6 +2,9 @@
 
 Date: 2026-03-09
 
+Status: internal kernel-math implementation reference note from the post-`a1`
+hardening phase. It is not current release, launch, or milestone authority.
+
 ## 1. Why This Note Exists
 
 `docs/KERNEL_MATH_NOTE.md` was the right Phase C research artifact, but it was not
@@ -18,10 +21,9 @@ This note exists because Cortex needs a bridge between research and code:
 - the correct next move is the smallest implementation target that improves the
   kernel's mathematical honesty without widening the product or the control law.
 
-This step is required by the active cycle law. Phase C is allowed to identify the
-smallest promising kernel simplification, but it is not allowed to turn that into
-rewrite-by-inertia (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:417-423`,
-`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:537-557`).
+This step was required by the governing doctrine for that phase. Phase C was
+allowed to identify the smallest promising kernel simplification, but it was
+not allowed to turn that into rewrite-by-inertia.
 
 This note is not:
 
@@ -620,12 +622,10 @@ How to detect "same complexity in prettier clothes":
 
 Any later implementation of the chosen target must preserve:
 
-- one-product philosophy: no native/assisted philosophy split
-  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:68-87`);
+- one-product philosophy: no native/assisted philosophy split;
 - truthful stop boundary: hard truth constraints remain hard
   (`cortex/stop_policy.py:48-58`);
-- humane support, not supervision
-  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:97-109`);
+- humane support, not supervision;
 - truthful stuck as a respected terminal outcome
   (`cortex/stop_policy.py:60-68`);
 - boundedness: the controller remains a finite bounded control seam

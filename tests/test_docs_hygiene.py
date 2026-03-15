@@ -119,6 +119,8 @@ FORBIDDEN_ACTIVE_AUTHORITY_REFS = (
     "docs/CORTEX_CELL_ATLAS.md",
     "docs/TARGET_ARCHITECTURE_ATLAS.md",
     "docs/PUBLIC_REPO_CUTOVER.md",
+    "docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md",
+    "docs/archive/plans/A2_RELEASE_AND_KERNEL_MATH_PLAN.md",
 )
 
 
@@ -427,6 +429,13 @@ def test_active_docs_define_distinct_roles() -> None:
     assert "starts at `Unvalidated` and only changes when live evidence exists" in adapter_validation
     assert "## Runtime Summary" not in adapter_validation
     assert "[dossiers/README.md](dossiers/README.md)" in docs_index
+    assert "## Critique-Support Analyses" in docs_index
+    assert "[CLAUDE_BOUNDEDNESS_POSTMORTEM.md](CLAUDE_BOUNDEDNESS_POSTMORTEM.md)" in docs_index
+    assert "[MODEL_KERNEL_ADAPTER_AUDIT.md](MODEL_KERNEL_ADAPTER_AUDIT.md)" in docs_index
+    assert "## Maintainer Technical References" in docs_index
+    assert "[KERNEL_MATH_NOTE.md](KERNEL_MATH_NOTE.md)" in docs_index
+    assert "[KERNEL_MATH_IMPLEMENTATION_DECISION.md](KERNEL_MATH_IMPLEMENTATION_DECISION.md)" in docs_index
+    assert "[dossiers/CORTEX_STATE_ANALYSIS.md](dossiers/CORTEX_STATE_ANALYSIS.md)" in docs_index
     assert "[dossiers/ADAPTER_IMPLEMENTATION_DOSSIER.md](dossiers/ADAPTER_IMPLEMENTATION_DOSSIER.md)" in docs_index
     assert "[dossiers/KERNEL_IMPLEMENTATION_DOSSIER.md](dossiers/KERNEL_IMPLEMENTATION_DOSSIER.md)" in docs_index
     assert "[dossiers/KERNEL_MATH_STATUS_DOSSIER.md](dossiers/KERNEL_MATH_STATUS_DOSSIER.md)" in docs_index
@@ -441,14 +450,20 @@ def test_dossier_folder_is_indexed_but_non_authoritative() -> None:
     assert "[dossiers/README.md](dossiers/README.md)" in docs_index
     assert "`docs/dossiers/**`" in active_surfaces
     assert "whole-system external-review packets" in active_surfaces
+    assert "`docs/CLAUDE_BOUNDEDNESS_POSTMORTEM.md`" in active_surfaces
+    assert "`docs/MODEL_KERNEL_ADAPTER_AUDIT.md`" in active_surfaces
+    assert "`docs/KERNEL_MATH_NOTE.md`" in active_surfaces
+    assert "`docs/KERNEL_MATH_IMPLEMENTATION_DECISION.md`" in active_surfaces
     assert "They are critique-support packets, not active authority." in dossier_index
+    assert "[CORTEX_STATE_ANALYSIS.md](CORTEX_STATE_ANALYSIS.md)" in dossier_index
     assert "[ADAPTER_IMPLEMENTATION_DOSSIER.md](ADAPTER_IMPLEMENTATION_DOSSIER.md)" in dossier_index
     assert "[KERNEL_IMPLEMENTATION_DOSSIER.md](KERNEL_IMPLEMENTATION_DOSSIER.md)" in dossier_index
     assert "[KERNEL_MATH_STATUS_DOSSIER.md](KERNEL_MATH_STATUS_DOSSIER.md)" in dossier_index
 
 
-def test_dossier_folder_contains_three_canonical_dossiers() -> None:
+def test_dossier_folder_contains_four_canonical_dossiers() -> None:
     dossier_dir = ROOT / "docs" / "dossiers"
+    assert (dossier_dir / "CORTEX_STATE_ANALYSIS.md").is_file()
     assert (dossier_dir / "ADAPTER_IMPLEMENTATION_DOSSIER.md").is_file()
     assert (dossier_dir / "KERNEL_IMPLEMENTATION_DOSSIER.md").is_file()
     assert (dossier_dir / "KERNEL_MATH_STATUS_DOSSIER.md").is_file()

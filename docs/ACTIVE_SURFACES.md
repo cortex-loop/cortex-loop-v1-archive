@@ -59,6 +59,20 @@ These notes inform future refactors, graft evaluation, and maintainer judgment. 
 
 These are whole-system external-review packets for the concise current state plus the adapter, kernel, and kernel-math state. They are convenience synthesis surfaces, not active authority. Use them to package the current state for critique, not to override active docs or live code.
 
+## 4.6) Critique-Support Analyses
+
+- `docs/CLAUDE_BOUNDEDNESS_POSTMORTEM.md`
+- `docs/MODEL_KERNEL_ADAPTER_AUDIT.md`
+
+These are current supporting analyses for boundedness and cross-runtime diagnosis. They are critique-support surfaces, not active launch/runtime authority.
+
+## 4.7) Maintainer Technical Reference Notes
+
+- `docs/KERNEL_MATH_NOTE.md`
+- `docs/KERNEL_MATH_IMPLEMENTATION_DECISION.md`
+
+These are internal technical reference notes for maintainers. They can inform later kernel work, but they are not current release, launch, or milestone authority.
+
 ## 5) Historical Archives
 
 These are retained for context/provenance and are non-authoritative for current implementation decisions:

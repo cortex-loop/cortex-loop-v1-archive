@@ -1,5 +1,15 @@
 # A2 Release And Kernel Math Plan
 
+Archived status:
+
+- This document was a post-`a1` working plan for a possible `a2` milestone.
+- Later repo evidence showed that target was premature relative to the real
+  product and kernel state.
+- It is preserved for provenance only and is not current release, launch, or
+  milestone authority.
+
+Original contents preserved below.
+
 This file is the active working plan for the `0.01a2` release cycle.
 
 It is not a generic roadmap, not a brainstorm, and not a substitute for runtime

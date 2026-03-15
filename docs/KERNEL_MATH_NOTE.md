@@ -2,23 +2,22 @@
 
 Date: 2026-03-09
 
+Status: internal kernel-math reference note from the post-`a1` hardening phase.
+It is not current release, launch, or milestone authority.
+
 ## 1. Why This Note Exists
 
 Phase C exists because the active cycle is not only a release cycle. It is also
 the point where Cortex is supposed to make the kernel math "coherent and
 reviewable" before external critique, without inflating it into prestige
-machinery or a hidden rewrite
-(`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:3-10`,
-`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:147-153`,
-`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:417-423`).
+machinery or a hidden rewrite.
 
-Release execution is paused behind this work intentionally, not because the
-release gate is confused. Phase B already narrowed the remaining publish blocker
-to version/tag/changelog reconciliation; Phase C exists to make the kernel
-formalism criticizable before code changes, and it only blocks release if it
-discovers a real public-truth contradiction or materially misleading kernel
-claim (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:172-180`,
-`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:537-557`).
+At the time this note was written, release execution was intentionally paused
+behind this work. Phase B had already narrowed the remaining publish blocker to
+version/tag/changelog reconciliation; Phase C existed to make the kernel
+formalism criticizable before code changes and only to block release if it
+discovered a real public-truth contradiction or materially misleading kernel
+claim.
 
 This note is trying to answer one question:
 
@@ -94,10 +93,9 @@ From first principles, control becomes supervisory or fake when it:
 - turns support into planner control;
 - softens hard truth constraints in exchange for smoother-looking progress.
 
-The active cycle law already rejects those directions explicitly in
-`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:89-109`,
-`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:147-153`, and
-`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:559-568`.
+The governing doctrine for that phase already rejected those directions
+explicitly: no planner drift, no fake scalar reward logic, and no softening of
+hard truth constraints in exchange for smoother-looking progress.
 
 Hard constraints that must stay hard:
 
@@ -790,8 +788,7 @@ Why it is tempting:
 Why it is wrong for Cortex:
 
 - it would reward activity rather than truth and would make more intervention
-  look like progress, which the cycle law rejects
-  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:89-109`).
+  look like progress, which the governing doctrine for that phase rejected.
 
 Invariant violated:
 
@@ -887,16 +884,15 @@ Current best reading:
 
 Any later implementation must preserve:
 
-- one-product philosophy (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:68-87`);
+- one-product philosophy;
 - truthful stop boundary (`cortex/stop_policy.py:48-58`);
 - humane support, not supervision
-  (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:97-109`,
-  `cortex/core.py:469-565`);
+  (`cortex/core.py:469-565`);
 - truthful stuck (`cortex/stop_policy.py:60-68`);
 - boundedness (`cortex/stop_policy.py:115-127`);
-- no planner drift (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:97-109`);
-- no fake scalar reward logic (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:147-153`);
-- no bridge/runtime philosophy split (`docs/A2_RELEASE_AND_KERNEL_MATH_PLAN.md:68-87`);
+- no planner drift;
+- no fake scalar reward logic;
+- no bridge/runtime philosophy split;
 - hard truth constraints remain hard (`cortex/stop_policy.py:48-58`).
 
 ## 15. Decision Criteria For Later Implementation
