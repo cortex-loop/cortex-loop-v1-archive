@@ -4,7 +4,7 @@
   "authority_ref": "docs/MASTER_PLAN.md",
   "phase_id": "phase_1_benchmark_lane_split",
   "blocker_status": "external_runtime_resolution_required",
-  "summary": "Claude and Gemini minimal-fix baseline pairs are committed. OpenAI raw is captured, but a fresh native Cortex rerun reproduced the same non-row-capturable stall on a clean strict-harness copy.",
+  "summary": "Claude and Gemini minimal-fix baseline pairs are committed, so semantic Phase 1 baseline sufficiency is strong enough for host-agnostic Phase 2 progress. OpenAI raw is captured, but a fresh native Cortex rerun reproduced the same non-row-capturable stall on a clean strict-harness copy, so native host-surface parity remains blocked.",
   "inputs": {
     "scorecard_ref": "tests/fixtures/audits/net_positive_benchmark_scorecard.json",
     "task_manifest_ref": "tests/fixtures/audits/net_positive_benchmark_task_manifest.json",
@@ -14,6 +14,12 @@
     "cross_runtime_audit_ref": "tests/fixtures/audits/model_kernel_adapter_audit.json",
     "gemini_partial_baseline_ref": "tests/fixtures/audits/net_positive_gemini_post_split_baseline.json",
     "openai_partial_baseline_ref": "tests/fixtures/audits/net_positive_openai_post_split_baseline.json"
+  },
+  "phase_1_authority_status": {
+    "semantic_baseline_status": "strong_enough",
+    "host_surface_parity_status": "blocked",
+    "cross_host_parity_completion_status": "not_yet_earned",
+    "host_agnostic_phase_2_progress_unlocked": true
   },
   "current_truth": {
     "post_split_clean_minimal_fix_live_reruns_committed": false,
@@ -34,7 +40,8 @@
     "next_required_move_is_more_kernel_or_runtime_refactoring": false,
     "next_required_move_is_more_repo_local_benchmark_scaffolding": false,
     "next_required_move_is_external_runtime_surface_resolution_or_campaign_stop": true,
-    "next_required_move_is_another_local_openai_cortex_rerun": false
+    "next_required_move_is_another_local_openai_cortex_rerun": false,
+    "host_observability_blocker_is_not_automatic_semantic_failure": true
   },
   "blockers": [
     {
@@ -62,9 +69,9 @@
   "next_required_resolution": {
     "resolution_id": "openai_native_cortex_surface_unblocked_or_campaign_stop",
     "kind": "external_or_host_runtime",
-    "why": "A fresh rerun on the current host reproduced the same non-row-capturable stall, so the next honest move is external/runtime surface resolution or a truthful campaign stop rather than more repo-local benchmark retry churn."
+    "why": "A fresh rerun on the current host reproduced the same non-row-capturable stall, so the next honest move is external/runtime surface resolution or a truthful campaign stop rather than more repo-local benchmark retry churn. Host-agnostic Phase 2 kernel work no longer depends on more local OpenAI benchmark scaffolding."
   },
-  "completion_gate": "Phase 1 baseline remains blocked until OpenAI can produce one row-capturable post-split `pass_minimal` native Cortex rerun and the resulting native pair can publish rows with direct `scope_report` and `overreach_observed` facts without assisted-mode substitution. After the repeated fresh stall captured here, the next move is not more repo-local benchmark scaffolding or kernel/runtime refactoring.",
+  "completion_gate": "Phase 1 semantic baseline is `strong_enough` for host-agnostic Phase 2 progress, but cross-host native parity remains blocked until OpenAI can produce one row-capturable post-split `pass_minimal` native Cortex rerun and the resulting native pair can publish rows with direct `scope_report` and `overreach_observed` facts without assisted-mode substitution. The repeated fresh stall captured here is explicit host-surface blocker truth, not automatic semantic kernel failure.",
   "out_of_scope": [
     "more kernel refactoring",
     "more adapter or runtime refactoring",

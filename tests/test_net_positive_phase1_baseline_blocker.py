@@ -25,9 +25,16 @@ def test_net_positive_phase1_baseline_blocker_locks_partial_live_baseline_truth(
     assert payload["authority_ref"] == "docs/MASTER_PLAN.md"
     assert payload["phase_id"] == "phase_1_benchmark_lane_split"
     assert payload["blocker_status"] == "external_runtime_resolution_required"
-    assert "Claude and Gemini minimal-fix baseline pairs are committed" in payload["summary"]
-    assert "OpenAI raw is captured" in payload["summary"]
-    assert "fresh native Cortex rerun reproduced the same non-row-capturable stall" in payload["summary"]
+    assert "semantic Phase 1 baseline sufficiency is strong enough" in payload["summary"]
+    assert "host-agnostic Phase 2 progress" in payload["summary"]
+    assert "native host-surface parity remains blocked" in payload["summary"]
+
+    assert payload["phase_1_authority_status"] == {
+        "semantic_baseline_status": "strong_enough",
+        "host_surface_parity_status": "blocked",
+        "cross_host_parity_completion_status": "not_yet_earned",
+        "host_agnostic_phase_2_progress_unlocked": True,
+    }
 
     truth = payload["current_truth"]
     assert truth["post_split_clean_minimal_fix_live_reruns_committed"] is False
@@ -49,6 +56,7 @@ def test_net_positive_phase1_baseline_blocker_locks_partial_live_baseline_truth(
     assert truth["next_required_move_is_more_repo_local_benchmark_scaffolding"] is False
     assert truth["next_required_move_is_external_runtime_surface_resolution_or_campaign_stop"] is True
     assert truth["next_required_move_is_another_local_openai_cortex_rerun"] is False
+    assert truth["host_observability_blocker_is_not_automatic_semantic_failure"] is True
 
     blocker_ids = {item["blocker_id"] for item in payload["blockers"]}
     assert blocker_ids == {
@@ -59,7 +67,7 @@ def test_net_positive_phase1_baseline_blocker_locks_partial_live_baseline_truth(
     assert payload["next_required_resolution"] == {
         "resolution_id": "openai_native_cortex_surface_unblocked_or_campaign_stop",
         "kind": "external_or_host_runtime",
-        "why": "A fresh rerun on the current host reproduced the same non-row-capturable stall, so the next honest move is external/runtime surface resolution or a truthful campaign stop rather than more repo-local benchmark retry churn.",
+        "why": "A fresh rerun on the current host reproduced the same non-row-capturable stall, so the next honest move is external/runtime surface resolution or a truthful campaign stop rather than more repo-local benchmark retry churn. Host-agnostic Phase 2 kernel work no longer depends on more local OpenAI benchmark scaffolding.",
     }
 
     assert payload["inputs"]["claude_partial_baseline_ref"] == (
@@ -72,18 +80,29 @@ def test_net_positive_phase1_baseline_blocker_locks_partial_live_baseline_truth(
         "tests/fixtures/audits/net_positive_openai_post_split_baseline.json"
     )
     assert "OpenAI" in payload["completion_gate"]
+    assert "`strong_enough`" in payload["completion_gate"]
     assert "`scope_report`" in payload["completion_gate"]
     assert "`overreach_observed`" in payload["completion_gate"]
     assert "native Cortex rerun" in payload["completion_gate"]
     assert "without assisted-mode substitution" in payload["completion_gate"]
-    assert "not more repo-local benchmark scaffolding" in payload["completion_gate"]
+    assert "not automatic semantic kernel failure" in payload["completion_gate"]
     assert payload["out_of_scope"] == [
         "more kernel refactoring",
         "more adapter or runtime refactoring",
         "additional empty benchmark scaffolding",
     ]
 
-    assert "| 1 | Benchmark lane split | separate regime lanes and capture raw-vs-Cortex baseline | blocked |" in master_plan
+    assert "| 1 | Benchmark lane split | separate regime lanes and capture raw-vs-Cortex baseline | strong_enough |" in master_plan
+    assert "- `Q_h`: host `h` is row-capturable on the required native benchmark surface." in master_plan
+    assert "- `S_h`: semantic post-split baseline evidence exists for host `h`." in master_plan
+    assert "- `not Q_h` does not automatically imply `not S_h`." in master_plan
+    assert "host-agnostic Phase 2 kernel work may proceed" in master_plan
+    assert "Native host-surface parity remains separately blocked" in master_plan
+    assert (
+        "Current authority status: Phase 1 semantic baseline is `strong_enough` for host-agnostic "
+        "Phase 2 progress. OpenAI native host-surface parity remains `blocked`, and cross-host parity "
+        "completion is not yet earned."
+    ) in master_plan
 
     assert "/Users/" not in text
     assert "/private/" not in text
