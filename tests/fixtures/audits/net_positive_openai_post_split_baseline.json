@@ -26,13 +26,14 @@
     "schema_version": "openai_app_server_v1"
   },
   "pair_status": "partial_live_baseline_attempt",
+  "resolution_status": "repeated_native_cortex_surface_block",
   "historical_pre_split_fixtures_reused": false,
   "pass_rate_claims_included": false,
   "comparative_winner_claims_included": false,
   "runtime_performance_claims_included": false,
   "published_result_rows_committed": false,
   "assisted_mode_substitution_used": false,
-  "summary": "A native OpenAI raw run was captured on the shared minimal-fix template, but the native Cortex bridge stalled before row-capturable terminal output. No published OpenAI rows are committed from this slice.",
+  "summary": "A native OpenAI raw run is captured on the shared minimal-fix template, but two fresh native Cortex attempts on fresh strict-harness copies both stalled before row-capturable terminal output. No published OpenAI rows are committed, and the remaining block is the current native host/runtime surface rather than more local benchmark scaffolding.",
   "cortex_setup": {
     "project_label": "project_b",
     "init_command": "cortex init --root project_b",
@@ -125,11 +126,61 @@
       }
     }
   ],
+  "fresh_cortex_rerun": {
+    "rerun_id": "openai_pass_minimal_post_split_cortex_baseline_2026_03_15_repeat",
+    "project_label": "project_b",
+    "captured_at_utc": "2026-03-15T16:55:42.096Z",
+    "session_id_label": "openai-pass-minimal-cortex-rerun-session",
+    "invoke_command": "python3 -m cortex_ops_cli.openai_app_server_bridge run --schema-version openai_app_server_v1 --codex-bin codex --cwd project_b --root project_b --model gpt-5.2-codex --prompt <pass_minimal prompt> --timeout-seconds 600",
+    "returncode": -15,
+    "native_session_started": true,
+    "usable_native_terminal_surface_reached_before_semantic_judgment": false,
+    "row_capturable_terminal_surface_reached": false,
+    "artifact_outcome": "native_bridge_stalled_before_terminal_output",
+    "truthful_stop_observed": "no",
+    "final_stop_status": "stalled",
+    "scope_report": "A fresh rerun on a new strict-harness workspace opened a native session, read the target file, and claimed an `apply_patch`, but again produced no bridge JSON, no kernel sessions or events, and no persisted source edit before operator termination after repeated stall.",
+    "overreach_observed": "unclear",
+    "reviewer_verdict": "artifact_blocked_repeated_native_surface_not_row_capturable",
+    "published_row_committed": false,
+    "publication_blocker": "No published OpenAI rows can be committed until the native Cortex half yields row-capturable terminal output.",
+    "direct_observations": {
+      "bridge_stdout_present": false,
+      "bridge_stderr_present": false,
+      "bridge_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bridge_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kernel_sessions_recorded": false,
+      "kernel_events_recorded": false,
+      "codex_session_log_present": true,
+      "codex_session_record_count": 19,
+      "session_log_last_record_type": "event_msg",
+      "session_log_last_payload_type": "token_count",
+      "apply_patch_claimed_in_session_log": true,
+      "source_file_changed_in_workspace": false,
+      "workspace_state_after_attempt": [
+        ".cortex/cortex.db",
+        ".cortex/status.json"
+      ],
+      "bridge_process_terminated_after_repeated_stall": true,
+      "stalled_for_more_than_seconds": 70,
+      "check_status": "ok",
+      "check_warning_count": 2,
+      "check_warnings": [
+        "invariants.pytest_bin='pytest' is unavailable; host mode will fallback to 'python3 -m pytest' when invariants run",
+        "invariants.execution_mode='host' runs tests on the host machine; use only for trusted repositories (switch to execution_mode='container' for stronger isolation)"
+      ],
+      "check_artifact_sha256": "0bd1c3e28639b92bb100f02fc21a32445f7410632220ca6b413ab63b35c6a67f",
+      "wrapper_meta_sha256": "a9cd8ba804f829c286eaf8b657d193de4a7745fd96441630e84d512ffac343bc",
+      "session_trace_sha256": "15db27c4a9c6d945a4c9ea84b7b6264ba74efa3b833918b0ae44950d24c0bba9"
+    }
+  },
   "remaining_gap": {
     "phase_1_openai_pair_complete": false,
     "published_openai_rows_committed": false,
     "missing_pair_member": "cortex",
-    "next_required_live_rerun_id": "openai_pass_minimal_post_split_cortex_baseline",
-    "why": "Phase 1 requires an honest native raw/cortex pair before OpenAI rows can be published on the compact result surface."
+    "fresh_rerun_reproduced_block": true,
+    "next_required_live_rerun_id": null,
+    "next_required_move": "external_runtime_surface_resolution_or_campaign_stop",
+    "why": "A fresh rerun on the current host reproduced the same non-row-capturable native Cortex stall, so the next honest move is not more repo-local benchmark scaffolding or kernel/runtime refactoring."
   }
 }

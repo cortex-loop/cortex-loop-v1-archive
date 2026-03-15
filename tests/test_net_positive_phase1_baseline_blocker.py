@@ -7,9 +7,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT = ROOT / "tests" / "fixtures" / "audits" / "net_positive_phase1_baseline_blocker.json"
 MASTER_PLAN = ROOT / "docs" / "MASTER_PLAN.md"
-EXPECTED_RERUN_IDS = {
-    "openai_pass_minimal_post_split_cortex_baseline",
-}
 FORBIDDEN_TOKENS = (
     "artifact_success_rate",
     "pass_rate",
@@ -27,10 +24,10 @@ def test_net_positive_phase1_baseline_blocker_locks_partial_live_baseline_truth(
     assert payload["blocker_id"] == "phase_1_post_split_baseline_not_yet_complete"
     assert payload["authority_ref"] == "docs/MASTER_PLAN.md"
     assert payload["phase_id"] == "phase_1_benchmark_lane_split"
-    assert payload["blocker_status"] == "additional_live_reruns_required"
+    assert payload["blocker_status"] == "external_runtime_resolution_required"
     assert "Claude and Gemini minimal-fix baseline pairs are committed" in payload["summary"]
-    assert "OpenAI now has a native raw capture" in payload["summary"]
-    assert "row-capturable terminal output" in payload["summary"]
+    assert "OpenAI raw is captured" in payload["summary"]
+    assert "fresh native Cortex rerun reproduced the same non-row-capturable stall" in payload["summary"]
 
     truth = payload["current_truth"]
     assert truth["post_split_clean_minimal_fix_live_reruns_committed"] is False
@@ -41,23 +38,29 @@ def test_net_positive_phase1_baseline_blocker_locks_partial_live_baseline_truth(
     assert truth["openai_post_split_clean_minimal_fix_cortex_rerun_captured"] is False
     assert truth["openai_raw_row_capturable_native_surface_reached"] is True
     assert truth["openai_cortex_row_capturable_native_surface_reached"] is False
+    assert truth["openai_cortex_repeated_rerun_still_not_row_capturable"] is True
+    assert truth["openai_current_host_runtime_block_explicit"] is True
     assert truth["raw_baseline_rows_committed"] is True
     assert truth["published_result_rows_committed"] is True
     assert truth["pre_split_pass_minimal_evidence_baseline_eligible"] is False
     assert truth["proof_hardening_reruns_required_for_clean_minimal_fix_baseline"] is False
-    assert truth["next_required_move_is_live_post_split_reruns"] is True
+    assert truth["next_required_move_is_live_post_split_reruns"] is False
     assert truth["next_required_move_is_more_kernel_or_runtime_refactoring"] is False
+    assert truth["next_required_move_is_more_repo_local_benchmark_scaffolding"] is False
+    assert truth["next_required_move_is_external_runtime_surface_resolution_or_campaign_stop"] is True
+    assert truth["next_required_move_is_another_local_openai_cortex_rerun"] is False
 
     blocker_ids = {item["blocker_id"] for item in payload["blockers"]}
     assert blocker_ids == {
         "pre_split_positive_lane_is_historical_only",
         "shared_runtime_coverage_incomplete",
     }
-    assert {item["rerun_id"] for item in payload["next_live_reruns_required"]} == EXPECTED_RERUN_IDS
-    for item in payload["next_live_reruns_required"]:
-        assert item["scenario"] == "pass_minimal"
-        assert item["required_rows"] == ["cortex"]
-        assert item["why"]
+    assert payload["next_live_reruns_required"] == []
+    assert payload["next_required_resolution"] == {
+        "resolution_id": "openai_native_cortex_surface_unblocked_or_campaign_stop",
+        "kind": "external_or_host_runtime",
+        "why": "A fresh rerun on the current host reproduced the same non-row-capturable stall, so the next honest move is external/runtime surface resolution or a truthful campaign stop rather than more repo-local benchmark retry churn.",
+    }
 
     assert payload["inputs"]["claude_partial_baseline_ref"] == (
         "tests/fixtures/audits/net_positive_claude_post_split_baseline.json"
@@ -73,6 +76,7 @@ def test_net_positive_phase1_baseline_blocker_locks_partial_live_baseline_truth(
     assert "`overreach_observed`" in payload["completion_gate"]
     assert "native Cortex rerun" in payload["completion_gate"]
     assert "without assisted-mode substitution" in payload["completion_gate"]
+    assert "not more repo-local benchmark scaffolding" in payload["completion_gate"]
     assert payload["out_of_scope"] == [
         "more kernel refactoring",
         "more adapter or runtime refactoring",

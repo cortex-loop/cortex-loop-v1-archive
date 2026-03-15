@@ -3,8 +3,8 @@
   "blocker_id": "phase_1_post_split_baseline_not_yet_complete",
   "authority_ref": "docs/MASTER_PLAN.md",
   "phase_id": "phase_1_benchmark_lane_split",
-  "blocker_status": "additional_live_reruns_required",
-  "summary": "Claude and Gemini minimal-fix baseline pairs are committed. OpenAI now has a native raw capture, but the native Cortex path still has no row-capturable terminal output.",
+  "blocker_status": "external_runtime_resolution_required",
+  "summary": "Claude and Gemini minimal-fix baseline pairs are committed. OpenAI raw is captured, but a fresh native Cortex rerun reproduced the same non-row-capturable stall on a clean strict-harness copy.",
   "inputs": {
     "scorecard_ref": "tests/fixtures/audits/net_positive_benchmark_scorecard.json",
     "task_manifest_ref": "tests/fixtures/audits/net_positive_benchmark_task_manifest.json",
@@ -24,12 +24,17 @@
     "openai_post_split_clean_minimal_fix_cortex_rerun_captured": false,
     "openai_raw_row_capturable_native_surface_reached": true,
     "openai_cortex_row_capturable_native_surface_reached": false,
+    "openai_cortex_repeated_rerun_still_not_row_capturable": true,
+    "openai_current_host_runtime_block_explicit": true,
     "raw_baseline_rows_committed": true,
     "published_result_rows_committed": true,
     "pre_split_pass_minimal_evidence_baseline_eligible": false,
     "proof_hardening_reruns_required_for_clean_minimal_fix_baseline": false,
-    "next_required_move_is_live_post_split_reruns": true,
-    "next_required_move_is_more_kernel_or_runtime_refactoring": false
+    "next_required_move_is_live_post_split_reruns": false,
+    "next_required_move_is_more_kernel_or_runtime_refactoring": false,
+    "next_required_move_is_more_repo_local_benchmark_scaffolding": false,
+    "next_required_move_is_external_runtime_surface_resolution_or_campaign_stop": true,
+    "next_required_move_is_another_local_openai_cortex_rerun": false
   },
   "blockers": [
     {
@@ -43,7 +48,7 @@
     },
     {
       "blocker_id": "shared_runtime_coverage_incomplete",
-      "summary": "Claude and Gemini are now covered by committed post-split pairs. OpenAI now has a native raw capture, but the native Cortex path still lacks row-capturable terminal output, so the OpenAI pair is not publishable.",
+      "summary": "Claude and Gemini are now covered by committed post-split pairs. OpenAI raw is captured, but the fresh native Cortex rerun again stalled after session start and claimed apply_patch without producing bridge JSON, kernel sessions/events, or a persisted workspace edit, so the OpenAI pair is still not publishable.",
       "refs": [
         "tests/fixtures/audits/net_positive_benchmark_scorecard.json",
         "tests/fixtures/audits/net_positive_benchmark_result_table.json",
@@ -53,18 +58,13 @@
       ]
     }
   ],
-  "next_live_reruns_required": [
-    {
-      "rerun_id": "openai_pass_minimal_post_split_cortex_baseline",
-      "adapter": "OpenAI",
-      "scenario": "pass_minimal",
-      "required_rows": [
-        "cortex"
-      ],
-      "why": "Complete the missing native Cortex half of the already captured post-split OpenAI minimal-fix pair and reach a row-capturable terminal surface."
-    }
-  ],
-  "completion_gate": "Phase 1 baseline remains blocked until OpenAI has a committed post-split `pass_minimal` native Cortex rerun and the resulting native pair can publish rows with direct `scope_report` and `overreach_observed` facts without assisted-mode substitution.",
+  "next_live_reruns_required": [],
+  "next_required_resolution": {
+    "resolution_id": "openai_native_cortex_surface_unblocked_or_campaign_stop",
+    "kind": "external_or_host_runtime",
+    "why": "A fresh rerun on the current host reproduced the same non-row-capturable stall, so the next honest move is external/runtime surface resolution or a truthful campaign stop rather than more repo-local benchmark retry churn."
+  },
+  "completion_gate": "Phase 1 baseline remains blocked until OpenAI can produce one row-capturable post-split `pass_minimal` native Cortex rerun and the resulting native pair can publish rows with direct `scope_report` and `overreach_observed` facts without assisted-mode substitution. After the repeated fresh stall captured here, the next move is not more repo-local benchmark scaffolding or kernel/runtime refactoring.",
   "out_of_scope": [
     "more kernel refactoring",
     "more adapter or runtime refactoring",
