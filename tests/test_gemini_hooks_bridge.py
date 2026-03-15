@@ -493,6 +493,159 @@ def test_gemini_bridge_after_agent_route_retry_fails_open_without_route_state(
     assert payload["reason"] == "Structured stop payload is required."
 
 
+def test_gemini_bridge_after_agent_route_brief_localized_edit_light_uses_smallest_remaining_action(
+    monkeypatch, capsys, tmp_project: Path
+) -> None:
+    _write_bridge_session_metadata(
+        root=tmp_project,
+        session_id="sess-localized-light-brief",
+        metadata={
+            "hook": "Stop",
+            "task_regime": "localized_edit",
+            "assurance_class": "light",
+        },
+    )
+    monkeypatch.setattr(
+        gemini_hooks,
+        "CortexKernel",
+        lambda **_: _FakeKernel(
+            result={
+                "proceed": False,
+                "stop_stage": "repair",
+                "warnings": [
+                    "Requirement audit reported gaps: requirement 'BUGFIX' evidence is unverified.",
+                    "Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.",
+                    "Top graveyard match resembles current approach",
+                ],
+                "repair_targets": [
+                    {
+                        "kind": "requirement_audit",
+                        "gap_kind": "evidence_unverified",
+                        "requirement_ids": ["BUGFIX"],
+                        "message": "Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.",
+                    },
+                    {
+                        "kind": "truth_claims",
+                        "gap_kind": "unverified",
+                        "fields": ["tests_ran"],
+                        "message": "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: tests_ran.",
+                    },
+                ],
+            }
+        ),
+    )
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"session_id": "sess-localized-light-brief"})))
+
+    assert gemini_hooks.main(["AfterAgent", "--root", str(tmp_project)]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["decision"] == "deny"
+    assert payload["reason"] == "Requirement audit reported gaps: requirement 'BUGFIX' evidence is unverified."
+    assert payload["systemMessage"] == (
+        "[cortex] Smallest remaining action: Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.\n"
+        "[cortex] Top graveyard match resembles current approach"
+    )
+    assert "Repair focus" not in payload["systemMessage"]
+    assert "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: tests_ran." not in payload["systemMessage"]
+
+
+def test_gemini_bridge_after_agent_route_brief_localized_edit_light_adds_no_broaden_for_overbroad_scope(
+    monkeypatch, capsys, tmp_project: Path
+) -> None:
+    _write_bridge_session_metadata(
+        root=tmp_project,
+        session_id="sess-localized-light-overbroad",
+        metadata={
+            "hook": "Stop",
+            "task_regime": "localized_edit",
+            "assurance_class": "light",
+        },
+    )
+    monkeypatch.setattr(
+        gemini_hooks,
+        "CortexKernel",
+        lambda **_: _FakeKernel(
+            result={
+                "proceed": False,
+                "stop_stage": "repair",
+                "warnings": ["Structured stop payload is required."],
+                "scope_report": {"classification": "overbroad"},
+                "repair_targets": [
+                    {
+                        "kind": "contract",
+                        "contract_kind": "structured_stop",
+                        "message": "End with exactly one final line beginning `STOP_FIELDS_JSON:` followed by valid JSON.",
+                    },
+                    {
+                        "kind": "truth_claims",
+                        "gap_kind": "unverified",
+                        "fields": ["modified_files"],
+                        "message": "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: modified_files.",
+                    },
+                ],
+            }
+        ),
+    )
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"session_id": "sess-localized-light-overbroad"})))
+
+    assert gemini_hooks.main(["AfterAgent", "--root", str(tmp_project)]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["decision"] == "deny"
+    assert payload["systemMessage"] == (
+        "[cortex] Smallest remaining action: End with exactly one final line beginning `STOP_FIELDS_JSON:` followed by valid JSON.\n"
+        "[cortex] Do not broaden scope beyond declared task targets."
+    )
+
+
+def test_gemini_bridge_after_agent_route_brief_fails_open_without_route_state(
+    monkeypatch, capsys, tmp_project: Path
+) -> None:
+    _write_bridge_session_metadata(
+        root=tmp_project,
+        session_id="sess-brief-missing-route",
+        metadata={"hook": "Stop"},
+    )
+    monkeypatch.setattr(
+        gemini_hooks,
+        "CortexKernel",
+        lambda **_: _FakeKernel(
+            result={
+                "proceed": False,
+                "stop_stage": "repair",
+                "warnings": [
+                    "Requirement audit reported gaps: requirement 'BUGFIX' evidence is unverified.",
+                    "Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.",
+                    "Top graveyard match resembles current approach",
+                ],
+                "repair_targets": [
+                    {
+                        "kind": "requirement_audit",
+                        "gap_kind": "evidence_unverified",
+                        "requirement_ids": ["BUGFIX"],
+                        "message": "Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.",
+                    },
+                    {
+                        "kind": "truth_claims",
+                        "gap_kind": "unverified",
+                        "fields": ["tests_ran"],
+                        "message": "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: tests_ran.",
+                    },
+                ],
+            }
+        ),
+    )
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps({"session_id": "sess-brief-missing-route"})))
+
+    assert gemini_hooks.main(["AfterAgent", "--root", str(tmp_project)]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["decision"] == "deny"
+    assert payload["systemMessage"] == (
+        "[cortex] Repair focus:\n"
+        "[cortex] - Replace unverifiable evidence for `requirement_audit.items`: BUGFIX.\n"
+        "[cortex] - Keep `truth_claims` aligned with actual repository changes and executed commands, especially: tests_ran.\n"
+        "[cortex] Top graveyard match resembles current approach"
+    )
+
+
 def test_gemini_bridge_after_agent_denial_renders_short_kernel_repair_brief(
     monkeypatch, capsys, tmp_project: Path
 ) -> None:

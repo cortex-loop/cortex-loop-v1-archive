@@ -36,6 +36,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         prior_retry_pending = False
         reflex_light_after_agent = False
+        localized_edit_light_after_agent = False
         if args.event == "AfterAgent":
             prior_retry_pending = _session_has_pending_after_agent_retry(
                 root=Path(args.root),
@@ -43,6 +44,11 @@ def main(argv: list[str] | None = None) -> int:
                 session_id=str(payload.get("session_id") or "").strip(),
             )
             reflex_light_after_agent = _session_is_reflex_light_route_state(
+                root=Path(args.root),
+                db_path=args.db_path,
+                session_id=str(payload.get("session_id") or "").strip(),
+            )
+            localized_edit_light_after_agent = _session_is_localized_edit_light_route_state(
                 root=Path(args.root),
                 db_path=args.db_path,
                 session_id=str(payload.get("session_id") or "").strip(),
@@ -57,6 +63,7 @@ def main(argv: list[str] | None = None) -> int:
                     result=result,
                     prior_retry_pending=prior_retry_pending,
                     reflex_light_after_agent=reflex_light_after_agent,
+                    localized_edit_light_after_agent=localized_edit_light_after_agent,
                 )
             )
         )
@@ -92,6 +99,7 @@ def _to_gemini_output(
     result: dict[str, Any],
     prior_retry_pending: bool = False,
     reflex_light_after_agent: bool = False,
+    localized_edit_light_after_agent: bool = False,
 ) -> dict[str, Any]:
     warnings = [str(item).strip() for item in (result.get("warnings") or []) if str(item).strip()]
     repair_messages = _kernel_repair_target_messages(result)
@@ -125,6 +133,17 @@ def _to_gemini_output(
                 {"continue": False, "stopReason": reason},
                 warnings=warnings,
                 primary=reason,
+            )
+        if localized_edit_light_after_agent:
+            return _attach_advisories(
+                {"decision": "deny", "reason": reason},
+                warnings=warnings,
+                primary=reason,
+                repair_brief=_localized_edit_light_repair_brief(
+                    first_repair_message=repair_messages[0] if repair_messages else "",
+                    scope_report=result.get("scope_report"),
+                ),
+                repair_messages=repair_messages,
             )
         return _attach_advisories(
             {"decision": "deny", "reason": reason},
@@ -321,6 +340,20 @@ def _repair_brief_message(repair_messages: list[str]) -> str:
     return "\n".join(lines)
 
 
+def _localized_edit_light_repair_brief(
+    *,
+    first_repair_message: str,
+    scope_report: Any,
+) -> str:
+    lines: list[str] = []
+    first_message = str(first_repair_message or "").strip()
+    if first_message:
+        lines.append(f"[cortex] Smallest remaining action: {first_message}")
+    if _scope_is_overbroad(scope_report):
+        lines.append("[cortex] Do not broaden scope beyond declared task targets.")
+    return "\n".join(lines)
+
+
 def _attach_advisories(
     response: dict[str, Any],
     *,
@@ -375,6 +408,26 @@ def _session_is_reflex_light_route_state(*, root: Path, db_path: str | None, ses
     task_regime = str(metadata.get("task_regime") or "").strip()
     assurance_class = str(metadata.get("assurance_class") or "").strip()
     return assurance_class == "light" and task_regime == "reflex"
+
+
+def _session_is_localized_edit_light_route_state(
+    *,
+    root: Path,
+    db_path: str | None,
+    session_id: str,
+) -> bool:
+    metadata = _session_metadata(root=root, db_path=db_path, session_id=session_id)
+    if not isinstance(metadata, dict):
+        return False
+    task_regime = str(metadata.get("task_regime") or "").strip()
+    assurance_class = str(metadata.get("assurance_class") or "").strip()
+    return assurance_class == "light" and task_regime == "localized_edit"
+
+
+def _scope_is_overbroad(scope_report: Any) -> bool:
+    if not isinstance(scope_report, dict):
+        return False
+    return str(scope_report.get("classification") or "").strip() == "overbroad"
 
 
 def _session_metadata(*, root: Path, db_path: str | None, session_id: str) -> dict[str, Any] | None:
