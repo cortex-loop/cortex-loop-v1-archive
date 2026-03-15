@@ -174,6 +174,14 @@ def _route_metadata_projection(metadata: Mapping[str, Any]) -> dict[str, Any]:
     return projection
 
 
+def _is_low_friction_route_state(
+    *,
+    task_regime: str,
+    assurance_class: str,
+) -> bool:
+    return assurance_class == "light" and task_regime in {"reflex", "localized_edit"}
+
+
 def _route_tracking_metadata(
     metadata: Mapping[str, Any],
     *,
@@ -436,10 +444,14 @@ class CortexKernel:
             runtime_mode=runtime_mode,
             stop_trailer_marker=str(payload.get("stop_trailer_marker") or "").strip(),
             required_requirement_ids=required_requirement_ids,
+            task_regime=session_meta["task_regime"],
+            assurance_class=session_meta["assurance_class"],
         )
         evidence_expectation = self._session_start_evidence_expectation(
             runtime_mode=runtime_mode,
             required_requirement_ids=required_requirement_ids,
+            task_regime=session_meta["task_regime"],
+            assurance_class=session_meta["assurance_class"],
         )
 
         return self._response(
@@ -766,6 +778,8 @@ class CortexKernel:
         runtime_mode: str,
         stop_trailer_marker: str,
         required_requirement_ids: list[str],
+        task_regime: str,
+        assurance_class: str,
     ) -> str:
         if runtime_mode not in {"assisted", "gemini_native", "native_preview"}:
             return ""
@@ -783,12 +797,22 @@ class CortexKernel:
         )
         stop_marker = stop_trailer_marker or "STOP_FIELDS_JSON"
         concise_native = runtime_mode in {"gemini_native", "native_preview"}
+        low_friction = _is_low_friction_route_state(
+            task_regime=task_regime,
+            assurance_class=assurance_class,
+        )
 
         lines = ["## Completion preview"]
         if concise_native:
             lines.append(f"- To finish, end with valid `{stop_marker}`.")
         else:
             lines.append(f"- If you claim completion here, end with valid `{stop_marker}` on the final line.")
+        if low_friction:
+            if concise_native:
+                lines.append("- Keep any `truth_claims` aligned with repo changes and commands run.")
+            else:
+                lines.append("- If you include `truth_claims`, keep them aligned with actual repo changes and commands run.")
+            return "\n".join(lines).strip()
         if challenge_categories:
             if concise_native:
                 lines.append("- `challenge_coverage` must cover: " + _preview_item_list(challenge_categories, max_items=4) + ".")
@@ -831,8 +855,15 @@ class CortexKernel:
         *,
         runtime_mode: str,
         required_requirement_ids: list[str],
+        task_regime: str,
+        assurance_class: str,
     ) -> str:
         if runtime_mode != "assisted":
+            return ""
+        if _is_low_friction_route_state(
+            task_regime=task_regime,
+            assurance_class=assurance_class,
+        ):
             return ""
 
         hooks_cfg = self.ctx.genome.hooks

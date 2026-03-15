@@ -156,6 +156,90 @@ def test_on_session_start_assisted_preview_shows_full_required_requirement_contr
     assert "+1 more" not in preview
 
 
+def test_on_session_start_route_friction_slims_assisted_support_for_low_friction_route_state(
+    kernel: CortexKernel,
+) -> None:
+    kernel.ctx.genome.invariants.run_on_stop = True
+    kernel.ctx.genome.invariants.suite_paths = ["tests/invariants/test_example.py"]
+    result = kernel.on_session_start(
+        {
+            "session_id": "sess-route-friction-assisted-low",
+            "objective": "Quick local fix",
+            "runtime_mode": "assisted",
+            "stop_trailer_marker": "STOP_FIELDS_JSON",
+            "task_regime": "localized_edit",
+            "assurance_class": "light",
+        }
+    )
+
+    preview = result["completion_preview"]
+    expectation = result["evidence_expectation"]
+    assert preview.startswith("## Completion preview")
+    assert "If you claim completion here, end with valid `STOP_FIELDS_JSON` on the final line." in preview
+    assert "If you include `truth_claims`, keep them aligned with actual repo changes and commands run." in preview
+    assert "`challenge_coverage`" not in preview
+    assert "`requirement_audit`" not in preview
+    assert "Invariants will run for:" not in preview
+    assert len(preview.splitlines()) == 3
+    assert expectation == ""
+
+
+def test_on_session_start_route_friction_slims_native_support_for_low_friction_route_state(
+    kernel: CortexKernel,
+) -> None:
+    kernel.ctx.genome.invariants.run_on_stop = True
+    kernel.ctx.genome.invariants.suite_paths = ["tests/invariants/test_example.py"]
+    result = kernel.on_session_start(
+        {
+            "session_id": "sess-route-friction-native-low",
+            "objective": "Quick local fix",
+            "runtime_mode": "gemini_native",
+            "stop_trailer_marker": "STOP_FIELDS_JSON",
+            "task_regime": "reflex",
+            "assurance_class": "light",
+        }
+    )
+
+    preview = result["completion_preview"]
+    expectation = result["evidence_expectation"]
+    assert preview.startswith("## Completion preview")
+    assert "- To finish, end with valid `STOP_FIELDS_JSON`." in preview
+    assert "- Keep any `truth_claims` aligned with repo changes and commands run." in preview
+    assert "`challenge_coverage`" not in preview
+    assert "`requirement_audit`" not in preview
+    assert "Invariants run for:" not in preview
+    assert len(preview.splitlines()) == 3
+    assert expectation == ""
+
+
+def test_on_session_start_route_friction_keeps_heavier_support_for_strict_route_state(
+    kernel: CortexKernel,
+) -> None:
+    kernel.ctx.genome.invariants.run_on_stop = True
+    kernel.ctx.genome.invariants.suite_paths = ["tests/invariants/test_example.py"]
+    result = kernel.on_session_start(
+        {
+            "session_id": "sess-route-friction-assisted-strict",
+            "objective": "Validate a constrained change",
+            "runtime_mode": "assisted",
+            "stop_trailer_marker": "STOP_FIELDS_JSON",
+            "task_regime": "localized_edit",
+            "assurance_class": "strict",
+            "required_requirement_ids": ["BUGFIX", "TEST"],
+        }
+    )
+
+    preview = result["completion_preview"]
+    expectation = result["evidence_expectation"]
+    assert "`challenge_coverage` must be category-specific for: null_inputs, boundary_values, error_handling, graveyard_regression." in preview
+    assert "If you include `requirement_audit`; cover: BUGFIX, TEST; every `pass` item needs evidence; every `fail` item needs a real `gap`." in preview
+    assert "Invariants will run for: tests/invariants/test_example.py; they must pass, or end truthfully if that gap remains real." in preview
+    assert expectation.startswith("Evidence expectation: ")
+    assert "`challenge_coverage`" in expectation
+    assert "passed `requirement_audit.items`" in expectation
+    assert "any `truth_claims`" in expectation
+
+
 def test_response_config_paths_are_repo_relative(kernel: CortexKernel) -> None:
     result = kernel.on_session_start({"session_id": "sess-relative-paths", "objective": "Path normalization"})
     assert result["config"]["genome_path"] == "cortex.toml"
