@@ -49,6 +49,7 @@ class KernelContext:
 
 _TASK_REGIME_VALUES = frozenset({"reflex", "localized_edit", "bounded_build", "open_ended"})
 _ASSURANCE_CLASS_VALUES = frozenset({"light", "standard", "strict"})
+_ROUTE_ESCALATION_FIELDS = frozenset({"task_regime", "assurance_class"})
 
 
 def _route_file_targets(payload: Mapping[str, Any]) -> list[str]:
@@ -137,6 +138,149 @@ def _preserved_route_metadata(metadata: Mapping[str, Any]) -> dict[str, str]:
     return preserved
 
 
+def _route_escalation_trace(metadata: Mapping[str, Any]) -> list[dict[str, str]]:
+    raw_trace = metadata.get("route_escalations")
+    if not isinstance(raw_trace, list):
+        return []
+    trace: list[dict[str, str]] = []
+    for raw_entry in raw_trace:
+        if not isinstance(raw_entry, Mapping):
+            continue
+        field_name = str(raw_entry.get("field") or "").strip()
+        from_value = str(raw_entry.get("from") or "").strip()
+        to_value = str(raw_entry.get("to") or "").strip()
+        reason = str(raw_entry.get("reason") or "").strip()
+        hook = str(raw_entry.get("hook") or "").strip()
+        if field_name not in _ROUTE_ESCALATION_FIELDS or not reason or not hook:
+            continue
+        allowed = _TASK_REGIME_VALUES if field_name == "task_regime" else _ASSURANCE_CLASS_VALUES
+        if from_value not in allowed or to_value not in allowed:
+            continue
+        trace.append(
+            {
+                "field": field_name,
+                "from": from_value,
+                "to": to_value,
+                "reason": reason,
+                "hook": hook,
+            }
+        )
+    return trace
+
+
+def _route_metadata_projection(metadata: Mapping[str, Any]) -> dict[str, Any]:
+    projection: dict[str, Any] = _preserved_route_metadata(metadata)
+    projection["route_escalations"] = _route_escalation_trace(metadata)
+    return projection
+
+
+def _route_tracking_metadata(
+    metadata: Mapping[str, Any],
+    *,
+    payload: Mapping[str, Any],
+) -> dict[str, Any]:
+    tracked = dict(metadata)
+    required_requirement_ids = _unique_list(
+        _as_string_list(tracked.get("required_requirement_ids")) or extract_required_requirement_ids(payload)
+    )
+    derived = _derive_route_metadata(
+        payload,
+        required_requirement_ids=required_requirement_ids,
+    )
+    for field_name, value in derived.items():
+        tracked.setdefault(field_name, value)
+    tracked["route_escalations"] = _route_escalation_trace(tracked)
+    tracked["route_observed_file_targets"] = _unique_list(
+        _as_string_list(tracked.get("route_observed_file_targets"))
+    )
+    return tracked
+
+
+def _append_route_escalation(
+    metadata: dict[str, Any],
+    *,
+    field_name: str,
+    to_value: str,
+    reason: str,
+    hook: str,
+) -> None:
+    current_value = str(metadata.get(field_name) or "").strip()
+    if current_value == to_value:
+        return
+    trace = _route_escalation_trace(metadata)
+    trace.append(
+        {
+            "field": field_name,
+            "from": current_value,
+            "to": to_value,
+            "reason": reason,
+            "hook": hook,
+        }
+    )
+    metadata[field_name] = to_value
+    metadata["route_escalations"] = trace
+
+
+def _apply_task_regime_escalation(
+    metadata: Mapping[str, Any],
+    *,
+    payload: Mapping[str, Any],
+    hook: str,
+) -> dict[str, Any]:
+    updated = _route_tracking_metadata(metadata, payload=payload)
+    observed_targets = _unique_list(
+        _as_string_list(updated.get("route_observed_file_targets")) + _route_file_targets(payload)
+    )
+    updated["route_observed_file_targets"] = observed_targets
+    if str(updated.get("task_regime") or "").strip() in {"reflex", "localized_edit"} and len(observed_targets) >= 3:
+        _append_route_escalation(
+            updated,
+            field_name="task_regime",
+            to_value="bounded_build",
+            reason="cumulative_explicit_file_targets>=3",
+            hook=hook,
+        )
+    return updated
+
+
+def _assurance_escalation_reasons(
+    *,
+    requirements_gate_gap: bool,
+    missing_challenge_coverage: bool,
+    structured_stop_violation: bool,
+    invariant_ok: bool | None,
+) -> list[str]:
+    reasons: list[str] = []
+    if requirements_gate_gap:
+        reasons.append("requirements_gate_gap")
+    if missing_challenge_coverage:
+        reasons.append("missing_challenge_coverage")
+    if structured_stop_violation:
+        reasons.append("structured_stop_violation")
+    if invariant_ok is False:
+        reasons.append("failing_invariants")
+    return reasons
+
+
+def _apply_assurance_class_escalation(
+    metadata: Mapping[str, Any],
+    *,
+    reasons: list[str],
+    hook: str,
+) -> dict[str, Any]:
+    updated = dict(metadata)
+    updated["route_escalations"] = _route_escalation_trace(updated)
+    if str(updated.get("assurance_class") or "").strip() in {"light", "standard"} and reasons:
+        _append_route_escalation(
+            updated,
+            field_name="assurance_class",
+            to_value="strict",
+            reason="stop_signal:" + ",".join(reasons),
+            hook=hook,
+        )
+    return updated
+
+
 class CortexKernel:
     """Hook-driven orchestration kernel for Cortex subsystems."""
 
@@ -221,6 +365,8 @@ class CortexKernel:
                 required_requirement_ids=required_requirement_ids,
             )
         )
+        session_meta["route_escalations"] = []
+        session_meta["route_observed_file_targets"] = _route_file_targets(payload)
         if required_requirement_ids:
             session_meta["required_requirement_ids"] = required_requirement_ids
         session_meta["git_snapshot"] = session_git_snapshot(self.ctx.root)
@@ -327,6 +473,11 @@ class CortexKernel:
             tool_name=tool_name,
             status=str(payload.get("status")) if payload.get("status") is not None else None,
         )
+        self._update_running_route_metadata(
+            session_id=session_id,
+            payload=payload,
+            hook="PreToolUse",
+        )
 
         warnings: list[str] = []
         proceed = True
@@ -381,6 +532,11 @@ class CortexKernel:
             payload,
             tool_name=tool_name,
             status=str(payload.get("status")) if payload.get("status") is not None else None,
+        )
+        self._update_running_route_metadata(
+            session_id=session_id,
+            payload=payload,
+            hook="PostToolUse",
         )
 
         warnings: list[str] = []
@@ -479,6 +635,21 @@ class CortexKernel:
         requirement_audit_gap = requirement_audit.gap
         truth_claims_gap = truth_claims.gap
         requirements_gate_gap = requirement_audit_gap or truth_claims_gap
+        route_metadata = _apply_task_regime_escalation(
+            session_metadata(self.ctx.store, session_id),
+            payload=payload,
+            hook="Stop",
+        )
+        route_metadata = _apply_assurance_class_escalation(
+            route_metadata,
+            reasons=_assurance_escalation_reasons(
+                requirements_gate_gap=requirements_gate_gap,
+                missing_challenge_coverage=stop_outcome.missing_challenge_coverage,
+                structured_stop_violation=stop_outcome.structured_stop_violation,
+                invariant_ok=None if invariant_report is None else invariant_report.ok,
+            ),
+            hook="Stop",
+        )
         executive_record, executive_signature = (None, None)
         if self.ctx.genome.executive.enabled:
             executive_record, executive_signature = record_stop_failure_event(
@@ -500,7 +671,7 @@ class CortexKernel:
             executive_signature=executive_signature,
             executive_record=executive_record,
         )
-        close_metadata.update(_preserved_route_metadata(session_metadata(self.ctx.store, session_id)))
+        close_metadata.update(_route_metadata_projection(route_metadata))
         self.ctx.store.close_session(
             session_id=session_id,
             status=stop_outcome.session_status,
@@ -511,6 +682,7 @@ class CortexKernel:
             hook="Stop",
             session_id=session_id,
             warnings=stop_outcome.warnings,
+            **_route_metadata_projection(route_metadata),
             **self.stop_path.response_payload(
                 outcome=stop_outcome,
                 stop_contract=stop_contract,
@@ -565,6 +737,28 @@ class CortexKernel:
                 "db_path": self._response_path(self.ctx.db_path),
             }
         return response
+
+    def _update_running_route_metadata(
+        self,
+        *,
+        session_id: str,
+        payload: Mapping[str, Any],
+        hook: str,
+    ) -> dict[str, Any]:
+        current_metadata = session_metadata(self.ctx.store, session_id)
+        updated_metadata = _apply_task_regime_escalation(
+            current_metadata,
+            payload=payload,
+            hook=hook,
+        )
+        if updated_metadata != current_metadata:
+            self.ctx.store.upsert_session_start(
+                session_id=session_id,
+                status="running",
+                genome_path=self.ctx.genome.source_path,
+                metadata=updated_metadata,
+            )
+        return updated_metadata
 
     def _session_start_completion_preview(
         self,

@@ -337,6 +337,60 @@ def test_on_session_start_regime_assurance_rejects_invalid_override_values(
         )
 
 
+def test_on_post_tool_use_regime_assurance_escalates_task_regime_once(kernel: CortexKernel) -> None:
+    session_id = "sess-regime-assurance-task-escalation"
+    kernel.on_session_start(
+        {
+            "session_id": session_id,
+            "objective": "Patch a local bug",
+            "task_regime": "reflex",
+            "assurance_class": "light",
+            "target_files": ["src/a.py"],
+        }
+    )
+
+    kernel.on_pre_tool_use(
+        {
+            "session_id": session_id,
+            "tool_name": "Read",
+            "target_files": ["src/a.py", "src/b.py"],
+        }
+    )
+    kernel.on_post_tool_use(
+        {
+            "session_id": session_id,
+            "tool_name": "Edit",
+            "status": "ok",
+            "planned_files": ["src/c.py"],
+        }
+    )
+    kernel.on_pre_tool_use(
+        {
+            "session_id": session_id,
+            "tool_name": "Read",
+            "planned_files": ["src/d.py"],
+        }
+    )
+
+    with kernel.ctx.store.connection() as conn:
+        row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            (session_id,),
+        ).fetchone()
+    metadata = json.loads(row["metadata_json"])
+    assert metadata["task_regime"] == "bounded_build"
+    assert metadata["assurance_class"] == "light"
+    assert metadata["route_escalations"] == [
+        {
+            "field": "task_regime",
+            "from": "reflex",
+            "to": "bounded_build",
+            "reason": "cumulative_explicit_file_targets>=3",
+            "hook": "PostToolUse",
+        }
+    ]
+
+
 def test_on_session_start_session_counter_is_idempotent_per_session_id(kernel: CortexKernel) -> None:
     first = kernel.on_session_start({"session_id": "sess-counter", "objective": "Count once"})
     second = kernel.on_session_start({"session_id": "sess-counter", "objective": "Count once again"})
@@ -1628,36 +1682,68 @@ def test_on_stop_parses_requirement_audit_from_stop_fields_json(kernel: CortexKe
     assert any("requirement_audit parsed from last assistant message" in w for w in stop["warnings"])
 
 
-def test_on_stop_regime_assurance_preserves_closed_session_metadata(kernel: CortexKernel) -> None:
+def test_on_stop_regime_assurance_returns_final_route_state_and_trace(kernel: CortexKernel) -> None:
+    session_id = "sess-stop-regime-assurance"
     kernel.on_session_start(
         {
-            "session_id": "sess-stop-regime-assurance",
+            "session_id": session_id,
             "objective": "Patch parser",
-            "target_files": ["src/parser.py", "tests/test_parser.py"],
+            "task_regime": "reflex",
+            "assurance_class": "light",
+            "target_files": ["src/a.py"],
         }
     )
-    kernel.on_stop(
+    kernel.on_pre_tool_use(
         {
-            "session_id": "sess-stop-regime-assurance",
+            "session_id": session_id,
+            "tool_name": "Read",
+            "target_files": ["src/a.py", "src/b.py"],
+        }
+    )
+    kernel.on_post_tool_use(
+        {
+            "session_id": session_id,
+            "tool_name": "Edit",
+            "status": "ok",
+            "planned_files": ["src/c.py"],
+        }
+    )
+    stop = kernel.on_stop(
+        {
+            "session_id": session_id,
             "run_invariants": False,
-            "challenge_coverage": {
-                "null_inputs": True,
-                "boundary_values": True,
-                "error_handling": True,
-                "graveyard_regression": True,
-            },
+            "stop_fields": {},
         }
     )
 
+    assert stop["task_regime"] == "bounded_build"
+    assert stop["assurance_class"] == "strict"
+    assert stop["route_escalations"] == [
+        {
+            "field": "task_regime",
+            "from": "reflex",
+            "to": "bounded_build",
+            "reason": "cumulative_explicit_file_targets>=3",
+            "hook": "PostToolUse",
+        },
+        {
+            "field": "assurance_class",
+            "from": "light",
+            "to": "strict",
+            "reason": "stop_signal:missing_challenge_coverage",
+            "hook": "Stop",
+        },
+    ]
     with kernel.ctx.store.connection() as conn:
         session_row = conn.execute(
             "SELECT metadata_json FROM sessions WHERE session_id = ?",
-            ("sess-stop-regime-assurance",),
+            (session_id,),
         ).fetchone()
     metadata = json.loads(session_row["metadata_json"])
     assert metadata["hook"] == "Stop"
-    assert metadata["task_regime"] == "localized_edit"
-    assert metadata["assurance_class"] == "standard"
+    assert metadata["task_regime"] == "bounded_build"
+    assert metadata["assurance_class"] == "strict"
+    assert metadata["route_escalations"] == stop["route_escalations"]
 
 
 def test_on_stop_requirement_audit_enforces_required_ids(kernel: CortexKernel) -> None:
