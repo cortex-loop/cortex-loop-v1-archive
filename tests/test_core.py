@@ -235,6 +235,108 @@ def test_on_session_start_persists_requirement_contract_ids(kernel: CortexKernel
     assert metadata["required_requirement_ids"] == ["R1", "R2"]
 
 
+def test_on_session_start_regime_assurance_accepts_explicit_reflex_override(
+    kernel: CortexKernel,
+) -> None:
+    result = kernel.on_session_start(
+        {
+            "session_id": "sess-regime-assurance-override",
+            "objective": "Return a quick answer",
+            "task_regime": "reflex",
+            "assurance_class": "strict",
+            "planned_files": ["src/a.py", "src/b.py", "src/c.py"],
+        }
+    )
+
+    assert result["task_regime"] == "reflex"
+    assert result["assurance_class"] == "strict"
+    with kernel.ctx.store.connection() as conn:
+        row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            ("sess-regime-assurance-override",),
+        ).fetchone()
+    metadata = json.loads(row["metadata_json"])
+    assert metadata["task_regime"] == "reflex"
+    assert metadata["assurance_class"] == "strict"
+
+
+@pytest.mark.parametrize(
+    ("payload", "expected_regime", "expected_assurance"),
+    [
+        (
+            {"session_id": "sess-regime-assurance-light", "objective": "Summarize current state"},
+            "open_ended",
+            "light",
+        ),
+        (
+            {
+                "session_id": "sess-regime-assurance-contract",
+                "objective": "Review contract shape",
+                "task_contract": {"summary": "Keep evidence aligned with the requested review surface."},
+            },
+            "open_ended",
+            "standard",
+        ),
+        (
+            {
+                "session_id": "sess-regime-assurance-localized",
+                "objective": "Patch parser",
+                "target_files": ["src/parser.py"],
+            },
+            "localized_edit",
+            "standard",
+        ),
+        (
+            {
+                "session_id": "sess-regime-assurance-strict",
+                "objective": "Update parser and tests",
+                "planned_files": ["src/parser.py", "src/validator.py", "tests/test_parser.py"],
+                "run_invariants": True,
+            },
+            "bounded_build",
+            "strict",
+        ),
+    ],
+)
+def test_on_session_start_regime_assurance_derives_from_payload(
+    kernel: CortexKernel,
+    payload: dict[str, Any],
+    expected_regime: str,
+    expected_assurance: str,
+) -> None:
+    result = kernel.on_session_start(payload)
+
+    assert result["task_regime"] == expected_regime
+    assert result["assurance_class"] == expected_assurance
+    with kernel.ctx.store.connection() as conn:
+        row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            (payload["session_id"],),
+        ).fetchone()
+    metadata = json.loads(row["metadata_json"])
+    assert metadata["task_regime"] == expected_regime
+    assert metadata["assurance_class"] == expected_assurance
+
+
+@pytest.mark.parametrize(
+    ("field_name", "field_value"),
+    [("task_regime", "tiny"), ("assurance_class", "heavy")],
+)
+def test_on_session_start_regime_assurance_rejects_invalid_override_values(
+    kernel: CortexKernel,
+    field_name: str,
+    field_value: str,
+) -> None:
+    with pytest.raises(ValueError, match=field_name):
+        kernel.on_session_start(
+            {
+                "session_id": f"sess-regime-assurance-invalid-{field_name}",
+                "objective": "Reject invalid route metadata",
+                field_name: field_value,
+            }
+        )
+
+
 def test_on_session_start_session_counter_is_idempotent_per_session_id(kernel: CortexKernel) -> None:
     first = kernel.on_session_start({"session_id": "sess-counter", "objective": "Count once"})
     second = kernel.on_session_start({"session_id": "sess-counter", "objective": "Count once again"})
@@ -1524,6 +1626,38 @@ def test_on_stop_parses_requirement_audit_from_stop_fields_json(kernel: CortexKe
         "diagnostics",
     }
     assert any("requirement_audit parsed from last assistant message" in w for w in stop["warnings"])
+
+
+def test_on_stop_regime_assurance_preserves_closed_session_metadata(kernel: CortexKernel) -> None:
+    kernel.on_session_start(
+        {
+            "session_id": "sess-stop-regime-assurance",
+            "objective": "Patch parser",
+            "target_files": ["src/parser.py", "tests/test_parser.py"],
+        }
+    )
+    kernel.on_stop(
+        {
+            "session_id": "sess-stop-regime-assurance",
+            "run_invariants": False,
+            "challenge_coverage": {
+                "null_inputs": True,
+                "boundary_values": True,
+                "error_handling": True,
+                "graveyard_regression": True,
+            },
+        }
+    )
+
+    with kernel.ctx.store.connection() as conn:
+        session_row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            ("sess-stop-regime-assurance",),
+        ).fetchone()
+    metadata = json.loads(session_row["metadata_json"])
+    assert metadata["hook"] == "Stop"
+    assert metadata["task_regime"] == "localized_edit"
+    assert metadata["assurance_class"] == "standard"
 
 
 def test_on_stop_requirement_audit_enforces_required_ids(kernel: CortexKernel) -> None:

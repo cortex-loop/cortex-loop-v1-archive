@@ -35,7 +35,7 @@ from .retry import compute_retry_verdict
 from .stop_contract import resolve_stop_contract
 from .stop_runtime import StopPathRunner
 from .store import SQLiteStore
-from .utils import _as_string_list
+from .utils import _as_bool, _as_string_list, _unique_list
 
 
 @dataclass(slots=True)
@@ -45,6 +45,96 @@ class KernelContext:
     db_path: Path
     genome: CortexGenome
     store: SQLiteStore
+
+
+_TASK_REGIME_VALUES = frozenset({"reflex", "localized_edit", "bounded_build", "open_ended"})
+_ASSURANCE_CLASS_VALUES = frozenset({"light", "standard", "strict"})
+
+
+def _route_file_targets(payload: Mapping[str, Any]) -> list[str]:
+    return _unique_list(_as_string_list(payload.get("target_files")) + _as_string_list(payload.get("planned_files")))
+
+
+def _validated_route_override(
+    *,
+    field_name: str,
+    value: Any,
+    allowed: frozenset[str],
+) -> str | None:
+    if value is None:
+        return None
+    text = str(value).strip()
+    if not text:
+        return None
+    if text not in allowed:
+        choices = ", ".join(sorted(allowed))
+        raise ValueError(f"Invalid {field_name}: {text!r}. Expected one of: {choices}.")
+    return text
+
+
+def _resolve_task_regime(payload: Mapping[str, Any]) -> str:
+    explicit = _validated_route_override(
+        field_name="task_regime",
+        value=payload.get("task_regime"),
+        allowed=_TASK_REGIME_VALUES,
+    )
+    if explicit is not None:
+        return explicit
+    file_targets = _route_file_targets(payload)
+    if len(file_targets) >= 3:
+        return "bounded_build"
+    if file_targets:
+        return "localized_edit"
+    return "open_ended"
+
+
+def _resolve_assurance_class(
+    payload: Mapping[str, Any],
+    *,
+    required_requirement_ids: list[str],
+) -> str:
+    explicit = _validated_route_override(
+        field_name="assurance_class",
+        value=payload.get("assurance_class"),
+        allowed=_ASSURANCE_CLASS_VALUES,
+    )
+    if explicit is not None:
+        return explicit
+    run_invariants = _as_bool(payload.get("run_invariants"), False)
+    if required_requirement_ids or run_invariants:
+        return "strict"
+    repo_touch_indicators = bool(_route_file_targets(payload))
+    task_contract = payload.get("task_contract")
+    explicit_contract_surfaces = isinstance(task_contract, Mapping) and bool(task_contract)
+    if not repo_touch_indicators and not explicit_contract_surfaces:
+        return "light"
+    return "standard"
+
+
+def _derive_route_metadata(
+    payload: Mapping[str, Any],
+    *,
+    required_requirement_ids: list[str],
+) -> dict[str, str]:
+    return {
+        "task_regime": _resolve_task_regime(payload),
+        "assurance_class": _resolve_assurance_class(
+            payload,
+            required_requirement_ids=required_requirement_ids,
+        ),
+    }
+
+
+def _preserved_route_metadata(metadata: Mapping[str, Any]) -> dict[str, str]:
+    preserved: dict[str, str] = {}
+    for field_name, allowed in (
+        ("task_regime", _TASK_REGIME_VALUES),
+        ("assurance_class", _ASSURANCE_CLASS_VALUES),
+    ):
+        value = metadata.get(field_name)
+        if isinstance(value, str) and value in allowed:
+            preserved[field_name] = value
+    return preserved
 
 
 class CortexKernel:
@@ -125,6 +215,12 @@ class CortexKernel:
         session_meta: dict[str, Any] = {"hook": "SessionStart"}
         session_counter = self.ctx.store.allocate_session_counter(session_id)
         session_meta["session_counter"] = session_counter
+        session_meta.update(
+            _derive_route_metadata(
+                payload,
+                required_requirement_ids=required_requirement_ids,
+            )
+        )
         if required_requirement_ids:
             session_meta["required_requirement_ids"] = required_requirement_ids
         session_meta["git_snapshot"] = session_git_snapshot(self.ctx.root)
@@ -208,6 +304,8 @@ class CortexKernel:
             graveyard_matches=graveyard_matches,
             repomap=repomap_summary,
             required_requirement_ids=required_requirement_ids,
+            task_regime=session_meta["task_regime"],
+            assurance_class=session_meta["assurance_class"],
             executive_context={
                 "identity_preamble": identity_preamble,
                 "part_a": part_a,
@@ -396,15 +494,17 @@ class CortexKernel:
                 signature_claim=lambda sig: self.ctx.store.claim_executive_stop_signature(session_id, sig),
             )
 
+        close_metadata = self.stop_path.close_session_metadata(
+            outcome=stop_outcome,
+            stop_contract=stop_contract,
+            executive_signature=executive_signature,
+            executive_record=executive_record,
+        )
+        close_metadata.update(_preserved_route_metadata(session_metadata(self.ctx.store, session_id)))
         self.ctx.store.close_session(
             session_id=session_id,
             status=stop_outcome.session_status,
-            metadata=self.stop_path.close_session_metadata(
-                outcome=stop_outcome,
-                stop_contract=stop_contract,
-                executive_signature=executive_signature,
-                executive_record=executive_record,
-            ),
+            metadata=close_metadata,
         )
 
         return self._response(
