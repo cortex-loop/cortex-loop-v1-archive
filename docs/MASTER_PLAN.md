@@ -520,7 +520,7 @@ Do not freeze these as eternal law, but use them as an initial gate:
 | 6 | Humane repair and retry narrowing | keep failure translation supportive, task-centered, and bounded | landed |
 | 7 | Typed deficit groundwork | replace transitional string maps with a minimal typed deficit carrier | landed |
 | 8 | Hard boundedness law (only if earned) | promote a minimal boundedness predicate into hard law where locality belongs to task truth | blocked |
-| 9 | Cross-runtime product proof | rerun A/B, report truthfully, decide net positivity | active |
+| 9 | Cross-runtime product proof | rerun A/B, report truthfully, decide net positivity | landed |
 | 10 | Executive re-entry gate | reopen broader executive work only after net-positive proof | blocked |
 
 ---

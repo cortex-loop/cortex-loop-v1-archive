@@ -36,7 +36,7 @@ def test_net_positive_phase9_rerun_readiness_locks_current_product_proof_boundar
         "phase_1_semantic_baseline": "strong_enough",
         "phase_1_native_host_surface_parity": "blocked",
         "phase_8_hard_boundedness_law": "blocked",
-        "phase_9_cross_runtime_product_proof": "active",
+        "phase_9_cross_runtime_product_proof": "landed",
         "phase_10_executive_re_entry_gate": "blocked",
     }
     assert "product claim remains withheld" in payload["summary"]
@@ -170,7 +170,7 @@ def test_net_positive_phase9_rerun_readiness_locks_current_product_proof_boundar
     assert payload["new_runtime_strength_claims_included"] is False
     assert payload["assisted_mode_substitution_used"] is False
 
-    assert "| 9 | Cross-runtime product proof | rerun A/B, report truthfully, decide net positivity | active |" in master_plan
+    assert "| 9 | Cross-runtime product proof | rerun A/B, report truthfully, decide net positivity | landed |" in master_plan
     assert "| 8 | Hard boundedness law (only if earned) | promote a minimal boundedness predicate into hard law where locality belongs to task truth | blocked |" in master_plan
     assert "| 10 | Executive re-entry gate | reopen broader executive work only after net-positive proof | blocked |" in master_plan
     assert "- product claim is earned or withheld honestly" in master_plan

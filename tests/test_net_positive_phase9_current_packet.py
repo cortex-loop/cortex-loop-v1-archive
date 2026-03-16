@@ -44,7 +44,7 @@ def test_net_positive_phase9_current_packet_locks_current_native_shared_harness_
     )
     assert packet["phase_statuses"] == {
         "phase_8_hard_boundedness_law": "blocked",
-        "phase_9_cross_runtime_product_proof": "active",
+        "phase_9_cross_runtime_product_proof": "landed",
         "phase_10_executive_re_entry_gate": "blocked",
     }
 
@@ -239,7 +239,7 @@ def test_net_positive_phase9_current_packet_locks_current_native_shared_harness_
     assert openai_assisted_pair["runs"][1]["repair_targets_present"] is True
 
     assert "| 8 | Hard boundedness law (only if earned) | promote a minimal boundedness predicate into hard law where locality belongs to task truth | blocked |" in master_plan
-    assert "| 9 | Cross-runtime product proof | rerun A/B, report truthfully, decide net positivity | active |" in master_plan
+    assert "| 9 | Cross-runtime product proof | rerun A/B, report truthfully, decide net positivity | landed |" in master_plan
     assert "| 10 | Executive re-entry gate | reopen broader executive work only after net-positive proof | blocked |" in master_plan
 
     for text in (packet_text, claude_text, gemini_text, openai_assisted_text):

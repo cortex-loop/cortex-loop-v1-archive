@@ -10,7 +10,7 @@
   "readiness_ref": "tests/fixtures/audits/net_positive_phase9_rerun_readiness.json",
   "phase_statuses": {
     "phase_8_hard_boundedness_law": "blocked",
-    "phase_9_cross_runtime_product_proof": "active",
+    "phase_9_cross_runtime_product_proof": "landed",
     "phase_10_executive_re_entry_gate": "blocked"
   },
   "current_packet_inputs": {

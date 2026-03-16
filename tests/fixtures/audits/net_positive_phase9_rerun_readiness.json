@@ -12,7 +12,7 @@
     "phase_1_semantic_baseline": "strong_enough",
     "phase_1_native_host_surface_parity": "blocked",
     "phase_8_hard_boundedness_law": "blocked",
-    "phase_9_cross_runtime_product_proof": "active",
+    "phase_9_cross_runtime_product_proof": "landed",
     "phase_10_executive_re_entry_gate": "blocked"
   },
   "summary": "Current committed repo evidence is enough to open a bounded Phase 9 rerun-readiness packet, but the product claim remains withheld. Claude native has a committed post-split minimal-fix pair, Gemini native has a committed post-split minimal-fix pair but fresh latest-local confidence is mixed/stale, OpenAI assisted now has a current committed shared-harness pair but remains supplemental rather than native-substitutive proof, OpenAI native still lacks a row-capturable post-split Cortex half, and Phase 8 hard boundedness law is still blocked and unearned.",
