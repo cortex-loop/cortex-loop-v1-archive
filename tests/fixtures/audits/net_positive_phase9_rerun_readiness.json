@@ -15,7 +15,7 @@
     "phase_9_cross_runtime_product_proof": "active",
     "phase_10_executive_re_entry_gate": "blocked"
   },
-  "summary": "Current committed repo evidence is enough to open a bounded Phase 9 rerun-readiness packet, but the product claim remains withheld. Claude native has a committed post-split minimal-fix pair, Gemini native has a committed post-split minimal-fix pair but fresh latest-local confidence is mixed/stale, OpenAI native still lacks a row-capturable post-split Cortex half, OpenAI assisted remains real but supplemental rather than a current shared-harness pair, and Phase 8 hard boundedness law is still blocked and unearned.",
+  "summary": "Current committed repo evidence is enough to open a bounded Phase 9 rerun-readiness packet, but the product claim remains withheld. Claude native has a committed post-split minimal-fix pair, Gemini native has a committed post-split minimal-fix pair but fresh latest-local confidence is mixed/stale, OpenAI assisted now has a current committed shared-harness pair but remains supplemental rather than native-substitutive proof, OpenAI native still lacks a row-capturable post-split Cortex half, and Phase 8 hard boundedness law is still blocked and unearned.",
   "benchmark_inputs": {
     "scorecard_ref": "tests/fixtures/audits/net_positive_benchmark_scorecard.json",
     "task_manifest_ref": "tests/fixtures/audits/net_positive_benchmark_task_manifest.json",
@@ -36,6 +36,7 @@
     "committed_evidence_refs": {
       "claude_native_pair_ref": "tests/fixtures/audits/net_positive_claude_post_split_baseline.json",
       "gemini_native_pair_ref": "tests/fixtures/audits/net_positive_gemini_post_split_baseline.json",
+      "openai_assisted_pair_ref": "tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json",
       "openai_native_partial_ref": "tests/fixtures/audits/net_positive_openai_post_split_baseline.json",
       "phase_1_blocker_ref": "tests/fixtures/audits/net_positive_phase1_baseline_blocker.json"
     }
@@ -70,14 +71,15 @@
     },
     {
       "runtime_id": "openai_assisted",
-      "readiness_status": "supplemental_only_not_yet_shared_harness_product_proof_ready",
-      "product_proof_weight": "supplemental_only",
-      "current_committed_evidence": "assisted_preview_proof_outside_shared_readiness_rows",
+      "readiness_status": "current_shared_harness_pair_committed_supplemental_only",
+      "product_proof_weight": "supplemental_shared_harness_pair_committed",
+      "current_committed_evidence": "current_shared_harness_raw_vs_cortex_pair_committed",
       "blocking_lanes": [
-        "openai_assisted_shared_harness_pair_not_committed"
+        "openai_assisted_shared_harness_product_weight"
       ],
-      "why": "OpenAI assisted is product-real and bounded, but active authority still says its committed proof is supplemental, does not populate the shared readiness rows, and does not yet earn shared-harness product-proof weight by itself.",
+      "why": "OpenAI assisted now has a current committed shared-harness pair and can appear as a row-capturable evidence lane, but it remains supplemental and does not substitute for native OpenAI truth.",
       "refs": [
+        "tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json",
         "docs/ADAPTERS.md",
         "docs/ADAPTER_VALIDATION.md",
         "docs/CORTEX_REALIZATION_MODEL.md"
@@ -104,7 +106,7 @@
   "product_claim": {
     "status": "withheld_not_yet_earned",
     "earned": false,
-    "why": "A clean current cross-runtime packet is not yet earned from committed evidence alone. Gemini latest-local confidence is mixed/stale, OpenAI assisted proof is supplemental rather than shared-harness weight, OpenAI native still lacks a row-capturable post-split Cortex half, and Phase 8 hard boundedness law remains blocked and unearned."
+    "why": "A clean current cross-runtime packet is not yet earned from committed evidence alone. Gemini latest-local confidence is mixed/stale, OpenAI assisted now has a current committed shared-harness pair but remains supplemental rather than native-substitutive proof, OpenAI native still lacks a row-capturable post-split Cortex half, and Phase 8 hard boundedness law remains blocked and unearned."
   },
   "blocked_lanes": [
     {
@@ -114,8 +116,8 @@
     },
     {
       "lane_id": "openai_assisted_shared_harness_product_weight",
-      "blocker_kind": "supplemental_not_shared_readiness_row",
-      "why": "OpenAI assisted proof is real but still supplemental and does not yet populate the shared readiness rows."
+      "blocker_kind": "assisted_not_native_substitute",
+      "why": "OpenAI assisted now has a current committed shared-harness pair, but the lane remains supplemental-only and cannot substitute for native OpenAI product-proof weight."
     },
     {
       "lane_id": "openai_native_post_split_cortex_pair",
@@ -142,7 +144,7 @@
       "applies_to": [
         "openai_assisted"
       ],
-      "why": "Assisted OpenAI needs a current committed shared-harness pair before it can carry product-proof weight rather than only supplemental weight."
+      "why": "OpenAI assisted now has a current committed shared-harness pair, but any additional product-proof weight still depends on cleaner assisted close evidence and it does not replace native OpenAI truth."
     },
     {
       "category": "external_runtime_surface_resolution_or_truthful_exclusion",

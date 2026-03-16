@@ -6,6 +6,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT = ROOT / "tests" / "fixtures" / "audits" / "net_positive_phase9_rerun_readiness.json"
+OPENAI_ASSISTED_PAIR = (
+    ROOT / "tests" / "fixtures" / "audits" / "net_positive_phase9_openai_assisted_current_pair.json"
+)
 MASTER_PLAN = ROOT / "docs" / "MASTER_PLAN.md"
 FORBIDDEN_TOKENS = (
     "pass_rate",
@@ -38,7 +41,7 @@ def test_net_positive_phase9_rerun_readiness_locks_current_product_proof_boundar
     }
     assert "product claim remains withheld" in payload["summary"]
     assert "OpenAI native still lacks a row-capturable post-split Cortex half" in payload["summary"]
-    assert "OpenAI assisted remains real but supplemental" in payload["summary"]
+    assert "OpenAI assisted now has a current committed shared-harness pair" in payload["summary"]
     assert "Phase 8 hard boundedness law is still blocked and unearned" in payload["summary"]
 
     benchmark_inputs = payload["benchmark_inputs"]
@@ -65,6 +68,7 @@ def test_net_positive_phase9_rerun_readiness_locks_current_product_proof_boundar
     assert benchmark_inputs["committed_evidence_refs"] == {
         "claude_native_pair_ref": "tests/fixtures/audits/net_positive_claude_post_split_baseline.json",
         "gemini_native_pair_ref": "tests/fixtures/audits/net_positive_gemini_post_split_baseline.json",
+        "openai_assisted_pair_ref": "tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json",
         "openai_native_partial_ref": "tests/fixtures/audits/net_positive_openai_post_split_baseline.json",
         "phase_1_blocker_ref": "tests/fixtures/audits/net_positive_phase1_baseline_blocker.json",
     }
@@ -90,13 +94,21 @@ def test_net_positive_phase9_rerun_readiness_locks_current_product_proof_boundar
     assert "mixed/stale" in readiness["gemini_native"]["why"]
 
     assert readiness["openai_assisted"]["readiness_status"] == (
-        "supplemental_only_not_yet_shared_harness_product_proof_ready"
+        "current_shared_harness_pair_committed_supplemental_only"
     )
-    assert readiness["openai_assisted"]["product_proof_weight"] == "supplemental_only"
+    assert readiness["openai_assisted"]["product_proof_weight"] == (
+        "supplemental_shared_harness_pair_committed"
+    )
     assert readiness["openai_assisted"]["blocking_lanes"] == [
-        "openai_assisted_shared_harness_pair_not_committed"
+        "openai_assisted_shared_harness_product_weight"
     ]
-    assert "does not yet earn shared-harness product-proof weight" in readiness["openai_assisted"]["why"]
+    assert "does not substitute for native OpenAI truth" in readiness["openai_assisted"]["why"]
+    assert readiness["openai_assisted"]["refs"] == [
+        "tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json",
+        "docs/ADAPTERS.md",
+        "docs/ADAPTER_VALIDATION.md",
+        "docs/CORTEX_REALIZATION_MODEL.md",
+    ]
 
     assert readiness["openai_native_experimental"]["readiness_status"] == (
         "blocked_native_cortex_half_not_row_capturable"
@@ -114,7 +126,7 @@ def test_net_positive_phase9_rerun_readiness_locks_current_product_proof_boundar
     assert product_claim["status"] == "withheld_not_yet_earned"
     assert product_claim["earned"] is False
     assert "Gemini latest-local confidence is mixed/stale" in product_claim["why"]
-    assert "OpenAI assisted proof is supplemental" in product_claim["why"]
+    assert "OpenAI assisted now has a current committed shared-harness pair" in product_claim["why"]
     assert "OpenAI native still lacks a row-capturable post-split Cortex half" in product_claim["why"]
     assert "Phase 8 hard boundedness law remains blocked and unearned" in product_claim["why"]
 
@@ -125,6 +137,14 @@ def test_net_positive_phase9_rerun_readiness_locks_current_product_proof_boundar
         "openai_native_post_split_cortex_pair",
         "phase_8_hard_boundedness_law",
     }
+    assert blocked_lanes["openai_assisted_shared_harness_product_weight"] == {
+        "lane_id": "openai_assisted_shared_harness_product_weight",
+        "blocker_kind": "assisted_not_native_substitute",
+        "why": (
+            "OpenAI assisted now has a current committed shared-harness pair, but the lane "
+            "remains supplemental-only and cannot substitute for native OpenAI product-proof weight."
+        ),
+    }
     assert blocked_lanes["phase_8_hard_boundedness_law"]["blocker_kind"] == "blocked_unearned"
 
     next_categories = {item["category"]: item for item in payload["next_honest_move_categories"]}
@@ -134,6 +154,15 @@ def test_net_positive_phase9_rerun_readiness_locks_current_product_proof_boundar
         "external_runtime_surface_resolution_or_truthful_exclusion",
         "withhold_product_claim_until_clean_cross_runtime_packet_exists",
     }
+    assert "current committed shared-harness pair" in next_categories[
+        "shared_harness_assisted_proof_if_product_weight_is_sought"
+    ]["why"]
+
+    assisted_pair_text = OPENAI_ASSISTED_PAIR.read_text(encoding="utf-8")
+    assert payload["benchmark_inputs"]["committed_evidence_refs"]["openai_assisted_pair_ref"] in (
+        "tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json",
+    )
+    assert "/Users/" not in assisted_pair_text
 
     assert payload["quantified_success_claims_included"] is False
     assert payload["comparative_ranking_claims_included"] is False

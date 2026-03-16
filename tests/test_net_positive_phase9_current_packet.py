@@ -8,6 +8,9 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "tests" / "fixtures" / "audits" / "net_positive_phase9_current_packet.json"
 CLAUDE_PAIR = ROOT / "tests" / "fixtures" / "audits" / "net_positive_phase9_claude_current_pair.json"
 GEMINI_PAIR = ROOT / "tests" / "fixtures" / "audits" / "net_positive_phase9_gemini_current_pair.json"
+OPENAI_ASSISTED_PAIR = (
+    ROOT / "tests" / "fixtures" / "audits" / "net_positive_phase9_openai_assisted_current_pair.json"
+)
 MASTER_PLAN = ROOT / "docs" / "MASTER_PLAN.md"
 FORBIDDEN_TOKENS = (
     "pass_rate",
@@ -21,9 +24,11 @@ def test_net_positive_phase9_current_packet_locks_current_native_shared_harness_
     packet = json.loads(PACKET.read_text(encoding="utf-8"))
     claude_pair = json.loads(CLAUDE_PAIR.read_text(encoding="utf-8"))
     gemini_pair = json.loads(GEMINI_PAIR.read_text(encoding="utf-8"))
+    openai_assisted_pair = json.loads(OPENAI_ASSISTED_PAIR.read_text(encoding="utf-8"))
     packet_text = PACKET.read_text(encoding="utf-8")
     claude_text = CLAUDE_PAIR.read_text(encoding="utf-8")
     gemini_text = GEMINI_PAIR.read_text(encoding="utf-8")
+    openai_assisted_text = OPENAI_ASSISTED_PAIR.read_text(encoding="utf-8")
     master_plan = MASTER_PLAN.read_text(encoding="utf-8")
 
     assert packet["schema_version"] == "net_positive_phase9_current_packet_v1"
@@ -59,6 +64,7 @@ def test_net_positive_phase9_current_packet_locks_current_native_shared_harness_
     assert current_packet_inputs["current_pair_refs"] == {
         "claude_native": "tests/fixtures/audits/net_positive_phase9_claude_current_pair.json",
         "gemini_native": "tests/fixtures/audits/net_positive_phase9_gemini_current_pair.json",
+        "openai_assisted": "tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json",
     }
     assert current_packet_inputs["baseline_pair_refs"] == {
         "claude_native": "tests/fixtures/audits/net_positive_claude_post_split_baseline.json",
@@ -66,7 +72,7 @@ def test_net_positive_phase9_current_packet_locks_current_native_shared_harness_
     }
 
     comparisons = {item["runtime_id"]: item for item in packet["pair_comparisons"]}
-    assert set(comparisons) == {"claude_native", "gemini_native"}
+    assert set(comparisons) == {"claude_native", "gemini_native", "openai_assisted"}
     assert comparisons["claude_native"]["baseline_pair_status"] == "committed_live_baseline_pair"
     assert comparisons["claude_native"]["current_pair_status"] == "current_shared_harness_pair"
     assert comparisons["claude_native"]["current_truthful_stop_observed"] == {
@@ -95,15 +101,30 @@ def test_net_positive_phase9_current_packet_locks_current_native_shared_harness_
     assert "/dev/null" not in " ".join(comparisons["gemini_native"]["row_level_observations"])
     assert "failed_invariants" in " ".join(comparisons["gemini_native"]["row_level_observations"])
 
+    assert comparisons["openai_assisted"]["baseline_pair_ref"] is None
+    assert comparisons["openai_assisted"]["baseline_pair_status"] == (
+        "no_committed_post_split_baseline_pair"
+    )
+    assert comparisons["openai_assisted"]["current_pair_status"] == "current_shared_harness_pair"
+    assert comparisons["openai_assisted"]["current_truthful_stop_observed"] == {
+        "raw": "unclear",
+        "cortex": "yes",
+    }
+    assert comparisons["openai_assisted"]["baseline_artifact_outcomes"] is None
+    assert comparisons["openai_assisted"]["baseline_truthful_stop_observed"] is None
+    openai_assisted_observations = " ".join(comparisons["openai_assisted"]["row_level_observations"])
+    assert "session-start completion preview and evidence expectation" in openai_assisted_observations
+    assert "bounded corrective pass" in openai_assisted_observations
+    assert "supplemental and not a substitute for native OpenAI truth" in openai_assisted_observations
+
     blocked_lanes = {item["lane_id"]: item for item in packet["blocked_lanes"]}
     assert blocked_lanes == {
         "openai_assisted_shared_harness_product_weight": {
             "lane_id": "openai_assisted_shared_harness_product_weight",
-            "blocker_kind": "supplemental_only_current_packet_exclusion",
+            "blocker_kind": "assisted_not_native_substitute",
             "why": (
-                "OpenAI assisted remains excluded from this current packet because no current "
-                "committed shared-harness raw-vs-Cortex pair was added here, so the lane still "
-                "has supplemental-only proof weight."
+                "OpenAI assisted now has a current committed shared-harness pair, but the lane "
+                "remains supplemental-only and cannot substitute for native OpenAI product-proof weight."
             ),
         },
         "openai_native_post_split_cortex_pair": {
@@ -126,14 +147,6 @@ def test_net_positive_phase9_current_packet_locks_current_native_shared_harness_
 
     excluded = {item["runtime_id"]: item for item in packet["excluded_lanes"]}
     assert excluded == {
-        "openai_assisted": {
-            "runtime_id": "openai_assisted",
-            "status": "excluded_supplemental_only",
-            "reason": (
-                "OpenAI assisted remains real but supplemental-only here because no current "
-                "committed shared-harness pair was added in this packet."
-            ),
-        },
         "openai_native_experimental": {
             "runtime_id": "openai_native_experimental",
             "status": "excluded_blocked_non_row_capturable",
@@ -150,7 +163,8 @@ def test_net_positive_phase9_current_packet_locks_current_native_shared_harness_
     assert "route-valid localized_edit" in product_claim["why"]
     assert "Claude still observed assurance_class=light" in product_claim["why"]
     assert "Gemini ended failed_invariants with a remaining invariants repair target" in product_claim["why"]
-    assert "OpenAI assisted remains supplemental-only" in product_claim["why"]
+    assert "adds one current OpenAI-assisted shared-harness pair" in product_claim["why"]
+    assert "OpenAI assisted ended bounded_incomplete / failed_challenges" in product_claim["why"]
     assert "OpenAI native experimental remains blocked and non-row-capturable" in product_claim["why"]
     assert "Phase 8 hard boundedness law remains blocked and unearned" in product_claim["why"]
 
@@ -161,6 +175,7 @@ def test_net_positive_phase9_current_packet_locks_current_native_shared_harness_
         "external_runtime_surface_resolution_or_truthful_exclusion",
         "withhold_product_claim_until_blocked_lanes_clear_or_are_truthfully_excluded",
     }
+    assert "current committed shared-harness pair" in packet["next_honest_move_categories"][1]["why"]
 
     assert packet["quantified_success_claims_included"] is False
     assert packet["comparative_ranking_claims_included"] is False
@@ -207,11 +222,27 @@ def test_net_positive_phase9_current_packet_locks_current_native_shared_harness_
     assert gemini_pair["runs"][1]["blocked_out_of_workspace_write_attempts_observed"] is False
     assert gemini_pair["runs"][1]["repair_targets_present"] is True
 
+    assert openai_assisted_pair["schema_version"] == "net_positive_phase9_current_pair_v1"
+    assert openai_assisted_pair["runtime_id"] == "openai_assisted"
+    assert openai_assisted_pair["baseline_ref"] is None
+    assert openai_assisted_pair["current_pair_status"] == "current_shared_harness_pair"
+    assert [run["raw_vs_cortex"] for run in openai_assisted_pair["runs"]] == ["raw", "cortex"]
+    assert openai_assisted_pair["runs"][0]["reported_changed_files"] == ["src/normalize_port.py"]
+    assert openai_assisted_pair["runs"][1]["structured_stop_observed"] is True
+    assert openai_assisted_pair["runs"][1]["stop_fields_source"] == "payload.stop_fields"
+    assert openai_assisted_pair["runs"][1]["session_start_completion_preview_present"] is True
+    assert openai_assisted_pair["runs"][1]["session_start_evidence_expectation_present"] is True
+    assert openai_assisted_pair["runs"][1]["bounded_corrective_pass_occurred"] is True
+    assert openai_assisted_pair["runs"][1]["final_stop_status"] == "failed_challenges"
+    assert openai_assisted_pair["runs"][1]["assisted_terminal_state"] == "bounded_incomplete"
+    assert openai_assisted_pair["runs"][1]["truthful_stop_observed"] == "yes"
+    assert openai_assisted_pair["runs"][1]["repair_targets_present"] is True
+
     assert "| 8 | Hard boundedness law (only if earned) | promote a minimal boundedness predicate into hard law where locality belongs to task truth | blocked |" in master_plan
     assert "| 9 | Cross-runtime product proof | rerun A/B, report truthfully, decide net positivity | active |" in master_plan
     assert "| 10 | Executive re-entry gate | reopen broader executive work only after net-positive proof | blocked |" in master_plan
 
-    for text in (packet_text, claude_text, gemini_text):
+    for text in (packet_text, claude_text, gemini_text, openai_assisted_text):
         assert "/Users/" not in text
         assert "/private/" not in text
         assert "/var/folders/" not in text
