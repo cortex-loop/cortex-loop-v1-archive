@@ -65,11 +65,17 @@ cortex check
 - `claude`: いちばん強い現行ランタイムで、標準の評価経路です
 - `gemini`: 1 件の operational watchlist を伴う shipped surface です
 - `openai`: positive strict close が安定するまでは experimental です
+- `openai-assisted`: session-start context、短い kernel-owned completion preview、短い evidence-expectation line、1 回の kernel-derived corrective pass を持つ bounded assisted OpenAI lane です。current shared-harness pair はありますが、いまも supplemental-only です
 
 詳細な runtime status と証跡:
 
 - [ADAPTERS.md](ADAPTERS.md)
 - [../ADAPTER_VALIDATION.md](../ADAPTER_VALIDATION.md)
+
+現在の product-proof boundary:
+
+- Cortex は truthful completion boundary に強いです。
+- repo は raw model に対する net-positive product claim をまだ truthfully withhold しています。
 
 ## 次に何をするか
 

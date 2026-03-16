@@ -13,6 +13,8 @@ Cortex is enforcing completion-time quality gates on this project through Gemini
 
 - Gemini `SessionStart` front-loads one short kernel-owned completion preview before the heavier Cortex session context.
 - That preview is there to make the finish line clearer before the first failed stop, not to add a repeated checklist.
+- On non-low-friction native sessions, that preview now also reminds you what evidence counts: repo-relative refs or `cmd:` markers; pytest node ids and prose do not count.
+- On `localized_edit/standard` and `localized_edit/strict`, the same preview also adds one short boundedness reminder: `Do not broaden scope beyond declared task targets.`
 - It appears once only. On higher-friction Gemini turns, the per-turn `BeforeAgent` hook still handles Part B executive anchoring separately; low-friction route state suppresses that recurring anchor and does not repeat the preview.
 
 ## Enforcement Expectations
@@ -43,6 +45,7 @@ If markers are omitted or malformed, Cortex will treat the completion claim as i
 
 - Status: `Shipped with watchlist`. Gemini is a live-proven runtime surface and preserves the truthful boundary.
 - The remaining watchlist is operational: after a blocked malformed stop, Gemini CLI can stay resident until the operator terminates it, even though Cortex has already closed the session truthfully.
+- Current product-proof evidence is still mixed rather than cleanly progressive: the March 16 current shared-harness native row is now route-valid for `localized_edit/strict`, but it still ended `failed_invariants`, so the repo keeps the product claim withheld.
 - Non-blocking Cortex warnings are surfaced back to Gemini as `systemMessage` text.
 - Blocking outcomes return hook `decision=deny` with a reason.
 - Recurring executive anchor delivery, when active, is handled by the `BeforeAgent` hook (`hookSpecificOutput.additionalContext`). Low-friction Gemini route state suppresses that recurring Part B anchor.

@@ -4,11 +4,12 @@ This is Cortex's canonical realization ledger.
 
 Ledger metadata:
 
-- Last revised: 2026-03-15.
+- Last revised: 2026-03-16.
 - Comparative claims in this document are anchored to this evidence window unless a runtime summary says otherwise:
-  - Claude native: current shared-harness basis `claude-code 2.1.76` / `claude-sonnet-4-6`, last validated 2026-03-15 (`docs/ADAPTER_VALIDATION.md#L222`, `tests/fixtures/adapter_validation/claude/pass_minimal.json`, `tests/fixtures/adapter_validation/claude/adapter_caveat.json`).
-  - Gemini native: committed readiness row still anchored to `gemini-cli 0.32.0` / `gemini-2.5-flash`, last full shared-harness validation 2026-03-06; fresh 2026-03-15 latest-local `0.33.1` spotchecks are mixed and preserved separately in `docs/MODEL_KERNEL_ADAPTER_AUDIT.md` and `tests/fixtures/audits/model_kernel_adapter_audit.json`.
-  - OpenAI native and assisted: committed readiness rows still anchored to `codex-cli 0.111.0` / `gpt-5.2-codex`, last full shared-harness validation 2026-03-09; fresh 2026-03-15 latest-local spotchecks on the same nominal version are mixed and preserved separately in `docs/MODEL_KERNEL_ADAPTER_AUDIT.md` and `tests/fixtures/audits/model_kernel_adapter_audit.json`.
+  - Claude native: current shared-harness basis `claude-code 2.1.76` / `claude-sonnet-4-6`, last full shared-harness validation 2026-03-15; the current March 16 Phase 9 pair then adds one route-valid `localized_edit/light` Cortex row that ended `completed` and preserves Claude as the strongest truthful-stop lane (`docs/ADAPTER_VALIDATION.md#L222`, `tests/fixtures/adapter_validation/claude/pass_minimal.json`, `tests/fixtures/audits/net_positive_phase9_claude_current_pair.json`).
+  - Gemini native: committed readiness row still anchored to `gemini-cli 0.32.0` / `gemini-2.5-flash`, last full shared-harness validation 2026-03-06; the March 15 critique audit preserved mixed `0.33.1` spotchecks, and the current March 16 Phase 9 pair now adds one route-valid `localized_edit/strict` Cortex row that still ended `failed_invariants` (`docs/ADAPTER_VALIDATION.md#L224`, `docs/MODEL_KERNEL_ADAPTER_AUDIT.md`, `tests/fixtures/audits/model_kernel_adapter_audit.json`, `tests/fixtures/audits/net_positive_phase9_gemini_current_pair.json`).
+  - OpenAI native and assisted: committed readiness rows still anchored to `codex-cli 0.111.0` / `gpt-5.2-codex`, last full shared-harness validation 2026-03-09; the March 15 critique audit preserved mixed latest-local spotchecks, and the March 16 Phase 9 packet now adds one row-capturable assisted shared-harness pair with a bounded corrective pass while native OpenAI remains blocked/non-row-capturable for current product-proof weight (`docs/ADAPTER_VALIDATION.md#L223`, `docs/MODEL_KERNEL_ADAPTER_AUDIT.md`, `tests/fixtures/audits/model_kernel_adapter_audit.json`, `tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json`, `tests/fixtures/audits/net_positive_phase9_current_packet.json`).
+- The current Phase 9 proof endpoint is landed-withheld rather than earned-positive: `tests/fixtures/audits/net_positive_phase9_current_packet.json` and `tests/fixtures/audits/net_positive_phase9_rerun_readiness.json` now record Phase 9 as `landed` while keeping the product claim `withheld_not_yet_earned`.
 - If those host/runtime versions move without a fresh review, treat the comparative claims below as stale pending review rather than timeless rankings (`docs/ADAPTER_VALIDATION.md#L220-L224`, `tests/fixtures/adapter_validation/openai/install_bootstrap.json#L75-L82`).
 - All uses of `current`, `strongest`, or `weakest` below mean "on this evidence window," not timeless platform rankings.
 
@@ -43,9 +44,9 @@ The ledger tracks realization of one canonical product. It does not score "how m
 
 The comparisons below are narrative syntheses grounded in the evidence window in the metadata block above, the realization matrix, and the cited evidence seams. They are not derived from a hidden weighted formula or composite numeric score.
 
-- On code path plus older committed live proof, OpenAI assisted still has the fullest intended humane-support realization. Fresh 2026-03-15 latest-local spotchecks are mixed, so this should no longer be read as “strongest current live lane” without that qualifier (`docs/MODEL_KERNEL_ADAPTER_AUDIT.md`, `tests/fixtures/audits/model_kernel_adapter_audit.json`, `cortex/core.py#L469-L565`, `cortex_ops_cli/openai_app_server_bridge.py#L400-L431`, `cortex_ops_cli/openai_app_server_bridge.py#L527-L588`, `cortex_ops_cli/openai_app_server_bridge.py#L692-L779`).
-- On older committed shared-harness proof, Gemini native remains the strongest native humane-support realization. Fresh 2026-03-15 latest-local `0.33.1` spotchecks are mixed, so current live confidence is lower than the older row alone would suggest (`docs/MODEL_KERNEL_ADAPTER_AUDIT.md`, `tests/fixtures/audits/model_kernel_adapter_audit.json`, `cortex_ops_cli/gemini_hooks.py#L130-L162`, `cortex_ops_cli/gemini_hooks.py#L269-L316`, `gemini/GEMINI.md#L12-L16`).
-- In that same narrative synthesis, Claude native currently shows the strongest truthful stop boundary. Its lived environment is thinner than Gemini's, but the stop path is still the most direct and least bridge-shaped of the shipped runtimes (`cortex/hooks/_shared.py#L96-L103`, `docs/ADAPTERS.md#L60-L64`, `docs/ADAPTER_VALIDATION.md#L222-L222`).
+- On code path, older committed live proof, and the new March 16 current pair, OpenAI assisted still has the fullest intended humane-support realization. The lane is now current and row-capturable again, but it still ended `failed_challenges` / `bounded_incomplete` and remains supplemental-only rather than a clean current product-proof anchor (`docs/MODEL_KERNEL_ADAPTER_AUDIT.md`, `tests/fixtures/audits/model_kernel_adapter_audit.json`, `tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json`, `cortex/core.py#L469-L565`, `cortex_ops_cli/openai_app_server_bridge.py#L400-L431`, `cortex_ops_cli/openai_app_server_bridge.py#L527-L588`, `cortex_ops_cli/openai_app_server_bridge.py#L692-L779`).
+- On older committed shared-harness proof, Gemini native remains the strongest native humane-support realization. The current March 16 route-valid `0.33.1` pair is cleaner than the March 15 route-misaligned story, but it still ended `failed_invariants`, so current live confidence remains mixed rather than cleanly revalidated (`docs/MODEL_KERNEL_ADAPTER_AUDIT.md`, `tests/fixtures/audits/model_kernel_adapter_audit.json`, `tests/fixtures/audits/net_positive_phase9_gemini_current_pair.json`, `cortex_ops_cli/gemini_hooks.py#L130-L162`, `cortex_ops_cli/gemini_hooks.py#L269-L316`, `gemini/GEMINI.md#L12-L18`).
+- In that same narrative synthesis, Claude native currently shows the strongest truthful stop boundary. Its lived environment is thinner than Gemini's, but the stop path is still the most direct and least bridge-shaped of the shipped runtimes, and the current March 16 pair still closed `completed` on the route-valid easy-task lane (`cortex/hooks/_shared.py#L96-L103`, `docs/ADAPTERS.md#L60-L64`, `docs/ADAPTER_VALIDATION.md#L222-L222`, `tests/fixtures/audits/net_positive_phase9_claude_current_pair.json`).
 - OpenAI native is still the weakest runtime on this evidence base, but the current truth is now mixed rather than cleanly “terminality solved, semantics only”: older committed evidence isolated semantic strict close, while fresh latest-local spotchecks on the same nominal version were worse and did not consistently reach recoverable terminal stop transport (`docs/MODEL_KERNEL_ADAPTER_AUDIT.md`, `tests/fixtures/audits/model_kernel_adapter_audit.json`, `cortex_ops_cli/openai_app_server_bridge.py#L591-L625`).
 - In Cortex terms, native versus assisted does not mark two products. Native is the honest baseline the host exposes on this evidence base; assisted is a fuller realization of the same kernel-owned contract on a weaker native surface (`docs/ADAPTERS.md#L99-L112`, `docs/ALPHA_RELEASE_PLAN.md#L531-L579`, `openai/OPENAI.md#L66-L75`).
 
@@ -130,7 +131,7 @@ Detailed score justifications appear in the per-runtime summaries below.
 | Canonical function | Claude native | Gemini native | OpenAI native | OpenAI assisted |
 | --- | --- | --- | --- | --- |
 | Finish-line clarity before failure | 2 | 3 | 0 | 4 |
-| Evidence contract clarity before failure | 2 | 1 | 0 | 4 |
+| Evidence contract clarity before failure | 2 | 2 | 0 | 4 |
 | Requirement-contract clarity when explicitly known | 1 | 1 | 0 | 4 |
 | Task salience relative to support/context | 3 | 3 | 2 | 3 |
 | Exact repair help after failed stop | 1 | 3 | 0 | 3 |
@@ -203,19 +204,20 @@ What would improve faithful realization most next:
 
 Status and evidence basis:
 
-- Status: committed `Shipped with watchlist` row remains anchored to `gemini-cli 0.32.0`, last full shared-harness validation 2026-03-06; fresh 2026-03-15 latest-local `0.33.1` spotchecks are mixed and do not replace that row (`docs/ADAPTER_VALIDATION.md#L224`, `docs/MODEL_KERNEL_ADAPTER_AUDIT.md`).
-- Confidence: `Medium` overall. The older committed row still supports strong startup preview and truthful boundary realization, but fresh latest-local `0.33.1` spotchecks conflict with the older positive-lane pass story (`docs/ADAPTER_VALIDATION.md#L224`, `docs/MODEL_KERNEL_ADAPTER_AUDIT.md`, `cortex_ops_cli/gemini_hooks.py#L269-L285`).
+- Status: committed `Shipped with watchlist` row remains anchored to `gemini-cli 0.32.0`, last full shared-harness validation 2026-03-06; the March 15 critique audit preserved mixed `0.33.1` latest-local spotchecks, and the March 16 current Phase 9 pair now adds one route-valid `localized_edit/strict` row that still ended `failed_invariants` (`docs/ADAPTER_VALIDATION.md#L224`, `docs/MODEL_KERNEL_ADAPTER_AUDIT.md`, `tests/fixtures/audits/net_positive_phase9_gemini_current_pair.json`).
+- Confidence: `Medium` overall. The older committed row still supports strong startup preview and truthful boundary realization, and the current March 16 pair improves route validity, but the live strict-close story is still mixed rather than cleanly reproduced (`docs/ADAPTER_VALIDATION.md#L224`, `docs/MODEL_KERNEL_ADAPTER_AUDIT.md`, `tests/fixtures/audits/net_positive_phase9_gemini_current_pair.json`).
 
 What the current evidence supports on Gemini:
 
 - Finish-line clarity before failure is scored as strong because Gemini `SessionStart` prepends a short kernel-owned completion preview before heavier context, and `BeforeAgent` now carries only Part B on higher-friction turns while suppressing that recurring anchor for low-friction route state (`cortex/core.py`, `cortex_ops_cli/gemini_hooks.py`, `gemini/GEMINI.md`).
+- Evidence contract clarity before failure is now partial rather than weak because non-low-friction native preview now explicitly says valid evidence must use repo-relative refs or `cmd:` markers and rejects pytest node ids or prose-only summaries before failure, even though Gemini still lacks the fuller assisted-only evidence-expectation surface (`cortex/core.py#L535-L565`, `gemini/GEMINI.md#L12-L18`).
 - Exact repair help after failed stop is stronger than Claude or native OpenAI on this evidence base because Gemini renders a short repair focus from kernel `repair_targets` on repairable failed stops (`cortex/stop_runtime.py#L528-L588`, `cortex_ops_cli/gemini_hooks.py#L89-L121`, `cortex_ops_cli/gemini_hooks.py#L269-L316`).
 - Truthful stuck and boundedness remain strong because Gemini exits cleanly on stuck/halt and does not add extra correction loops (`cortex_ops_cli/gemini_hooks.py#L94-L99`, `cortex_ops_cli/gemini_hooks.py#L101-L121`, `docs/ADAPTERS.md#L72-L85`).
-- Fresh 2026-03-15 latest-local `0.33.1` audit evidence must now sit beside that older row: the negative lanes still failed truthfully, but the shared positive lane no longer reproduced the older clean pass and instead ended `failed_requirements` with semantically unsupported proof, no persisted bugfix, and a resident CLI process (`docs/MODEL_KERNEL_ADAPTER_AUDIT.md`, `tests/fixtures/audits/model_kernel_adapter_audit.json`).
+- The current March 16 Phase 9 pair now sits beside both the older committed row and the March 15 critique audit: the native row is route-valid for `localized_edit/strict`, but it still ended `failed_invariants` with one remaining repair target, so the product claim remains withheld (`tests/fixtures/audits/net_positive_phase9_gemini_current_pair.json`, `tests/fixtures/audits/net_positive_phase9_current_packet.json`).
 
 Where Gemini still under-realizes the canonical contract:
 
-- Evidence contract clarity before failure stays weak because Gemini gets the completion preview but not the assisted-only evidence expectation surface (`cortex/core.py#L535-L565`, `cortex_ops_cli/gemini_hooks.py#L147-L162`).
+- Evidence contract clarity before failure is better than the older audit window because the startup preview now includes a short evidence-validity reminder, but it still under-realizes the assisted path because Gemini does not get the fuller startup evidence-expectation surface (`cortex/core.py#L535-L565`, `gemini/GEMINI.md#L12-L18`, `cortex_ops_cli/gemini_hooks.py#L147-L162`).
 - Requirement-contract clarity stays generic because Gemini does not surface explicit known requirement ids the way assisted OpenAI can (`cortex/core.py#L124-L129`, `cortex/core.py#L507-L515`, `cortex_ops_cli/openai_app_server_bridge.py#L434-L447`).
 - Repair help is strong but not near-canonical because Gemini caps the repair brief at the first two unique repair-target messages; the score is held down by that compression on multi-gap failures (`cortex_ops_cli/gemini_hooks.py#L269-L285`).
 
@@ -229,7 +231,7 @@ Bridge-shaped realization:
 
 Most important blocker on this evidence base:
 
-- On the older committed row, multi-gap failed stops can still hide later actionable repair meaning because the Gemini bridge only keeps the first two repair-target messages. On the current latest-local evidence, the stronger blocker is that the shared positive lane is now mixed/stale on `0.33.1` and no longer clearly reproduces the older positive pass (`cortex_ops_cli/gemini_hooks.py#L269-L285`, `docs/MODEL_KERNEL_ADAPTER_AUDIT.md`).
+- On the older committed row, multi-gap failed stops can still hide later actionable repair meaning because the Gemini bridge only keeps the first two repair-target messages. On the current latest-local evidence, the stronger blocker is that even the route-valid March 16 strict-close lane still ended `failed_invariants`, so the shared positive lane remains mixed rather than earned (`cortex_ops_cli/gemini_hooks.py#L269-L285`, `tests/fixtures/audits/net_positive_phase9_gemini_current_pair.json`, `tests/fixtures/audits/net_positive_phase9_current_packet.json`).
 
 What would improve faithful realization most next:
 
@@ -274,8 +276,8 @@ What would improve faithful realization most next:
 
 Status and evidence basis:
 
-- Status: explicit `Experimental` assisted mode on `codex-cli 0.111.0`; product-real but not a replacement for the native readiness ledger. Fresh 2026-03-15 latest-local assisted spotchecks are mixed and do not replace the older assisted-preview proof (`docs/ADAPTERS.md#L99-L112`, `openai/OPENAI.md#L66-L86`, `docs/ADAPTER_VALIDATION.md#L81-L83`, `docs/MODEL_KERNEL_ADAPTER_AUDIT.md`).
-- Confidence: `Low-to-medium`. The code path is clear and the older assisted-preview proof is still committed, but the fresh latest-local repair-cycle spotcheck stalled after `SessionStart` and never reached the corrective path (`docs/ADAPTER_VALIDATION.md#L81-L83`, `docs/MODEL_KERNEL_ADAPTER_AUDIT.md`).
+- Status: explicit `Experimental` assisted mode on `codex-cli 0.111.0`; product-real but not a replacement for the native readiness ledger. The March 15 critique audit preserves the mixed stalled spotcheck, and the March 16 current Phase 9 pair now adds one row-capturable assisted shared-harness lane with a bounded corrective pass, without turning that lane into native-substitutive product proof (`docs/ADAPTERS.md#L99-L112`, `openai/OPENAI.md#L66-L88`, `docs/ADAPTER_VALIDATION.md#L81-L83`, `docs/MODEL_KERNEL_ADAPTER_AUDIT.md`, `tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json`).
+- Confidence: `Medium`. The code path is clear, the older assisted-preview proof is still committed, and the March 16 current pair now proves a row-capturable bounded corrective pass on the shared harness, but the current close is still mixed and supplemental-only (`docs/ADAPTER_VALIDATION.md#L81-L83`, `docs/MODEL_KERNEL_ADAPTER_AUDIT.md`, `tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json`).
 
 What the current evidence supports on assisted OpenAI:
 
@@ -283,7 +285,7 @@ What the current evidence supports on assisted OpenAI:
 - Task salience is scored as strong because the task now appears before both the startup support surfaces and the heavier session context in the initial prompt (`cortex_ops_cli/openai_app_server_bridge.py#L413-L431`).
 - Exact repair help after failed stop is strong because the one corrective pass centers kernel `repair_targets` and the unresolved gap instead of generic scolding (`cortex_ops_cli/openai_app_server_bridge.py#L527-L564`, `docs/ALPHA_RELEASE_PLAN.md#L552-L579`).
 - Truthful stuck and boundedness are near-canonical because the runtime allows only one corrective turn and ends cleanly as completed, stuck, bounded halt, or bounded incomplete (`cortex_ops_cli/openai_app_server_bridge.py#L567-L588`, `cortex_ops_cli/openai_app_server_bridge.py#L692-L779`, `openai/OPENAI.md#L72-L75`).
-- Fresh 2026-03-15 latest-local audit evidence now limits how strongly that can be read as a live runtime claim: the current repair-cycle spotcheck stalled after `SessionStart` and never exercised tool, stop, or the bounded corrective path (`docs/MODEL_KERNEL_ADAPTER_AUDIT.md`, `tests/fixtures/audits/model_kernel_adapter_audit.json`).
+- The March 15 critique audit still limits how strongly the older live story can be read, but the current March 16 pair now proves the startup surfaces plus one bounded corrective pass on the shared harness and preserves the real current failure shape: `failed_challenges` / `bounded_incomplete` with one remaining repair target (`docs/MODEL_KERNEL_ADAPTER_AUDIT.md`, `tests/fixtures/audits/model_kernel_adapter_audit.json`, `tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json`).
 
 Where assisted OpenAI still under-realizes the canonical contract:
 
@@ -301,11 +303,11 @@ Bridge-shaped realization:
 
 Most important blocker on this evidence base:
 
-- Residual secondary findings in the corrective pass can still be slightly opaque because evidence-only diagnostics lose source context (`cortex_ops_cli/openai_app_server_bridge.py#L460-L477`).
+- The current assisted lane is now row-capturable, but it still ends bounded incomplete and remains supplemental-only rather than a clean product-proof anchor or a substitute for native OpenAI truth (`tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json`, `tests/fixtures/audits/net_positive_phase9_current_packet.json`).
 
 What would improve faithful realization most next:
 
-- If assisted OpenAI work resumes, the next clean improvement would be better labeling of residual secondary findings without adding new doctrine or repeating startup support (`cortex_ops_cli/openai_app_server_bridge.py#L460-L477`, `cortex_ops_cli/openai_app_server_bridge.py#L546-L555`).
+- If assisted OpenAI work resumes, the next clean improvement would be a cleaner close on the current shared-harness lane without turning assisted evidence into a substitute for native OpenAI truth (`tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json`, `tests/fixtures/audits/net_positive_phase9_current_packet.json`).
 
 ## Score Audit Appendix
 
@@ -332,7 +334,7 @@ Use this appendix when a future agent needs to answer "why is this row a 2 and n
 | Function | Score | Why this score | Key evidence |
 | --- | --- | --- | --- |
 | Finish-line clarity before failure | 3 | Strong because preview appears before context and before failure; not near-canonical because the evidence contract is still not surfaced dynamically. | `cortex/core.py#L469-L533`, `cortex_ops_cli/gemini_hooks.py#L147-L162`, `gemini/GEMINI.md#L12-L16` |
-| Evidence contract clarity before failure | 1 | The doc teaches evidence shapes, but Gemini does not get the assisted-only evidence-expectation surface at startup. | `gemini/GEMINI.md#L18-L34`, `cortex/core.py#L535-L565` |
+| Evidence contract clarity before failure | 2 | Partial because Gemini native preview now gives one concise evidence-validity reminder before failure, even though it still lacks the fuller assisted-only evidence-expectation surface. | `gemini/GEMINI.md#L12-L18`, `cortex/core.py#L535-L565` |
 | Requirement-contract clarity when explicitly known | 1 | Requirement audit is taught, but explicit known ids are not surfaced in the live native path. | `gemini/GEMINI.md#L25-L32`, `cortex/core.py#L124-L129`, `cortex_ops_cli/openai_app_server_bridge.py#L434-L447` |
 | Task salience relative to support/context | 3 | The preview is short and precedes heavier context, but the task still lives outside the Cortex startup surface rather than being explicitly balanced inside it. | `cortex_ops_cli/gemini_hooks.py#L147-L159`, `gemini/GEMINI.md#L12-L16` |
 | Exact repair help after failed stop | 3 | Gemini gets a short repair focus from kernel targets; not near-canonical because the bridge caps it to two messages. | `cortex_ops_cli/gemini_hooks.py#L89-L121`, `cortex_ops_cli/gemini_hooks.py#L269-L316` |

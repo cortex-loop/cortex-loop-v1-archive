@@ -6,6 +6,10 @@ Scope: current-scope closure for the executive-expansion program around the live
 Authority: subordinate to `KERNEL_IMPLEMENTATION_DOSSIER.md`, `KERNEL_MATH_STATUS_DOSSIER.md`, and `ADAPTER_IMPLEMENTATION_DOSSIER.md`  
 Non-goal: universal neuroscience theory, host-universal adapter closure, or any second truth layer
 
+Status note:
+- Runtime membership claims in this document describe constitutional/compatibility scope, not current launch/runtime-product status.
+- Current launch/runtime/product-proof truth lives in `docs/LAUNCH_PLAN.md`, `docs/ADAPTERS.md`, `docs/CORTEX_REALIZATION_MODEL.md`, and the Phase 9 proof artifacts.
+
 ---
 
 ## 0. Purpose
@@ -60,7 +64,7 @@ The following are constitutionally fixed unless a new explicit authority program
 - The current `kernel.action` / `kernel.claims` / `kernel.transition` split remains the smallest honest returned embodied `A_t / C_t / R_t` split for the current scope.
 - Humane executive support remains downstream of kernel-owned truth.
 - Adapters remain realization layers, not second policy cores.
-- The current closed theorem-backed runtime set is:
+- The current closed theorem-backed runtime set for executive compatibility scope is:
   - Gemini native,
   - OpenAI assisted,
   - Claude native.

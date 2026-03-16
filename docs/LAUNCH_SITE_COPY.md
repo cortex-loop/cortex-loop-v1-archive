@@ -43,7 +43,7 @@ Proof path:
 | --- | --- | --- |
 | Claude Code | `Shipped` | Strongest current runtime. The truthful boundary is live-proven; remaining caveats are minor. |
 | Gemini CLI | `Shipped with watchlist` | The truthful boundary is live-proven. One operational watchlist remains: blocked malformed stops can leave Gemini CLI resident until operator termination. |
-| OpenAI Codex App Server | `Experimental` | Several critical paths are proven on the latest stable surface, but positive strict close is still not dependable enough for broader support. |
+| OpenAI Codex App Server | `Experimental` | Native OpenAI remains experimental, and OpenAI assisted now has one current bounded shared-harness pair. That assisted lane remains supplemental-only rather than launch-proof parity. |
 
 Status labels:
 
@@ -56,6 +56,10 @@ Runtime proof path:
 - [ADAPTERS.md](ADAPTERS.md)
 - [ADAPTER_VALIDATION.md](ADAPTER_VALIDATION.md)
 - committed provenance under `tests/fixtures/adapter_validation/`
+
+Current site-facing product truth:
+- Cortex is strong on truthful completion boundaries.
+- The repo still does not claim net-positive product proof over the raw model.
 
 ## Installation
 

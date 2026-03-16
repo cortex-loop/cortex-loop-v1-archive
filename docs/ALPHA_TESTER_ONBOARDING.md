@@ -71,7 +71,11 @@ Expected truthful pass signal once the chosen baseline is satisfied:
 - `claude`: strongest current runtime and the default evaluation path
 - `gemini`: shipped with one named operational watchlist
 - `openai`: experimental until positive strict close is stable
-- `openai-assisted`: explicit bounded assisted OpenAI preview with session-start context, a short kernel-owned completion preview, one short evidence-expectation line, and one kernel-derived corrective pass aimed at the unresolved completion gap
+- `openai-assisted`: explicit bounded assisted OpenAI lane with session-start context, short kernel-owned completion preview, one short evidence-expectation line, and one kernel-derived corrective pass aimed at the unresolved completion gap, plus one current shared-harness pair that still remains supplemental-only
+
+Current product-proof boundary:
+- Cortex is strong on truthful completion boundaries.
+- The repo still truthfully withholds a net-positive product claim over the raw model.
 
 Full runtime status and evidence:
 

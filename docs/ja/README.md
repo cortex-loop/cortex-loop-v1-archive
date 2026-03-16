@@ -4,6 +4,16 @@
 
 このディレクトリは、Cortex の主要なユーザー向けドキュメントを日本語でたどれるようにしたミラーです。翻訳と英語版に差分がある場合は、英語版を正本とします。
 
+## 現在の runtime / product-proof truth
+
+- Phase 8 は `blocked` のままです。
+- Phase 9 は `landed` ですが、到達したのは earned-positive ではなく truthful-withheld endpoint です。
+- Cortex は truthful completion boundary には強い一方、repo は raw model に対する net-positive product claim をまだ earned していません。
+- Claude は現行でいちばん強い truthful-stop lane です。
+- Gemini は easy-task lane で route-valid ですが、strict close はまだ mixed です。
+- OpenAI assisted には current row-capturable shared-harness pair がありますが、今も supplemental-only で native OpenAI truth の代替にはなりません。
+- native OpenAI は current product-proof weight に対して blocked / non-row-capturable のままです。
+
 ## まず読む順番
 
 Cortex が答えようとしている問いはひとつだけです。

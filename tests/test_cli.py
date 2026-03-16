@@ -285,6 +285,8 @@ def test_runtime_install_creates_gemini_profile_and_updates_adapter(tmp_path: Pa
     )
     assert "It appears once only." in gemini_md
     assert "low-friction route state suppresses that recurring anchor" in gemini_md
+    assert "repo-relative refs or `cmd:` markers" in gemini_md
+    assert "Do not broaden scope beyond declared task targets." in gemini_md
     assert "Do not emit the marker through a shell command" in gemini_md
     assert "Bare booleans are not enough." in gemini_md
     assert "Gemini `SessionStart` front-loads one short kernel-owned completion preview" in gemini_md
@@ -317,6 +319,7 @@ def test_runtime_install_creates_openai_profile_and_updates_adapter(tmp_path: Pa
     assert "repo-verifiable evidence tokens" in openai_md
     assert "Do not use pytest node ids" in openai_md
     assert "run-assisted" in openai_md
+    assert "current committed shared-harness pair" in openai_md
     assert "cortex.adapters.openai:OpenAIAdapter" in (root / "cortex.toml").read_text(encoding="utf-8")
 
 

@@ -242,7 +242,7 @@ High parallelism means the same factor is encoded in a stable direction across n
 
 ### 6.4 Cross-runtime goal robustness (CRGR)
 
-Let \(r\neq r'\) index runtimes in the current closed set.
+Let \(r\neq r'\) index runtimes in the current constitutional closed set for executive compatibility, not the current launch/runtime status set.
 Define
 
 \[

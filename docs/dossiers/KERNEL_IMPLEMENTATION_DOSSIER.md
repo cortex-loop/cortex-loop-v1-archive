@@ -17,7 +17,7 @@ The current cross-runtime interaction diagnosis that now shapes the product call
 
 ## 0. Evidence Window
 
-This packet was regenerated from the current repo tree on `2026-03-15`.
+This packet was regenerated from the current repo tree on `2026-03-16`.
 
 Current local runtime installs observed during this audit:
 
@@ -27,9 +27,9 @@ Current local runtime installs observed during this audit:
 
 Current repo-backed runtime validation window that exercises this kernel through real hosts:
 
-- Claude: validated on local `claude-code 2.1.76`, last shared-harness refresh `2026-03-15`, with supplemental boundedness proof in [../CLAUDE_BOUNDEDNESS_POSTMORTEM.md](../CLAUDE_BOUNDEDNESS_POSTMORTEM.md)
-- Gemini: last committed shared-harness refresh on local `gemini-cli 0.32.0` from `2026-03-06`; fresh 2026-03-15 latest-local `0.33.1` spotchecks now exist in [../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md) and are mixed rather than a clean refresh
-- OpenAI native and assisted: committed bridge evidence remains anchored to local `codex-cli 0.111.0`, last refresh `2026-03-09`; fresh 2026-03-15 latest-local spotchecks on the same nominal version now exist in [../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md) and are mixed rather than a clean confirmation
+- Claude: validated on local `claude-code 2.1.76`, last shared-harness refresh `2026-03-15`, with current March 16 Phase 9 pair evidence showing a route-valid `localized_edit/light` row ending `completed` and supplemental boundedness proof in [../CLAUDE_BOUNDEDNESS_POSTMORTEM.md](../CLAUDE_BOUNDEDNESS_POSTMORTEM.md)
+- Gemini: last committed shared-harness refresh on local `gemini-cli 0.32.0` from `2026-03-06`; the March 15 critique audit preserved mixed `0.33.1` spotchecks, and the March 16 current pair now adds one route-valid `localized_edit/strict` row that still ended `failed_invariants`
+- OpenAI native and assisted: committed bridge evidence remains anchored to local `codex-cli 0.111.0`, last refresh `2026-03-09`; the March 15 critique audit still preserves mixed latest-local spotchecks, and the March 16 current Phase 9 packet now adds one row-capturable assisted shared-harness pair while native OpenAI remains blocked/non-row-capturable for current product-proof weight
 
 Current kernel test surfaces used as the main implementation evidence:
 

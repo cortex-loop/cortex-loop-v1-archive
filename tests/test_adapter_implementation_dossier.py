@@ -26,7 +26,8 @@ def test_adapter_implementation_dossier_exists_and_tracks_current_runtime_truth(
     assert "Claude: local `claude-code 2.1.76`" in text
     assert "Gemini: local `gemini-cli 0.33.1`" in text
     assert "OpenAI native and assisted: local `codex-cli 0.111.0`" in text
-    assert "fresh 2026-03-15 cross-runtime audit added latest-local `0.33.1` spotchecks" in text
+    assert "Current product-proof note:" in text
+    assert "Phase 9 is now landed at a truthful-withheld endpoint." in text
     assert "## 3. Runtime Roster And Current Repo Status" in text
     assert "## 5. Cross-Runtime Capability Matrix" in text
     assert "## 7. Google / Gemini CLI" in text
@@ -40,9 +41,10 @@ def test_adapter_implementation_dossier_exists_and_tracks_current_runtime_truth(
     assert "[../cortex_ops_cli/openai_app_server_bridge.py](../../cortex_ops_cli/openai_app_server_bridge.py)" in text
     assert "[../cortex_ops_cli/gemini_hooks.py](../../cortex_ops_cli/gemini_hooks.py)" in text
     assert "The current surviving Claude boundedness issue is no longer primarily a missing adapter seam." in text
-    assert "Fresh 2026-03-15 latest-local spotchecks on the same nominal `codex-cli 0.111.0` build now force a mixed current story" in text
+    assert "the March 16 current Phase 9 pair now adds one route-valid `localized_edit/strict` row that still ended `failed_invariants`" in text
+    assert "the March 16 current Phase 9 packet now adds one row-capturable assisted shared-harness pair while native OpenAI remains blocked/non-row-capturable for current product-proof weight" in text
     assert "the adapter evidence does not yet prove that Cortex as a product beats the raw model on artifact quality" in text
-    assert "the new cross-runtime audit broadens that conclusion" in text
+    assert "the current packet still withholds the product claim instead of silently implying one" in text
 
 
 def test_adapter_implementation_dossier_redirect_points_to_canonical_folder() -> None:

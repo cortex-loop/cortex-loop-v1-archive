@@ -15,8 +15,11 @@ The machine-readable companion artifact is [../../tests/fixtures/audits/cortex_s
 
 Current state summarized here is grounded in:
 
-- current active authority docs through `2026-03-15`
+- current active authority docs through `2026-03-16`
 - current code on the checked-out repo state
+- current Phase 9 proof artifacts in:
+  - [../../tests/fixtures/audits/net_positive_phase9_current_packet.json](../../tests/fixtures/audits/net_positive_phase9_current_packet.json)
+  - [../../tests/fixtures/audits/net_positive_phase9_rerun_readiness.json](../../tests/fixtures/audits/net_positive_phase9_rerun_readiness.json)
 - committed cross-runtime audit evidence in [../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md) and [../../tests/fixtures/audits/model_kernel_adapter_audit.json](../../tests/fixtures/audits/model_kernel_adapter_audit.json)
 - committed Claude boundedness RCA in [../CLAUDE_BOUNDEDNESS_POSTMORTEM.md](../CLAUDE_BOUNDEDNESS_POSTMORTEM.md) and [../../tests/fixtures/postmortem/claude_boundedness_postmortem.json](../../tests/fixtures/postmortem/claude_boundedness_postmortem.json)
 - committed implementation snapshots in:
@@ -32,6 +35,8 @@ Cortex is currently strong at truthful completion-boundary enforcement, stronges
 
 Cortex is strong on truthful completion-boundary enforcement and strongest on Claude native, but still lacks repo-backed proof that it improves artifact quality over the raw model. The strongest current repo-backed diagnosis is that the main remaining product defect is below the current Claude adapter and above the future executive layer: the shared validation contract and kernel acceptance shape still overweight proof completion relative to minimal-task boundedness on some tasks ([../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md), [../CLAUDE_BOUNDEDNESS_POSTMORTEM.md](../CLAUDE_BOUNDEDNESS_POSTMORTEM.md), [../../cortex/stop_policy.py](../../cortex/stop_policy.py#L16-L127)).
 
+The repo has now landed Phase 9 at a truthful-withheld endpoint. Current shared-harness evidence includes current Claude native, Gemini native, and OpenAI-assisted pairs; native OpenAI remains blocked/non-row-capturable; and the product claim remains `withheld_not_yet_earned` rather than silently deferred ([../../tests/fixtures/audits/net_positive_phase9_current_packet.json](../../tests/fixtures/audits/net_positive_phase9_current_packet.json), [../../tests/fixtures/audits/net_positive_phase9_rerun_readiness.json](../../tests/fixtures/audits/net_positive_phase9_rerun_readiness.json), [../MASTER_PLAN.md](../MASTER_PLAN.md)).
+
 The fresh committed current-vs-PyPI comparison does not support a broad regression claim from the latest kernel-math era. It does show one likely regression signal on Gemini boundedness, continued mixed OpenAI behavior, and clear Claude improvement on the minimal positive lane. That comparison is supplemental evidence, not a proof that the current product is broadly better than raw or broadly better than `0.1.0a1`.
 
 ## 2. Current System State
@@ -45,14 +50,14 @@ The fresh committed current-vs-PyPI comparison does not support a broad regressi
 ### Adapter and runtime state
 
 - Claude native is the strongest truthful stop lane and the cleanest current shipped adapter surface ([ADAPTER_IMPLEMENTATION_DOSSIER.md](ADAPTER_IMPLEMENTATION_DOSSIER.md), [../ADAPTERS.md](../ADAPTERS.md)).
-- Gemini native remains shipped but latest-local positive-lane confidence is mixed against the older committed pass row ([../ADAPTER_VALIDATION.md](../ADAPTER_VALIDATION.md), [../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md)).
-- OpenAI native and assisted are both real, but current latest-local evidence is mixed and should not be collapsed into a cleaner story than the repo actually has ([../ADAPTER_VALIDATION.md](../ADAPTER_VALIDATION.md), [../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md)).
-- OpenAI assisted is a real additional realization path, not just a thought experiment, but it is still experimental and not yet a launch-proof positive lane ([ADAPTER_IMPLEMENTATION_DOSSIER.md](ADAPTER_IMPLEMENTATION_DOSSIER.md), [../../cortex_ops_cli/openai_app_server_bridge.py](../../cortex_ops_cli/openai_app_server_bridge.py#L629-L756)).
+- Gemini native remains shipped but current strict-close evidence is still mixed against the older committed pass row: the current route-valid `localized_edit/strict` pair still ended `failed_invariants` ([../ADAPTER_VALIDATION.md](../ADAPTER_VALIDATION.md), [../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md), [../../tests/fixtures/audits/net_positive_phase9_gemini_current_pair.json](../../tests/fixtures/audits/net_positive_phase9_gemini_current_pair.json)).
+- OpenAI native remains blocked/non-row-capturable for current product-proof weight, so the repo still cannot use native OpenAI as a clean current packet lane ([../../tests/fixtures/audits/net_positive_phase1_baseline_blocker.json](../../tests/fixtures/audits/net_positive_phase1_baseline_blocker.json), [../../tests/fixtures/audits/net_positive_phase9_current_packet.json](../../tests/fixtures/audits/net_positive_phase9_current_packet.json)).
+- OpenAI assisted is a real additional realization path, not just a thought experiment, and it now has one current row-capturable shared-harness pair. That lane is still experimental and supplemental-only rather than a launch-proof positive lane ([ADAPTER_IMPLEMENTATION_DOSSIER.md](ADAPTER_IMPLEMENTATION_DOSSIER.md), [../../cortex_ops_cli/openai_app_server_bridge.py](../../cortex_ops_cli/openai_app_server_bridge.py#L629-L756), [../../tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json](../../tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json)).
 
 ### Validation-contract state
 
 - The current shared positive lane is already a proof-hardening lane, not a clean minimal-fix product lane. That is the strongest broad cross-runtime pattern in the repo-backed evidence ([../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md), [../../tests/fixtures/audits/model_kernel_adapter_audit.json](../../tests/fixtures/audits/model_kernel_adapter_audit.json)).
-- The first earned next move is still validation-lane redesign before a new kernel boundedness primitive ([../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md), [KERNEL_MATH_STATUS_DOSSIER.md](KERNEL_MATH_STATUS_DOSSIER.md)).
+- That diagnosis remains historically important, but it is no longer the repo’s active next seam. The repo-local campaign has already landed Phase 9 at a truthful-withheld endpoint, so further movement is contingent on a new evidence window or external/runtime change rather than another local campaign slice ([../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md), [../../tests/fixtures/audits/net_positive_phase9_current_packet.json](../../tests/fixtures/audits/net_positive_phase9_current_packet.json), [../MASTER_PLAN.md](../MASTER_PLAN.md)).
 
 ### Executive-layer relevance boundary
 
@@ -64,7 +69,7 @@ The fresh committed current-vs-PyPI comparison does not support a broad regressi
 - Truthful completion-boundary enforcement is real and well-backed in the kernel and runtime docs, especially on Claude native ([KERNEL_IMPLEMENTATION_DOSSIER.md](KERNEL_IMPLEMENTATION_DOSSIER.md), [../ADAPTER_VALIDATION.md](../ADAPTER_VALIDATION.md)).
 - The stop path is explicit, auditable, and machine-readable across the core product surfaces ([../../cortex/stop_contract.py](../../cortex/stop_contract.py), [../../cortex/stop_runtime.py](../../cortex/stop_runtime.py#L402-L518)).
 - Claude native now realizes startup preview, failure-side tool handling, truthful stop, and telemetry-only `InstructionsLoaded` without needing a broader runtime doctrine shift ([ADAPTER_IMPLEMENTATION_DOSSIER.md](ADAPTER_IMPLEMENTATION_DOSSIER.md), [../../cortex/hooks/_shared.py](../../cortex/hooks/_shared.py#L81-L170)).
-- OpenAI assisted exists as a bounded, explicit runtime mode with one corrective pass in code; this is a real implementation win even though its latest-local runtime reliability is still mixed ([../../cortex_ops_cli/openai_app_server_bridge.py](../../cortex_ops_cli/openai_app_server_bridge.py#L527-L756), [ADAPTER_IMPLEMENTATION_DOSSIER.md](ADAPTER_IMPLEMENTATION_DOSSIER.md)).
+- OpenAI assisted exists as a bounded, explicit runtime mode with one corrective pass in code; that is now backed by a current row-capturable shared-harness pair, even though the current close still ended bounded incomplete and remains supplemental-only ([../../cortex_ops_cli/openai_app_server_bridge.py](../../cortex_ops_cli/openai_app_server_bridge.py#L527-L756), [ADAPTER_IMPLEMENTATION_DOSSIER.md](ADAPTER_IMPLEMENTATION_DOSSIER.md), [../../tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json](../../tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json)).
 
 ## 4. Main Current Defects
 
@@ -109,13 +114,13 @@ The fresh committed current-vs-PyPI comparison does not support a broad regressi
 
 - Cortex is strong on truthful completion-boundary enforcement.
 - Claude native is the strongest current truthful stop lane.
-- The main cross-runtime next move is still validation-contract redesign before a new boundedness law.
+- Phase 9 is landed at a truthful-withheld endpoint rather than an earned product-proof win.
 - The current-vs-PyPI comparison does not support a broad cross-runtime regression claim from the latest kernel-math era.
 
 ### Repo-backed but mixed or stale
 
-- Gemini current latest-local positive-lane behavior is mixed against the older committed shared-harness pass row.
-- OpenAI native and assisted latest-local behavior is mixed and should be treated as current contradiction, not silent improvement or silent regression.
+- Gemini current latest-local strict-close behavior is mixed against the older committed shared-harness pass row.
+- OpenAI native remains blocked/non-row-capturable for current product-proof weight, and OpenAI assisted current behavior remains supplemental-only rather than native-substitutive.
 - The current-vs-PyPI comparison suggests a likely Gemini boundedness regression signal, but that is still one supplemental live matrix rather than a full release-readiness ledger.
 
 ### Not yet proven
@@ -131,11 +136,11 @@ The fresh committed current-vs-PyPI comparison does not support a broad regressi
 | --- | --- | --- | --- |
 | Cortex is strong on truthful completion-boundary enforcement | `observed` | [KERNEL_IMPLEMENTATION_DOSSIER.md](KERNEL_IMPLEMENTATION_DOSSIER.md), [../ADAPTER_VALIDATION.md](../ADAPTER_VALIDATION.md) | Strong repo-backed implementation and runtime proof |
 | Claude native is the strongest current truthful stop lane | `observed` | [../ADAPTERS.md](../ADAPTERS.md), [../CLAUDE_BOUNDEDNESS_POSTMORTEM.md](../CLAUDE_BOUNDEDNESS_POSTMORTEM.md) | Strong and current |
-| Main current shared defect is validation-contract pressure before new kernel law | `observed` | [../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md), [KERNEL_MATH_STATUS_DOSSIER.md](KERNEL_MATH_STATUS_DOSSIER.md) | Strong repo-backed cross-runtime judgment |
+| Phase 9 is landed at a truthful-withheld endpoint | `observed` | [../MASTER_PLAN.md](../MASTER_PLAN.md), [../../tests/fixtures/audits/net_positive_phase9_current_packet.json](../../tests/fixtures/audits/net_positive_phase9_current_packet.json), [../../tests/fixtures/audits/net_positive_phase9_rerun_readiness.json](../../tests/fixtures/audits/net_positive_phase9_rerun_readiness.json) | Strong repo-backed current authority and packet evidence |
 | Kernel stop law still lacks a boundedness term | `observed` | [../../cortex/stop_policy.py](../../cortex/stop_policy.py#L16-L127) | Direct code fact |
 | Current-vs-PyPI comparison does not support a broad regression claim | `live` | [../../tests/fixtures/audits/cortex_state_analysis.json](../../tests/fixtures/audits/cortex_state_analysis.json) | Supplemental single current local matrix only |
 | Gemini current likely regressed on boundedness relative to PyPI `0.1.0a1` | `mixed` | [../../tests/fixtures/audits/cortex_state_analysis.json](../../tests/fixtures/audits/cortex_state_analysis.json), [../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md) | Supported by the fresh release comparison, but not yet a full release ledger |
-| OpenAI native current behavior is still too unstable to isolate kernel-math effects cleanly | `mixed` | [../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md), [../../tests/fixtures/audits/cortex_state_analysis.json](../../tests/fixtures/audits/cortex_state_analysis.json) | Real contradiction preserved, not resolved |
+| OpenAI native current behavior is still too unstable to isolate kernel-math effects cleanly, and assisted evidence remains supplemental-only | `mixed` | [../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md), [../../tests/fixtures/audits/cortex_state_analysis.json](../../tests/fixtures/audits/cortex_state_analysis.json), [../../tests/fixtures/audits/net_positive_phase9_current_packet.json](../../tests/fixtures/audits/net_positive_phase9_current_packet.json) | Real contradiction preserved, not resolved into a cleaner product-proof story |
 | Cortex beats the raw model on artifact quality | `unsupported` | no repo-backed proof | This is still the central product proof gap |
 
 ## 7. Evidence Comfort Check

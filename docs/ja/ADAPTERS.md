@@ -4,13 +4,14 @@
 
 この日本語版は、runtime adapter boundary と shipped profile の現状を日本語で読むためのミラーです。差分が出た場合は英語版を正本とします。
 
-`0.1` adapter claim の release contract と readiness evidence は [../ADAPTER_VALIDATION.md](../ADAPTER_VALIDATION.md) にあります。この文書は、ユーザー向けの runtime status と caveat reference を担当します。現在の状態主張の committed provenance は [../../tests/fixtures/adapter_validation/claude/PROVENANCE.json](../../tests/fixtures/adapter_validation/claude/PROVENANCE.json)、[../../tests/fixtures/adapter_validation/gemini/PROVENANCE.json](../../tests/fixtures/adapter_validation/gemini/PROVENANCE.json)、[../../tests/fixtures/adapter_validation/openai/PROVENANCE.json](../../tests/fixtures/adapter_validation/openai/PROVENANCE.json) にあります。
+`0.1` adapter claim の release contract と readiness evidence は [../ADAPTER_VALIDATION.md](../ADAPTER_VALIDATION.md) にあります。この文書は、ユーザー向けの runtime status と caveat reference を担当します。実装マップの詳細は [../dossiers/ADAPTER_IMPLEMENTATION_DOSSIER.md](../dossiers/ADAPTER_IMPLEMENTATION_DOSSIER.md)、dated な cross-runtime critique-support packet は [../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md) にあります。現在の状態主張の committed provenance は [../../tests/fixtures/adapter_validation/claude/PROVENANCE.json](../../tests/fixtures/adapter_validation/claude/PROVENANCE.json)、[../../tests/fixtures/adapter_validation/gemini/PROVENANCE.json](../../tests/fixtures/adapter_validation/gemini/PROVENANCE.json)、[../../tests/fixtures/adapter_validation/openai/PROVENANCE.json](../../tests/fixtures/adapter_validation/openai/PROVENANCE.json) にあります。
 
 Kernel rule:
 
 - `cortex/` の enforcement module は runtime-agnostic です
-- runtime-specific な event / payload translation は `cortex/adapters.py` だけに属します
-- adapter は stop path に入力を渡すのであって、product そのものではありません
+- runtime-specific な event / payload translation は `cortex/adapters.py` に属します
+- runtime-specific な native rendering は provider ごとの hook / bridge layer に属します
+- kernel の `stop_stage` と completion meaning が本体で、bridge はそれを host-native に表現するだけで別の strategy policy を発明しません
 
 ## Runtime Summary
 
@@ -19,9 +20,16 @@ Kernel rule:
 | Generic | `cortex.adapters:GenericAdapter` | n/a | Stable | n/a |
 | Claude Code | `cortex.adapters.claude:ClaudeAdapter` | `claude` | Shipped | [../../claude/CLAUDE.md](../../claude/CLAUDE.md) |
 | Gemini CLI | `cortex.adapters.gemini:GeminiAdapter` | `gemini` | Shipped with watchlist | [../../gemini/GEMINI.md](../../gemini/GEMINI.md) |
-| OpenAI Codex App Server | `cortex.adapters.openai:OpenAIAdapter` | `openai` | Experimental | [../../openai/OPENAI.md](../../openai/OPENAI.md) |
+| OpenAI Codex App Server (native) | `cortex.adapters.openai:OpenAIAdapter` | `openai` | Experimental | [../../openai/OPENAI.md](../../openai/OPENAI.md) |
+| OpenAI Codex App Server (assisted) | `cortex.adapters.openai:OpenAIAdapter` | `openai-assisted` | Experimental | [../../openai/OPENAI.md](../../openai/OPENAI.md) |
 
 `cortex runtime install` が書き込むのは、上記の provider-specific adapter path です。provider submodule なしの互換 alias (`cortex.adapters:ClaudeAdapter`, `cortex.adapters:GeminiAdapter`, `cortex.adapters:OpenAIAdapter`) も読めますが、shipped profile doc は実際に `cortex runtime install` が書く path を説明します。
+
+現在の product-proof truth:
+
+- Cortex は truthful completion boundary に強いです。
+- ただし repo はまだ raw model に対する net-positive product claim を earned していません。
+- Phase 9 は 2026-03-16 の truthful-withheld endpoint で `landed` しました。
 
 ## Status Labels
 
@@ -55,9 +63,12 @@ Purpose:
 Behavior:
 
 - legacy stop alias（例: `cortex_stop`, `CORTEX_STOP_JSON`）を canonical `stop_fields` / `STOP_FIELDS_JSON` に map する
+- Claude `SessionStart` に native runtime defaults を seed し、startup completion preview が installed hook surface に流れるようにする
+- Claude の file-path tool payload を canonical `target_files` / `planned_files` に正規化する
+- `PostToolUseFailure` を canonical post-tool failure path に渡し、retry / stop の意味は kernel に残す
 - 正規化後の canonical stop-path input を保つ
 - runtime hook bridge schema は versioned（`claude_native_v1`, rollback `legacy_json_v0`）で、`.claude/settings.json` に pin される
-- native `Stop` hook output は terminal `stuck` outcome に対して `continue=false` と `stopReason` を使い、Claude が blocked completion を再試行し続けないようにする
+- native `Stop` hook output は kernel `stop_stage` をそのまま表現し、truthful `stuck` では `continue=false` と `stopReason` を使って clean exit させる
 
 Use when:
 
@@ -66,8 +77,8 @@ Use when:
 Current live status:
 
 - Claude は現時点でいちばん強いランタイムです。実際の Claude Code run で、truthful pass と truthful failure が shared harness 上で確認できています。
-- `Shipped` としているのは、残る caveat が軽微で boundary-critical ではないからです。
-- Runtime caveat: 一部の Claude Code build では `SessionStart` が optional のままです。enforced boundary としては `PreToolUse`, `PostToolUse`, `Stop` に頼ってください。
+- `Shipped` としているのは、残る caveat が version-sensitivity と proof-pressure 下の boundedness であって、adapter 自体の boundary-critical gap ではないからです。
+- current local `claude-code 2.1.76` では `SessionStart` が startup の pass / negative lane で観測され、`adapter_caveat` lane では `resume` と `PostToolUseFailure` も live に観測されています。
 
 ## GeminiAdapter
 
@@ -78,6 +89,9 @@ Purpose:
 Behavior:
 
 - Gemini hook event name を kernel event に map する
+- native `SessionStart` では、先頭に短い kernel-owned completion preview を出す
+- non-low-friction native session では、その preview に evidence-validity reminder が 1 行入る
+- `localized_edit/standard` と `localized_edit/strict` では、さらに `Do not broaden scope beyond declared task targets.` という boundedness reminder が 1 行入る
 - `AfterAgent.prompt_response` を canonical `stop_fields` と `last_assistant_message` に正規化する
 - marker content が partial / malformed / absent のときも deterministic な fallback を保つ
 - hybrid strict bridge mapping: 最初の unresolved `AfterAgent` stop failure は `decision=deny` を返し、同じ session で繰り返した unresolved failure は `continue=false` と manual-review guidance を返す
@@ -93,6 +107,7 @@ Current live status:
 - Gemini は live-proven な runtime surface です。ローカルの `gemini-cli 0.32.0` で、truthful pass、truthful malformed-stop rejection、truthful `stuck` failure が shared harness 上で確認できています。
 - `Shipped with watchlist` のままなのは、運用上無視できない quirk が 1 つ残っているからです。blocked malformed stop のあと、Cortex は truthfully close していても Gemini CLI が常駐し続け、operator が終了させる必要があることがあります。
 - この watchlist は truthful closure のあとの runtime behavior の話であって、kernel が嘘をついているとか、stop contract を緩めているという意味ではありません。
+- fresh current evidence では、2026-03-15 の critique audit が mixed `0.33.1` spotcheck を保存しており、2026-03-16 の current Phase 9 packet は route-valid な shared-harness native row を 1 本追加しました。その row は `localized_edit/strict` まで到達しましたが、still `failed_invariants` でした。したがって Gemini の latest-local status は cleanly revalidated ではなく mixed のままです。
 
 ## OpenAIAdapter
 
@@ -105,15 +120,23 @@ Behavior:
 - approval request を `pre_tool_use`、command completion を `post_tool_use`、`turn/completed` を `stop` に map する
 - `final_text` があれば canonical `last_assistant_message` に写す
 - adapter の責務は payload normalization までに留め、enforcement decision は kernel hook 側に残す
-- `cortex runtime install --profile openai` が生成する `.codex/cortex_openai_bridge.json` と組み合わせて動く
-- bridge run output には `enforcement_pass` と並んで、kernel stop verdict summary field（`feedback_mode`, `recommend_revert`, stuck metadata）が残る
+- `.codex/cortex_openai_bridge.json` を使う `openai` / `openai-assisted` 両 profile と組み合わせて動く
+- bridge run output には `enforcement_pass` と並んで、kernel stop verdict summary field（`feedback_mode`, `recommend_revert`, `stop_stage`, stuck metadata）が残る
+
+Mode split:
+
+- native mode (`openai`) は honest experimental baseline です。1 turn のあと post-hoc stop audit を行います。
+- assisted mode (`openai-assisted`) は explicit and bounded です。session-start context、短い kernel-owned completion preview、短い evidence expectation、そして必要なら 1 回の bounded corrective turn を持ちます。
+- assisted mode は kernel-owned stop output から corrective brief を作りますが、planner doctrine や repeated automated retry は追加しません。
 
 Current experimental status:
 
 - latest-stable local `codex-cli 0.111.0` で、clean install、runtime check、truthful malformed-stop rejection、truthful `truth_gap` failure、approval-blocking caveat lane など複数の重要経路が確認できています。
 - `probe-model` と `probe-approval-blocking` はともに live-proven です。mutating-workspace probe では blocked decline が観測されましたが、network-sensitive probe と destructive-git probe は hard failure ではなく `pre_tool_use_approval_not_observed` limitation gap を返しました。
 - それでも `Experimental` のままなのは、latest stable surface で boundary-critical な部分が 1 つまだ不安定だからです。それが positive strict close です。
-- ある run では bug が直って対象 test は pass しましたが、model が検証不能な pytest node id を challenge evidence に使ったため close には失敗しました。その guidance をさらに tighten した rerun では、terminal output や session id が出る前に timeout しました。
+- native OpenAI は current product-proof weight では blocked / non-row-capturable のままです。fresh native rerun では bug fix と target-test pass があっても terminal `Stop` を clean に row-capture できないケースが残ります。
+- fresh current OpenAI truth は、dated support evidence と current Phase 9 packet に明示的に split されています。2026-03-15 critique audit は mixed native / assisted spotcheck を保存し、2026-03-16 current packet は row-capturable な assisted shared-harness pair を 1 本追加しました。startup preview と evidence expectation は present で、1 回の bounded corrective pass も起きましたが、assisted Cortex row は still `failed_challenges` / `bounded_incomplete` で 1 つ repair target が残りました。
+- Assisted mode は、この弱い native surface 上で product をより現実にする explicit path ですが、current pair があっても proof weight は supplemental-only のままで、native OpenAI truth の代替にはなりません。
 
 ## Known Runtime Watchlist (Gemini)
 

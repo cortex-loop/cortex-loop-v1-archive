@@ -5,6 +5,11 @@ It does not replace [ADAPTERS.md](../ADAPTERS.md), [ADAPTER_VALIDATION.md](../AD
 
 This repo copy is the active, current replacement for the older critique-support packet. It keeps the useful structure of that packet, adds a full current source appendix, and strips stale branch-specific claims. Live code and active authority docs win if any wording here drifts.
 
+Current product-proof note:
+- Phase 9 is now landed at a truthful-withheld endpoint.
+- Current launch/runtime/product-proof truth lives first in [../MASTER_PLAN.md](../MASTER_PLAN.md), [../ADAPTERS.md](../ADAPTERS.md), [../CORTEX_REALIZATION_MODEL.md](../CORTEX_REALIZATION_MODEL.md), and the current Phase 9 proof artifacts.
+- This dossier keeps the implementation map current without overwriting the dated March 15 critique-support evidence window.
+
 ## Quick Navigation
 
 - Need the shortest current read: see Sections 3, 5, 9, and 10.
@@ -25,8 +30,8 @@ Current local installs observed during this dossier audit:
 Current repo-backed validation window:
 
 - Claude: shared-harness and supplemental live proof are current on local `claude-code 2.1.76` under [../tests/fixtures/adapter_validation/claude/](../../tests/fixtures/adapter_validation/claude/)
-- Gemini: the shipped watchlist and shared-harness evidence are still anchored to local `gemini-cli 0.32.0` under [../tests/fixtures/adapter_validation/gemini/](../../tests/fixtures/adapter_validation/gemini/); a fresh 2026-03-15 cross-runtime audit added latest-local `0.33.1` spotchecks, but they conflict with the older committed positive-lane pass and therefore do not replace it ([../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md), [../tests/fixtures/audits/model_kernel_adapter_audit.json](../../tests/fixtures/audits/model_kernel_adapter_audit.json))
-- OpenAI native and assisted: the committed bridge evidence remains anchored to local `codex-cli 0.111.0` under [../tests/fixtures/adapter_validation/openai/](../../tests/fixtures/adapter_validation/openai/); a fresh 2026-03-15 cross-runtime audit added latest-local spotchecks on the same nominal version, and those spotchecks are mixed rather than a clean confirmation of the older story ([../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md), [../tests/fixtures/audits/model_kernel_adapter_audit.json](../../tests/fixtures/audits/model_kernel_adapter_audit.json))
+- Gemini: the shipped watchlist and shared-harness evidence are still anchored to local `gemini-cli 0.32.0` under [../tests/fixtures/adapter_validation/gemini/](../../tests/fixtures/adapter_validation/gemini/); the 2026-03-15 cross-runtime audit preserved mixed `0.33.1` spotchecks, and the March 16 current Phase 9 pair now adds one route-valid `localized_edit/strict` row that still ended `failed_invariants` ([../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md), [../tests/fixtures/audits/model_kernel_adapter_audit.json](../../tests/fixtures/audits/model_kernel_adapter_audit.json), [../tests/fixtures/audits/net_positive_phase9_gemini_current_pair.json](../../tests/fixtures/audits/net_positive_phase9_gemini_current_pair.json))
+- OpenAI native and assisted: the committed bridge evidence remains anchored to local `codex-cli 0.111.0` under [../tests/fixtures/adapter_validation/openai/](../../tests/fixtures/adapter_validation/openai/); the March 15 critique audit preserved mixed latest-local spotchecks on the same nominal version, and the March 16 current Phase 9 packet now adds one row-capturable assisted shared-harness pair while native OpenAI remains blocked/non-row-capturable for current product-proof weight ([../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md), [../tests/fixtures/audits/model_kernel_adapter_audit.json](../../tests/fixtures/audits/model_kernel_adapter_audit.json), [../tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json](../../tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json), [../tests/fixtures/audits/net_positive_phase9_current_packet.json](../../tests/fixtures/audits/net_positive_phase9_current_packet.json))
 
 ## 1. Scope
 
@@ -81,9 +86,9 @@ The practical ownership split is:
 | Company / runtime | Current Cortex surface | Repo status | What Cortex really implements now | Primary live limit |
 | --- | --- | --- | --- | --- |
 | Anthropic Claude Code native | native hook bridge | `Shipped` | startup preview, pre-tool deny, post-tool handling, failure-side post-tool context, truthful stop, structured stop extraction from final message, telemetry-only `InstructionsLoaded` | boundedness is still mixed under proof pressure because the current product issue is below the adapter |
-| Google Gemini CLI native | native hook bridge | `Shipped with watchlist` | startup preview, before-agent anchor, pre/post tool handling, structured stop parse, bounded repair focus, truthful halt/stuck | latest-local `0.33.1` positive lane is mixed/stale against the older `0.32.0` validation row |
+| Google Gemini CLI native | native hook bridge | `Shipped with watchlist` | startup preview, before-agent anchor, pre/post tool handling, structured stop parse, bounded repair focus, truthful halt/stuck | current route-valid `0.33.1` Phase 9 lane still ended `failed_invariants` against the older `0.32.0` clean validation row |
 | OpenAI Codex App Server native | App Server bridge | `Experimental` | approval mapping, command-complete mapping, turn-complete stop, post-hoc stop summary, terminality proof | latest-local `0.111.0` evidence is mixed: the current positive lane can fix and pass without ever reaching `Stop` |
-| OpenAI Codex App Server assisted | App Server bridge plus bounded assist layer | `Experimental` | startup preview, evidence expectation, explicit requirement ids when known, one bounded correction pass, four terminal states | fresh latest-local repair-cycle spotcheck stalled after `SessionStart`; older bounded preview remains supplemental only |
+| OpenAI Codex App Server assisted | App Server bridge plus bounded assist layer | `Experimental` | startup preview, evidence expectation, explicit requirement ids when known, one bounded correction pass, four terminal states | current shared-harness pair is row-capturable, but the lane still ended `failed_challenges` / `bounded_incomplete` and remains supplemental only |
 
 Current status authority:
 
@@ -294,7 +299,7 @@ What the current repo truth supports:
 - Gemini remains `Shipped with watchlist`.
 - On the older committed validation row, Gemini is still the strongest native humane-support runtime in the repo.
 - The main committed Gemini issue is still operational rather than semantic: malformed-stop retry flows can still leave the Gemini process resident even after Cortex closes the session truthfully.
-- Fresh 2026-03-15 latest-local `0.33.1` spotchecks now add a second truth that must be preserved: truthful negative lanes still held, but the shared positive lane no longer reproduced the older clean pass and instead ended `failed_requirements` with semantically unsupported proof, no persisted bugfix, and a resident CLI process.
+- Fresh latest-local Gemini truth now has two conflicting but preserved layers: the March 15 critique audit still shows the older positive lane no longer reproducing the clean pass story, and the March 16 current Phase 9 pair now proves a route-valid `localized_edit/strict` row that still ended `failed_invariants`.
 - The main current Gemini product problem is therefore no longer just the retry-residency watchlist; it is also that the shared positive lane is overloaded enough to destabilize the newer local build.
 
 ## 8. OpenAI / Codex App Server
@@ -336,8 +341,7 @@ What the current repo truth supports:
 
 - OpenAI native and assisted both remain `Experimental`.
 - Older committed native OpenAI evidence no longer had a terminality blocker; the repo still has separate live terminality proof from that window.
-- Fresh 2026-03-15 latest-local spotchecks on the same nominal `codex-cli 0.111.0` build now force a mixed current story instead of a cleaner one: truthful negative lanes again omitted recoverable structured stop transport, the current positive lane fixed the file and passed the target test without ever reaching `Stop`, and the fresh assisted repair-cycle spotcheck stalled after `SessionStart`.
-- Assisted mode is still product-real and bounded by design, but the latest-local audit says it should currently be treated as a design contrast with mixed live reliability rather than as a stronger current proof lane.
+- Fresh OpenAI truth is now split across a dated contradiction and a current supplemental lane: the March 15 critique audit still records mixed native/assisted latest-local behavior, while the March 16 current Phase 9 packet now adds one row-capturable assisted pair with startup preview, evidence expectation, and one bounded corrective pass. Assisted mode is still product-real and bounded by design, but the lane remains supplemental-only rather than a stronger current proof lane.
 - The strongest current OpenAI improvement opportunity is therefore no longer just semantic strict-close help. The broader cross-runtime audit says the first shared issue is the overloaded positive lane itself.
 
 ### 8.4 Non-goals that still hold
@@ -373,8 +377,9 @@ Current product-level truth:
 
 - the adapter evidence proves that Claude, Gemini, and OpenAI surfaces can preserve kernel-owned completion-boundary semantics to the degree recorded in [ADAPTER_VALIDATION.md](../ADAPTER_VALIDATION.md) and [CORTEX_REALIZATION_MODEL.md](../CORTEX_REALIZATION_MODEL.md)
 - the adapter evidence does not yet prove that Cortex as a product beats the raw model on artifact quality
+- the current packet still withholds the product claim instead of silently implying one
 - the strongest committed negative example remains the Claude boundedness anchor case: raw Claude produced the better minimal patch, while Claude+Cortex produced the better proof and worse boundedness under proof pressure
-- the new cross-runtime audit broadens that conclusion: the first shared product issue is a validation-contract problem, because the current shared positive lane is already a proof-hardening lane and destabilizes multiple runtimes differently
+- the dated March 15 cross-runtime audit first broadened that conclusion, and the March 16 Phase 9 packet now lands it at a truthful-withheld endpoint: the first shared product issue is a validation-contract problem, because the current shared positive lane is already a proof-hardening lane and destabilizes multiple runtimes differently
 - the main remaining product issue is therefore below the current Claude adapter: proof pressure and kernel or validation-contract acceptance can still permit truthful but over-broad or otherwise distorted completion on some tasks
 
 ## 10. What Another Researcher Should Critique First
@@ -391,7 +396,7 @@ Current honest answers on the repo evidence base:
 
 - the shipped adapter boundary is currently narrow and mostly honest
 - Claude’s missing product win is not another obvious shipped seam
-- OpenAI native is no longer honestly summarized by “semantic strict close only”; latest-local evidence is mixed and currently worse than the cleaner committed row
+- OpenAI native is no longer honestly summarized by “semantic strict close only”; latest-local evidence is mixed and currently worse than the cleaner committed row, while current assisted evidence is now real but still supplemental-only
 - the current surviving boundedness failure is below the current Claude adapter, and the first cross-runtime fix is validation-contract design rather than a new adapter seam
 
 ## 10.5 Test And Live Evidence Summary
@@ -404,9 +409,9 @@ The adapter layer is backed by two different evidence families:
 The current real-world adapter behavior summary is:
 
 - Claude: live-proven shipped startup, failure-side post-tool handling, truthful stop, telemetry-only `InstructionsLoaded`, and a still-mixed boundedness story under proof pressure
-- Gemini: older committed shared-harness row is still strong, but fresh latest-local `0.33.1` spotchecks are mixed and no longer cleanly reproduce the older positive pass
+- Gemini: older committed shared-harness row is still strong, but the current `0.33.1` story remains mixed even after the route-valid March 16 pair because strict close still ended `failed_invariants`
 - OpenAI native: older committed row proved terminality and then semantic strict-close failure, but fresh latest-local `0.111.0` spotchecks are now mixed and can fail to reach `Stop` at all on the same positive lane
-- OpenAI assisted: stronger intended humane-support realization than native OpenAI, but fresh latest-local evidence is mixed and the first shared issue now points to validation-contract design rather than more bridge control
+- OpenAI assisted: stronger intended humane-support realization than native OpenAI, and now backed by one current row-capturable shared-harness pair, but that lane still ended bounded incomplete and remains supplemental rather than native-substitutive proof
 
 ## Current Sweep Verdict
 
@@ -3080,7 +3085,7 @@ allow_message_stop_fallback = false
 ## Known Caveats And Status
 
 - Status: `Experimental` on latest-stable local `codex-cli 0.111.0` as last validated 2026-03-09. Several critical paths are proven on the current App Server surface, including install/check wiring, truthful malformed-stop rejection, truthful `truth_gap` failure, and approval-blocking.
-- Assisted mode is the first explicit product-development step beyond native OpenAI. It is bounded and honest, and now has a committed assisted-preview live capture under `tests/fixtures/adapter_validation/openai/`, but it is not yet a launch-proof replacement for the native validation ledger.
+- Assisted mode is the first explicit product-development step beyond native OpenAI. It is bounded and honest, and it now also has one current committed shared-harness pair under `tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json`, but it is still supplemental-only and not yet a launch-proof replacement for the native validation ledger.
 - `probe-model` and `probe-approval-blocking` are both live-proven. The mutating-workspace probe observed a real blocked decline; the network-sensitive and destructive-git probes still reported `pre_tool_use_approval_not_observed` as limitation gaps rather than hard failures.
 - The remaining blocker is the positive strict close. That question is now split explicitly on the 2026-03-09 evidence base: a fresh native `probe_terminality` rerun reached terminal bridge JSON, a usable session id, and a Stop event, so terminality is separately proven on the tested stable surface. The shared `pass_minimal` lane was then rerun on a fresh project copy; that rerun fixed the bug and passed the target test, but strict close still failed at the challenge gate because `challenge_coverage` used invalid status-shaped objects and pytest node-id evidence instead of repo-verifiable challenge evidence.
 - If command approval decline cannot be proven to block execution, the bridge must report `pre_tool_use_nonblocking_approval`.
@@ -4227,7 +4232,7 @@ allow_message_stop_fallback = false
 ## Known Caveats And Status
 
 - Status: `Experimental` on latest-stable local `codex-cli 0.111.0` as last validated 2026-03-09. Several critical paths are proven on the current App Server surface, including install/check wiring, truthful malformed-stop rejection, truthful `truth_gap` failure, and approval-blocking.
-- Assisted mode is the first explicit product-development step beyond native OpenAI. It is bounded and honest, and now has a committed assisted-preview live capture under `tests/fixtures/adapter_validation/openai/`, but it is not yet a launch-proof replacement for the native validation ledger.
+- Assisted mode is the first explicit product-development step beyond native OpenAI. It is bounded and honest, and it now also has one current committed shared-harness pair under `tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json`, but it is still supplemental-only and not yet a launch-proof replacement for the native validation ledger.
 - `probe-model` and `probe-approval-blocking` are both live-proven. The mutating-workspace probe observed a real blocked decline; the network-sensitive and destructive-git probes still reported `pre_tool_use_approval_not_observed` as limitation gaps rather than hard failures.
 - The remaining blocker is the positive strict close. That question is now split explicitly on the 2026-03-09 evidence base: a fresh native `probe_terminality` rerun reached terminal bridge JSON, a usable session id, and a Stop event, so terminality is separately proven on the tested stable surface. The shared `pass_minimal` lane was then rerun on a fresh project copy; that rerun fixed the bug and passed the target test, but strict close still failed at the challenge gate because `challenge_coverage` used invalid status-shaped objects and pytest node-id evidence instead of repo-verifiable challenge evidence.
 - If command approval decline cannot be proven to block execution, the bridge must report `pre_tool_use_nonblocking_approval`.
