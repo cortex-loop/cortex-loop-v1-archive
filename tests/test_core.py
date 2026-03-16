@@ -134,6 +134,7 @@ def test_on_session_start_gemini_native_returns_completion_preview_without_evide
     assert "`challenge_coverage`: null_inputs, boundary_values, error_handling, graveyard_regression." in preview
     assert "If used, `requirement_audit`; `pass` needs evidence; `fail` needs real `gap`." in preview
     assert "Evidence needs repo-relative refs or `cmd:`; pytest node ids and prose do not count." in preview
+    assert "Do not broaden scope beyond declared task targets." not in preview
     assert "- Keep `truth_claims` tied to repo changes or commands run." in preview
     assert len(preview.splitlines()) == 6
     assert expectation == ""
@@ -162,6 +163,7 @@ def test_on_session_start_native_preview_adds_evidence_validity_bullet_for_non_l
     assert "- End with `STOP_FIELDS_JSON`." in preview
     assert "If used, `requirement_audit`; cover BUGFIX, TEST; `pass` needs evidence; `fail` needs real `gap`." in preview
     assert "Evidence needs repo-relative refs or `cmd:`; pytest node ids and prose do not count." in preview
+    assert "Do not broaden scope beyond declared task targets." in preview
     assert "Invariants:" not in preview
     assert result["evidence_expectation"] == ""
 
@@ -231,6 +233,7 @@ def test_on_session_start_route_friction_slims_native_support_for_low_friction_r
     assert preview.startswith("## Completion preview")
     assert "- To finish, end with valid `STOP_FIELDS_JSON`." in preview
     assert "- Keep any `truth_claims` aligned with repo changes and commands run." in preview
+    assert "Do not broaden scope beyond declared task targets." not in preview
     assert "`challenge_coverage`" not in preview
     assert "`requirement_audit`" not in preview
     assert "Invariants run for:" not in preview
@@ -290,9 +293,49 @@ def test_on_session_start_route_friction_keeps_heavier_native_support_for_strict
     assert "`challenge_coverage`: null_inputs, boundary_values, error_handling, graveyard_regression." in preview
     assert "If used, `requirement_audit`; cover BUGFIX, TEST; `pass` needs evidence; `fail` needs real `gap`." in preview
     assert "Evidence needs repo-relative refs or `cmd:`; pytest node ids and prose do not count." in preview
+    assert "- Do not broaden scope beyond declared task targets." in preview
     assert "- Keep `truth_claims` tied to repo changes or commands run." in preview
     assert "Invariants: tests/invariants/test_example.py; pass or end truthfully." in preview
     assert expectation == ""
+
+
+def test_on_session_start_route_friction_keeps_native_boundedness_bullet_for_standard_localized_edit(
+    kernel: CortexKernel,
+) -> None:
+    result = kernel.on_session_start(
+        {
+            "session_id": "sess-route-friction-native-standard",
+            "objective": "Validate a constrained change",
+            "runtime_mode": "gemini_native",
+            "stop_trailer_marker": "STOP_FIELDS_JSON",
+            "task_regime": "localized_edit",
+            "assurance_class": "standard",
+        }
+    )
+
+    preview = result["completion_preview"]
+    assert "- End with `STOP_FIELDS_JSON`." in preview
+    assert "- Do not broaden scope beyond declared task targets." in preview
+    assert result["evidence_expectation"] == ""
+
+
+def test_on_session_start_native_preview_omits_boundedness_bullet_for_bounded_build(
+    kernel: CortexKernel,
+) -> None:
+    result = kernel.on_session_start(
+        {
+            "session_id": "sess-native-preview-bounded-build",
+            "objective": "Validate a broader change",
+            "runtime_mode": "native_preview",
+            "stop_trailer_marker": "STOP_FIELDS_JSON",
+            "task_regime": "bounded_build",
+            "assurance_class": "strict",
+        }
+    )
+
+    preview = result["completion_preview"]
+    assert "- End with `STOP_FIELDS_JSON`." in preview
+    assert "Do not broaden scope beyond declared task targets." not in preview
 
 
 def test_response_config_paths_are_repo_relative(kernel: CortexKernel) -> None:

@@ -920,6 +920,8 @@ class CortexKernel:
             lines.append(
                 "- Evidence needs repo-relative refs or `cmd:`; pytest node ids and prose do not count."
             )
+            if task_regime == "localized_edit":
+                lines.append("- Do not broaden scope beyond declared task targets.")
             lines.append("- Keep `truth_claims` tied to repo changes or commands run.")
         else:
             lines.append("- If you include `truth_claims`, keep them aligned with actual repo changes and commands run.")
