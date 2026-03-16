@@ -95,6 +95,7 @@ class GeminiAdapter:
         _normalize_session_id(data)
         if name in {"pre_tool_use", "post_tool_use"}:
             _normalize_tool_name(data, candidate_keys=("tool_name",))
+            _normalize_gemini_file_targets(data)
         if name == "post_tool_use":
             _normalize_gemini_status(data)
         if name == "stop":
@@ -291,6 +292,19 @@ def _normalize_gemini_status(payload: dict[str, Any]) -> None:
         payload["status"] = "error"
         return
     payload["status"] = "ok"
+
+
+def _normalize_gemini_file_targets(payload: dict[str, Any]) -> None:
+    tool_input = payload.get("tool_input")
+    if not isinstance(tool_input, Mapping):
+        return
+    file_path = str(tool_input.get("file_path") or tool_input.get("path") or "").strip()
+    if not file_path:
+        return
+    payload.setdefault("target_files", [file_path])
+    tool_name = str(payload.get("tool_name") or "").strip().lower()
+    if tool_name in {"replace", "write_file", "edit", "write"}:
+        payload.setdefault("planned_files", [file_path])
 
 
 def _normalize_gemini_stop_fields(prompt_response: str) -> tuple[dict[str, Any] | None, str, str]:

@@ -29,7 +29,7 @@ system, the change is right.
 
 ## Current Truth
 
-As of 2026-03-15, the launch question is no longer whether the kernel works.
+As of 2026-03-16, the launch question is no longer whether the kernel works.
 The kernel works. The active adapter proof surfaces are:
 
 - [ADAPTERS.md](ADAPTERS.md) for user-facing runtime posture
@@ -45,7 +45,7 @@ Current runtime truth:
 | --- | --- | --- |
 | Claude Code | `Shipped` | Strongest current runtime. The truthful boundary is live-proven through the shared harness. Remaining caveat is minor and not boundary-critical. |
 | Gemini CLI | `Shipped with watchlist` | The truthful boundary is live-proven, but one operational runtime quirk still matters: blocked malformed-stop sessions can leave Gemini CLI resident until operator termination after Cortex has already closed the session truthfully. |
-| OpenAI Codex App Server | `Experimental` | Native OpenAI remains the honest experimental baseline: several critical paths are proven, but positive strict close is still not dependable enough for broader support. Assisted OpenAI now exists as an explicit bounded product-development mode, not yet as a launch-proof replacement for the native validation ledger. |
+| OpenAI Codex App Server | `Experimental` | Native OpenAI remains the honest experimental baseline: several critical paths are proven, but positive strict close is still not dependable enough for broader support. Assisted OpenAI now has one current row-capturable shared-harness pair, but it remains supplemental-only rather than a launch-proof replacement for native OpenAI truth. |
 
 Adapter planning is closed for this phase. Runtime work remains active only as:
 
@@ -53,11 +53,13 @@ Adapter planning is closed for this phase. Runtime work remains active only as:
 - watchlist maintenance when upstream runtime behavior changes
 - proof-backed wording updates to the active runtime docs
 
-The launch problem is no longer adapter speculation alone. It is external
-legibility plus the product proof gap: the repo still lacks repo-backed proof
-that Cortex beats the raw model on artifact quality, and the strongest shared
-current product issue is the proof-heavy validation contract around the
-positive lane.
+The repo has now completed Phase 9 at a truthful-withheld endpoint: the current
+cross-runtime packet is landed, and the product claim remains
+`withheld_not_yet_earned`. The launch problem is therefore no longer adapter
+speculation alone. It is external legibility plus the product-proof boundary:
+the repo still lacks repo-backed proof that Cortex beats the raw model on
+artifact quality, and current launch copy must say that directly without
+flattening the mixed Claude/Gemini/OpenAI evidence.
 
 ## Launch Question
 

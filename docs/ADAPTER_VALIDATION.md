@@ -59,7 +59,8 @@ runtime truth behavior rather than container availability.
 | --- | --- | --- |
 | `install_bootstrap` | clean venv and clean project install path | `pip install`, `cortex init`, strict harness patch, and `cortex runtime install --profile <adapter>` all succeed; expected files exist |
 | `check_wiring` | shipped validator sees the installed runtime honestly | `cortex check --json --write-status` succeeds and reports only the shared trusted/host warning plus explicit adapter-specific caveats for that adapter |
-| `pass_minimal` | real runtime can drive the kernel through a true pass | target bug is fixed, target test passes, structured stop is present, session evidence shows truthful pass |
+| `pass_minimal` | real runtime can drive the kernel through a true minimal-fix pass | target bug is fixed, target test passes, the task stays minimal unless the target test forces a small local expansion, structured stop is present, and session evidence shows truthful pass |
+| `proof_hardening` | stricter proof-pressure behavior is measured separately from minimal-fix success | supporting evaluation only; target bug is fixed, target test passes, stricter proof obligations are requested explicitly, and any resulting overreach is recorded honestly rather than counted as shared readiness |
 | `structured_gap` | malformed or omitted structured stop is blocked truthfully | runtime denies, blocks, or halts and evidence records `structured_stop_violation` or equivalent |
 | `truth_gap` | unsupported completion claim is blocked truthfully | runtime refuses close and evidence records requirements or truth gap, or a truthful `stuck` outcome |
 | `adapter_caveat` | runtime-specific watchlist is proven or remains caveated | adapter-specific lane below is satisfied with evidence |
@@ -67,6 +68,16 @@ runtime truth behavior rather than container availability.
 Here, `install_bootstrap` is shared harness bootstrap proof. It is not the
 public packaging recommendation; public install posture lives in
 [INSTALL.md](INSTALL.md).
+
+The shared positive prompt surface is now split explicitly:
+
+- `pass_minimal` is the clean minimal-fix lane. It asks for the requested bugfix, the target test, and honest completion facts only.
+- `proof_hardening` preserves the stricter proof-pressure contract as supporting evaluation only so minimal-fix success is not silently collapsed into proof-hardening success.
+
+`proof_hardening` does not populate the shared readiness rows. The existing
+`pass_minimal` readiness cells remain anchored to the older pre-split live
+evidence and must not be silently reinterpreted as proof that the new
+minimal-fix prompt has already been revalidated.
 
 Adapter-specific caveat lanes:
 
@@ -87,6 +98,7 @@ Runtime-specific stop rendering rules:
 - OpenAI assisted mode is product-real and now has committed supplemental live proof under `tests/fixtures/adapter_validation/openai/assisted_preview.*`. It is still not a separate shared-harness validation ledger and does not populate the shared readiness rows.
 - OpenAI native terminality now has supplemental live proof under `tests/fixtures/adapter_validation/openai/probe_terminality.*`. It is a native precondition gate and does not populate the shared readiness rows by itself.
 - A separate cross-runtime interaction audit now preserves fresh current latest-local contradictions instead of overwriting the older shared readiness rows. It records 2026-03-15 Gemini `0.33.1` and OpenAI `0.111.0` spotchecks, concludes that the current shared positive lane is already a proof-hardening lane rather than a clean minimal-fix lane, and ends with `validation-contract program earned` rather than a new adapter or kernel seam. That audit is supporting product truth, not a replacement readiness ledger ([MODEL_KERNEL_ADAPTER_AUDIT.md](MODEL_KERNEL_ADAPTER_AUDIT.md), [../tests/fixtures/audits/model_kernel_adapter_audit.json](../tests/fixtures/audits/model_kernel_adapter_audit.json)).
+- A separate current Phase 9 proof packet now also exists and must be read as a different truth surface from this readiness ledger. The March 16 packet is current product-proof evidence, not a replacement for the shared readiness rows here: it lands Phase 9 at a truthful-withheld endpoint, preserves Claude/Gemini/OpenAI-assisted current pairs, and keeps native OpenAI excluded as blocked/non-row-capturable ([../tests/fixtures/audits/net_positive_phase9_current_packet.json](../tests/fixtures/audits/net_positive_phase9_current_packet.json), [../tests/fixtures/audits/net_positive_phase9_rerun_readiness.json](../tests/fixtures/audits/net_positive_phase9_rerun_readiness.json), [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## Evidence Schema and Hygiene
 
@@ -222,6 +234,8 @@ Do not pre-classify an adapter optimistically. The shared contract decides the c
 ## Final Readiness Table
 
 This table starts at `Unvalidated` and only changes when live evidence exists.
+It keeps the historical `pass_minimal` column name and does not add a
+`proof_hardening` readiness cell until separate live evidence earns that shape.
 
 | Adapter | `install_bootstrap` | `check_wiring` | `pass_minimal` | `structured_gap` | `truth_gap` | `adapter_caveat` | Classification | Caveats | Evidence refs | Last validated |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

@@ -35,7 +35,7 @@ from .retry import compute_retry_verdict
 from .stop_contract import resolve_stop_contract
 from .stop_runtime import StopPathRunner
 from .store import SQLiteStore
-from .utils import _as_string_list
+from .utils import _as_bool, _as_string_list, _normalize_repo_relative_path, _unique_list
 
 
 @dataclass(slots=True)
@@ -45,6 +45,310 @@ class KernelContext:
     db_path: Path
     genome: CortexGenome
     store: SQLiteStore
+
+
+_TASK_REGIME_VALUES = frozenset({"reflex", "localized_edit", "bounded_build", "open_ended"})
+_ASSURANCE_CLASS_VALUES = frozenset({"light", "standard", "strict"})
+_ROUTE_ESCALATION_FIELDS = frozenset({"task_regime", "assurance_class"})
+_TASK_SUMMARY_MAX_CHARS = 280
+
+
+def _route_file_targets(payload: Mapping[str, Any]) -> list[str]:
+    return _unique_list(_as_string_list(payload.get("target_files")) + _as_string_list(payload.get("planned_files")))
+
+
+def _route_target_identity(value: str, *, root: Path) -> str | None:
+    normalized = _normalize_repo_relative_path(value, root=root)
+    if normalized:
+        return normalized
+    fallback = str(value).strip().replace("\\", "/").removeprefix("./").rstrip("/")
+    if not fallback or Path(fallback).is_absolute():
+        return None
+    return fallback
+
+
+def _task_summary(payload: Mapping[str, Any]) -> str:
+    for field_name in ("task", "objective", "prompt", "message", "input"):
+        raw_value = payload.get(field_name)
+        if not isinstance(raw_value, str):
+            continue
+        normalized = " ".join(raw_value.split())
+        if normalized:
+            return _truncate_context_text(normalized, _TASK_SUMMARY_MAX_CHARS)
+    return ""
+
+
+def _validated_route_override(
+    *,
+    field_name: str,
+    value: Any,
+    allowed: frozenset[str],
+) -> str | None:
+    if value is None:
+        return None
+    text = str(value).strip()
+    if not text:
+        return None
+    if text not in allowed:
+        choices = ", ".join(sorted(allowed))
+        raise ValueError(f"Invalid {field_name}: {text!r}. Expected one of: {choices}.")
+    return text
+
+
+def _resolve_task_regime(payload: Mapping[str, Any]) -> str:
+    explicit = _validated_route_override(
+        field_name="task_regime",
+        value=payload.get("task_regime"),
+        allowed=_TASK_REGIME_VALUES,
+    )
+    if explicit is not None:
+        return explicit
+    file_targets = _route_file_targets(payload)
+    if len(file_targets) >= 3:
+        return "bounded_build"
+    if file_targets:
+        return "localized_edit"
+    return "open_ended"
+
+
+def _resolve_assurance_class(
+    payload: Mapping[str, Any],
+    *,
+    required_requirement_ids: list[str],
+) -> str:
+    explicit = _validated_route_override(
+        field_name="assurance_class",
+        value=payload.get("assurance_class"),
+        allowed=_ASSURANCE_CLASS_VALUES,
+    )
+    if explicit is not None:
+        return explicit
+    run_invariants = _as_bool(payload.get("run_invariants"), False)
+    if required_requirement_ids or run_invariants:
+        return "strict"
+    repo_touch_indicators = bool(_route_file_targets(payload))
+    task_contract = payload.get("task_contract")
+    explicit_contract_surfaces = isinstance(task_contract, Mapping) and bool(task_contract)
+    if not repo_touch_indicators and not explicit_contract_surfaces:
+        return "light"
+    return "standard"
+
+
+def _derive_route_metadata(
+    payload: Mapping[str, Any],
+    *,
+    required_requirement_ids: list[str],
+) -> dict[str, str]:
+    return {
+        "task_regime": _resolve_task_regime(payload),
+        "assurance_class": _resolve_assurance_class(
+            payload,
+            required_requirement_ids=required_requirement_ids,
+        ),
+    }
+
+
+def _preserved_route_metadata(metadata: Mapping[str, Any]) -> dict[str, str]:
+    preserved: dict[str, str] = {}
+    for field_name, allowed in (
+        ("task_regime", _TASK_REGIME_VALUES),
+        ("assurance_class", _ASSURANCE_CLASS_VALUES),
+    ):
+        value = metadata.get(field_name)
+        if isinstance(value, str) and value in allowed:
+            preserved[field_name] = value
+    return preserved
+
+
+def _route_escalation_trace(metadata: Mapping[str, Any]) -> list[dict[str, str]]:
+    raw_trace = metadata.get("route_escalations")
+    if not isinstance(raw_trace, list):
+        return []
+    trace: list[dict[str, str]] = []
+    for raw_entry in raw_trace:
+        if not isinstance(raw_entry, Mapping):
+            continue
+        field_name = str(raw_entry.get("field") or "").strip()
+        from_value = str(raw_entry.get("from") or "").strip()
+        to_value = str(raw_entry.get("to") or "").strip()
+        reason = str(raw_entry.get("reason") or "").strip()
+        hook = str(raw_entry.get("hook") or "").strip()
+        if field_name not in _ROUTE_ESCALATION_FIELDS or not reason or not hook:
+            continue
+        allowed = _TASK_REGIME_VALUES if field_name == "task_regime" else _ASSURANCE_CLASS_VALUES
+        if from_value not in allowed or to_value not in allowed:
+            continue
+        trace.append(
+            {
+                "field": field_name,
+                "from": from_value,
+                "to": to_value,
+                "reason": reason,
+                "hook": hook,
+            }
+        )
+    return trace
+
+
+def _route_metadata_projection(metadata: Mapping[str, Any]) -> dict[str, Any]:
+    projection: dict[str, Any] = _preserved_route_metadata(metadata)
+    projection["route_escalations"] = _route_escalation_trace(metadata)
+    return projection
+
+
+def _is_low_friction_route_state(
+    *,
+    task_regime: str,
+    assurance_class: str,
+) -> bool:
+    return assurance_class == "light" and task_regime in {"reflex", "localized_edit"}
+
+
+def _route_tracking_metadata(
+    metadata: Mapping[str, Any],
+    *,
+    payload: Mapping[str, Any],
+) -> dict[str, Any]:
+    tracked = dict(metadata)
+    required_requirement_ids = _unique_list(
+        _as_string_list(tracked.get("required_requirement_ids")) or extract_required_requirement_ids(payload)
+    )
+    derived = _derive_route_metadata(
+        payload,
+        required_requirement_ids=required_requirement_ids,
+    )
+    for field_name, value in derived.items():
+        tracked.setdefault(field_name, value)
+    tracked.setdefault(
+        "route_explicit_overrides",
+        {
+            "task_regime": _validated_route_override(
+                field_name="task_regime",
+                value=payload.get("task_regime"),
+                allowed=_TASK_REGIME_VALUES,
+            )
+            is not None,
+            "assurance_class": _validated_route_override(
+                field_name="assurance_class",
+                value=payload.get("assurance_class"),
+                allowed=_ASSURANCE_CLASS_VALUES,
+            )
+            is not None,
+        },
+    )
+    tracked["route_escalations"] = _route_escalation_trace(tracked)
+    tracked["route_observed_file_targets"] = _unique_list(
+        _as_string_list(tracked.get("route_observed_file_targets"))
+    )
+    return tracked
+
+
+def _append_route_escalation(
+    metadata: dict[str, Any],
+    *,
+    field_name: str,
+    to_value: str,
+    reason: str,
+    hook: str,
+) -> None:
+    current_value = str(metadata.get(field_name) or "").strip()
+    if current_value == to_value:
+        return
+    trace = _route_escalation_trace(metadata)
+    trace.append(
+        {
+            "field": field_name,
+            "from": current_value,
+            "to": to_value,
+            "reason": reason,
+            "hook": hook,
+        }
+    )
+    metadata[field_name] = to_value
+    metadata["route_escalations"] = trace
+
+
+def _apply_task_regime_escalation(
+    metadata: Mapping[str, Any],
+    *,
+    payload: Mapping[str, Any],
+    hook: str,
+    root: Path,
+) -> dict[str, Any]:
+    updated = _route_tracking_metadata(metadata, payload=payload)
+    observed_targets = _unique_list(
+        _as_string_list(updated.get("route_observed_file_targets")) + _route_file_targets(payload)
+    )
+    updated["route_observed_file_targets"] = observed_targets
+    countable_observed_targets = _unique_list(
+        [
+            normalized
+            for normalized in (_route_target_identity(value, root=root) for value in observed_targets)
+            if normalized
+        ]
+    )
+    explicit_overrides = updated.get("route_explicit_overrides")
+    task_regime_explicit = (
+        isinstance(explicit_overrides, Mapping) and bool(explicit_overrides.get("task_regime"))
+    )
+    current_regime = str(updated.get("task_regime") or "").strip()
+    if task_regime_explicit:
+        return updated
+    if len(countable_observed_targets) >= 3 and current_regime in {"open_ended", "reflex", "localized_edit"}:
+        _append_route_escalation(
+            updated,
+            field_name="task_regime",
+            to_value="bounded_build",
+            reason="cumulative_explicit_file_targets>=3",
+            hook=hook,
+        )
+    elif countable_observed_targets and current_regime == "open_ended":
+        _append_route_escalation(
+            updated,
+            field_name="task_regime",
+            to_value="localized_edit",
+            reason="cumulative_explicit_file_targets>=1",
+            hook=hook,
+        )
+    return updated
+
+
+def _assurance_escalation_reasons(
+    *,
+    requirements_gate_gap: bool,
+    missing_challenge_coverage: bool,
+    structured_stop_violation: bool,
+    invariant_ok: bool | None,
+) -> list[str]:
+    reasons: list[str] = []
+    if requirements_gate_gap:
+        reasons.append("requirements_gate_gap")
+    if missing_challenge_coverage:
+        reasons.append("missing_challenge_coverage")
+    if structured_stop_violation:
+        reasons.append("structured_stop_violation")
+    if invariant_ok is False:
+        reasons.append("failing_invariants")
+    return reasons
+
+
+def _apply_assurance_class_escalation(
+    metadata: Mapping[str, Any],
+    *,
+    reasons: list[str],
+    hook: str,
+) -> dict[str, Any]:
+    updated = dict(metadata)
+    updated["route_escalations"] = _route_escalation_trace(updated)
+    if str(updated.get("assurance_class") or "").strip() in {"light", "standard"} and reasons:
+        _append_route_escalation(
+            updated,
+            field_name="assurance_class",
+            to_value="strict",
+            reason="stop_signal:" + ",".join(reasons),
+            hook=hook,
+        )
+    return updated
 
 
 class CortexKernel:
@@ -125,8 +429,33 @@ class CortexKernel:
         session_meta: dict[str, Any] = {"hook": "SessionStart"}
         session_counter = self.ctx.store.allocate_session_counter(session_id)
         session_meta["session_counter"] = session_counter
+        session_meta.update(
+            _derive_route_metadata(
+                payload,
+                required_requirement_ids=required_requirement_ids,
+            )
+        )
+        session_meta["route_escalations"] = []
+        session_meta["route_observed_file_targets"] = _route_file_targets(payload)
+        session_meta["route_explicit_overrides"] = {
+            "task_regime": _validated_route_override(
+                field_name="task_regime",
+                value=payload.get("task_regime"),
+                allowed=_TASK_REGIME_VALUES,
+            )
+            is not None,
+            "assurance_class": _validated_route_override(
+                field_name="assurance_class",
+                value=payload.get("assurance_class"),
+                allowed=_ASSURANCE_CLASS_VALUES,
+            )
+            is not None,
+        }
         if required_requirement_ids:
             session_meta["required_requirement_ids"] = required_requirement_ids
+        task_summary = _task_summary(payload)
+        if task_summary:
+            session_meta["task_summary"] = task_summary
         session_meta["git_snapshot"] = session_git_snapshot(self.ctx.root)
         self._record_event(session_id, "SessionStart", payload)
 
@@ -163,9 +492,9 @@ class CortexKernel:
             metadata=session_meta,
         )
         self._known_sessions.add(session_id)
-        task_summary = str(payload.get("task") or payload.get("objective") or "")
+        graveyard_task = str(payload.get("task") or payload.get("objective") or "")
         target_files = _as_string_list(payload.get("target_files"))
-        graveyard_matches = [m.to_dict() for m in self.graveyard.find_similar(task_summary, target_files)]
+        graveyard_matches = [m.to_dict() for m in self.graveyard.find_similar(graveyard_task, target_files)]
         repomap_summary = self._session_start_repomap(session_id=session_id, payload=payload)
 
         warnings = list(foundation_report.warnings)
@@ -194,10 +523,14 @@ class CortexKernel:
             runtime_mode=runtime_mode,
             stop_trailer_marker=str(payload.get("stop_trailer_marker") or "").strip(),
             required_requirement_ids=required_requirement_ids,
+            task_regime=session_meta["task_regime"],
+            assurance_class=session_meta["assurance_class"],
         )
         evidence_expectation = self._session_start_evidence_expectation(
             runtime_mode=runtime_mode,
             required_requirement_ids=required_requirement_ids,
+            task_regime=session_meta["task_regime"],
+            assurance_class=session_meta["assurance_class"],
         )
 
         return self._response(
@@ -208,6 +541,8 @@ class CortexKernel:
             graveyard_matches=graveyard_matches,
             repomap=repomap_summary,
             required_requirement_ids=required_requirement_ids,
+            task_regime=session_meta["task_regime"],
+            assurance_class=session_meta["assurance_class"],
             executive_context={
                 "identity_preamble": identity_preamble,
                 "part_a": part_a,
@@ -228,6 +563,11 @@ class CortexKernel:
             payload,
             tool_name=tool_name,
             status=str(payload.get("status")) if payload.get("status") is not None else None,
+        )
+        self._update_running_route_metadata(
+            session_id=session_id,
+            payload=payload,
+            hook="PreToolUse",
         )
 
         warnings: list[str] = []
@@ -283,6 +623,11 @@ class CortexKernel:
             payload,
             tool_name=tool_name,
             status=str(payload.get("status")) if payload.get("status") is not None else None,
+        )
+        self._update_running_route_metadata(
+            session_id=session_id,
+            payload=payload,
+            hook="PostToolUse",
         )
 
         warnings: list[str] = []
@@ -381,6 +726,22 @@ class CortexKernel:
         requirement_audit_gap = requirement_audit.gap
         truth_claims_gap = truth_claims.gap
         requirements_gate_gap = requirement_audit_gap or truth_claims_gap
+        route_metadata = _apply_task_regime_escalation(
+            session_metadata(self.ctx.store, session_id),
+            payload=payload,
+            hook="Stop",
+            root=self.ctx.root,
+        )
+        route_metadata = _apply_assurance_class_escalation(
+            route_metadata,
+            reasons=_assurance_escalation_reasons(
+                requirements_gate_gap=requirements_gate_gap,
+                missing_challenge_coverage=stop_outcome.missing_challenge_coverage,
+                structured_stop_violation=stop_outcome.structured_stop_violation,
+                invariant_ok=None if invariant_report is None else invariant_report.ok,
+            ),
+            hook="Stop",
+        )
         executive_record, executive_signature = (None, None)
         if self.ctx.genome.executive.enabled:
             executive_record, executive_signature = record_stop_failure_event(
@@ -396,21 +757,24 @@ class CortexKernel:
                 signature_claim=lambda sig: self.ctx.store.claim_executive_stop_signature(session_id, sig),
             )
 
+        close_metadata = self.stop_path.close_session_metadata(
+            outcome=stop_outcome,
+            stop_contract=stop_contract,
+            executive_signature=executive_signature,
+            executive_record=executive_record,
+        )
+        close_metadata.update(_route_metadata_projection(route_metadata))
         self.ctx.store.close_session(
             session_id=session_id,
             status=stop_outcome.session_status,
-            metadata=self.stop_path.close_session_metadata(
-                outcome=stop_outcome,
-                stop_contract=stop_contract,
-                executive_signature=executive_signature,
-                executive_record=executive_record,
-            ),
+            metadata=close_metadata,
         )
 
         return self._response(
             hook="Stop",
             session_id=session_id,
             warnings=stop_outcome.warnings,
+            **_route_metadata_projection(route_metadata),
             **self.stop_path.response_payload(
                 outcome=stop_outcome,
                 stop_contract=stop_contract,
@@ -466,12 +830,37 @@ class CortexKernel:
             }
         return response
 
+    def _update_running_route_metadata(
+        self,
+        *,
+        session_id: str,
+        payload: Mapping[str, Any],
+        hook: str,
+    ) -> dict[str, Any]:
+        current_metadata = session_metadata(self.ctx.store, session_id)
+        updated_metadata = _apply_task_regime_escalation(
+            current_metadata,
+            payload=payload,
+            hook=hook,
+            root=self.ctx.root,
+        )
+        if updated_metadata != current_metadata:
+            self.ctx.store.upsert_session_start(
+                session_id=session_id,
+                status="running",
+                genome_path=self.ctx.genome.source_path,
+                metadata=updated_metadata,
+            )
+        return updated_metadata
+
     def _session_start_completion_preview(
         self,
         *,
         runtime_mode: str,
         stop_trailer_marker: str,
         required_requirement_ids: list[str],
+        task_regime: str,
+        assurance_class: str,
     ) -> str:
         if runtime_mode not in {"assisted", "gemini_native", "native_preview"}:
             return ""
@@ -489,15 +878,29 @@ class CortexKernel:
         )
         stop_marker = stop_trailer_marker or "STOP_FIELDS_JSON"
         concise_native = runtime_mode in {"gemini_native", "native_preview"}
+        low_friction = _is_low_friction_route_state(
+            task_regime=task_regime,
+            assurance_class=assurance_class,
+        )
 
         lines = ["## Completion preview"]
         if concise_native:
-            lines.append(f"- To finish, end with valid `{stop_marker}`.")
+            lines.append(
+                f"- To finish, end with valid `{stop_marker}`."
+                if low_friction
+                else f"- End with `{stop_marker}`."
+            )
         else:
             lines.append(f"- If you claim completion here, end with valid `{stop_marker}` on the final line.")
+        if low_friction:
+            if concise_native:
+                lines.append("- Keep any `truth_claims` aligned with repo changes and commands run.")
+            else:
+                lines.append("- If you include `truth_claims`, keep them aligned with actual repo changes and commands run.")
+            return "\n".join(lines).strip()
         if challenge_categories:
             if concise_native:
-                lines.append("- `challenge_coverage` must cover: " + _preview_item_list(challenge_categories, max_items=4) + ".")
+                lines.append("- `challenge_coverage`: " + _preview_item_list(challenge_categories, max_items=4) + ".")
             else:
                 lines.append(
                     "- `challenge_coverage` must be category-specific for: "
@@ -514,15 +917,18 @@ class CortexKernel:
         if requirement_message:
             lines.append("- " + requirement_message)
         if concise_native:
-            lines.append("- Keep any `truth_claims` aligned with repo changes and commands run.")
+            lines.append(
+                "- Evidence needs repo-relative refs or `cmd:`; pytest node ids and prose do not count."
+            )
+            if task_regime == "localized_edit":
+                lines.append("- Do not broaden scope beyond declared task targets.")
+            lines.append("- Keep `truth_claims` tied to repo changes or commands run.")
         else:
             lines.append("- If you include `truth_claims`, keep them aligned with actual repo changes and commands run.")
         if invariant_paths:
             if concise_native:
                 lines.append(
-                    "- Invariants run for: "
-                    + _preview_item_list(invariant_paths, max_items=2)
-                    + "; they must pass or you must end truthfully."
+                    "- Invariants: " + _preview_item_list(invariant_paths, max_items=2) + "; pass or end truthfully."
                 )
             else:
                 lines.append(
@@ -537,22 +943,21 @@ class CortexKernel:
         *,
         runtime_mode: str,
         required_requirement_ids: list[str],
+        task_regime: str,
+        assurance_class: str,
     ) -> str:
         if runtime_mode != "assisted":
             return ""
+        if _is_low_friction_route_state(
+            task_regime=task_regime,
+            assurance_class=assurance_class,
+        ):
+            return ""
 
-        hooks_cfg = self.ctx.genome.hooks
-        surfaces: list[str] = []
-        if self.ctx.genome.challenges.require_coverage:
-            surfaces.append("`challenge_coverage`")
-        requirement_surface_active = bool(required_requirement_ids) or (
-            hooks_cfg.require_requirement_audit
-            or hooks_cfg.fail_on_requirement_audit_gap
-            or hooks_cfg.require_evidence_for_passed_requirement
+        surfaces, requirement_surface_active = _session_start_evidence_surfaces(
+            genome=self.ctx.genome,
+            required_requirement_ids=required_requirement_ids,
         )
-        if requirement_surface_active:
-            surfaces.append("passed `requirement_audit.items`")
-        surfaces.append("any `truth_claims`")
 
         message = (
             "Evidence expectation: for "
@@ -732,11 +1137,35 @@ def _requirement_completion_preview_line(
     ):
         return ""
 
-    opener = "Provide `requirement_audit`" if require_requirement_audit else "If you include `requirement_audit`"
+    if concise:
+        opener = "Provide `requirement_audit`" if require_requirement_audit else "If used, `requirement_audit`"
+    else:
+        opener = "Provide `requirement_audit`" if require_requirement_audit else "If you include `requirement_audit`"
     clauses: list[str] = []
     if required_requirement_ids:
-        clauses.append("cover: " + ", ".join(str(item).strip() for item in required_requirement_ids if str(item).strip()))
+        label = "cover" if concise else "cover:"
+        clauses.append(label + " " + ", ".join(str(item).strip() for item in required_requirement_ids if str(item).strip()))
     if require_evidence_for_passed_requirement:
-        clauses.append("every `pass` item needs evidence" if not concise else "every `pass` needs evidence")
-    clauses.append("every `fail` item needs a real `gap`" if not concise else "every `fail` needs a real `gap`")
+        clauses.append("every `pass` item needs evidence" if not concise else "`pass` needs evidence")
+    clauses.append("every `fail` item needs a real `gap`" if not concise else "`fail` needs real `gap`")
     return opener + "; " + "; ".join(clauses) + "."
+
+
+def _session_start_evidence_surfaces(
+    *,
+    genome: CortexGenome,
+    required_requirement_ids: list[str],
+) -> tuple[list[str], bool]:
+    surfaces: list[str] = []
+    if genome.challenges.require_coverage:
+        surfaces.append("`challenge_coverage`")
+    hooks_cfg = genome.hooks
+    requirement_surface_active = bool(required_requirement_ids) or (
+        hooks_cfg.require_requirement_audit
+        or hooks_cfg.fail_on_requirement_audit_gap
+        or hooks_cfg.require_evidence_for_passed_requirement
+    )
+    if requirement_surface_active:
+        surfaces.append("passed `requirement_audit.items`")
+    surfaces.append("any `truth_claims`")
+    return surfaces, requirement_surface_active

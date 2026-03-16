@@ -72,7 +72,11 @@ Current runtime posture:
 - `claude` is the strongest current runtime path.
 - `gemini` is shipped with one named operational watchlist: blocked malformed stops can leave Gemini CLI resident until operator termination.
 - `openai` remains the honest experimental native surface until positive strict close is stable on the latest stable surface.
-- `openai-assisted` is the first explicit bounded assisted mode on OpenAI: session-start context with a short kernel-owned completion preview, one short evidence-expectation line, and one kernel-derived corrective turn aimed at the unresolved completion gap, without repeated runtime retries.
+- `openai-assisted` is the current explicit bounded assisted mode on OpenAI: session-start context with a short kernel-owned completion preview, one short evidence-expectation line, and one kernel-derived corrective turn aimed at the unresolved completion gap, without repeated runtime retries. A current shared-harness pair now exists, but the lane remains supplemental-only rather than native-substitutive proof.
+
+Current product-proof boundary:
+- Cortex is strong on truthful completion boundaries.
+- The repo still truthfully withholds a net-positive product claim over the raw model.
 
 Status labels:
 - `Shipped`: live-proven on the shared harness; remaining caveats are non-critical.

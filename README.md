@@ -15,7 +15,7 @@ The stop path is the product. Cortex is not a planning framework, generic memory
 | Claude Code | `cortex runtime install --profile claude` | Shipped | Strongest current runtime. The truthful boundary is live-proven; remaining caveats are minor. |
 | Gemini CLI | `cortex runtime install --profile gemini` | Shipped with watchlist | The truthful boundary is live-proven. One operational watchlist remains: blocked malformed stops can leave Gemini CLI resident until operator termination. |
 | OpenAI Codex App Server (native) | `cortex runtime install --profile openai` | Experimental | Honest native App Server surface: one turn, then stop audit. Several critical paths are proven, but positive strict close is still not dependable enough for broader support. |
-| OpenAI Codex App Server (assisted) | `cortex runtime install --profile openai-assisted` | Experimental | Explicit bounded assisted mode: Cortex provides session-start context with a short kernel-owned completion preview, one short evidence-expectation line, and one kernel-derived corrective turn. This is the first assisted runtime surface, not yet launch-proof parity. |
+| OpenAI Codex App Server (assisted) | `cortex runtime install --profile openai-assisted` | Experimental | Explicit bounded assisted mode with a current committed shared-harness pair: Cortex provides session-start context with a short kernel-owned completion preview, one short evidence-expectation line, and one kernel-derived corrective turn. The lane remains supplemental-only, not native-substitutive proof. |
 
 Status labels in this table:
 - `Shipped`: live-proven on the shared harness; remaining caveats are non-critical.
@@ -23,6 +23,11 @@ Status labels in this table:
 - `Experimental`: several important paths are proven, but one boundary-critical guarantee remains unproven or unstable.
 
 Detailed runtime release evidence lives in [docs/ADAPTER_VALIDATION.md](docs/ADAPTER_VALIDATION.md) plus committed provenance under [tests/fixtures/adapter_validation/claude/PROVENANCE.json](tests/fixtures/adapter_validation/claude/PROVENANCE.json), [tests/fixtures/adapter_validation/gemini/PROVENANCE.json](tests/fixtures/adapter_validation/gemini/PROVENANCE.json), and [tests/fixtures/adapter_validation/openai/PROVENANCE.json](tests/fixtures/adapter_validation/openai/PROVENANCE.json).
+
+Current product-proof truth: Cortex is strong on truthful completion boundaries,
+but the repo still does not earn a net-positive product claim over the raw
+model. Phase 9 is landed at a truthful-withheld endpoint rather than an earned
+product-proof win.
 
 ## Quickstart
 
@@ -66,10 +71,11 @@ Trust boundary and pack review posture live in
 
 For a first evaluation, keep `claude`. Use `gemini` when you want the shipped
 watchlist surface. Use `openai` only when you are explicitly evaluating the
-experimental native surface. Use `openai-assisted` when you want the first
-bounded assisted-runtime preview on OpenAI: session-start context with a short
-kernel-owned completion preview, one short evidence-expectation line, and one
-kernel-derived corrective turn aimed at the unresolved completion gap.
+experimental native surface. Use `openai-assisted` when you want the current
+bounded assisted OpenAI lane: session-start context with a short kernel-owned
+completion preview, one short evidence-expectation line, one kernel-derived
+corrective turn aimed at the unresolved completion gap, and a current
+shared-harness pair that still remains supplemental-only.
 
 ## What Cortex Enforces
 

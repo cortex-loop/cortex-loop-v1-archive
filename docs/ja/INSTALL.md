@@ -58,6 +58,18 @@ Docker を使わない trusted-host `cortex check` を promoted tool surface で
 cortex check
 ```
 
+`cortex init` のあとに選べる runtime profile:
+
+- `claude`: いちばん強い現行ランタイムで、標準の評価経路です
+- `gemini`: shipped with watchlist です
+- `openai`: experimental な native App Server surface です
+- `openai-assisted`: experimental な bounded assisted OpenAI surface です。session-start context、短い kernel-owned completion preview、短い evidence-expectation line、1 回の kernel-derived corrective pass、そして current shared-harness pair を持ちますが、proof weight は supplemental-only のままです
+
+現在の product-proof boundary:
+
+- Cortex は truthful completion boundary に強いです。
+- repo は raw model に対する net-positive product claim をまだ earned していません。
+
 source checkout での maintainer path:
 
 ```bash
@@ -70,6 +82,7 @@ python -m pip install . pytest
 
 - `pipx` で入れたのに shell から `cortex` が見つからない場合は `pipx ensurepath` を実行してください。
 - `uv tool` で入れたのに shell から `cortex` が見つからない場合は `uv tool update-shell` を実行してください。
+- shell が `pipx: command not found` と `uv: command not found` を返す場合は、どちらの tool surface もまだ入っていません。先に片方を入れてから上の install path に戻ってください。
 
 ## Proof status
 

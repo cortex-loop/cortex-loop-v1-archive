@@ -4,7 +4,12 @@ import json
 from pathlib import Path
 
 from cortex.adapters import GeminiAdapter
-from cortex.stop_contract import resolve_stop_contract
+from cortex.stop_contract import (
+    ContractDeficitKind,
+    make_contract_deficit,
+    resolve_stop_contract,
+    serialize_contract_deficit,
+)
 
 
 def test_resolve_stop_contract_uses_structured_stop_fields() -> None:
@@ -43,6 +48,8 @@ def test_resolve_stop_contract_flags_trailer_only_when_structured_required() -> 
     assert contract.challenge_coverage == {"null_inputs": True}
     assert contract.structured_stop_violation is True
     assert contract.contract_diagnostic is not None
+    assert contract.contract_deficit is not None
+    assert contract.contract_deficit.kind is ContractDeficitKind.TRAILER_FALLBACK_REJECTED
     assert contract.contract_diagnostic["distance_signal"] == "close"
     assert any("Recovered stop fields from last_assistant_message" in warning for warning in contract.warnings)
 
@@ -213,6 +220,24 @@ def test_resolve_stop_contract_keeps_plain_gemini_after_agent_prompt_response_un
     assert contract.stop_source == "native"
     assert contract.challenge_coverage is None
     assert contract.structured_stop_violation is True
+
+
+def test_resolve_stop_contract_contract_deficit_uses_typed_carrier_for_missing_structured_fields() -> None:
+    contract = resolve_stop_contract(
+        {"objective": "Claim completion without stop fields"},
+        allow_message_fallback=False,
+        require_structured_stop_payload=True,
+    )
+
+    assert contract.contract_deficit is not None
+    assert contract.contract_deficit.kind is ContractDeficitKind.MISSING_STRUCTURED_STOP_FIELDS
+    assert serialize_contract_deficit(contract.contract_deficit) == ["missing_structured_stop_fields"]
+
+
+def test_contract_deficit_serialization_keeps_unknown_stop_failure_stable() -> None:
+    deficit = make_contract_deficit(ContractDeficitKind.UNKNOWN_STOP_FAILURE)
+
+    assert serialize_contract_deficit(deficit) == ["unknown_stop_failure"]
 
 
 def test_resolve_stop_contract_accepts_structured_gemini_after_agent_prompt_response() -> None:

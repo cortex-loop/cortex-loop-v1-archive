@@ -1,8 +1,9 @@
 {
   "schema_version": "cortex_state_analysis_v1",
   "evidence_window": {
-    "doc_date": "2026-03-15",
+    "doc_date": "2026-03-16",
     "active_authority_docs": [
+      "docs/MASTER_PLAN.md",
       "docs/ADAPTERS.md",
       "docs/ADAPTER_VALIDATION.md",
       "docs/CORTEX_REALIZATION_MODEL.md"
@@ -10,6 +11,8 @@
     "supporting_repo_artifacts": [
       "docs/CLAUDE_BOUNDEDNESS_POSTMORTEM.md",
       "docs/MODEL_KERNEL_ADAPTER_AUDIT.md",
+      "tests/fixtures/audits/net_positive_phase9_current_packet.json",
+      "tests/fixtures/audits/net_positive_phase9_rerun_readiness.json",
       "tests/fixtures/postmortem/claude_boundedness_postmortem.json",
       "tests/fixtures/audits/model_kernel_adapter_audit.json"
     ],
@@ -35,10 +38,12 @@
     "id": "strong_boundary_enforcement_unproven_product_superiority",
     "tag": "observed",
     "summary": "Cortex is strong on truthful completion-boundary enforcement and strongest on Claude native, but still lacks repo-backed proof that it improves artifact quality over the raw model.",
-    "rationale": "Current implementation and validation artifacts support strong truthful stop behavior and mixed boundedness/product evidence rather than a broad product win.",
+    "rationale": "Current implementation, current Phase 9 proof artifacts, and historical critique packets support strong truthful stop behavior and a truthful-withheld product endpoint rather than a broad product win.",
     "refs": [
+      "docs/MASTER_PLAN.md",
       "docs/dossiers/KERNEL_IMPLEMENTATION_DOSSIER.md",
       "docs/dossiers/ADAPTER_IMPLEMENTATION_DOSSIER.md",
+      "tests/fixtures/audits/net_positive_phase9_current_packet.json",
       "docs/MODEL_KERNEL_ADAPTER_AUDIT.md",
       "docs/CLAUDE_BOUNDEDNESS_POSTMORTEM.md"
     ]
@@ -66,15 +71,15 @@
       "rationale": "Current repo truth consistently places Claude above Gemini and OpenAI on truthful stop behavior."
     },
     {
-      "id": "validation_contract_redesign_is_first_shared_next_move",
-      "claim": "The first shared next move is validation-contract redesign before a new kernel boundedness primitive.",
+      "id": "phase_9_truthful_withheld_endpoint_is_landed",
+      "claim": "Phase 9 is landed at a truthful-withheld endpoint rather than an earned product-proof win.",
       "tag": "observed",
       "refs": [
-        "docs/MODEL_KERNEL_ADAPTER_AUDIT.md",
-        "tests/fixtures/audits/model_kernel_adapter_audit.json",
-        "docs/dossiers/KERNEL_MATH_STATUS_DOSSIER.md"
+        "docs/MASTER_PLAN.md",
+        "tests/fixtures/audits/net_positive_phase9_current_packet.json",
+        "tests/fixtures/audits/net_positive_phase9_rerun_readiness.json"
       ],
-      "rationale": "The committed cross-runtime audit already ends with that explicit program choice."
+      "rationale": "Current authority and current proof artifacts now make the withheld decision explicit instead of leaving it as an implied future step."
     },
     {
       "id": "kernel_stop_law_has_no_boundedness_term",
@@ -90,25 +95,28 @@
   "mixed_or_stale_claims": [
     {
       "id": "gemini_latest_local_positive_lane_is_mixed",
-      "claim": "Gemini latest-local positive-lane behavior is mixed against the older committed pass row.",
+      "claim": "Gemini latest-local strict-close behavior is mixed against the older committed pass row.",
       "tag": "mixed",
       "refs": [
         "docs/ADAPTER_VALIDATION.md",
         "docs/MODEL_KERNEL_ADAPTER_AUDIT.md",
-        "tests/fixtures/audits/model_kernel_adapter_audit.json"
+        "tests/fixtures/audits/model_kernel_adapter_audit.json",
+        "tests/fixtures/audits/net_positive_phase9_gemini_current_pair.json"
       ],
-      "rationale": "The repo preserves both the older clean row and the newer conflicting spotchecks."
+      "rationale": "The repo preserves the older clean row, the March 15 critique contradiction, and the March 16 route-valid row that still ended failed_invariants."
     },
     {
       "id": "openai_latest_local_behavior_is_mixed",
-      "claim": "OpenAI native and assisted latest-local behavior remains mixed and contradictory.",
+      "claim": "OpenAI native remains blocked/non-row-capturable for current product-proof weight, and OpenAI assisted current evidence remains supplemental-only.",
       "tag": "mixed",
       "refs": [
         "docs/ADAPTER_VALIDATION.md",
         "docs/MODEL_KERNEL_ADAPTER_AUDIT.md",
-        "tests/fixtures/audits/model_kernel_adapter_audit.json"
+        "tests/fixtures/audits/model_kernel_adapter_audit.json",
+        "tests/fixtures/audits/net_positive_phase9_current_packet.json",
+        "tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json"
       ],
-      "rationale": "The current repo truth explicitly preserves contradiction rather than upgrading confidence."
+      "rationale": "The current repo truth now includes one row-capturable assisted pair without turning that lane into native substitution, while native OpenAI remains excluded."
     },
     {
       "id": "current_vs_pypi_no_broad_regression",

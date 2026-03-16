@@ -265,7 +265,9 @@ Cortex is enforcing completion-time quality gates on this project through Gemini
 
 - Gemini `SessionStart` front-loads one short kernel-owned completion preview before the heavier Cortex session context.
 - That preview is there to make the finish line clearer before the first failed stop, not to add a repeated checklist.
-- It appears once only. The per-turn `BeforeAgent` hook still handles Part B executive anchoring separately and does not repeat the preview.
+- On non-low-friction native sessions, that preview now also reminds you what evidence counts: repo-relative refs or `cmd:` markers; pytest node ids and prose do not count.
+- On `localized_edit/standard` and `localized_edit/strict`, the same preview also adds one short boundedness reminder: `Do not broaden scope beyond declared task targets.`
+- It appears once only. On higher-friction Gemini turns, the per-turn `BeforeAgent` hook still handles Part B executive anchoring separately; low-friction route state suppresses that recurring anchor and does not repeat the preview.
 
 ## Enforcement Expectations
 
@@ -295,9 +297,10 @@ If markers are omitted or malformed, Cortex will treat the completion claim as i
 
 - Status: `Shipped with watchlist`. Gemini is a live-proven runtime surface and preserves the truthful boundary.
 - The remaining watchlist is operational: after a blocked malformed stop, Gemini CLI can stay resident until the operator terminates it, even though Cortex has already closed the session truthfully.
+- Current product-proof evidence is still mixed rather than cleanly progressive: the March 16 current shared-harness native row is now route-valid for `localized_edit/strict`, but it still ended `failed_invariants`, so the repo keeps the product claim withheld.
 - Non-blocking Cortex warnings are surfaced back to Gemini as `systemMessage` text.
 - Blocking outcomes return hook `decision=deny` with a reason.
-- Per-turn executive anchor delivery is handled by the `BeforeAgent` hook (`hookSpecificOutput.additionalContext`).
+- Recurring executive anchor delivery, when active, is handled by the `BeforeAgent` hook (`hookSpecificOutput.additionalContext`). Low-friction Gemini route state suppresses that recurring Part B anchor.
 - Full runtime status and watchlist evidence stay in the main Cortex adapter reference and adapter validation ledger.
 """,
     )
@@ -409,7 +412,7 @@ allow_message_stop_fallback = false
 ## Assisted Mode Contract
 
 - Assisted mode is explicit and bounded. It is not hidden inside native mode.
-- Cortex front-loads one short kernel-owned completion preview plus one short kernel-owned evidence expectation before the longer session context so the finish line is clearer before the first turn. Those start-of-run surfaces only state run-relevant completion and evidence conditions for this surface.
+- Cortex starts assisted mode with the runtime banner, then the user task, then one short kernel-owned completion preview plus one short kernel-owned evidence expectation before the longer session context. Those start-of-run surfaces only state run-relevant completion and evidence conditions for this surface.
 - The shipped assisted profile may carry explicit requirement-contract ids in `.codex/cortex_openai_bridge.json` under `required_requirement_ids`; Cortex will surface that full id set through the existing start-of-run `requirement_audit` contract instead of inferring ids from prompt prose.
 - Direct/integrating callers may also pass repeated `--required-requirement-id <ID>` values to `run-assisted`; explicit CLI ids override the profile value for that run.
 - Assisted mode may run one corrective turn when the first stop fails with kernel-owned `stop_stage = repair` or `reorient`.
@@ -420,9 +423,11 @@ allow_message_stop_fallback = false
 ## Known Caveats And Status
 
 - Status: `Experimental` on latest-stable local `codex-cli 0.111.0` as last validated 2026-03-09. Several critical paths are proven on the current App Server surface, including install/check wiring, truthful malformed-stop rejection, truthful `truth_gap` failure, and approval-blocking.
-- Assisted mode is the first explicit product-development step beyond native OpenAI. It is bounded and honest, and now has a committed assisted-preview live capture under `tests/fixtures/adapter_validation/openai/`, but it is not yet a launch-proof replacement for the native validation ledger.
+- Assisted mode is the first explicit product-development step beyond native OpenAI. It is bounded and honest, and it now also has one current committed shared-harness pair under `tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json`, but it is still supplemental-only and not a launch-proof replacement for the native validation ledger.
 - `probe-model` and `probe-approval-blocking` are both live-proven. The mutating-workspace probe observed a real blocked decline; the network-sensitive and destructive-git probes still reported `pre_tool_use_approval_not_observed` as limitation gaps rather than hard failures.
 - The remaining blocker is the positive strict close. That question is now split explicitly on the 2026-03-09 evidence base: a fresh native `probe_terminality` rerun reached terminal bridge JSON, a usable session id, and a Stop event, so terminality is separately proven on the tested stable surface. The shared `pass_minimal` lane was then rerun on a fresh project copy; that rerun fixed the bug and passed the target test, but strict close still failed at the challenge gate because `challenge_coverage` used invalid status-shaped objects and pytest node-id evidence instead of repo-verifiable challenge evidence.
+- The March 15 critique audit remains preserved as a dated contradiction: latest-local native spotchecks were mixed, and the latest-local assisted spotcheck from that audit stalled after `SessionStart` instead of reaching the corrective path.
+- The March 16 current Phase 9 packet adds newer assisted truth without erasing that older contradiction: the current assisted shared-harness pair is row-capturable, startup preview and evidence expectation were present, one bounded corrective pass occurred, and the assisted Cortex row still ended `failed_challenges` / `bounded_incomplete` with a remaining repair target. That is current bounded evidence, not native substitution.
 - If command approval decline cannot be proven to block execution, the bridge must report `pre_tool_use_nonblocking_approval`.
 - Runs with unresolved coverage gaps are diagnostic only and should not be treated as product evidence.
 - Full runtime status and evidence stay in the main Cortex adapter reference and adapter validation ledger.

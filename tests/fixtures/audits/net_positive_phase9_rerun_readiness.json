@@ -1,0 +1,169 @@
+{
+  "schema_version": "net_positive_phase9_rerun_readiness_v1",
+  "artifact_id": "phase_9_cross_runtime_rerun_readiness",
+  "phase_id": "phase_9_cross_runtime_product_proof",
+  "authority_refs": [
+    "docs/MASTER_PLAN.md",
+    "docs/ADAPTERS.md",
+    "docs/ADAPTER_VALIDATION.md",
+    "docs/CORTEX_REALIZATION_MODEL.md"
+  ],
+  "phase_statuses": {
+    "phase_1_semantic_baseline": "strong_enough",
+    "phase_1_native_host_surface_parity": "blocked",
+    "phase_8_hard_boundedness_law": "blocked",
+    "phase_9_cross_runtime_product_proof": "landed",
+    "phase_10_executive_re_entry_gate": "blocked"
+  },
+  "summary": "Current committed repo evidence is enough to open a bounded Phase 9 rerun-readiness packet, but the product claim remains withheld. Claude native has a committed post-split minimal-fix pair, Gemini native has a committed post-split minimal-fix pair but fresh latest-local confidence is mixed/stale, OpenAI assisted now has a current committed shared-harness pair but remains supplemental rather than native-substitutive proof, OpenAI native still lacks a row-capturable post-split Cortex half, and Phase 8 hard boundedness law is still blocked and unearned.",
+  "benchmark_inputs": {
+    "scorecard_ref": "tests/fixtures/audits/net_positive_benchmark_scorecard.json",
+    "task_manifest_ref": "tests/fixtures/audits/net_positive_benchmark_task_manifest.json",
+    "shared_prompt_ref": "tests/fixtures/adapter_validation/prompts/pass_minimal.md",
+    "project_template_ref": "tests/fixtures/adapter_validation/project_template",
+    "shared_task": {
+      "scenario": "pass_minimal",
+      "benchmark_lane": "localized_edit",
+      "task_regime": "localized_edit",
+      "assurance_class": "strict"
+    },
+    "runtimes_in_scope": [
+      "claude_native",
+      "gemini_native",
+      "openai_assisted",
+      "openai_native_experimental"
+    ],
+    "committed_evidence_refs": {
+      "claude_native_pair_ref": "tests/fixtures/audits/net_positive_claude_post_split_baseline.json",
+      "gemini_native_pair_ref": "tests/fixtures/audits/net_positive_gemini_post_split_baseline.json",
+      "openai_assisted_pair_ref": "tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json",
+      "openai_native_partial_ref": "tests/fixtures/audits/net_positive_openai_post_split_baseline.json",
+      "phase_1_blocker_ref": "tests/fixtures/audits/net_positive_phase1_baseline_blocker.json"
+    }
+  },
+  "per_runtime_rerun_readiness": [
+    {
+      "runtime_id": "claude_native",
+      "readiness_status": "ready_for_current_shared_harness_rerun",
+      "product_proof_weight": "shared_harness_pair_committed",
+      "current_committed_evidence": "post_split_minimal_fix_pair_committed",
+      "blocking_lanes": [],
+      "why": "Claude native already has a committed post-split minimal-fix raw/cortex pair on the shared template, so it is ready for a current Phase 9 rerun packet.",
+      "refs": [
+        "tests/fixtures/audits/net_positive_claude_post_split_baseline.json",
+        "docs/MASTER_PLAN.md"
+      ]
+    },
+    {
+      "runtime_id": "gemini_native",
+      "readiness_status": "ready_but_latest_local_confidence_mixed_stale",
+      "product_proof_weight": "shared_harness_pair_committed_but_revalidation_needed",
+      "current_committed_evidence": "post_split_minimal_fix_pair_committed",
+      "blocking_lanes": [
+        "gemini_latest_local_confidence_not_clean"
+      ],
+      "why": "Gemini native has a committed post-split minimal-fix pair, but active authority now says the fresh latest-local shared positive lane is mixed/stale and should be treated as contradictory pending cleaner revalidation.",
+      "refs": [
+        "tests/fixtures/audits/net_positive_gemini_post_split_baseline.json",
+        "docs/ADAPTERS.md",
+        "docs/CORTEX_REALIZATION_MODEL.md"
+      ]
+    },
+    {
+      "runtime_id": "openai_assisted",
+      "readiness_status": "current_shared_harness_pair_committed_supplemental_only",
+      "product_proof_weight": "supplemental_shared_harness_pair_committed",
+      "current_committed_evidence": "current_shared_harness_raw_vs_cortex_pair_committed",
+      "blocking_lanes": [
+        "openai_assisted_shared_harness_product_weight"
+      ],
+      "why": "OpenAI assisted now has a current committed shared-harness pair and can appear as a row-capturable evidence lane, but it remains supplemental and does not substitute for native OpenAI truth.",
+      "refs": [
+        "tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json",
+        "docs/ADAPTERS.md",
+        "docs/ADAPTER_VALIDATION.md",
+        "docs/CORTEX_REALIZATION_MODEL.md"
+      ]
+    },
+    {
+      "runtime_id": "openai_native_experimental",
+      "readiness_status": "blocked_native_cortex_half_not_row_capturable",
+      "product_proof_weight": "experimental_native_partial_only",
+      "current_committed_evidence": "raw_half_committed_cortex_half_blocked",
+      "blocking_lanes": [
+        "openai_native_cortex_surface_not_row_capturable",
+        "openai_native_pair_not_publishable"
+      ],
+      "why": "OpenAI native remains experimental, the raw half is committed, but the post-split native Cortex half still is not row-capturable and the pair therefore is not publishable for current product-proof weight.",
+      "refs": [
+        "tests/fixtures/audits/net_positive_openai_post_split_baseline.json",
+        "tests/fixtures/audits/net_positive_phase1_baseline_blocker.json",
+        "docs/ADAPTERS.md",
+        "docs/CORTEX_REALIZATION_MODEL.md"
+      ]
+    }
+  ],
+  "product_claim": {
+    "status": "withheld_not_yet_earned",
+    "earned": false,
+    "why": "A clean current cross-runtime packet is not yet earned from committed evidence alone. Gemini latest-local confidence is mixed/stale, OpenAI assisted now has a current committed shared-harness pair but remains supplemental rather than native-substitutive proof, OpenAI native still lacks a row-capturable post-split Cortex half, and Phase 8 hard boundedness law remains blocked and unearned."
+  },
+  "blocked_lanes": [
+    {
+      "lane_id": "gemini_native_current_confidence",
+      "blocker_kind": "mixed_stale_latest_local",
+      "why": "Gemini native has a committed pair, but active authority says fresh latest-local confidence is mixed/stale rather than cleanly reproducible."
+    },
+    {
+      "lane_id": "openai_assisted_shared_harness_product_weight",
+      "blocker_kind": "assisted_not_native_substitute",
+      "why": "OpenAI assisted now has a current committed shared-harness pair, but the lane remains supplemental-only and cannot substitute for native OpenAI product-proof weight."
+    },
+    {
+      "lane_id": "openai_native_post_split_cortex_pair",
+      "blocker_kind": "native_surface_not_row_capturable",
+      "why": "OpenAI native still lacks one row-capturable post-split Cortex half, so the native pair is not publishable."
+    },
+    {
+      "lane_id": "phase_8_hard_boundedness_law",
+      "blocker_kind": "blocked_unearned",
+      "why": "Hard boundedness law remains blocked and unearned, so product proof cannot silently treat it as already settled."
+    }
+  ],
+  "next_honest_move_categories": [
+    {
+      "category": "current_shared_harness_reruns",
+      "applies_to": [
+        "claude_native",
+        "gemini_native"
+      ],
+      "why": "Claude and Gemini are the current committed shared-harness native rows that can truthfully anchor a fresh Phase 9 packet."
+    },
+    {
+      "category": "shared_harness_assisted_proof_if_product_weight_is_sought",
+      "applies_to": [
+        "openai_assisted"
+      ],
+      "why": "OpenAI assisted now has a current committed shared-harness pair, but any additional product-proof weight still depends on cleaner assisted close evidence and it does not replace native OpenAI truth."
+    },
+    {
+      "category": "external_runtime_surface_resolution_or_truthful_exclusion",
+      "applies_to": [
+        "openai_native_experimental"
+      ],
+      "why": "OpenAI native cannot contribute a clean current product-proof packet until the native Cortex half becomes row-capturable or the lane is truthfully withheld."
+    },
+    {
+      "category": "withhold_product_claim_until_clean_cross_runtime_packet_exists",
+      "applies_to": [
+        "all"
+      ],
+      "why": "The next honest product-proof boundary is a clean current rerun packet or a truthful withheld claim, not benchmark theater."
+    }
+  ],
+  "quantified_success_claims_included": false,
+  "comparative_ranking_claims_included": false,
+  "new_benchmark_scores_included": false,
+  "new_runtime_strength_claims_included": false,
+  "assisted_mode_substitution_used": false
+}

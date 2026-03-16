@@ -56,6 +56,12 @@ OpenAI Codex App Server (`Experimental`):
 cortex runtime install --profile openai
 ```
 
+OpenAI Codex App Server assisted (`Experimental`):
+
+```bash
+cortex runtime install --profile openai-assisted
+```
+
 期待される状態: runtime profile files が書き込まれ、`cortex.toml` の `[runtime].adapter` が設定されます。
 
 現行 posture:
@@ -63,6 +69,12 @@ cortex runtime install --profile openai
 - `claude` はいちばん強い現行ランタイムです。
 - `gemini` は shipped ですが、blocked malformed stop のあとに Gemini CLI が常駐し続ける watchlist が 1 件あります。
 - `openai` は latest stable surface で positive strict close が安定するまでは experimental のままです。
+- `openai-assisted` は OpenAI 上の現行 bounded assisted lane です。session-start context、短い kernel-owned completion preview、短い evidence-expectation line、1 回の kernel-derived corrective turn を持ちます。current shared-harness pair はありますが、proof weight は supplemental-only のままです。
+
+現在の product-proof boundary:
+
+- Cortex は truthful completion boundary に強いです。
+- それでも repo は raw model に対する net-positive product claim をまだ truthfully withhold しています。
 
 状態ラベル:
 

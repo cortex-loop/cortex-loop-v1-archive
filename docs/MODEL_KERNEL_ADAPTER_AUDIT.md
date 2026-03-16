@@ -2,6 +2,11 @@
 
 This document is the human-readable report for the cross-runtime adapter/kernel audit. The machine-readable evidence artifact is [../tests/fixtures/audits/model_kernel_adapter_audit.json](../tests/fixtures/audits/model_kernel_adapter_audit.json).
 
+Historical scope note:
+- This is a dated 2026-03-15 critique-support packet.
+- It remains valid as that audit window's diagnosis and should not be silently rewritten into the March 16 product-proof story.
+- Current runtime/product-proof truth now lives in [MASTER_PLAN.md](MASTER_PLAN.md), [ADAPTERS.md](ADAPTERS.md), [CORTEX_REALIZATION_MODEL.md](CORTEX_REALIZATION_MODEL.md), [../tests/fixtures/audits/net_positive_phase9_current_packet.json](../tests/fixtures/audits/net_positive_phase9_current_packet.json), and [../tests/fixtures/audits/net_positive_phase9_rerun_readiness.json](../tests/fixtures/audits/net_positive_phase9_rerun_readiness.json).
+
 ## Executive Verdict
 
 - The audit ends with `validation-contract program earned`.

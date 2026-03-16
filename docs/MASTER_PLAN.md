@@ -512,15 +512,15 @@ Do not freeze these as eternal law, but use them as an initial gate:
 | Phase | Name | Goal | Current status |
 | --- | --- | --- | --- |
 | 0 | Authority and baseline | make the campaign official and establish one scoreboard | active |
-| 1 | Benchmark lane split | separate regime lanes and capture raw-vs-Cortex baseline | open |
-| 2 | Regime / assurance typing | add `task_regime` and `assurance_class` as non-claim-bearing state | open |
-| 3 | Host-aware friction routing | use regime + assurance + host affordance to reduce unnecessary support | open |
-| 4 | Derived evidence and pre-stop review | cut authored burden by projecting witness-backed evidence and reflecting it once before stop | open |
-| 5 | Scope diagnostics | add adjacency-aware non-blocking scope reporting | open |
-| 6 | Humane repair and retry narrowing | keep failure translation supportive, task-centered, and bounded | open |
-| 7 | Typed deficit groundwork | replace transitional string maps with a minimal typed deficit carrier | open |
+| 1 | Benchmark lane split | separate regime lanes and capture raw-vs-Cortex baseline | strong_enough |
+| 2 | Regime / assurance typing | add `task_regime` and `assurance_class` as non-claim-bearing state | landed |
+| 3 | Host-aware friction routing | use regime + assurance + host affordance to reduce unnecessary support | landed |
+| 4 | Derived evidence and pre-stop review | cut authored burden by projecting witness-backed evidence and reflecting it once before stop | landed |
+| 5 | Scope diagnostics | add adjacency-aware non-blocking scope reporting | landed |
+| 6 | Humane repair and retry narrowing | keep failure translation supportive, task-centered, and bounded | landed |
+| 7 | Typed deficit groundwork | replace transitional string maps with a minimal typed deficit carrier | landed |
 | 8 | Hard boundedness law (only if earned) | promote a minimal boundedness predicate into hard law where locality belongs to task truth | blocked |
-| 9 | Cross-runtime product proof | rerun A/B, report truthfully, decide net positivity | open |
+| 9 | Cross-runtime product proof | rerun A/B, report truthfully, decide net positivity | landed |
 | 10 | Executive re-entry gate | reopen broader executive work only after net-positive proof | blocked |
 
 ---
@@ -559,6 +559,17 @@ Make the campaign official and auditable.
 ### Goal
 Stop overloading one proof-hardening lane as the product benchmark.
 
+### Authority correction
+For Phase 1 authority, distinguish:
+- `Q_h`: host `h` is row-capturable on the required native benchmark surface.
+- `S_h`: semantic post-split baseline evidence exists for host `h`.
+
+Rules:
+- `not Q_h` does not automatically imply `not S_h`.
+- A host-surface observability blocker is not automatically semantic kernel failure.
+- Once semantic benchmark sufficiency is strong enough on row-capturable hosts and remaining non-row-capturable hosts are preserved as explicit blocker truth, host-agnostic Phase 2 kernel work may proceed.
+- Native host-surface parity remains separately blocked until the missing host surface becomes row-capturable.
+
 ### Substeps
 1. Define the four benchmark lanes.
 2. Define the per-run schema with regime/assurance/scope fields.
@@ -579,6 +590,9 @@ Stop overloading one proof-hardening lane as the product benchmark.
 ### Done means
 - the repo can distinguish proof wins from product wins
 - every later slice can be judged against a real baseline
+- semantic baseline can become `strong_enough` before cross-host native parity is landed
+
+Current authority status: Phase 1 semantic baseline is `strong_enough` for host-agnostic Phase 2 progress. OpenAI native host-surface parity remains `blocked`, and cross-host parity completion is not yet earned.
 
 ### Anti-drift
 - do not change hard law here

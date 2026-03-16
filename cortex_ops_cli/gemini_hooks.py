@@ -28,18 +28,44 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.event not in KERNEL_EVENT_NAMES:
         if args.event == "BeforeAgent":
-            print(json.dumps(_before_agent_output(payload)))
+            print(json.dumps(_before_agent_output(payload, root=Path(args.root), db_path=args.db_path)))
             return 0
         print(json.dumps({}))
         return 0
 
     try:
         prior_retry_pending = False
+        reflex_light_after_agent = False
+        localized_edit_light_after_agent = False
+        localized_edit_strict_after_agent = False
+        after_agent_task_summary = ""
         if args.event == "AfterAgent":
+            root = Path(args.root)
+            session_id = str(payload.get("session_id") or "").strip()
             prior_retry_pending = _session_has_pending_after_agent_retry(
-                root=Path(args.root),
+                root=root,
                 db_path=args.db_path,
-                session_id=str(payload.get("session_id") or "").strip(),
+                session_id=session_id,
+            )
+            reflex_light_after_agent = _session_is_reflex_light_route_state(
+                root=root,
+                db_path=args.db_path,
+                session_id=session_id,
+            )
+            localized_edit_light_after_agent = _session_is_localized_edit_light_route_state(
+                root=root,
+                db_path=args.db_path,
+                session_id=session_id,
+            )
+            localized_edit_strict_after_agent = _session_is_localized_edit_strict_route_state(
+                root=root,
+                db_path=args.db_path,
+                session_id=session_id,
+            )
+            after_agent_task_summary = _session_task_summary(
+                root=root,
+                db_path=args.db_path,
+                session_id=session_id,
             )
         kernel = CortexKernel(root=args.root, config_path=args.config_path, db_path=args.db_path)
         result = kernel.dispatch(args.event, payload)
@@ -50,6 +76,10 @@ def main(argv: list[str] | None = None) -> int:
                     payload=payload,
                     result=result,
                     prior_retry_pending=prior_retry_pending,
+                    reflex_light_after_agent=reflex_light_after_agent,
+                    localized_edit_light_after_agent=localized_edit_light_after_agent,
+                    localized_edit_strict_after_agent=localized_edit_strict_after_agent,
+                    task_summary=after_agent_task_summary,
                 )
             )
         )
@@ -84,6 +114,10 @@ def _to_gemini_output(
     payload: dict[str, Any],
     result: dict[str, Any],
     prior_retry_pending: bool = False,
+    reflex_light_after_agent: bool = False,
+    localized_edit_light_after_agent: bool = False,
+    localized_edit_strict_after_agent: bool = False,
+    task_summary: str = "",
 ) -> dict[str, Any]:
     warnings = [str(item).strip() for item in (result.get("warnings") or []) if str(item).strip()]
     repair_messages = _kernel_repair_target_messages(result)
@@ -112,10 +146,43 @@ def _to_gemini_output(
                 warnings=warnings,
                 primary=RETRY_STOP_REASON,
             )
+        if reflex_light_after_agent:
+            return _attach_advisories(
+                {"continue": False, "stopReason": reason},
+                warnings=warnings,
+                primary=reason,
+            )
+        if localized_edit_light_after_agent:
+            return _attach_advisories(
+                {"decision": "deny", "reason": reason},
+                warnings=warnings,
+                primary=reason,
+                task_summary=task_summary,
+                repair_brief=_localized_edit_light_repair_brief(
+                    first_repair_message=repair_messages[0] if repair_messages else "",
+                    scope_report=result.get("scope_report"),
+                ),
+                repair_messages=repair_messages,
+            )
+        if localized_edit_strict_after_agent:
+            return _attach_advisories(
+                {"decision": "deny", "reason": reason},
+                warnings=warnings,
+                primary=reason,
+                task_summary=task_summary,
+                repair_brief=_localized_edit_strict_repair_brief(
+                    first_repair_message=repair_messages[0] if repair_messages else "",
+                    remaining_repair_messages=repair_messages[1:] if repair_messages else [],
+                    scope_report=result.get("scope_report"),
+                    pre_stop_review_card=result.get("pre_stop_review_card"),
+                ),
+                repair_messages=repair_messages,
+            )
         return _attach_advisories(
             {"decision": "deny", "reason": reason},
             warnings=warnings,
             primary=reason,
+            task_summary=task_summary,
             repair_brief=repair_brief,
             repair_messages=repair_messages,
         )
@@ -127,9 +194,20 @@ def _to_gemini_output(
     return {}
 
 
-def _before_agent_output(payload: dict[str, Any]) -> dict[str, Any]:
+def _before_agent_output(
+    payload: dict[str, Any],
+    *,
+    root: Path,
+    db_path: str | None,
+) -> dict[str, Any]:
     _part_a, part_b = get_base_executive_function()
     if _payload_already_contains_anchor(payload, part_b):
+        return {}
+    if _session_is_low_friction_route_state(
+        root=root,
+        db_path=db_path,
+        session_id=str(payload.get("session_id") or "").strip(),
+    ):
         return {}
     return {"hookSpecificOutput": {"additionalContext": part_b}}
 
@@ -296,17 +374,74 @@ def _repair_brief_message(repair_messages: list[str]) -> str:
     return "\n".join(lines)
 
 
+def _localized_edit_light_repair_brief(
+    *,
+    first_repair_message: str,
+    scope_report: Any,
+) -> str:
+    lines: list[str] = []
+    first_message = str(first_repair_message or "").strip()
+    if first_message:
+        lines.append(f"[cortex] Smallest remaining action: {first_message}")
+    if _scope_is_overbroad(scope_report):
+        lines.append("[cortex] Do not broaden scope beyond declared task targets.")
+    return "\n".join(lines)
+
+
+def _localized_edit_strict_repair_brief(
+    *,
+    first_repair_message: str,
+    remaining_repair_messages: list[str],
+    scope_report: Any,
+    pre_stop_review_card: Any,
+) -> str:
+    lines: list[str] = []
+    first_message = str(first_repair_message or "").strip()
+    if first_message:
+        lines.append(f"[cortex] Smallest remaining action: {first_message}")
+    if _scope_is_overbroad(scope_report):
+        lines.append("[cortex] Do not broaden scope beyond declared task targets.")
+    review_line = _pre_stop_review_line(pre_stop_review_card)
+    if review_line:
+        lines.append(review_line)
+    remaining = [str(message).strip() for message in remaining_repair_messages if str(message).strip()]
+    if remaining:
+        lines.append("[cortex] Remaining repair targets:")
+        lines.extend(f"[cortex] - {message}" for message in remaining)
+    return "\n".join(lines)
+
+
+def _pre_stop_review_line(pre_stop_review_card: Any) -> str:
+    if not isinstance(pre_stop_review_card, dict):
+        return ""
+    scope_judgment = str(pre_stop_review_card.get("scope_judgment") or "").strip() or "unassessable"
+    completion_judgment = (
+        str(pre_stop_review_card.get("completion_judgment") or "").strip() or "completion_blocked"
+    )
+    remaining_blocker = pre_stop_review_card.get("remaining_blocker")
+    blocker_text = str(remaining_blocker).strip() if remaining_blocker is not None else ""
+    blocker_text = blocker_text or "none"
+    return (
+        "[cortex] Pre-stop review: "
+        f"scope={scope_judgment}; completion={completion_judgment}; blocker={blocker_text}."
+    )
+
+
 def _attach_advisories(
     response: dict[str, Any],
     *,
     warnings: list[str],
     primary: str,
+    task_summary: str = "",
     repair_brief: str = "",
     repair_messages: list[str] | None = None,
 ) -> dict[str, Any]:
     repair_tokens = set(repair_messages or [])
     additional = [warning for warning in warnings if warning and warning != primary and warning not in repair_tokens]
     advisory_sections: list[str] = []
+    task_line = str(task_summary or "").strip()
+    if task_line:
+        advisory_sections.append(f"[cortex] User task: {task_line}")
     if repair_brief:
         advisory_sections.append(repair_brief)
     if additional:
@@ -317,25 +452,7 @@ def _attach_advisories(
 
 
 def _session_has_pending_after_agent_retry(*, root: Path, db_path: str | None, session_id: str) -> bool:
-    if not session_id:
-        return False
-    db_file = Path(db_path) if db_path else (root / ".cortex" / "cortex.db")
-    if not db_file.exists():
-        return False
-    try:
-        with sqlite3.connect(db_file) as conn:
-            row = conn.execute(
-                "SELECT metadata_json FROM sessions WHERE session_id = ? LIMIT 1",
-                (session_id,),
-            ).fetchone()
-    except sqlite3.Error:
-        return False
-    if not row or not row[0]:
-        return False
-    try:
-        metadata = json.loads(str(row[0]))
-    except (json.JSONDecodeError, TypeError, ValueError):
-        return False
+    metadata = _session_metadata(root=root, db_path=db_path, session_id=session_id)
     if not isinstance(metadata, dict) or str(metadata.get("hook") or "") != "Stop":
         return False
     if bool(metadata.get("stuck_declared")) or str(metadata.get("feedback_mode") or "") == "stuck":
@@ -350,6 +467,88 @@ def _session_has_pending_after_agent_retry(*, root: Path, db_path: str | None, s
         or bool(metadata.get("requirements_gate_gap"))
         or challenge_ok is False
     )
+
+
+def _session_is_low_friction_route_state(*, root: Path, db_path: str | None, session_id: str) -> bool:
+    metadata = _session_metadata(root=root, db_path=db_path, session_id=session_id)
+    if not isinstance(metadata, dict):
+        return False
+    task_regime = str(metadata.get("task_regime") or "").strip()
+    assurance_class = str(metadata.get("assurance_class") or "").strip()
+    return assurance_class == "light" and task_regime in {"reflex", "localized_edit"}
+
+
+def _session_is_reflex_light_route_state(*, root: Path, db_path: str | None, session_id: str) -> bool:
+    metadata = _session_metadata(root=root, db_path=db_path, session_id=session_id)
+    if not isinstance(metadata, dict):
+        return False
+    task_regime = str(metadata.get("task_regime") or "").strip()
+    assurance_class = str(metadata.get("assurance_class") or "").strip()
+    return assurance_class == "light" and task_regime == "reflex"
+
+
+def _session_is_localized_edit_light_route_state(
+    *,
+    root: Path,
+    db_path: str | None,
+    session_id: str,
+) -> bool:
+    metadata = _session_metadata(root=root, db_path=db_path, session_id=session_id)
+    if not isinstance(metadata, dict):
+        return False
+    task_regime = str(metadata.get("task_regime") or "").strip()
+    assurance_class = str(metadata.get("assurance_class") or "").strip()
+    return assurance_class == "light" and task_regime == "localized_edit"
+
+
+def _session_is_localized_edit_strict_route_state(
+    *,
+    root: Path,
+    db_path: str | None,
+    session_id: str,
+) -> bool:
+    metadata = _session_metadata(root=root, db_path=db_path, session_id=session_id)
+    if not isinstance(metadata, dict):
+        return False
+    task_regime = str(metadata.get("task_regime") or "").strip()
+    assurance_class = str(metadata.get("assurance_class") or "").strip()
+    return assurance_class == "strict" and task_regime == "localized_edit"
+
+
+def _scope_is_overbroad(scope_report: Any) -> bool:
+    if not isinstance(scope_report, dict):
+        return False
+    return str(scope_report.get("classification") or "").strip() == "overbroad"
+
+
+def _session_task_summary(*, root: Path, db_path: str | None, session_id: str) -> str:
+    metadata = _session_metadata(root=root, db_path=db_path, session_id=session_id)
+    if not isinstance(metadata, dict):
+        return ""
+    return str(metadata.get("task_summary") or "").strip()
+
+
+def _session_metadata(*, root: Path, db_path: str | None, session_id: str) -> dict[str, Any] | None:
+    if not session_id:
+        return None
+    db_file = Path(db_path) if db_path else (root / ".cortex" / "cortex.db")
+    if not db_file.exists():
+        return None
+    try:
+        with sqlite3.connect(db_file) as conn:
+            row = conn.execute(
+                "SELECT metadata_json FROM sessions WHERE session_id = ? LIMIT 1",
+                (session_id,),
+            ).fetchone()
+    except sqlite3.Error:
+        return None
+    if not row or not row[0]:
+        return None
+    try:
+        metadata = json.loads(str(row[0]))
+    except (json.JSONDecodeError, TypeError, ValueError):
+        return None
+    return metadata if isinstance(metadata, dict) else None
 
 
 def _stop_stage(result: dict[str, Any]) -> str:

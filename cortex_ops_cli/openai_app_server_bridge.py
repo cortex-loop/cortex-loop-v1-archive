@@ -51,6 +51,7 @@ _STOP_RESULT_FORWARD_KEYS = (
     "objective_gap_unchanged_attempts",
     "objective_gap_signature",
     "objective_gap_reason",
+    "pre_stop_review_card",
     "repair_targets",
     "stuck_declared",
     "stuck_declaration",
@@ -411,11 +412,11 @@ def _compose_assisted_initial_prompt(
     evidence_expectation = str(session_start_result.get("evidence_expectation") or "").strip()
     warnings = [str(item).strip() for item in session_start_result.get("warnings", []) if str(item).strip()]
     lines = ["Cortex assisted runtime is active for this run."]
+    lines.extend(["", "User task:", prompt])
     if completion_preview:
         lines.extend(["", completion_preview])
     if evidence_expectation:
         lines.extend(["", evidence_expectation])
-    lines.extend(["", "User task:", prompt])
     if context_blocks:
         lines.append("")
         lines.append("Cortex session context:")
@@ -524,30 +525,87 @@ def _kernel_repair_target_messages(stop_result: dict[str, Any]) -> list[str]:
     return messages
 
 
-def _compose_assisted_correction_prompt(*, stop_result: dict[str, Any]) -> str:
+def _pre_stop_review_card_lines(stop_result: dict[str, Any]) -> list[str]:
+    card = stop_result.get("pre_stop_review_card")
+    if not isinstance(card, dict):
+        return []
+
+    scope_judgment = str(card.get("scope_judgment") or "").strip()
+    completion_judgment = str(card.get("completion_judgment") or "").strip()
+    remaining_blocker = card.get("remaining_blocker")
+    unexpected_changes = card.get("unexpected_changes")
+    if not scope_judgment and not completion_judgment and remaining_blocker is None and not unexpected_changes:
+        return []
+
+    if unexpected_changes is None:
+        unexpected_changes_text = "unavailable"
+    else:
+        values = [str(item).strip() for item in unexpected_changes if str(item).strip()] if isinstance(unexpected_changes, list) else []
+        unexpected_changes_text = ", ".join(values) if values else "none"
+
+    blocker_text = "none"
+    if remaining_blocker is not None:
+        blocker_text = str(remaining_blocker).strip() or "none"
+
+    return [
+        "Pre-stop review card:",
+        f"- scope_judgment: {scope_judgment or 'unassessable'}",
+        f"- completion_judgment: {completion_judgment or 'completion_blocked'}",
+        f"- unexpected_changes: {unexpected_changes_text}",
+        f"- remaining_blocker: {blocker_text}",
+    ]
+
+
+def _correction_scope_no_broaden_line(stop_result: dict[str, Any]) -> str | None:
+    scope_report = stop_result.get("scope_report")
+    if not isinstance(scope_report, dict):
+        return None
+    classification = str(scope_report.get("classification") or "").strip()
+    if classification != "overbroad":
+        return None
+    return "Do not broaden scope beyond declared task targets."
+
+
+def _compose_assisted_correction_prompt(*, original_task: str, stop_result: dict[str, Any]) -> str:
     stop_stage = str(stop_result.get("stop_stage") or "repair").strip() or "repair"
     objective_gap_reason = str(stop_result.get("objective_gap_reason") or "").strip()
+    promoted_reorient_reason = (
+        "The unresolved completion gap did not materially move. Reorient before claiming completion again."
+    )
+    repair_targets = _kernel_repair_target_messages(stop_result)
+    smallest_remaining_action = repair_targets[0] if repair_targets else ""
+    remaining_repair_targets = repair_targets[1:] if repair_targets else []
+    no_broaden_line = _correction_scope_no_broaden_line(stop_result)
     lines = [
         "Cortex assisted runtime correction pass.",
         "This is the one bounded corrective attempt for this run.",
-        f"Cortex stop stage: {stop_stage}.",
+        "",
+        "User task:",
+        str(original_task).strip(),
     ]
-    if stop_stage == "reorient":
-        lines.append(
-            "The unresolved completion gap did not materially move. Reorient before claiming completion again."
-        )
-    if objective_gap_reason:
-        lines.extend(["", "Unresolved gap:", objective_gap_reason])
-    repair_targets = _kernel_repair_target_messages(stop_result)
-    if repair_targets:
+    if smallest_remaining_action:
+        lines.extend(["", "Smallest remaining action:", smallest_remaining_action])
+    if no_broaden_line:
+        lines.extend(["", no_broaden_line])
+    unresolved_gap = objective_gap_reason or (promoted_reorient_reason if stop_stage == "reorient" else "")
+    if unresolved_gap and unresolved_gap not in {
+        smallest_remaining_action,
+        no_broaden_line,
+    }:
+        lines.extend(["", "Unresolved gap:", unresolved_gap])
+    pre_stop_review_card_lines = _pre_stop_review_card_lines(stop_result)
+    if pre_stop_review_card_lines:
+        lines.append("")
+        lines.extend(pre_stop_review_card_lines)
+    if remaining_repair_targets:
         lines.append("")
         lines.append("Repair targets:")
-        lines.extend(f"- {item}" for item in repair_targets)
+        lines.extend(f"- {item}" for item in remaining_repair_targets)
     feedback_items = _assisted_feedback_items(
         stop_result,
         exclude=[objective_gap_reason, *repair_targets],
-        include_warnings=not bool(repair_targets),
-        limit=4 if repair_targets else 6,
+        include_warnings=not bool(remaining_repair_targets),
+        limit=4 if remaining_repair_targets else 6,
     )
     if feedback_items:
         lines.append("")
@@ -692,6 +750,7 @@ def _run_assisted_mode(args: argparse.Namespace) -> int:
         if _should_attempt_assisted_correction(first_turn_summary["stop_result"]):
             correction_triggered = True
             correction_prompt = _compose_assisted_correction_prompt(
+                original_task=args.prompt,
                 stop_result=first_turn_summary["stop_result"]
             )
             second_turn_result = _execute_thread_turn(

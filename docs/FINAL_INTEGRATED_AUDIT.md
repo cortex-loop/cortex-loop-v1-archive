@@ -4,6 +4,10 @@ Status: final coherence audit for the updated 2026-03-15 Cortex kernel / executi
 Date: 2026-03-15  
 Scope: final audit of the net-positive kernel master plan, architect / worker prompts, and the executive packet after Gemini-critique integration
 
+Historical scope note:
+- This packet audits the 2026-03-15 integrated campaign/executive state.
+- Current launch/runtime/product-proof truth now lives in `docs/MASTER_PLAN.md`, `docs/ADAPTERS.md`, `docs/CORTEX_REALIZATION_MODEL.md`, and the Phase 9 proof artifacts.
+
 ---
 
 ## 0. Final verdict

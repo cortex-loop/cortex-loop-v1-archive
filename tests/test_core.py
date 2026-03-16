@@ -130,14 +130,42 @@ def test_on_session_start_gemini_native_returns_completion_preview_without_evide
     preview = result["completion_preview"]
     expectation = result["evidence_expectation"]
     assert preview.startswith("## Completion preview")
-    assert "STOP_FIELDS_JSON" in preview
-    assert "`challenge_coverage` must cover:" in preview
-    assert "If you include `requirement_audit`" in preview
-    assert len(preview.splitlines()) == 5
+    assert "- End with `STOP_FIELDS_JSON`." in preview
+    assert "`challenge_coverage`: null_inputs, boundary_values, error_handling, graveyard_regression." in preview
+    assert "If used, `requirement_audit`; `pass` needs evidence; `fail` needs real `gap`." in preview
+    assert "Evidence needs repo-relative refs or `cmd:`; pytest node ids and prose do not count." in preview
+    assert "Do not broaden scope beyond declared task targets." not in preview
+    assert "- Keep `truth_claims` tied to repo changes or commands run." in preview
+    assert len(preview.splitlines()) == 6
     assert expectation == ""
     assert "Evidence expectation" not in preview
     assert "best practice" not in preview.lower()
     assert "architecture" not in preview.lower()
+
+
+def test_on_session_start_native_preview_adds_evidence_validity_bullet_for_non_low_friction_route_state(
+    kernel: CortexKernel,
+) -> None:
+    result = kernel.on_session_start(
+        {
+            "session_id": "sess-native-preview-evidence-validity",
+            "objective": "Validate a constrained change",
+            "runtime_mode": "native_preview",
+            "stop_trailer_marker": "STOP_FIELDS_JSON",
+            "task_regime": "localized_edit",
+            "assurance_class": "strict",
+            "required_requirement_ids": ["BUGFIX", "TEST"],
+        }
+    )
+
+    preview = result["completion_preview"]
+    assert preview.startswith("## Completion preview")
+    assert "- End with `STOP_FIELDS_JSON`." in preview
+    assert "If used, `requirement_audit`; cover BUGFIX, TEST; `pass` needs evidence; `fail` needs real `gap`." in preview
+    assert "Evidence needs repo-relative refs or `cmd:`; pytest node ids and prose do not count." in preview
+    assert "Do not broaden scope beyond declared task targets." in preview
+    assert "Invariants:" not in preview
+    assert result["evidence_expectation"] == ""
 
 
 def test_on_session_start_assisted_preview_shows_full_required_requirement_contract(kernel: CortexKernel) -> None:
@@ -154,6 +182,160 @@ def test_on_session_start_assisted_preview_shows_full_required_requirement_contr
     preview = result["completion_preview"]
     assert "cover: BUGFIX, TEST, VERIFY, CLEANUP, DOCS" in preview
     assert "+1 more" not in preview
+
+
+def test_on_session_start_route_friction_slims_assisted_support_for_low_friction_route_state(
+    kernel: CortexKernel,
+) -> None:
+    kernel.ctx.genome.invariants.run_on_stop = True
+    kernel.ctx.genome.invariants.suite_paths = ["tests/invariants/test_example.py"]
+    result = kernel.on_session_start(
+        {
+            "session_id": "sess-route-friction-assisted-low",
+            "objective": "Quick local fix",
+            "runtime_mode": "assisted",
+            "stop_trailer_marker": "STOP_FIELDS_JSON",
+            "task_regime": "localized_edit",
+            "assurance_class": "light",
+        }
+    )
+
+    preview = result["completion_preview"]
+    expectation = result["evidence_expectation"]
+    assert preview.startswith("## Completion preview")
+    assert "If you claim completion here, end with valid `STOP_FIELDS_JSON` on the final line." in preview
+    assert "If you include `truth_claims`, keep them aligned with actual repo changes and commands run." in preview
+    assert "`challenge_coverage`" not in preview
+    assert "`requirement_audit`" not in preview
+    assert "Invariants will run for:" not in preview
+    assert len(preview.splitlines()) == 3
+    assert expectation == ""
+
+
+def test_on_session_start_route_friction_slims_native_support_for_low_friction_route_state(
+    kernel: CortexKernel,
+) -> None:
+    kernel.ctx.genome.invariants.run_on_stop = True
+    kernel.ctx.genome.invariants.suite_paths = ["tests/invariants/test_example.py"]
+    result = kernel.on_session_start(
+        {
+            "session_id": "sess-route-friction-native-low",
+            "objective": "Quick local fix",
+            "runtime_mode": "gemini_native",
+            "stop_trailer_marker": "STOP_FIELDS_JSON",
+            "task_regime": "reflex",
+            "assurance_class": "light",
+        }
+    )
+
+    preview = result["completion_preview"]
+    expectation = result["evidence_expectation"]
+    assert preview.startswith("## Completion preview")
+    assert "- To finish, end with valid `STOP_FIELDS_JSON`." in preview
+    assert "- Keep any `truth_claims` aligned with repo changes and commands run." in preview
+    assert "Do not broaden scope beyond declared task targets." not in preview
+    assert "`challenge_coverage`" not in preview
+    assert "`requirement_audit`" not in preview
+    assert "Invariants run for:" not in preview
+    assert len(preview.splitlines()) == 3
+    assert expectation == ""
+
+
+def test_on_session_start_route_friction_keeps_heavier_support_for_strict_route_state(
+    kernel: CortexKernel,
+) -> None:
+    kernel.ctx.genome.invariants.run_on_stop = True
+    kernel.ctx.genome.invariants.suite_paths = ["tests/invariants/test_example.py"]
+    result = kernel.on_session_start(
+        {
+            "session_id": "sess-route-friction-assisted-strict",
+            "objective": "Validate a constrained change",
+            "runtime_mode": "assisted",
+            "stop_trailer_marker": "STOP_FIELDS_JSON",
+            "task_regime": "localized_edit",
+            "assurance_class": "strict",
+            "required_requirement_ids": ["BUGFIX", "TEST"],
+        }
+    )
+
+    preview = result["completion_preview"]
+    expectation = result["evidence_expectation"]
+    assert "`challenge_coverage` must be category-specific for: null_inputs, boundary_values, error_handling, graveyard_regression." in preview
+    assert "If you include `requirement_audit`; cover: BUGFIX, TEST; every `pass` item needs evidence; every `fail` item needs a real `gap`." in preview
+    assert "Invariants will run for: tests/invariants/test_example.py; they must pass, or end truthfully if that gap remains real." in preview
+    assert expectation.startswith("Evidence expectation: ")
+    assert "`challenge_coverage`" in expectation
+    assert "passed `requirement_audit.items`" in expectation
+    assert "any `truth_claims`" in expectation
+    assert "pytest node ids" not in preview
+
+
+def test_on_session_start_route_friction_keeps_heavier_native_support_for_strict_route_state(
+    kernel: CortexKernel,
+) -> None:
+    kernel.ctx.genome.invariants.run_on_stop = True
+    kernel.ctx.genome.invariants.suite_paths = ["tests/invariants/test_example.py"]
+    result = kernel.on_session_start(
+        {
+            "session_id": "sess-route-friction-native-strict",
+            "objective": "Validate a constrained change",
+            "runtime_mode": "gemini_native",
+            "stop_trailer_marker": "STOP_FIELDS_JSON",
+            "task_regime": "localized_edit",
+            "assurance_class": "strict",
+            "required_requirement_ids": ["BUGFIX", "TEST"],
+        }
+    )
+
+    preview = result["completion_preview"]
+    expectation = result["evidence_expectation"]
+    assert "- End with `STOP_FIELDS_JSON`." in preview
+    assert "`challenge_coverage`: null_inputs, boundary_values, error_handling, graveyard_regression." in preview
+    assert "If used, `requirement_audit`; cover BUGFIX, TEST; `pass` needs evidence; `fail` needs real `gap`." in preview
+    assert "Evidence needs repo-relative refs or `cmd:`; pytest node ids and prose do not count." in preview
+    assert "- Do not broaden scope beyond declared task targets." in preview
+    assert "- Keep `truth_claims` tied to repo changes or commands run." in preview
+    assert "Invariants: tests/invariants/test_example.py; pass or end truthfully." in preview
+    assert expectation == ""
+
+
+def test_on_session_start_route_friction_keeps_native_boundedness_bullet_for_standard_localized_edit(
+    kernel: CortexKernel,
+) -> None:
+    result = kernel.on_session_start(
+        {
+            "session_id": "sess-route-friction-native-standard",
+            "objective": "Validate a constrained change",
+            "runtime_mode": "gemini_native",
+            "stop_trailer_marker": "STOP_FIELDS_JSON",
+            "task_regime": "localized_edit",
+            "assurance_class": "standard",
+        }
+    )
+
+    preview = result["completion_preview"]
+    assert "- End with `STOP_FIELDS_JSON`." in preview
+    assert "- Do not broaden scope beyond declared task targets." in preview
+    assert result["evidence_expectation"] == ""
+
+
+def test_on_session_start_native_preview_omits_boundedness_bullet_for_bounded_build(
+    kernel: CortexKernel,
+) -> None:
+    result = kernel.on_session_start(
+        {
+            "session_id": "sess-native-preview-bounded-build",
+            "objective": "Validate a broader change",
+            "runtime_mode": "native_preview",
+            "stop_trailer_marker": "STOP_FIELDS_JSON",
+            "task_regime": "bounded_build",
+            "assurance_class": "strict",
+        }
+    )
+
+    preview = result["completion_preview"]
+    assert "- End with `STOP_FIELDS_JSON`." in preview
+    assert "Do not broaden scope beyond declared task targets." not in preview
 
 
 def test_response_config_paths_are_repo_relative(kernel: CortexKernel) -> None:
@@ -233,6 +415,358 @@ def test_on_session_start_persists_requirement_contract_ids(kernel: CortexKernel
         ).fetchone()
     metadata = json.loads(row["metadata_json"])
     assert metadata["required_requirement_ids"] == ["R1", "R2"]
+
+
+def test_on_session_start_task_summary_uses_first_nonempty_payload_field(kernel: CortexKernel) -> None:
+    result = kernel.on_session_start(
+        {
+            "session_id": "sess-task-summary-fallback",
+            "task": "   ",
+            "objective": "\n\t",
+            "prompt": "  Fix \n parser\t now  ",
+            "message": "Ignore this later fallback",
+            "input": "Ignore this too",
+        }
+    )
+
+    assert "task_summary" not in result
+    with kernel.ctx.store.connection() as conn:
+        row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            ("sess-task-summary-fallback",),
+        ).fetchone()
+    metadata = json.loads(row["metadata_json"])
+    assert metadata["task_summary"] == "Fix parser now"
+
+
+def test_on_session_start_task_summary_caps_task_and_keeps_it_out_of_response(kernel: CortexKernel) -> None:
+    long_task = "Patch parser regressions " * 20
+    normalized = " ".join(long_task.split())
+    result = kernel.on_session_start(
+        {
+            "session_id": "sess-task-summary-cap",
+            "task": f"  {long_task}  ",
+            "objective": "Ignore objective fallback",
+            "prompt": "Ignore prompt fallback",
+        }
+    )
+
+    assert "task_summary" not in result
+    with kernel.ctx.store.connection() as conn:
+        row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            ("sess-task-summary-cap",),
+        ).fetchone()
+    metadata = json.loads(row["metadata_json"])
+    assert metadata["task_summary"] == core_module._truncate_context_text(normalized, 280)
+    assert metadata["task_summary"] != "Ignore objective fallback"
+    assert len(metadata["task_summary"]) <= 280
+    assert metadata["task_summary"].endswith("...")
+
+
+def test_on_session_start_regime_assurance_accepts_explicit_reflex_override(
+    kernel: CortexKernel,
+) -> None:
+    result = kernel.on_session_start(
+        {
+            "session_id": "sess-regime-assurance-override",
+            "objective": "Return a quick answer",
+            "task_regime": "reflex",
+            "assurance_class": "strict",
+            "planned_files": ["src/a.py", "src/b.py", "src/c.py"],
+        }
+    )
+
+    assert result["task_regime"] == "reflex"
+    assert result["assurance_class"] == "strict"
+    with kernel.ctx.store.connection() as conn:
+        row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            ("sess-regime-assurance-override",),
+        ).fetchone()
+    metadata = json.loads(row["metadata_json"])
+    assert metadata["task_regime"] == "reflex"
+    assert metadata["assurance_class"] == "strict"
+
+
+@pytest.mark.parametrize(
+    ("payload", "expected_regime", "expected_assurance"),
+    [
+        (
+            {"session_id": "sess-regime-assurance-light", "objective": "Summarize current state"},
+            "open_ended",
+            "light",
+        ),
+        (
+            {
+                "session_id": "sess-regime-assurance-contract",
+                "objective": "Review contract shape",
+                "task_contract": {"summary": "Keep evidence aligned with the requested review surface."},
+            },
+            "open_ended",
+            "standard",
+        ),
+        (
+            {
+                "session_id": "sess-regime-assurance-localized",
+                "objective": "Patch parser",
+                "target_files": ["src/parser.py"],
+            },
+            "localized_edit",
+            "standard",
+        ),
+        (
+            {
+                "session_id": "sess-regime-assurance-strict",
+                "objective": "Update parser and tests",
+                "planned_files": ["src/parser.py", "src/validator.py", "tests/test_parser.py"],
+                "run_invariants": True,
+            },
+            "bounded_build",
+            "strict",
+        ),
+    ],
+)
+def test_on_session_start_regime_assurance_derives_from_payload(
+    kernel: CortexKernel,
+    payload: dict[str, Any],
+    expected_regime: str,
+    expected_assurance: str,
+) -> None:
+    result = kernel.on_session_start(payload)
+
+    assert result["task_regime"] == expected_regime
+    assert result["assurance_class"] == expected_assurance
+    with kernel.ctx.store.connection() as conn:
+        row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            (payload["session_id"],),
+        ).fetchone()
+    metadata = json.loads(row["metadata_json"])
+    assert metadata["task_regime"] == expected_regime
+    assert metadata["assurance_class"] == expected_assurance
+
+
+@pytest.mark.parametrize(
+    ("field_name", "field_value"),
+    [("task_regime", "tiny"), ("assurance_class", "heavy")],
+)
+def test_on_session_start_regime_assurance_rejects_invalid_override_values(
+    kernel: CortexKernel,
+    field_name: str,
+    field_value: str,
+) -> None:
+    with pytest.raises(ValueError, match=field_name):
+        kernel.on_session_start(
+            {
+                "session_id": f"sess-regime-assurance-invalid-{field_name}",
+                "objective": "Reject invalid route metadata",
+                field_name: field_value,
+            }
+        )
+
+
+def test_on_post_tool_use_regime_assurance_escalates_task_regime_once(kernel: CortexKernel) -> None:
+    session_id = "sess-regime-assurance-task-escalation"
+    kernel.on_session_start(
+        {
+            "session_id": session_id,
+            "objective": "Patch a local bug",
+            "task_regime": "reflex",
+            "assurance_class": "light",
+            "target_files": ["src/a.py"],
+        }
+    )
+
+    kernel.on_pre_tool_use(
+        {
+            "session_id": session_id,
+            "tool_name": "Read",
+            "target_files": ["src/a.py", "src/b.py"],
+        }
+    )
+    kernel.on_post_tool_use(
+        {
+            "session_id": session_id,
+            "tool_name": "Edit",
+            "status": "ok",
+            "planned_files": ["src/c.py"],
+        }
+    )
+    kernel.on_pre_tool_use(
+        {
+            "session_id": session_id,
+            "tool_name": "Read",
+            "planned_files": ["src/d.py"],
+        }
+    )
+
+    with kernel.ctx.store.connection() as conn:
+        row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            (session_id,),
+        ).fetchone()
+    metadata = json.loads(row["metadata_json"])
+    assert metadata["task_regime"] == "reflex"
+    assert metadata["assurance_class"] == "light"
+    assert metadata["route_escalations"] == []
+
+
+def test_on_pre_tool_use_route_adopts_localized_edit_from_defaulted_open_ended_state(
+    kernel: CortexKernel,
+) -> None:
+    session_id = "sess-route-adopt-localized"
+    start = kernel.on_session_start(
+        {
+            "session_id": session_id,
+            "objective": "Patch a bug",
+        }
+    )
+
+    assert start["task_regime"] == "open_ended"
+    kernel.on_pre_tool_use(
+        {
+            "session_id": session_id,
+            "tool_name": "Read",
+            "target_files": ["src/a.py"],
+        }
+    )
+
+    with kernel.ctx.store.connection() as conn:
+        row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            (session_id,),
+        ).fetchone()
+    metadata = json.loads(row["metadata_json"])
+    assert metadata["task_regime"] == "localized_edit"
+    assert metadata["route_escalations"] == [
+        {
+            "field": "task_regime",
+            "from": "open_ended",
+            "to": "localized_edit",
+            "reason": "cumulative_explicit_file_targets>=1",
+            "hook": "PreToolUse",
+        }
+    ]
+
+
+def test_on_post_tool_use_route_adopts_bounded_build_from_defaulted_open_ended_state(
+    kernel: CortexKernel,
+) -> None:
+    session_id = "sess-route-adopt-bounded"
+    start = kernel.on_session_start(
+        {
+            "session_id": session_id,
+            "objective": "Patch a bug",
+        }
+    )
+
+    assert start["task_regime"] == "open_ended"
+    kernel.on_post_tool_use(
+        {
+            "session_id": session_id,
+            "tool_name": "Edit",
+            "status": "ok",
+            "planned_files": ["src/a.py", "src/b.py", "src/c.py"],
+        }
+    )
+
+    with kernel.ctx.store.connection() as conn:
+        row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            (session_id,),
+        ).fetchone()
+    metadata = json.loads(row["metadata_json"])
+    assert metadata["task_regime"] == "bounded_build"
+    assert metadata["route_escalations"] == [
+        {
+            "field": "task_regime",
+            "from": "open_ended",
+            "to": "bounded_build",
+            "reason": "cumulative_explicit_file_targets>=3",
+            "hook": "PostToolUse",
+        }
+    ]
+
+
+def test_on_post_tool_use_route_adoption_preserves_explicit_override(kernel: CortexKernel) -> None:
+    session_id = "sess-route-explicit-override"
+    start = kernel.on_session_start(
+        {
+            "session_id": session_id,
+            "objective": "Patch a bug",
+            "task_regime": "reflex",
+        }
+    )
+
+    assert start["task_regime"] == "reflex"
+    kernel.on_post_tool_use(
+        {
+            "session_id": session_id,
+            "tool_name": "Edit",
+            "status": "ok",
+            "planned_files": ["src/a.py", "src/b.py"],
+        }
+    )
+
+    with kernel.ctx.store.connection() as conn:
+        row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            (session_id,),
+        ).fetchone()
+    metadata = json.loads(row["metadata_json"])
+    assert metadata["task_regime"] == "reflex"
+
+
+def test_on_post_tool_use_route_dedupes_absolute_and_relative_targets(kernel: CortexKernel) -> None:
+    session_id = "sess-route-dedupe-absolute-relative"
+    (kernel.ctx.root / "src").mkdir(parents=True, exist_ok=True)
+    (kernel.ctx.root / "tests").mkdir(parents=True, exist_ok=True)
+    source_path = kernel.ctx.root / "src" / "a.py"
+    test_path = kernel.ctx.root / "tests" / "test_a.py"
+    source_path.write_text("print('ok')\n", encoding="utf-8")
+    test_path.write_text("def test_ok():\n    assert True\n", encoding="utf-8")
+
+    start = kernel.on_session_start(
+        {
+            "session_id": session_id,
+            "objective": "Patch a bug",
+        }
+    )
+
+    assert start["task_regime"] == "open_ended"
+    kernel.on_pre_tool_use(
+        {
+            "session_id": session_id,
+            "tool_name": "Read",
+            "target_files": ["src/a.py"],
+        }
+    )
+    kernel.on_post_tool_use(
+        {
+            "session_id": session_id,
+            "tool_name": "Edit",
+            "status": "ok",
+            "planned_files": [str(source_path.resolve()), "tests/test_a.py"],
+        }
+    )
+
+    with kernel.ctx.store.connection() as conn:
+        row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            (session_id,),
+        ).fetchone()
+    metadata = json.loads(row["metadata_json"])
+    assert metadata["task_regime"] == "localized_edit"
+    assert metadata["route_escalations"] == [
+        {
+            "field": "task_regime",
+            "from": "open_ended",
+            "to": "localized_edit",
+            "reason": "cumulative_explicit_file_targets>=1",
+            "hook": "PreToolUse",
+        }
+    ]
 
 
 def test_on_session_start_session_counter_is_idempotent_per_session_id(kernel: CortexKernel) -> None:
@@ -1524,6 +2058,63 @@ def test_on_stop_parses_requirement_audit_from_stop_fields_json(kernel: CortexKe
         "diagnostics",
     }
     assert any("requirement_audit parsed from last assistant message" in w for w in stop["warnings"])
+
+
+def test_on_stop_regime_assurance_returns_final_route_state_and_trace(kernel: CortexKernel) -> None:
+    session_id = "sess-stop-regime-assurance"
+    kernel.on_session_start(
+        {
+            "session_id": session_id,
+            "objective": "Patch parser",
+            "task_regime": "reflex",
+            "assurance_class": "light",
+            "target_files": ["src/a.py"],
+        }
+    )
+    kernel.on_pre_tool_use(
+        {
+            "session_id": session_id,
+            "tool_name": "Read",
+            "target_files": ["src/a.py", "src/b.py"],
+        }
+    )
+    kernel.on_post_tool_use(
+        {
+            "session_id": session_id,
+            "tool_name": "Edit",
+            "status": "ok",
+            "planned_files": ["src/c.py"],
+        }
+    )
+    stop = kernel.on_stop(
+        {
+            "session_id": session_id,
+            "run_invariants": False,
+            "stop_fields": {},
+        }
+    )
+
+    assert stop["task_regime"] == "reflex"
+    assert stop["assurance_class"] == "strict"
+    assert stop["route_escalations"] == [
+        {
+            "field": "assurance_class",
+            "from": "light",
+            "to": "strict",
+            "reason": "stop_signal:missing_challenge_coverage",
+            "hook": "Stop",
+        },
+    ]
+    with kernel.ctx.store.connection() as conn:
+        session_row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            (session_id,),
+        ).fetchone()
+    metadata = json.loads(session_row["metadata_json"])
+    assert metadata["hook"] == "Stop"
+    assert metadata["task_regime"] == "reflex"
+    assert metadata["assurance_class"] == "strict"
+    assert metadata["route_escalations"] == stop["route_escalations"]
 
 
 def test_on_stop_requirement_audit_enforces_required_ids(kernel: CortexKernel) -> None:
