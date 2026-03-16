@@ -1280,6 +1280,98 @@ def test_challenge_deficit_repair_targets_use_typed_carrier() -> None:
     ]
 
 
+def test_invariant_deficit_parsing_preserves_test_path_and_gap_kind() -> None:
+    deficits = stop_runtime_module._invariant_deficits(
+        [
+            "tests/invariants/test_missing.py:missing_path",
+            "tests/invariants/test_exec.py:execution_failed",
+            "tests/invariants/test_fail.py:failed",
+            "tests/invariants/test_fail.py:failed",
+        ]
+    )
+
+    assert deficits == [
+        stop_runtime_module.InvariantDeficit(
+            test_path="tests/invariants/test_missing.py",
+            gap_kind=stop_runtime_module.InvariantDeficitKind.MISSING_PATH,
+        ),
+        stop_runtime_module.InvariantDeficit(
+            test_path="tests/invariants/test_exec.py",
+            gap_kind=stop_runtime_module.InvariantDeficitKind.EXECUTION_FAILED,
+        ),
+        stop_runtime_module.InvariantDeficit(
+            test_path="tests/invariants/test_fail.py",
+            gap_kind=stop_runtime_module.InvariantDeficitKind.FAILED,
+        ),
+    ]
+
+
+def test_invariant_deficit_repair_targets_use_typed_carrier() -> None:
+    repair_targets = stop_runtime_module._invariant_repair_targets(
+        [
+            stop_runtime_module.InvariantDeficit(
+                test_path="tests/invariants/test_missing.py",
+                gap_kind=stop_runtime_module.InvariantDeficitKind.MISSING_PATH,
+            ),
+            stop_runtime_module.InvariantDeficit(
+                test_path="tests/invariants/test_exec.py",
+                gap_kind=stop_runtime_module.InvariantDeficitKind.EXECUTION_FAILED,
+            ),
+            stop_runtime_module.InvariantDeficit(
+                test_path="tests/invariants/test_fail.py",
+                gap_kind=stop_runtime_module.InvariantDeficitKind.FAILED,
+            ),
+        ],
+        invariant_report=InvariantReport(
+            configured_paths=[
+                "tests/invariants/test_missing.py",
+                "tests/invariants/test_exec.py",
+                "tests/invariants/test_fail.py",
+            ],
+            results=[
+                InvariantCaseResult(
+                    test_path="tests/invariants/test_missing.py",
+                    status="missing",
+                    duration_ms=0,
+                    stdout="",
+                    stderr="missing path",
+                ),
+                InvariantCaseResult(
+                    test_path="tests/invariants/test_exec.py",
+                    status="error",
+                    duration_ms=11,
+                    stdout="",
+                    stderr="execution failed",
+                ),
+                InvariantCaseResult(
+                    test_path="tests/invariants/test_fail.py",
+                    status="fail",
+                    duration_ms=12,
+                    stdout="",
+                    stderr="assert False",
+                ),
+            ],
+            diagnostics=[{"gap_description": "Invariant execution reported missing, error, and failing paths."}],
+            ok=False,
+            had_errors=True,
+            recommend_revert=True,
+        ),
+    )
+
+    assert repair_targets == [
+        {
+            "kind": "invariants",
+            "gap_kind": "failed",
+            "paths": [
+                "tests/invariants/test_missing.py",
+                "tests/invariants/test_exec.py",
+                "tests/invariants/test_fail.py",
+            ],
+            "message": "Resolve the invariant failures before claiming completion, or end truthfully if the invariant gap is still real.",
+        }
+    ]
+
+
 def test_requirement_deficit_parsing_preserves_subject_gap_and_identity() -> None:
     deficits = stop_runtime_module._requirement_deficits(
         [

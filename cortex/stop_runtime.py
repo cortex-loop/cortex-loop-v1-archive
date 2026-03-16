@@ -105,6 +105,12 @@ class ChallengeDeficitKind(str, Enum):
     UNCHECKABLE = "uncheckable"
 
 
+class InvariantDeficitKind(str, Enum):
+    MISSING_PATH = "missing_path"
+    EXECUTION_FAILED = "execution_failed"
+    FAILED = "failed"
+
+
 class RequirementDeficitSubjectKind(str, Enum):
     AUDIT = "audit"
     ITEM = "item"
@@ -136,6 +142,12 @@ class ChallengeDeficit:
     scope_kind: ChallengeDeficitScopeKind
     gap_kind: ChallengeDeficitKind
     category: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class InvariantDeficit:
+    test_path: str
+    gap_kind: InvariantDeficitKind
 
 
 @dataclass(frozen=True, slots=True)
@@ -996,7 +1008,7 @@ def _build_repair_targets(
     targets.extend(truth_targets)
 
     invariant_targets = _invariant_repair_targets(
-        objective_gap_signature.get("invariants", []),
+        _invariant_deficits(objective_gap_signature.get("invariants", [])),
         invariant_report=invariant_report,
     )
     targets.extend(invariant_targets)
@@ -1348,11 +1360,11 @@ def _truth_claim_deficits(entries: list[str]) -> list[TruthClaimDeficit]:
 
 
 def _invariant_repair_targets(
-    entries: list[str],
+    deficits: list[InvariantDeficit],
     *,
     invariant_report: InvariantReport | None,
 ) -> list[dict[str, Any]]:
-    if not entries and (invariant_report is None or invariant_report.ok):
+    if not deficits and (invariant_report is None or invariant_report.ok):
         return []
 
     failing_paths: list[str] = []
@@ -1362,6 +1374,10 @@ def _invariant_repair_targets(
             for result in invariant_report.results
             if result.status in {"fail", "error", "missing"}
         ]
+    if not failing_paths:
+        for deficit in deficits:
+            if deficit.test_path and deficit.test_path not in failing_paths:
+                failing_paths.append(deficit.test_path)
     return [
         {
             "kind": "invariants",
@@ -1374,6 +1390,32 @@ def _invariant_repair_targets(
             ),
         }
     ]
+
+
+def _invariant_deficits(entries: list[str]) -> list[InvariantDeficit]:
+    deficits: list[InvariantDeficit] = []
+    seen: set[tuple[str, InvariantDeficitKind]] = set()
+    for raw_entry in entries:
+        entry = str(raw_entry).strip()
+        if not entry:
+            continue
+        test_path, sep, gap_kind_text = entry.rpartition(":")
+        if sep != ":":
+            continue
+        test_path = test_path.strip()
+        gap_kind_text = gap_kind_text.strip()
+        if not test_path:
+            continue
+        try:
+            gap_kind = InvariantDeficitKind(gap_kind_text)
+        except ValueError:
+            continue
+        token = (test_path, gap_kind)
+        if token in seen:
+            continue
+        seen.add(token)
+        deficits.append(InvariantDeficit(test_path=test_path, gap_kind=gap_kind))
+    return deficits
 
 
 def _gap_description(value: Mapping[str, Any] | None) -> str | None:
