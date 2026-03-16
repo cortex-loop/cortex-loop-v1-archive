@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from enum import Enum
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -83,6 +84,19 @@ class StopPathOutcome:
     derived_evidence: dict[str, Any]
     pre_stop_review_card: dict[str, Any]
     scope_report: dict[str, Any]
+
+
+class TruthClaimDeficitKind(str, Enum):
+    INVALID_SHAPE = "invalid_shape"
+    UNVERIFIED = "unverified"
+    UNCHECKABLE = "uncheckable"
+
+
+@dataclass(frozen=True, slots=True)
+class TruthClaimDeficit:
+    field: str
+    gap_kind: TruthClaimDeficitKind
+    claim_identity: str | None = None
 
 
 class StopPathRunner:
@@ -930,7 +944,7 @@ def _build_repair_targets(
     targets.extend(requirement_targets)
 
     truth_targets = _truth_claim_repair_targets(
-        objective_gap_signature.get("truth_claims", []),
+        _truth_claim_deficits(objective_gap_signature.get("truth_claims", [])),
         truth_claims=truth_claims,
     )
     targets.extend(truth_targets)
@@ -1114,27 +1128,21 @@ def _requirement_repair_targets(
 
 
 def _truth_claim_repair_targets(
-    entries: list[str],
+    deficits: list[TruthClaimDeficit],
     *,
     truth_claims: TruthClaimsEvaluation,
 ) -> list[dict[str, Any]]:
-    if not entries:
+    if not deficits:
         return []
 
-    grouped: dict[str, list[str]] = {}
-    for entry in entries:
-        head, sep, gap_kind = str(entry).rpartition(":")
-        if sep != ":":
-            continue
-        field_name = head.split(":", 1)[0].strip()
-        if not field_name:
-            continue
-        grouped.setdefault(gap_kind.strip(), [])
-        if field_name not in grouped[gap_kind.strip()]:
-            grouped[gap_kind.strip()].append(field_name)
+    grouped: dict[TruthClaimDeficitKind, list[str]] = {}
+    for deficit in deficits:
+        grouped.setdefault(deficit.gap_kind, [])
+        if deficit.field not in grouped[deficit.gap_kind]:
+            grouped[deficit.gap_kind].append(deficit.field)
 
     targets: list[dict[str, Any]] = []
-    invalid_shape_fields = grouped.get("invalid_shape", [])
+    invalid_shape_fields = grouped.get(TruthClaimDeficitKind.INVALID_SHAPE, [])
     if invalid_shape_fields:
         targets.append(
             {
@@ -1146,8 +1154,8 @@ def _truth_claim_repair_targets(
         )
 
     for gap_kind, message_template in (
-        ("unverified", "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: {fields}."),
-        ("uncheckable", "Replace uncheckable `truth_claims` with checkable file or command claims, especially: {fields}."),
+        (TruthClaimDeficitKind.UNVERIFIED, "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: {fields}."),
+        (TruthClaimDeficitKind.UNCHECKABLE, "Replace uncheckable `truth_claims` with checkable file or command claims, especially: {fields}."),
     ):
         fields = grouped.get(gap_kind, [])
         if not fields:
@@ -1166,6 +1174,45 @@ def _truth_claim_repair_targets(
         if gap_description and targets:
             targets[0].setdefault("gap_description", gap_description)
     return targets
+
+
+def _truth_claim_deficits(entries: list[str]) -> list[TruthClaimDeficit]:
+    deficits: list[TruthClaimDeficit] = []
+    seen: set[tuple[str, TruthClaimDeficitKind, str | None]] = set()
+    for raw_entry in entries:
+        entry = str(raw_entry).strip()
+        if not entry:
+            continue
+        deficit: TruthClaimDeficit | None = None
+        if entry == "__truth_claims__:invalid_shape":
+            deficit = TruthClaimDeficit(
+                field="__truth_claims__",
+                gap_kind=TruthClaimDeficitKind.INVALID_SHAPE,
+            )
+        else:
+            parts = [part.strip() for part in entry.rsplit(":", 2)]
+            if len(parts) != 3:
+                continue
+            field_name, claim_identity, gap_kind_text = parts
+            if not field_name:
+                continue
+            try:
+                gap_kind = TruthClaimDeficitKind(gap_kind_text)
+            except ValueError:
+                continue
+            if gap_kind is TruthClaimDeficitKind.INVALID_SHAPE:
+                continue
+            deficit = TruthClaimDeficit(
+                field=field_name,
+                gap_kind=gap_kind,
+                claim_identity=claim_identity or None,
+            )
+        token = (deficit.field, deficit.gap_kind, deficit.claim_identity)
+        if token in seen:
+            continue
+        seen.add(token)
+        deficits.append(deficit)
+    return deficits
 
 
 def _invariant_repair_targets(

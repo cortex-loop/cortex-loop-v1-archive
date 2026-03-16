@@ -1083,3 +1083,80 @@ def test_stop_runner_contract_deficit_serializes_unknown_stop_failure_through_ty
 
     assert outcome.objective_gap_signature["contract"] == ["unknown_stop_failure"]
     assert outcome.repair_targets[0]["entries"] == ["unknown_stop_failure"]
+
+
+def test_truth_claim_deficit_parsing_preserves_field_kind_and_identity() -> None:
+    deficits = stop_runtime_module._truth_claim_deficits(
+        [
+            "__truth_claims__:invalid_shape",
+            "modified_files:src/app.py:unverified",
+            "tests_ran:python -m pytest -q:uncheckable",
+            "tests_ran:python -m pytest -q:uncheckable",
+        ]
+    )
+
+    assert deficits == [
+        stop_runtime_module.TruthClaimDeficit(
+            field="__truth_claims__",
+            gap_kind=stop_runtime_module.TruthClaimDeficitKind.INVALID_SHAPE,
+        ),
+        stop_runtime_module.TruthClaimDeficit(
+            field="modified_files",
+            gap_kind=stop_runtime_module.TruthClaimDeficitKind.UNVERIFIED,
+            claim_identity="src/app.py",
+        ),
+        stop_runtime_module.TruthClaimDeficit(
+            field="tests_ran",
+            gap_kind=stop_runtime_module.TruthClaimDeficitKind.UNCHECKABLE,
+            claim_identity="python -m pytest -q",
+        ),
+    ]
+
+
+def test_truth_claim_deficit_repair_targets_use_typed_carrier() -> None:
+    repair_targets = stop_runtime_module._truth_claim_repair_targets(
+        [
+            stop_runtime_module.TruthClaimDeficit(
+                field="__truth_claims__",
+                gap_kind=stop_runtime_module.TruthClaimDeficitKind.INVALID_SHAPE,
+            ),
+            stop_runtime_module.TruthClaimDeficit(
+                field="modified_files",
+                gap_kind=stop_runtime_module.TruthClaimDeficitKind.UNVERIFIED,
+                claim_identity="src/app.py",
+            ),
+            stop_runtime_module.TruthClaimDeficit(
+                field="tests_ran",
+                gap_kind=stop_runtime_module.TruthClaimDeficitKind.UNCHECKABLE,
+                claim_identity="python -m pytest -q",
+            ),
+        ],
+        truth_claims=TruthClaimsEvaluation(
+            report={"ok": False},
+            gap=True,
+            diagnostics=[{"gap_description": "Truth claims reported gaps: modified_files and tests_ran are not fully verifiable."}],
+            warnings=[],
+        ),
+    )
+
+    assert repair_targets == [
+        {
+            "kind": "truth_claims",
+            "gap_kind": "invalid_shape",
+            "fields": ["__truth_claims__"],
+            "message": "Use a `truth_claims` object with supported fields such as `modified_files` and `tests_ran`.",
+            "gap_description": "Truth claims reported gaps: modified_files and tests_ran are not fully verifiable.",
+        },
+        {
+            "kind": "truth_claims",
+            "gap_kind": "unverified",
+            "fields": ["modified_files"],
+            "message": "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: modified_files.",
+        },
+        {
+            "kind": "truth_claims",
+            "gap_kind": "uncheckable",
+            "fields": ["tests_ran"],
+            "message": "Replace uncheckable `truth_claims` with checkable file or command claims, especially: tests_ran.",
+        },
+    ]
