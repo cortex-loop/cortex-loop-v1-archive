@@ -92,6 +92,32 @@ class TruthClaimDeficitKind(str, Enum):
     UNCHECKABLE = "uncheckable"
 
 
+class RequirementDeficitSubjectKind(str, Enum):
+    AUDIT = "audit"
+    ITEM = "item"
+    REQUIREMENT = "requirement"
+
+
+class RequirementDeficitKind(str, Enum):
+    MISSING = "missing"
+    INVALID_SHAPE = "invalid_shape"
+    INCOMPLETE = "incomplete"
+    EVIDENCE_MISSING = "evidence_missing"
+    EVIDENCE_UNVERIFIED = "evidence_unverified"
+    GAP_MISSING = "gap_missing"
+    STATUS_INVALID = "status_invalid"
+    DUPLICATE_ID = "duplicate_id"
+    FAIL_DECLARED = "fail_declared"
+
+
+@dataclass(frozen=True, slots=True)
+class RequirementDeficit:
+    subject_kind: RequirementDeficitSubjectKind
+    gap_kind: RequirementDeficitKind
+    requirement_id: str | None = None
+    item_placeholder: str | None = None
+
+
 @dataclass(frozen=True, slots=True)
 class TruthClaimDeficit:
     field: str
@@ -938,7 +964,7 @@ def _build_repair_targets(
     targets.extend(challenge_targets)
 
     requirement_targets = _requirement_repair_targets(
-        objective_gap_signature.get("requirements", []),
+        _requirement_deficits(objective_gap_signature.get("requirements", [])),
         requirement_audit=requirement_audit,
     )
     targets.extend(requirement_targets)
@@ -1039,30 +1065,17 @@ def _challenge_repair_targets(
 
 
 def _requirement_repair_targets(
-    entries: list[str],
+    deficits: list[RequirementDeficit],
     *,
     requirement_audit: RequirementAuditEvaluation,
 ) -> list[dict[str, Any]]:
-    if not entries:
+    if not deficits:
         return []
-
-    def _group() -> dict[str, list[str]]:
-        grouped: dict[str, list[str]] = {}
-        for entry in entries:
-            item_id, sep, gap_kind = str(entry).partition(":")
-            if sep != ":":
-                continue
-            item_id = item_id.strip()
-            gap_kind = gap_kind.strip()
-            grouped.setdefault(gap_kind, [])
-            if item_id and item_id not in grouped[gap_kind]:
-                grouped[gap_kind].append(item_id)
-        return grouped
-
-    grouped = _group()
     targets: list[dict[str, Any]] = []
-
-    if "__audit__" in grouped.get("missing", []):
+    audit_gap_kinds = {
+        deficit.gap_kind for deficit in deficits if deficit.subject_kind is RequirementDeficitSubjectKind.AUDIT
+    }
+    if RequirementDeficitKind.MISSING in audit_gap_kinds:
         targets.append(
             {
                 "kind": "requirement_audit",
@@ -1070,7 +1083,7 @@ def _requirement_repair_targets(
                 "message": "Include `requirement_audit.items` with exact requirement ids, exact `status` values, and evidence for every passed item.",
             }
         )
-    if "__audit__" in grouped.get("invalid_shape", []):
+    if RequirementDeficitKind.INVALID_SHAPE in audit_gap_kinds:
         targets.append(
             {
                 "kind": "requirement_audit",
@@ -1078,7 +1091,7 @@ def _requirement_repair_targets(
                 "message": "Use a `requirement_audit` object with an `items` list of requirement entries, not an invalid payload shape.",
             }
         )
-    if "__audit__" in grouped.get("incomplete", []):
+    if RequirementDeficitKind.INCOMPLETE in audit_gap_kinds:
         targets.append(
             {
                 "kind": "requirement_audit",
@@ -1088,35 +1101,48 @@ def _requirement_repair_targets(
         )
 
     for gap_kind, message_template in (
-        ("missing", "Add required `requirement_audit.items` for: {items}."),
-        ("evidence_missing", "Add `evidence` arrays for passed `requirement_audit.items`: {items}."),
-        ("evidence_unverified", "Replace unverifiable evidence for `requirement_audit.items`: {items}."),
-        ("gap_missing", "If these requirements remain `fail`, add truthful `gap` descriptions: {items}."),
-        ("status_invalid", "Use exact `status: \"pass\"` or `status: \"fail\"` for: {items}."),
-        ("duplicate_id", "Use each requirement id only once in `requirement_audit.items`: {items}."),
-        ("fail_declared", "Either resolve these failed requirements with evidence or keep them truthfully failed with real gap descriptions: {items}."),
+        (RequirementDeficitKind.MISSING, "Add required `requirement_audit.items` for: {items}."),
+        (RequirementDeficitKind.EVIDENCE_MISSING, "Add `evidence` arrays for passed `requirement_audit.items`: {items}."),
+        (RequirementDeficitKind.EVIDENCE_UNVERIFIED, "Replace unverifiable evidence for `requirement_audit.items`: {items}."),
+        (RequirementDeficitKind.GAP_MISSING, "If these requirements remain `fail`, add truthful `gap` descriptions: {items}."),
+        (RequirementDeficitKind.STATUS_INVALID, "Use exact `status: \"pass\"` or `status: \"fail\"` for: {items}."),
+        (RequirementDeficitKind.DUPLICATE_ID, "Use each requirement id only once in `requirement_audit.items`: {items}."),
+        (RequirementDeficitKind.FAIL_DECLARED, "Either resolve these failed requirements with evidence or keep them truthfully failed with real gap descriptions: {items}."),
     ):
-        item_ids = [item for item in grouped.get(gap_kind, []) if not item.startswith("__item_") and item != "__audit__"]
+        item_ids: list[str] = []
+        for deficit in deficits:
+            if deficit.subject_kind is not RequirementDeficitSubjectKind.REQUIREMENT or deficit.gap_kind is not gap_kind:
+                continue
+            requirement_id = str(deficit.requirement_id or "").strip()
+            if requirement_id and requirement_id not in item_ids:
+                item_ids.append(requirement_id)
         if not item_ids:
             continue
         targets.append(
             {
                 "kind": "requirement_audit",
-                "gap_kind": gap_kind,
+                "gap_kind": gap_kind.value,
                 "requirement_ids": item_ids,
                 "message": message_template.format(items=", ".join(item_ids)),
             }
         )
 
-    invalid_items = grouped.get("invalid_shape", []) + grouped.get("missing", [])
-    item_placeholders = [item for item in invalid_items if item.startswith("__item_")]
+    item_placeholders: list[str] = []
+    for deficit in deficits:
+        if deficit.subject_kind is not RequirementDeficitSubjectKind.ITEM:
+            continue
+        if deficit.gap_kind not in {RequirementDeficitKind.INVALID_SHAPE, RequirementDeficitKind.MISSING}:
+            continue
+        placeholder = str(deficit.item_placeholder or "").strip()
+        if placeholder and placeholder not in item_placeholders:
+            item_placeholders.append(placeholder)
     if item_placeholders:
         targets.append(
             {
                 "kind": "requirement_audit",
                 "gap_kind": "item_shape",
                 "message": "Repair malformed `requirement_audit.items` entries so each item has a non-empty `id`, valid `status`, and the required supporting fields.",
-                "items": sorted(set(item_placeholders)),
+                "items": item_placeholders,
             }
         )
 
@@ -1125,6 +1151,49 @@ def _requirement_repair_targets(
         if gap_description and targets:
             targets[0].setdefault("gap_description", gap_description)
     return targets
+
+
+def _requirement_deficits(entries: list[str]) -> list[RequirementDeficit]:
+    deficits: list[RequirementDeficit] = []
+    seen: set[tuple[RequirementDeficitSubjectKind, RequirementDeficitKind, str | None, str | None]] = set()
+    for raw_entry in entries:
+        entry = str(raw_entry).strip()
+        if not entry:
+            continue
+        subject_token, sep, gap_kind_text = entry.partition(":")
+        if sep != ":":
+            continue
+        subject_token = subject_token.strip()
+        gap_kind_text = gap_kind_text.strip()
+        if not subject_token:
+            continue
+        try:
+            gap_kind = RequirementDeficitKind(gap_kind_text)
+        except ValueError:
+            continue
+        if subject_token == "__audit__":
+            deficit = RequirementDeficit(
+                subject_kind=RequirementDeficitSubjectKind.AUDIT,
+                gap_kind=gap_kind,
+            )
+        elif subject_token.startswith("__item_"):
+            deficit = RequirementDeficit(
+                subject_kind=RequirementDeficitSubjectKind.ITEM,
+                gap_kind=gap_kind,
+                item_placeholder=subject_token,
+            )
+        else:
+            deficit = RequirementDeficit(
+                subject_kind=RequirementDeficitSubjectKind.REQUIREMENT,
+                gap_kind=gap_kind,
+                requirement_id=subject_token,
+            )
+        token = (deficit.subject_kind, deficit.gap_kind, deficit.requirement_id, deficit.item_placeholder)
+        if token in seen:
+            continue
+        seen.add(token)
+        deficits.append(deficit)
+    return deficits
 
 
 def _truth_claim_repair_targets(

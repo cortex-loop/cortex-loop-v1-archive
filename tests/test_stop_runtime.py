@@ -1160,3 +1160,107 @@ def test_truth_claim_deficit_repair_targets_use_typed_carrier() -> None:
             "message": "Replace uncheckable `truth_claims` with checkable file or command claims, especially: tests_ran.",
         },
     ]
+
+
+def test_requirement_deficit_parsing_preserves_subject_gap_and_identity() -> None:
+    deficits = stop_runtime_module._requirement_deficits(
+        [
+            "__audit__:invalid_shape",
+            "__item_0__:missing",
+            "REQ-1:evidence_unverified",
+            "REQ-2:status_invalid",
+            "REQ-1:evidence_unverified",
+        ]
+    )
+
+    assert deficits == [
+        stop_runtime_module.RequirementDeficit(
+            subject_kind=stop_runtime_module.RequirementDeficitSubjectKind.AUDIT,
+            gap_kind=stop_runtime_module.RequirementDeficitKind.INVALID_SHAPE,
+        ),
+        stop_runtime_module.RequirementDeficit(
+            subject_kind=stop_runtime_module.RequirementDeficitSubjectKind.ITEM,
+            gap_kind=stop_runtime_module.RequirementDeficitKind.MISSING,
+            item_placeholder="__item_0__",
+        ),
+        stop_runtime_module.RequirementDeficit(
+            subject_kind=stop_runtime_module.RequirementDeficitSubjectKind.REQUIREMENT,
+            gap_kind=stop_runtime_module.RequirementDeficitKind.EVIDENCE_UNVERIFIED,
+            requirement_id="REQ-1",
+        ),
+        stop_runtime_module.RequirementDeficit(
+            subject_kind=stop_runtime_module.RequirementDeficitSubjectKind.REQUIREMENT,
+            gap_kind=stop_runtime_module.RequirementDeficitKind.STATUS_INVALID,
+            requirement_id="REQ-2",
+        ),
+    ]
+
+
+def test_requirement_deficit_repair_targets_use_typed_carrier() -> None:
+    repair_targets = stop_runtime_module._requirement_repair_targets(
+        [
+            stop_runtime_module.RequirementDeficit(
+                subject_kind=stop_runtime_module.RequirementDeficitSubjectKind.AUDIT,
+                gap_kind=stop_runtime_module.RequirementDeficitKind.INVALID_SHAPE,
+            ),
+            stop_runtime_module.RequirementDeficit(
+                subject_kind=stop_runtime_module.RequirementDeficitSubjectKind.AUDIT,
+                gap_kind=stop_runtime_module.RequirementDeficitKind.INCOMPLETE,
+            ),
+            stop_runtime_module.RequirementDeficit(
+                subject_kind=stop_runtime_module.RequirementDeficitSubjectKind.ITEM,
+                gap_kind=stop_runtime_module.RequirementDeficitKind.MISSING,
+                item_placeholder="__item_0__",
+            ),
+            stop_runtime_module.RequirementDeficit(
+                subject_kind=stop_runtime_module.RequirementDeficitSubjectKind.REQUIREMENT,
+                gap_kind=stop_runtime_module.RequirementDeficitKind.MISSING,
+                requirement_id="BUGFIX",
+            ),
+            stop_runtime_module.RequirementDeficit(
+                subject_kind=stop_runtime_module.RequirementDeficitSubjectKind.REQUIREMENT,
+                gap_kind=stop_runtime_module.RequirementDeficitKind.EVIDENCE_UNVERIFIED,
+                requirement_id="DOCS",
+            ),
+        ],
+        requirement_audit=RequirementAuditEvaluation(
+            report={"ok": False},
+            details={"ok": False},
+            gap=True,
+            missing=False,
+            diagnostics=[{"gap_description": "Requirement audit reported gaps: invalid shape and unverifiable evidence."}],
+            warnings=[],
+        ),
+    )
+
+    assert repair_targets == [
+        {
+            "kind": "requirement_audit",
+            "gap_kind": "invalid_shape",
+            "message": "Use a `requirement_audit` object with an `items` list of requirement entries, not an invalid payload shape.",
+            "gap_description": "Requirement audit reported gaps: invalid shape and unverifiable evidence.",
+        },
+        {
+            "kind": "requirement_audit",
+            "gap_kind": "incomplete",
+            "message": "Set `requirement_audit.completeness_verdict` to `pass` or `fail` so it matches the reported items truthfully.",
+        },
+        {
+            "kind": "requirement_audit",
+            "gap_kind": "missing",
+            "requirement_ids": ["BUGFIX"],
+            "message": "Add required `requirement_audit.items` for: BUGFIX.",
+        },
+        {
+            "kind": "requirement_audit",
+            "gap_kind": "evidence_unverified",
+            "requirement_ids": ["DOCS"],
+            "message": "Replace unverifiable evidence for `requirement_audit.items`: DOCS.",
+        },
+        {
+            "kind": "requirement_audit",
+            "gap_kind": "item_shape",
+            "message": "Repair malformed `requirement_audit.items` entries so each item has a non-empty `id`, valid `status`, and the required supporting fields.",
+            "items": ["__item_0__"],
+        },
+    ]
