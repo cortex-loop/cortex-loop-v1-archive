@@ -509,15 +509,164 @@ def test_on_post_tool_use_regime_assurance_escalates_task_regime_once(kernel: Co
             (session_id,),
         ).fetchone()
     metadata = json.loads(row["metadata_json"])
-    assert metadata["task_regime"] == "bounded_build"
+    assert metadata["task_regime"] == "reflex"
     assert metadata["assurance_class"] == "light"
+    assert metadata["route_escalations"] == []
+
+
+def test_on_pre_tool_use_route_adopts_localized_edit_from_defaulted_open_ended_state(
+    kernel: CortexKernel,
+) -> None:
+    session_id = "sess-route-adopt-localized"
+    start = kernel.on_session_start(
+        {
+            "session_id": session_id,
+            "objective": "Patch a bug",
+        }
+    )
+
+    assert start["task_regime"] == "open_ended"
+    kernel.on_pre_tool_use(
+        {
+            "session_id": session_id,
+            "tool_name": "Read",
+            "target_files": ["src/a.py"],
+        }
+    )
+
+    with kernel.ctx.store.connection() as conn:
+        row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            (session_id,),
+        ).fetchone()
+    metadata = json.loads(row["metadata_json"])
+    assert metadata["task_regime"] == "localized_edit"
     assert metadata["route_escalations"] == [
         {
             "field": "task_regime",
-            "from": "reflex",
+            "from": "open_ended",
+            "to": "localized_edit",
+            "reason": "cumulative_explicit_file_targets>=1",
+            "hook": "PreToolUse",
+        }
+    ]
+
+
+def test_on_post_tool_use_route_adopts_bounded_build_from_defaulted_open_ended_state(
+    kernel: CortexKernel,
+) -> None:
+    session_id = "sess-route-adopt-bounded"
+    start = kernel.on_session_start(
+        {
+            "session_id": session_id,
+            "objective": "Patch a bug",
+        }
+    )
+
+    assert start["task_regime"] == "open_ended"
+    kernel.on_post_tool_use(
+        {
+            "session_id": session_id,
+            "tool_name": "Edit",
+            "status": "ok",
+            "planned_files": ["src/a.py", "src/b.py", "src/c.py"],
+        }
+    )
+
+    with kernel.ctx.store.connection() as conn:
+        row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            (session_id,),
+        ).fetchone()
+    metadata = json.loads(row["metadata_json"])
+    assert metadata["task_regime"] == "bounded_build"
+    assert metadata["route_escalations"] == [
+        {
+            "field": "task_regime",
+            "from": "open_ended",
             "to": "bounded_build",
             "reason": "cumulative_explicit_file_targets>=3",
             "hook": "PostToolUse",
+        }
+    ]
+
+
+def test_on_post_tool_use_route_adoption_preserves_explicit_override(kernel: CortexKernel) -> None:
+    session_id = "sess-route-explicit-override"
+    start = kernel.on_session_start(
+        {
+            "session_id": session_id,
+            "objective": "Patch a bug",
+            "task_regime": "reflex",
+        }
+    )
+
+    assert start["task_regime"] == "reflex"
+    kernel.on_post_tool_use(
+        {
+            "session_id": session_id,
+            "tool_name": "Edit",
+            "status": "ok",
+            "planned_files": ["src/a.py", "src/b.py"],
+        }
+    )
+
+    with kernel.ctx.store.connection() as conn:
+        row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            (session_id,),
+        ).fetchone()
+    metadata = json.loads(row["metadata_json"])
+    assert metadata["task_regime"] == "reflex"
+
+
+def test_on_post_tool_use_route_dedupes_absolute_and_relative_targets(kernel: CortexKernel) -> None:
+    session_id = "sess-route-dedupe-absolute-relative"
+    (kernel.ctx.root / "src").mkdir(parents=True, exist_ok=True)
+    (kernel.ctx.root / "tests").mkdir(parents=True, exist_ok=True)
+    source_path = kernel.ctx.root / "src" / "a.py"
+    test_path = kernel.ctx.root / "tests" / "test_a.py"
+    source_path.write_text("print('ok')\n", encoding="utf-8")
+    test_path.write_text("def test_ok():\n    assert True\n", encoding="utf-8")
+
+    start = kernel.on_session_start(
+        {
+            "session_id": session_id,
+            "objective": "Patch a bug",
+        }
+    )
+
+    assert start["task_regime"] == "open_ended"
+    kernel.on_pre_tool_use(
+        {
+            "session_id": session_id,
+            "tool_name": "Read",
+            "target_files": ["src/a.py"],
+        }
+    )
+    kernel.on_post_tool_use(
+        {
+            "session_id": session_id,
+            "tool_name": "Edit",
+            "status": "ok",
+            "planned_files": [str(source_path.resolve()), "tests/test_a.py"],
+        }
+    )
+
+    with kernel.ctx.store.connection() as conn:
+        row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            (session_id,),
+        ).fetchone()
+    metadata = json.loads(row["metadata_json"])
+    assert metadata["task_regime"] == "localized_edit"
+    assert metadata["route_escalations"] == [
+        {
+            "field": "task_regime",
+            "from": "open_ended",
+            "to": "localized_edit",
+            "reason": "cumulative_explicit_file_targets>=1",
+            "hook": "PreToolUse",
         }
     ]
 
@@ -1847,16 +1996,9 @@ def test_on_stop_regime_assurance_returns_final_route_state_and_trace(kernel: Co
         }
     )
 
-    assert stop["task_regime"] == "bounded_build"
+    assert stop["task_regime"] == "reflex"
     assert stop["assurance_class"] == "strict"
     assert stop["route_escalations"] == [
-        {
-            "field": "task_regime",
-            "from": "reflex",
-            "to": "bounded_build",
-            "reason": "cumulative_explicit_file_targets>=3",
-            "hook": "PostToolUse",
-        },
         {
             "field": "assurance_class",
             "from": "light",
@@ -1872,7 +2014,7 @@ def test_on_stop_regime_assurance_returns_final_route_state_and_trace(kernel: Co
         ).fetchone()
     metadata = json.loads(session_row["metadata_json"])
     assert metadata["hook"] == "Stop"
-    assert metadata["task_regime"] == "bounded_build"
+    assert metadata["task_regime"] == "reflex"
     assert metadata["assurance_class"] == "strict"
     assert metadata["route_escalations"] == stop["route_escalations"]
 

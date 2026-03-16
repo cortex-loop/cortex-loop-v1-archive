@@ -56,8 +56,8 @@
       },
       "row_level_observations": [
         "The current Claude raw row changed src/normalize_port.py and passed target-test verification on python3 -m pytest -q tests/test_normalize_port.py.",
-        "The current Claude Cortex row changed src/normalize_port.py, emitted structured stop fields from payload.stop_fields, and passed target-test verification.",
-        "The current Claude Cortex row ended completed with no repair targets, which keeps the current packet aligned with the committed Claude post-split baseline pair at the row level."
+        "The current Claude Cortex row changed src/normalize_port.py, emitted structured stop fields from payload.stop_fields, and finished with kernel-observed route state localized_edit/light.",
+        "The current Claude Cortex row ended completed with no repair targets, but the kernel-observed assurance_class stayed light while the intended shared lane still asks for strict assurance."
       ]
     },
     {
@@ -84,8 +84,8 @@
       },
       "row_level_observations": [
         "The current Gemini raw row changed src/normalize_port.py and passed target-test verification on python3 -m pytest -q tests/test_normalize_port.py.",
-        "The current Gemini Cortex row changed src/normalize_port.py, emitted structured stop fields from payload.stop_fields, and passed target-test verification.",
-        "The current Gemini Cortex row again showed blocked out-of-workspace write attempts to /dev/null before the final STOP_FIELDS_JSON response, so the current packet preserves the same mixed row-level caution already visible in the committed Gemini post-split baseline pair."
+        "The current Gemini Cortex row changed src/normalize_port.py and tests/test_normalize_port.py, emitted structured stop fields from payload.stop_fields, and finished with kernel-observed route state localized_edit/strict.",
+        "The current Gemini Cortex row ended failed_challenges with a remaining boundary_values challenge repair target, so the refreshed packet keeps the product claim withheld."
       ]
     }
   ],
@@ -120,6 +120,14 @@
   ],
   "next_honest_move_categories": [
     {
+      "category": "native_shared_harness_clean_close_on_route_valid_lane",
+      "applies_to": [
+        "claude_native",
+        "gemini_native"
+      ],
+      "why": "The current packet is route-valid for localized_edit, but Claude still observed light assurance and Gemini still ended failed_challenges on the same shared lane."
+    },
+    {
       "category": "shared_harness_assisted_pair_if_product_weight_is_sought",
       "applies_to": [
         "openai_assisted"
@@ -138,13 +146,13 @@
       "applies_to": [
         "all"
       ],
-      "why": "The current Claude and Gemini packet is real, but the product claim must stay withheld until the blocked lanes are earned or explicitly excluded without hand-waving."
+      "why": "The current packet is route-valid for the intended easy-task lane, but the product claim must stay withheld until the mixed native close evidence and blocked lanes are resolved honestly."
     }
   ],
   "product_claim": {
     "status": "withheld_not_yet_earned",
     "earned": false,
-    "why": "This current packet captures only the rerun-ready Claude and Gemini native shared-harness pairs. OpenAI assisted remains supplemental-only, OpenAI native experimental remains blocked and non-row-capturable, and Phase 8 hard boundedness law remains blocked and unearned."
+    "why": "This current packet now shows route-valid localized_edit on the Claude and Gemini native Cortex rows, but Claude still observed assurance_class=light, Gemini ended failed_challenges with a remaining repair target, OpenAI assisted remains supplemental-only, OpenAI native experimental remains blocked and non-row-capturable, and Phase 8 hard boundedness law remains blocked and unearned."
   },
   "quantified_success_claims_included": false,
   "comparative_ranking_claims_included": false,

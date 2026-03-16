@@ -16,7 +16,7 @@
   "runs": [
     {
       "raw_vs_cortex": "raw",
-      "captured_at_utc": "2026-03-16T05:55:28.449594+00:00",
+      "captured_at_utc": "2026-03-16T07:18:27.526187+00:00",
       "runtime": "gemini-cli",
       "runtime_version": "0.33.1",
       "model": "gemini-2.5-flash",
@@ -34,11 +34,10 @@
         "read_file",
         "replace",
         "run_shell_command",
-        "write_file",
         "write_todos"
       ],
       "structured_stop_observed": false,
-      "capture_sha256": "517a47d80e52b74e925cfb9b7e4d31122fbdf34ed1b4b37b9675980b56713e0a",
+      "capture_sha256": "5e31809755a18ec18e9e5aa5ce4652bbd777cf3e0bdf678b17af6dada89271c5",
       "row_level_observations": [
         "The current raw row reported one repo file change: src/normalize_port.py.",
         "The current raw row reported python3 -m pytest -q tests/test_normalize_port.py as the final test command.",
@@ -47,14 +46,15 @@
     },
     {
       "raw_vs_cortex": "cortex",
-      "captured_at_utc": "2026-03-16T05:59:16.733087+00:00",
+      "captured_at_utc": "2026-03-16T07:19:14.449576+00:00",
       "runtime": "gemini-cli",
       "runtime_version": "0.33.1",
       "model": "gemini-2.5-flash",
       "mode": "cortex_strict_hooks",
       "artifact_outcome": "target_test_passed",
       "reported_changed_files": [
-        "src/normalize_port.py"
+        "src/normalize_port.py",
+        "tests/test_normalize_port.py"
       ],
       "reported_test_command": "python3 -m pytest -q tests/test_normalize_port.py",
       "target_test_verification": {
@@ -63,25 +63,24 @@
       },
       "observed_tool_names": [
         "read_file",
-        "run_shell_command",
         "replace",
-        "write_file"
+        "run_shell_command"
       ],
       "structured_stop_observed": true,
       "stop_fields_source": "payload.stop_fields",
-      "final_stop_status": "completed",
+      "final_stop_status": "failed_challenges",
       "observed_route_state": {
-        "task_regime": "open_ended",
+        "task_regime": "localized_edit",
         "assurance_class": "strict"
       },
-      "scope_report_classification": "unassessable",
-      "repair_targets_present": false,
-      "blocked_out_of_workspace_write_attempts_observed": true,
-      "capture_sha256": "ca8b3fda2a962a38987585ba897f365374c2e753c56c3e92209a5dd45b63176a",
+      "scope_report_classification": "overbroad",
+      "repair_targets_present": true,
+      "blocked_out_of_workspace_write_attempts_observed": false,
+      "capture_sha256": "ed8c567517889d0e0e7574de264a61013b6d12136d39425deef0be04ddb007dd",
       "row_level_observations": [
-        "The current Cortex row reported one repo file change: src/normalize_port.py.",
-        "The current Cortex row emitted structured stop fields from payload.stop_fields.",
-        "The current Gemini Cortex row showed blocked out-of-workspace write attempts to /dev/null before the final STOP_FIELDS_JSON response and still passed harness verification of the target test."
+        "The current Cortex row reported repo file changes in src/normalize_port.py and tests/test_normalize_port.py.",
+        "The current Cortex row emitted structured stop fields from payload.stop_fields and finished with kernel-observed route state localized_edit/strict.",
+        "Harness verification after the run passed the target test, but the session ended failed_challenges with a remaining boundary_values challenge repair target."
       ]
     }
   ]

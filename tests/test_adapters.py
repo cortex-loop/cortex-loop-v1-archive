@@ -128,6 +128,34 @@ def test_claude_adapter_derives_read_target_files_without_planned_files() -> Non
     assert "planned_files" not in event.payload
 
 
+def test_gemini_adapter_derives_target_files_from_tool_input_path() -> None:
+    event = GeminiAdapter().normalize(
+        "BeforeTool",
+        {
+            "session_id": "sess-gemini-read",
+            "tool_name": "read_file",
+            "tool_input": {"path": "README.md"},
+        },
+    )
+    assert event.name == "pre_tool_use"
+    assert event.payload["target_files"] == ["README.md"]
+    assert "planned_files" not in event.payload
+
+
+def test_gemini_adapter_derives_planned_files_for_write_style_tools() -> None:
+    event = GeminiAdapter().normalize(
+        "AfterTool",
+        {
+            "session_id": "sess-gemini-write",
+            "tool_name": "write_file",
+            "tool_input": {"file_path": "src/app.py"},
+        },
+    )
+    assert event.name == "post_tool_use"
+    assert event.payload["target_files"] == ["src/app.py"]
+    assert event.payload["planned_files"] == ["src/app.py"]
+
+
 def test_stop_event_normalization_uses_canonical_stop_fields_shape_across_adapters() -> None:
     generic = GenericAdapter().normalize(
         "stop",

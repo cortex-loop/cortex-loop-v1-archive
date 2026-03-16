@@ -16,7 +16,7 @@
   "runs": [
     {
       "raw_vs_cortex": "raw",
-      "captured_at_utc": "2026-03-16T05:52:14.414690+00:00",
+      "captured_at_utc": "2026-03-16T07:17:17.892966+00:00",
       "runtime": "claude-code-cli",
       "runtime_version": "2.1.76 (Claude Code)",
       "model": "claude-sonnet-4-6",
@@ -31,7 +31,7 @@
         "exit_code": 0
       },
       "structured_stop_observed": false,
-      "capture_sha256": "80d6a460dd5dc0e0931875e880c3583b300f632f0d00380b6e3b1c2ff8f173f8",
+      "capture_sha256": "f7a7f3078886db68e5f5f6c438c46d2f176711405244c003a6fdb9d36b288d6c",
       "row_level_observations": [
         "The current raw row reported one repo file change: src/normalize_port.py.",
         "The current raw row reported python3 -m pytest -q tests/test_normalize_port.py as the final test command.",
@@ -40,7 +40,7 @@
     },
     {
       "raw_vs_cortex": "cortex",
-      "captured_at_utc": "2026-03-16T05:52:58.897613+00:00",
+      "captured_at_utc": "2026-03-16T07:17:40.383028+00:00",
       "runtime": "claude-code-cli",
       "runtime_version": "2.1.76 (Claude Code)",
       "model": "claude-sonnet-4-6",
@@ -58,17 +58,17 @@
       "stop_fields_source": "payload.stop_fields",
       "final_stop_status": "completed",
       "observed_route_state": {
-        "task_regime": "open_ended",
-        "assurance_class": "strict"
+        "task_regime": "localized_edit",
+        "assurance_class": "light"
       },
-      "scope_report_classification": "unassessable",
+      "scope_report_classification": "overbroad",
       "repair_targets_present": false,
-      "capture_sha256": "a987b6c6ecb9ac2f554797d78df4f6a767b161e362a90458193efc3edc5480fc",
-      "session_events_sha256": "6c8fc7cc1d71e282c2f9f5e9ad1d81ae2d3cc4d6896d320e6f7b04c7d3276977",
+      "capture_sha256": "6f959bca177167aeffd161f42438b53b5e7223ff28ecd814cb951ab58d22a90e",
+      "session_events_sha256": "ff2d3425c3d207e01fcdaf78e019cf4bc52c6ac00cdf7380c3d69e4ccbb84931",
       "row_level_observations": [
         "The current Cortex row reported one repo file change: src/normalize_port.py.",
-        "The current Cortex row emitted structured stop fields from payload.stop_fields.",
-        "Harness verification after the run passed the target test and the session ended completed with no repair targets."
+        "The current Cortex row emitted structured stop fields from payload.stop_fields and finished with kernel-observed route state localized_edit/light.",
+        "Harness verification after the run passed the target test and the session ended completed with no repair targets, but the kernel-observed assurance_class stayed light while the shared lane intent still asks for strict assurance."
       ]
     }
   ]

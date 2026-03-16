@@ -35,7 +35,7 @@ from .retry import compute_retry_verdict
 from .stop_contract import resolve_stop_contract
 from .stop_runtime import StopPathRunner
 from .store import SQLiteStore
-from .utils import _as_bool, _as_string_list, _unique_list
+from .utils import _as_bool, _as_string_list, _normalize_repo_relative_path, _unique_list
 
 
 @dataclass(slots=True)
@@ -55,6 +55,16 @@ _TASK_SUMMARY_MAX_CHARS = 280
 
 def _route_file_targets(payload: Mapping[str, Any]) -> list[str]:
     return _unique_list(_as_string_list(payload.get("target_files")) + _as_string_list(payload.get("planned_files")))
+
+
+def _route_target_identity(value: str, *, root: Path) -> str | None:
+    normalized = _normalize_repo_relative_path(value, root=root)
+    if normalized:
+        return normalized
+    fallback = str(value).strip().replace("\\", "/").removeprefix("./").rstrip("/")
+    if not fallback or Path(fallback).is_absolute():
+        return None
+    return fallback
 
 
 def _task_summary(payload: Mapping[str, Any]) -> str:
@@ -209,6 +219,23 @@ def _route_tracking_metadata(
     )
     for field_name, value in derived.items():
         tracked.setdefault(field_name, value)
+    tracked.setdefault(
+        "route_explicit_overrides",
+        {
+            "task_regime": _validated_route_override(
+                field_name="task_regime",
+                value=payload.get("task_regime"),
+                allowed=_TASK_REGIME_VALUES,
+            )
+            is not None,
+            "assurance_class": _validated_route_override(
+                field_name="assurance_class",
+                value=payload.get("assurance_class"),
+                allowed=_ASSURANCE_CLASS_VALUES,
+            )
+            is not None,
+        },
+    )
     tracked["route_escalations"] = _route_escalation_trace(tracked)
     tracked["route_observed_file_targets"] = _unique_list(
         _as_string_list(tracked.get("route_observed_file_targets"))
@@ -246,18 +273,41 @@ def _apply_task_regime_escalation(
     *,
     payload: Mapping[str, Any],
     hook: str,
+    root: Path,
 ) -> dict[str, Any]:
     updated = _route_tracking_metadata(metadata, payload=payload)
     observed_targets = _unique_list(
         _as_string_list(updated.get("route_observed_file_targets")) + _route_file_targets(payload)
     )
     updated["route_observed_file_targets"] = observed_targets
-    if str(updated.get("task_regime") or "").strip() in {"reflex", "localized_edit"} and len(observed_targets) >= 3:
+    countable_observed_targets = _unique_list(
+        [
+            normalized
+            for normalized in (_route_target_identity(value, root=root) for value in observed_targets)
+            if normalized
+        ]
+    )
+    explicit_overrides = updated.get("route_explicit_overrides")
+    task_regime_explicit = (
+        isinstance(explicit_overrides, Mapping) and bool(explicit_overrides.get("task_regime"))
+    )
+    current_regime = str(updated.get("task_regime") or "").strip()
+    if task_regime_explicit:
+        return updated
+    if len(countable_observed_targets) >= 3 and current_regime in {"open_ended", "reflex", "localized_edit"}:
         _append_route_escalation(
             updated,
             field_name="task_regime",
             to_value="bounded_build",
             reason="cumulative_explicit_file_targets>=3",
+            hook=hook,
+        )
+    elif countable_observed_targets and current_regime == "open_ended":
+        _append_route_escalation(
+            updated,
+            field_name="task_regime",
+            to_value="localized_edit",
+            reason="cumulative_explicit_file_targets>=1",
             hook=hook,
         )
     return updated
@@ -387,6 +437,20 @@ class CortexKernel:
         )
         session_meta["route_escalations"] = []
         session_meta["route_observed_file_targets"] = _route_file_targets(payload)
+        session_meta["route_explicit_overrides"] = {
+            "task_regime": _validated_route_override(
+                field_name="task_regime",
+                value=payload.get("task_regime"),
+                allowed=_TASK_REGIME_VALUES,
+            )
+            is not None,
+            "assurance_class": _validated_route_override(
+                field_name="assurance_class",
+                value=payload.get("assurance_class"),
+                allowed=_ASSURANCE_CLASS_VALUES,
+            )
+            is not None,
+        }
         if required_requirement_ids:
             session_meta["required_requirement_ids"] = required_requirement_ids
         task_summary = _task_summary(payload)
@@ -666,6 +730,7 @@ class CortexKernel:
             session_metadata(self.ctx.store, session_id),
             payload=payload,
             hook="Stop",
+            root=self.ctx.root,
         )
         route_metadata = _apply_assurance_class_escalation(
             route_metadata,
@@ -777,6 +842,7 @@ class CortexKernel:
             current_metadata,
             payload=payload,
             hook=hook,
+            root=self.ctx.root,
         )
         if updated_metadata != current_metadata:
             self.ctx.store.upsert_session_start(

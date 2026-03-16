@@ -73,7 +73,10 @@ def test_net_positive_phase9_current_packet_locks_current_native_shared_harness_
         "raw": "unclear",
         "cortex": "yes",
     }
-    assert "structured stop fields from payload.stop_fields" in " ".join(
+    assert "kernel-observed route state localized_edit/light" in " ".join(
+        comparisons["claude_native"]["row_level_observations"]
+    )
+    assert "assurance_class stayed light" in " ".join(
         comparisons["claude_native"]["row_level_observations"]
     )
 
@@ -83,7 +86,10 @@ def test_net_positive_phase9_current_packet_locks_current_native_shared_harness_
         "raw": "unclear",
         "cortex": "yes",
     }
-    assert "/dev/null" in " ".join(comparisons["gemini_native"]["row_level_observations"])
+    assert "kernel-observed route state localized_edit/strict" in " ".join(
+        comparisons["gemini_native"]["row_level_observations"]
+    )
+    assert "failed_challenges" in " ".join(comparisons["gemini_native"]["row_level_observations"])
 
     blocked_lanes = {item["lane_id"]: item for item in packet["blocked_lanes"]}
     assert blocked_lanes == {
@@ -137,12 +143,16 @@ def test_net_positive_phase9_current_packet_locks_current_native_shared_harness_
     product_claim = packet["product_claim"]
     assert product_claim["status"] == "withheld_not_yet_earned"
     assert product_claim["earned"] is False
+    assert "route-valid localized_edit" in product_claim["why"]
+    assert "Claude still observed assurance_class=light" in product_claim["why"]
+    assert "Gemini ended failed_challenges with a remaining repair target" in product_claim["why"]
     assert "OpenAI assisted remains supplemental-only" in product_claim["why"]
     assert "OpenAI native experimental remains blocked and non-row-capturable" in product_claim["why"]
     assert "Phase 8 hard boundedness law remains blocked and unearned" in product_claim["why"]
 
     next_categories = {item["category"] for item in packet["next_honest_move_categories"]}
     assert next_categories == {
+        "native_shared_harness_clean_close_on_route_valid_lane",
         "shared_harness_assisted_pair_if_product_weight_is_sought",
         "external_runtime_surface_resolution_or_truthful_exclusion",
         "withhold_product_claim_until_blocked_lanes_clear_or_are_truthfully_excluded",
@@ -165,6 +175,10 @@ def test_net_positive_phase9_current_packet_locks_current_native_shared_harness_
     assert claude_pair["runs"][1]["structured_stop_observed"] is True
     assert claude_pair["runs"][1]["stop_fields_source"] == "payload.stop_fields"
     assert claude_pair["runs"][1]["final_stop_status"] == "completed"
+    assert claude_pair["runs"][1]["observed_route_state"] == {
+        "task_regime": "localized_edit",
+        "assurance_class": "light",
+    }
     assert claude_pair["runs"][1]["repair_targets_present"] is False
 
     assert gemini_pair["schema_version"] == "net_positive_phase9_current_pair_v1"
@@ -177,8 +191,17 @@ def test_net_positive_phase9_current_packet_locks_current_native_shared_harness_
     assert gemini_pair["runs"][0]["reported_changed_files"] == ["src/normalize_port.py"]
     assert gemini_pair["runs"][1]["structured_stop_observed"] is True
     assert gemini_pair["runs"][1]["stop_fields_source"] == "payload.stop_fields"
-    assert gemini_pair["runs"][1]["blocked_out_of_workspace_write_attempts_observed"] is True
-    assert gemini_pair["runs"][1]["repair_targets_present"] is False
+    assert gemini_pair["runs"][1]["reported_changed_files"] == [
+        "src/normalize_port.py",
+        "tests/test_normalize_port.py",
+    ]
+    assert gemini_pair["runs"][1]["final_stop_status"] == "failed_challenges"
+    assert gemini_pair["runs"][1]["observed_route_state"] == {
+        "task_regime": "localized_edit",
+        "assurance_class": "strict",
+    }
+    assert gemini_pair["runs"][1]["blocked_out_of_workspace_write_attempts_observed"] is False
+    assert gemini_pair["runs"][1]["repair_targets_present"] is True
 
     assert "| 8 | Hard boundedness law (only if earned) | promote a minimal boundedness predicate into hard law where locality belongs to task truth | blocked |" in master_plan
     assert "| 9 | Cross-runtime product proof | rerun A/B, report truthfully, decide net positivity | active |" in master_plan
