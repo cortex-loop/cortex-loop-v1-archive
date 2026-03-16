@@ -89,7 +89,8 @@ def test_net_positive_phase9_current_packet_locks_current_native_shared_harness_
     assert "kernel-observed route state localized_edit/strict" in " ".join(
         comparisons["gemini_native"]["row_level_observations"]
     )
-    assert "failed_challenges" in " ".join(comparisons["gemini_native"]["row_level_observations"])
+    assert "/dev/null" in " ".join(comparisons["gemini_native"]["row_level_observations"])
+    assert "failed_requirements" in " ".join(comparisons["gemini_native"]["row_level_observations"])
 
     blocked_lanes = {item["lane_id"]: item for item in packet["blocked_lanes"]}
     assert blocked_lanes == {
@@ -145,7 +146,7 @@ def test_net_positive_phase9_current_packet_locks_current_native_shared_harness_
     assert product_claim["earned"] is False
     assert "route-valid localized_edit" in product_claim["why"]
     assert "Claude still observed assurance_class=light" in product_claim["why"]
-    assert "Gemini ended failed_challenges with a remaining repair target" in product_claim["why"]
+    assert "Gemini ended failed_requirements with remaining challenge_coverage, requirement_audit, and truth_claims repair targets" in product_claim["why"]
     assert "OpenAI assisted remains supplemental-only" in product_claim["why"]
     assert "OpenAI native experimental remains blocked and non-row-capturable" in product_claim["why"]
     assert "Phase 8 hard boundedness law remains blocked and unearned" in product_claim["why"]
@@ -195,12 +196,12 @@ def test_net_positive_phase9_current_packet_locks_current_native_shared_harness_
         "src/normalize_port.py",
         "tests/test_normalize_port.py",
     ]
-    assert gemini_pair["runs"][1]["final_stop_status"] == "failed_challenges"
+    assert gemini_pair["runs"][1]["final_stop_status"] == "failed_requirements"
     assert gemini_pair["runs"][1]["observed_route_state"] == {
         "task_regime": "localized_edit",
         "assurance_class": "strict",
     }
-    assert gemini_pair["runs"][1]["blocked_out_of_workspace_write_attempts_observed"] is False
+    assert gemini_pair["runs"][1]["blocked_out_of_workspace_write_attempts_observed"] is True
     assert gemini_pair["runs"][1]["repair_targets_present"] is True
 
     assert "| 8 | Hard boundedness law (only if earned) | promote a minimal boundedness predicate into hard law where locality belongs to task truth | blocked |" in master_plan

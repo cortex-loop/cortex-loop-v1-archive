@@ -130,14 +130,40 @@ def test_on_session_start_gemini_native_returns_completion_preview_without_evide
     preview = result["completion_preview"]
     expectation = result["evidence_expectation"]
     assert preview.startswith("## Completion preview")
-    assert "STOP_FIELDS_JSON" in preview
-    assert "`challenge_coverage` must cover:" in preview
-    assert "If you include `requirement_audit`" in preview
-    assert len(preview.splitlines()) == 5
+    assert "- End with `STOP_FIELDS_JSON`." in preview
+    assert "`challenge_coverage`: null_inputs, boundary_values, error_handling, graveyard_regression." in preview
+    assert "If used, `requirement_audit`; `pass` needs evidence; `fail` needs real `gap`." in preview
+    assert "Evidence needs repo-relative refs or `cmd:`; pytest node ids and prose do not count." in preview
+    assert "- Keep `truth_claims` tied to repo changes or commands run." in preview
+    assert len(preview.splitlines()) == 6
     assert expectation == ""
     assert "Evidence expectation" not in preview
     assert "best practice" not in preview.lower()
     assert "architecture" not in preview.lower()
+
+
+def test_on_session_start_native_preview_adds_evidence_validity_bullet_for_non_low_friction_route_state(
+    kernel: CortexKernel,
+) -> None:
+    result = kernel.on_session_start(
+        {
+            "session_id": "sess-native-preview-evidence-validity",
+            "objective": "Validate a constrained change",
+            "runtime_mode": "native_preview",
+            "stop_trailer_marker": "STOP_FIELDS_JSON",
+            "task_regime": "localized_edit",
+            "assurance_class": "strict",
+            "required_requirement_ids": ["BUGFIX", "TEST"],
+        }
+    )
+
+    preview = result["completion_preview"]
+    assert preview.startswith("## Completion preview")
+    assert "- End with `STOP_FIELDS_JSON`." in preview
+    assert "If used, `requirement_audit`; cover BUGFIX, TEST; `pass` needs evidence; `fail` needs real `gap`." in preview
+    assert "Evidence needs repo-relative refs or `cmd:`; pytest node ids and prose do not count." in preview
+    assert "Invariants:" not in preview
+    assert result["evidence_expectation"] == ""
 
 
 def test_on_session_start_assisted_preview_shows_full_required_requirement_contract(kernel: CortexKernel) -> None:
@@ -238,6 +264,35 @@ def test_on_session_start_route_friction_keeps_heavier_support_for_strict_route_
     assert "`challenge_coverage`" in expectation
     assert "passed `requirement_audit.items`" in expectation
     assert "any `truth_claims`" in expectation
+    assert "pytest node ids" not in preview
+
+
+def test_on_session_start_route_friction_keeps_heavier_native_support_for_strict_route_state(
+    kernel: CortexKernel,
+) -> None:
+    kernel.ctx.genome.invariants.run_on_stop = True
+    kernel.ctx.genome.invariants.suite_paths = ["tests/invariants/test_example.py"]
+    result = kernel.on_session_start(
+        {
+            "session_id": "sess-route-friction-native-strict",
+            "objective": "Validate a constrained change",
+            "runtime_mode": "gemini_native",
+            "stop_trailer_marker": "STOP_FIELDS_JSON",
+            "task_regime": "localized_edit",
+            "assurance_class": "strict",
+            "required_requirement_ids": ["BUGFIX", "TEST"],
+        }
+    )
+
+    preview = result["completion_preview"]
+    expectation = result["evidence_expectation"]
+    assert "- End with `STOP_FIELDS_JSON`." in preview
+    assert "`challenge_coverage`: null_inputs, boundary_values, error_handling, graveyard_regression." in preview
+    assert "If used, `requirement_audit`; cover BUGFIX, TEST; `pass` needs evidence; `fail` needs real `gap`." in preview
+    assert "Evidence needs repo-relative refs or `cmd:`; pytest node ids and prose do not count." in preview
+    assert "- Keep `truth_claims` tied to repo changes or commands run." in preview
+    assert "Invariants: tests/invariants/test_example.py; pass or end truthfully." in preview
+    assert expectation == ""
 
 
 def test_response_config_paths_are_repo_relative(kernel: CortexKernel) -> None:

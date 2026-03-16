@@ -885,7 +885,11 @@ class CortexKernel:
 
         lines = ["## Completion preview"]
         if concise_native:
-            lines.append(f"- To finish, end with valid `{stop_marker}`.")
+            lines.append(
+                f"- To finish, end with valid `{stop_marker}`."
+                if low_friction
+                else f"- End with `{stop_marker}`."
+            )
         else:
             lines.append(f"- If you claim completion here, end with valid `{stop_marker}` on the final line.")
         if low_friction:
@@ -896,7 +900,7 @@ class CortexKernel:
             return "\n".join(lines).strip()
         if challenge_categories:
             if concise_native:
-                lines.append("- `challenge_coverage` must cover: " + _preview_item_list(challenge_categories, max_items=4) + ".")
+                lines.append("- `challenge_coverage`: " + _preview_item_list(challenge_categories, max_items=4) + ".")
             else:
                 lines.append(
                     "- `challenge_coverage` must be category-specific for: "
@@ -913,15 +917,16 @@ class CortexKernel:
         if requirement_message:
             lines.append("- " + requirement_message)
         if concise_native:
-            lines.append("- Keep any `truth_claims` aligned with repo changes and commands run.")
+            lines.append(
+                "- Evidence needs repo-relative refs or `cmd:`; pytest node ids and prose do not count."
+            )
+            lines.append("- Keep `truth_claims` tied to repo changes or commands run.")
         else:
             lines.append("- If you include `truth_claims`, keep them aligned with actual repo changes and commands run.")
         if invariant_paths:
             if concise_native:
                 lines.append(
-                    "- Invariants run for: "
-                    + _preview_item_list(invariant_paths, max_items=2)
-                    + "; they must pass or you must end truthfully."
+                    "- Invariants: " + _preview_item_list(invariant_paths, max_items=2) + "; pass or end truthfully."
                 )
             else:
                 lines.append(
@@ -947,18 +952,10 @@ class CortexKernel:
         ):
             return ""
 
-        hooks_cfg = self.ctx.genome.hooks
-        surfaces: list[str] = []
-        if self.ctx.genome.challenges.require_coverage:
-            surfaces.append("`challenge_coverage`")
-        requirement_surface_active = bool(required_requirement_ids) or (
-            hooks_cfg.require_requirement_audit
-            or hooks_cfg.fail_on_requirement_audit_gap
-            or hooks_cfg.require_evidence_for_passed_requirement
+        surfaces, requirement_surface_active = _session_start_evidence_surfaces(
+            genome=self.ctx.genome,
+            required_requirement_ids=required_requirement_ids,
         )
-        if requirement_surface_active:
-            surfaces.append("passed `requirement_audit.items`")
-        surfaces.append("any `truth_claims`")
 
         message = (
             "Evidence expectation: for "
@@ -1138,11 +1135,35 @@ def _requirement_completion_preview_line(
     ):
         return ""
 
-    opener = "Provide `requirement_audit`" if require_requirement_audit else "If you include `requirement_audit`"
+    if concise:
+        opener = "Provide `requirement_audit`" if require_requirement_audit else "If used, `requirement_audit`"
+    else:
+        opener = "Provide `requirement_audit`" if require_requirement_audit else "If you include `requirement_audit`"
     clauses: list[str] = []
     if required_requirement_ids:
-        clauses.append("cover: " + ", ".join(str(item).strip() for item in required_requirement_ids if str(item).strip()))
+        label = "cover" if concise else "cover:"
+        clauses.append(label + " " + ", ".join(str(item).strip() for item in required_requirement_ids if str(item).strip()))
     if require_evidence_for_passed_requirement:
-        clauses.append("every `pass` item needs evidence" if not concise else "every `pass` needs evidence")
-    clauses.append("every `fail` item needs a real `gap`" if not concise else "every `fail` needs a real `gap`")
+        clauses.append("every `pass` item needs evidence" if not concise else "`pass` needs evidence")
+    clauses.append("every `fail` item needs a real `gap`" if not concise else "`fail` needs real `gap`")
     return opener + "; " + "; ".join(clauses) + "."
+
+
+def _session_start_evidence_surfaces(
+    *,
+    genome: CortexGenome,
+    required_requirement_ids: list[str],
+) -> tuple[list[str], bool]:
+    surfaces: list[str] = []
+    if genome.challenges.require_coverage:
+        surfaces.append("`challenge_coverage`")
+    hooks_cfg = genome.hooks
+    requirement_surface_active = bool(required_requirement_ids) or (
+        hooks_cfg.require_requirement_audit
+        or hooks_cfg.fail_on_requirement_audit_gap
+        or hooks_cfg.require_evidence_for_passed_requirement
+    )
+    if requirement_surface_active:
+        surfaces.append("passed `requirement_audit.items`")
+    surfaces.append("any `truth_claims`")
+    return surfaces, requirement_surface_active
