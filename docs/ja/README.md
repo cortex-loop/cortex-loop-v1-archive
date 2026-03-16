@@ -14,6 +14,8 @@
 - OpenAI assisted には current row-capturable shared-harness pair がありますが、今も supplemental-only で native OpenAI truth の代替にはなりません。
 - native OpenAI は current product-proof weight に対して blocked / non-row-capturable のままです。
 
+この repo state は、enforcement-layer line における final archival v1 reference point でもあります。
+
 ## まず読む順番
 
 Cortex が答えようとしている問いはひとつだけです。

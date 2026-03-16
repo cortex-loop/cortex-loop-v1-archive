@@ -169,6 +169,7 @@ def render_claude_md() -> str:
 ## Purpose
 
 Cortex is enforcing completion-time quality gates on this project through Claude Code hooks.
+This shipped profile doc is frozen as part of the final v1 archive point.
 
 ## Files Written by `cortex runtime install --profile claude`
 
@@ -255,6 +256,7 @@ def render_gemini_md() -> str:
 ## Purpose
 
 Cortex is enforcing completion-time quality gates on this project through Gemini CLI hooks.
+This shipped profile doc is frozen as part of the final v1 archive point.
 
 ## Files Written by `cortex runtime install --profile gemini`
 
@@ -352,6 +354,8 @@ Cortex uses the OpenAI App Server bridge in two explicit modes:
 
 - native mode (`cortex runtime install --profile openai`)
 - assisted mode (`cortex runtime install --profile openai-assisted`)
+
+This shipped profile doc is frozen as part of the final v1 archive point.
 
 ## Files Written by `cortex runtime install --profile openai` or `openai-assisted`
 

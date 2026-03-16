@@ -22,10 +22,10 @@ def test_extract_release_notes_returns_matching_version_section() -> None:
     module = _load_release_notes_module()
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 
-    notes = module.extract_release_notes(changelog, "0.1.0a1")
+    notes = module.extract_release_notes(changelog, "0.1.0a2")
 
     assert "### Added" in notes
-    assert "Initial alpha kernel loop with hook lifecycle integration." in notes
+    assert "Final archival v1 enforcement-layer release." in notes
     assert "## [Unreleased]" not in notes
 
 

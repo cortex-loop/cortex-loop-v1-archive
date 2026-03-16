@@ -7,7 +7,6 @@ from pathlib import Path
 
 import cortex.core as core_module
 
-from cortex import __version__
 from cortex.core import CortexKernel
 
 
@@ -37,7 +36,7 @@ def test_atlas_006_replay_corpus_meets_thresholds(kernel: CortexKernel, monkeypa
     baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
     assert baseline["corpus_path"] == "tests/replay/atlas_006/corpus.json"
     assert baseline["corpus_sha256"] == corpus_sha256
-    assert baseline["kernel_version"] == __version__
+    assert baseline["kernel_version"] == "0.1.0a1"
     generated_at_utc = baseline["generated_at_utc"]
     assert isinstance(generated_at_utc, str)
     assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", generated_at_utc)

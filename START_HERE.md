@@ -78,6 +78,9 @@ Current product-proof boundary:
 - Cortex is strong on truthful completion boundaries.
 - The repo still truthfully withholds a net-positive product claim over the raw model.
 
+This install path now points at the final archival v1 package line:
+`cortex-loop 0.1.0a2`.
+
 Status labels:
 - `Shipped`: live-proven on the shared harness; remaining caveats are non-critical.
 - `Shipped with watchlist`: live-proven, but one named runtime quirk still creates real operator risk.

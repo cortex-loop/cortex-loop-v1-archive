@@ -18,7 +18,7 @@ Active authority remains:
 - [../LAUNCH_PLAN.md](../LAUNCH_PLAN.md)
 - [../ALPHA_RELEASE_PLAN.md](../ALPHA_RELEASE_PLAN.md)
 
-Current dossier set:
+Final v1 dossier set:
 
 | Path | Purpose |
 | --- | --- |
@@ -26,11 +26,13 @@ Current dossier set:
 | [ADAPTER_IMPLEMENTATION_DOSSIER.md](ADAPTER_IMPLEMENTATION_DOSSIER.md) | Current adapter, runtime, and bridge implementation packet with full source appendix plus live validation summary. |
 | [KERNEL_IMPLEMENTATION_DOSSIER.md](KERNEL_IMPLEMENTATION_DOSSIER.md) | Current kernel implementation packet with current stop-model summary, test summary, runtime-evidence summary, and full source appendix. |
 | [KERNEL_MATH_STATUS_DOSSIER.md](KERNEL_MATH_STATUS_DOSSIER.md) | Current kernel-math status packet with live math-to-code map, theorem-status summary, and current boundedness critique. |
+| [VALIDATION_EVIDENCE_DOSSIER.md](VALIDATION_EVIDENCE_DOSSIER.md) | Canonical validation, fixture, and product-proof evidence packet for the frozen v1 archive point. |
 
 Root-level redirect docs still exist at:
 
 - [../ADAPTER_IMPLEMENTATION_DOSSIER.md](../ADAPTER_IMPLEMENTATION_DOSSIER.md)
 - [../KERNEL_IMPLEMENTATION_DOSSIER.md](../KERNEL_IMPLEMENTATION_DOSSIER.md)
 - [../KERNEL_MATH_STATUS_DOSSIER.md](../KERNEL_MATH_STATUS_DOSSIER.md)
+- [../VALIDATION_EVIDENCE_DOSSIER.md](../VALIDATION_EVIDENCE_DOSSIER.md)
 
 Use this folder when you want one obvious place to hand an external reviewer the current whole-system critique packet set.

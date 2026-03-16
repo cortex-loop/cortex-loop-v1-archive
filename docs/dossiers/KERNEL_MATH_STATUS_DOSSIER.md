@@ -3,6 +3,8 @@
 This dossier is the current math-status and critique packet for the live Cortex kernel.
 It is a critique-support packet, not active authority.
 
+It is the final v1 theorem/status packet for the frozen truthful-withheld endpoint.
+
 Active authority remains [../KERNEL_MATH_NOTE.md](../KERNEL_MATH_NOTE.md), [../KERNEL_MATH_IMPLEMENTATION_DECISION.md](../KERNEL_MATH_IMPLEMENTATION_DECISION.md), [../ADAPTERS.md](../ADAPTERS.md), [../ADAPTER_VALIDATION.md](../ADAPTER_VALIDATION.md), and [../CORTEX_REALIZATION_MODEL.md](../CORTEX_REALIZATION_MODEL.md).
 Use this packet with [KERNEL_IMPLEMENTATION_DOSSIER.md](KERNEL_IMPLEMENTATION_DOSSIER.md) and [ADAPTER_IMPLEMENTATION_DOSSIER.md](ADAPTER_IMPLEMENTATION_DOSSIER.md) when you want the current whole-system critique set.
 The broader cross-runtime interaction diagnosis that now sharpens the boundedness allocation lives in [../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md).
@@ -16,7 +18,7 @@ The broader cross-runtime interaction diagnosis that now sharpens the boundednes
 
 ## 0. Evidence Window
 
-This packet was refreshed against the current repo tree on `2026-03-15`.
+This packet was refreshed against the current repo tree on `2026-03-16`.
 It is anchored to the current code in [KERNEL_IMPLEMENTATION_DOSSIER.md](KERNEL_IMPLEMENTATION_DOSSIER.md), the current adapter/runtime proof in [../ADAPTER_VALIDATION.md](../ADAPTER_VALIDATION.md), the current boundedness RCA in [../CLAUDE_BOUNDEDNESS_POSTMORTEM.md](../CLAUDE_BOUNDEDNESS_POSTMORTEM.md), and the broader cross-runtime audit in [../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md).
 
 Important freshness note:

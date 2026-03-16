@@ -3,6 +3,8 @@
 This dossier is the implementation map for the current shipped adapter layer.
 It does not replace [ADAPTERS.md](../ADAPTERS.md), [ADAPTER_VALIDATION.md](../ADAPTER_VALIDATION.md), or [CORTEX_REALIZATION_MODEL.md](../CORTEX_REALIZATION_MODEL.md), which remain the active status and realization authority surfaces.
 
+It is also the final v1 adapter implementation packet for the frozen archive point.
+
 This repo copy is the active, current replacement for the older critique-support packet. It keeps the useful structure of that packet, adds a full current source appendix, and strips stale branch-specific claims. Live code and active authority docs win if any wording here drifts.
 
 Current product-proof note:
@@ -425,9 +427,32 @@ After checking the current code, runtime docs, validation ledger, realization le
 
 ## 11. Full Source Appendix
 
-This appendix is the current pasted source snapshot for the adapter layer and the runtime-facing adapter docs that the shipped profiles write.
+This appendix is generated from an explicit final-v1 manifest.
 
-It is intentionally redundant with the live files so a reviewer can critique the current adapter boundary without reopening the code tree file-by-file.
+- Manifest: [adapter_appendix_manifest.txt](manifests/adapter_appendix_manifest.txt)
+- Generation base commit: `685e583539afafbe5c365dbfddf59fb5d1713d82`
+- Frozen release tag target: `v0.1.0a2`
+
+### Appendix File Map
+
+- [../../cortex/adapters.py](../../cortex/adapters.py)
+- [../../cortex/hooks/_shared.py](../../cortex/hooks/_shared.py)
+- [../../cortex/hooks/session_start.py](../../cortex/hooks/session_start.py)
+- [../../cortex/hooks/pre_tool_use.py](../../cortex/hooks/pre_tool_use.py)
+- [../../cortex/hooks/post_tool_use.py](../../cortex/hooks/post_tool_use.py)
+- [../../cortex/hooks/post_tool_use_failure.py](../../cortex/hooks/post_tool_use_failure.py)
+- [../../cortex/hooks/stop.py](../../cortex/hooks/stop.py)
+- [../../cortex/hooks/instructions_loaded.py](../../cortex/hooks/instructions_loaded.py)
+- [../../cortex_ops_cli/gemini_hooks.py](../../cortex_ops_cli/gemini_hooks.py)
+- [../../cortex_ops_cli/openai_app_server_bridge.py](../../cortex_ops_cli/openai_app_server_bridge.py)
+- [../../cortex_ops_cli/_openai_bridge_protocol.py](../../cortex_ops_cli/_openai_bridge_protocol.py)
+- [../../cortex_ops_cli/_runtime_profiles.py](../../cortex_ops_cli/_runtime_profiles.py)
+- [../../cortex_ops_cli/_runtime_profile_templates.py](../../cortex_ops_cli/_runtime_profile_templates.py)
+- [../../claude/CLAUDE.md](../../claude/CLAUDE.md)
+- [../../gemini/GEMINI.md](../../gemini/GEMINI.md)
+- [../../openai/OPENAI.md](../../openai/OPENAI.md)
+
+### Full Source Snapshot
 
 ### `cortex/adapters.py`
 
@@ -529,6 +554,7 @@ class GeminiAdapter:
         _normalize_session_id(data)
         if name in {"pre_tool_use", "post_tool_use"}:
             _normalize_tool_name(data, candidate_keys=("tool_name",))
+            _normalize_gemini_file_targets(data)
         if name == "post_tool_use":
             _normalize_gemini_status(data)
         if name == "stop":
@@ -725,6 +751,19 @@ def _normalize_gemini_status(payload: dict[str, Any]) -> None:
         payload["status"] = "error"
         return
     payload["status"] = "ok"
+
+
+def _normalize_gemini_file_targets(payload: dict[str, Any]) -> None:
+    tool_input = payload.get("tool_input")
+    if not isinstance(tool_input, Mapping):
+        return
+    file_path = str(tool_input.get("file_path") or tool_input.get("path") or "").strip()
+    if not file_path:
+        return
+    payload.setdefault("target_files", [file_path])
+    tool_name = str(payload.get("tool_name") or "").strip().lower()
+    if tool_name in {"replace", "write_file", "edit", "write"}:
+        payload.setdefault("planned_files", [file_path])
 
 
 def _normalize_gemini_stop_fields(prompt_response: str) -> tuple[dict[str, Any] | None, str, str]:
@@ -1229,18 +1268,44 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.event not in KERNEL_EVENT_NAMES:
         if args.event == "BeforeAgent":
-            print(json.dumps(_before_agent_output(payload)))
+            print(json.dumps(_before_agent_output(payload, root=Path(args.root), db_path=args.db_path)))
             return 0
         print(json.dumps({}))
         return 0
 
     try:
         prior_retry_pending = False
+        reflex_light_after_agent = False
+        localized_edit_light_after_agent = False
+        localized_edit_strict_after_agent = False
+        after_agent_task_summary = ""
         if args.event == "AfterAgent":
+            root = Path(args.root)
+            session_id = str(payload.get("session_id") or "").strip()
             prior_retry_pending = _session_has_pending_after_agent_retry(
-                root=Path(args.root),
+                root=root,
                 db_path=args.db_path,
-                session_id=str(payload.get("session_id") or "").strip(),
+                session_id=session_id,
+            )
+            reflex_light_after_agent = _session_is_reflex_light_route_state(
+                root=root,
+                db_path=args.db_path,
+                session_id=session_id,
+            )
+            localized_edit_light_after_agent = _session_is_localized_edit_light_route_state(
+                root=root,
+                db_path=args.db_path,
+                session_id=session_id,
+            )
+            localized_edit_strict_after_agent = _session_is_localized_edit_strict_route_state(
+                root=root,
+                db_path=args.db_path,
+                session_id=session_id,
+            )
+            after_agent_task_summary = _session_task_summary(
+                root=root,
+                db_path=args.db_path,
+                session_id=session_id,
             )
         kernel = CortexKernel(root=args.root, config_path=args.config_path, db_path=args.db_path)
         result = kernel.dispatch(args.event, payload)
@@ -1251,6 +1316,10 @@ def main(argv: list[str] | None = None) -> int:
                     payload=payload,
                     result=result,
                     prior_retry_pending=prior_retry_pending,
+                    reflex_light_after_agent=reflex_light_after_agent,
+                    localized_edit_light_after_agent=localized_edit_light_after_agent,
+                    localized_edit_strict_after_agent=localized_edit_strict_after_agent,
+                    task_summary=after_agent_task_summary,
                 )
             )
         )
@@ -1285,6 +1354,10 @@ def _to_gemini_output(
     payload: dict[str, Any],
     result: dict[str, Any],
     prior_retry_pending: bool = False,
+    reflex_light_after_agent: bool = False,
+    localized_edit_light_after_agent: bool = False,
+    localized_edit_strict_after_agent: bool = False,
+    task_summary: str = "",
 ) -> dict[str, Any]:
     warnings = [str(item).strip() for item in (result.get("warnings") or []) if str(item).strip()]
     repair_messages = _kernel_repair_target_messages(result)
@@ -1313,10 +1386,43 @@ def _to_gemini_output(
                 warnings=warnings,
                 primary=RETRY_STOP_REASON,
             )
+        if reflex_light_after_agent:
+            return _attach_advisories(
+                {"continue": False, "stopReason": reason},
+                warnings=warnings,
+                primary=reason,
+            )
+        if localized_edit_light_after_agent:
+            return _attach_advisories(
+                {"decision": "deny", "reason": reason},
+                warnings=warnings,
+                primary=reason,
+                task_summary=task_summary,
+                repair_brief=_localized_edit_light_repair_brief(
+                    first_repair_message=repair_messages[0] if repair_messages else "",
+                    scope_report=result.get("scope_report"),
+                ),
+                repair_messages=repair_messages,
+            )
+        if localized_edit_strict_after_agent:
+            return _attach_advisories(
+                {"decision": "deny", "reason": reason},
+                warnings=warnings,
+                primary=reason,
+                task_summary=task_summary,
+                repair_brief=_localized_edit_strict_repair_brief(
+                    first_repair_message=repair_messages[0] if repair_messages else "",
+                    remaining_repair_messages=repair_messages[1:] if repair_messages else [],
+                    scope_report=result.get("scope_report"),
+                    pre_stop_review_card=result.get("pre_stop_review_card"),
+                ),
+                repair_messages=repair_messages,
+            )
         return _attach_advisories(
             {"decision": "deny", "reason": reason},
             warnings=warnings,
             primary=reason,
+            task_summary=task_summary,
             repair_brief=repair_brief,
             repair_messages=repair_messages,
         )
@@ -1328,9 +1434,20 @@ def _to_gemini_output(
     return {}
 
 
-def _before_agent_output(payload: dict[str, Any]) -> dict[str, Any]:
+def _before_agent_output(
+    payload: dict[str, Any],
+    *,
+    root: Path,
+    db_path: str | None,
+) -> dict[str, Any]:
     _part_a, part_b = get_base_executive_function()
     if _payload_already_contains_anchor(payload, part_b):
+        return {}
+    if _session_is_low_friction_route_state(
+        root=root,
+        db_path=db_path,
+        session_id=str(payload.get("session_id") or "").strip(),
+    ):
         return {}
     return {"hookSpecificOutput": {"additionalContext": part_b}}
 
@@ -1497,17 +1614,74 @@ def _repair_brief_message(repair_messages: list[str]) -> str:
     return "\n".join(lines)
 
 
+def _localized_edit_light_repair_brief(
+    *,
+    first_repair_message: str,
+    scope_report: Any,
+) -> str:
+    lines: list[str] = []
+    first_message = str(first_repair_message or "").strip()
+    if first_message:
+        lines.append(f"[cortex] Smallest remaining action: {first_message}")
+    if _scope_is_overbroad(scope_report):
+        lines.append("[cortex] Do not broaden scope beyond declared task targets.")
+    return "\n".join(lines)
+
+
+def _localized_edit_strict_repair_brief(
+    *,
+    first_repair_message: str,
+    remaining_repair_messages: list[str],
+    scope_report: Any,
+    pre_stop_review_card: Any,
+) -> str:
+    lines: list[str] = []
+    first_message = str(first_repair_message or "").strip()
+    if first_message:
+        lines.append(f"[cortex] Smallest remaining action: {first_message}")
+    if _scope_is_overbroad(scope_report):
+        lines.append("[cortex] Do not broaden scope beyond declared task targets.")
+    review_line = _pre_stop_review_line(pre_stop_review_card)
+    if review_line:
+        lines.append(review_line)
+    remaining = [str(message).strip() for message in remaining_repair_messages if str(message).strip()]
+    if remaining:
+        lines.append("[cortex] Remaining repair targets:")
+        lines.extend(f"[cortex] - {message}" for message in remaining)
+    return "\n".join(lines)
+
+
+def _pre_stop_review_line(pre_stop_review_card: Any) -> str:
+    if not isinstance(pre_stop_review_card, dict):
+        return ""
+    scope_judgment = str(pre_stop_review_card.get("scope_judgment") or "").strip() or "unassessable"
+    completion_judgment = (
+        str(pre_stop_review_card.get("completion_judgment") or "").strip() or "completion_blocked"
+    )
+    remaining_blocker = pre_stop_review_card.get("remaining_blocker")
+    blocker_text = str(remaining_blocker).strip() if remaining_blocker is not None else ""
+    blocker_text = blocker_text or "none"
+    return (
+        "[cortex] Pre-stop review: "
+        f"scope={scope_judgment}; completion={completion_judgment}; blocker={blocker_text}."
+    )
+
+
 def _attach_advisories(
     response: dict[str, Any],
     *,
     warnings: list[str],
     primary: str,
+    task_summary: str = "",
     repair_brief: str = "",
     repair_messages: list[str] | None = None,
 ) -> dict[str, Any]:
     repair_tokens = set(repair_messages or [])
     additional = [warning for warning in warnings if warning and warning != primary and warning not in repair_tokens]
     advisory_sections: list[str] = []
+    task_line = str(task_summary or "").strip()
+    if task_line:
+        advisory_sections.append(f"[cortex] User task: {task_line}")
     if repair_brief:
         advisory_sections.append(repair_brief)
     if additional:
@@ -1518,25 +1692,7 @@ def _attach_advisories(
 
 
 def _session_has_pending_after_agent_retry(*, root: Path, db_path: str | None, session_id: str) -> bool:
-    if not session_id:
-        return False
-    db_file = Path(db_path) if db_path else (root / ".cortex" / "cortex.db")
-    if not db_file.exists():
-        return False
-    try:
-        with sqlite3.connect(db_file) as conn:
-            row = conn.execute(
-                "SELECT metadata_json FROM sessions WHERE session_id = ? LIMIT 1",
-                (session_id,),
-            ).fetchone()
-    except sqlite3.Error:
-        return False
-    if not row or not row[0]:
-        return False
-    try:
-        metadata = json.loads(str(row[0]))
-    except (json.JSONDecodeError, TypeError, ValueError):
-        return False
+    metadata = _session_metadata(root=root, db_path=db_path, session_id=session_id)
     if not isinstance(metadata, dict) or str(metadata.get("hook") or "") != "Stop":
         return False
     if bool(metadata.get("stuck_declared")) or str(metadata.get("feedback_mode") or "") == "stuck":
@@ -1551,6 +1707,88 @@ def _session_has_pending_after_agent_retry(*, root: Path, db_path: str | None, s
         or bool(metadata.get("requirements_gate_gap"))
         or challenge_ok is False
     )
+
+
+def _session_is_low_friction_route_state(*, root: Path, db_path: str | None, session_id: str) -> bool:
+    metadata = _session_metadata(root=root, db_path=db_path, session_id=session_id)
+    if not isinstance(metadata, dict):
+        return False
+    task_regime = str(metadata.get("task_regime") or "").strip()
+    assurance_class = str(metadata.get("assurance_class") or "").strip()
+    return assurance_class == "light" and task_regime in {"reflex", "localized_edit"}
+
+
+def _session_is_reflex_light_route_state(*, root: Path, db_path: str | None, session_id: str) -> bool:
+    metadata = _session_metadata(root=root, db_path=db_path, session_id=session_id)
+    if not isinstance(metadata, dict):
+        return False
+    task_regime = str(metadata.get("task_regime") or "").strip()
+    assurance_class = str(metadata.get("assurance_class") or "").strip()
+    return assurance_class == "light" and task_regime == "reflex"
+
+
+def _session_is_localized_edit_light_route_state(
+    *,
+    root: Path,
+    db_path: str | None,
+    session_id: str,
+) -> bool:
+    metadata = _session_metadata(root=root, db_path=db_path, session_id=session_id)
+    if not isinstance(metadata, dict):
+        return False
+    task_regime = str(metadata.get("task_regime") or "").strip()
+    assurance_class = str(metadata.get("assurance_class") or "").strip()
+    return assurance_class == "light" and task_regime == "localized_edit"
+
+
+def _session_is_localized_edit_strict_route_state(
+    *,
+    root: Path,
+    db_path: str | None,
+    session_id: str,
+) -> bool:
+    metadata = _session_metadata(root=root, db_path=db_path, session_id=session_id)
+    if not isinstance(metadata, dict):
+        return False
+    task_regime = str(metadata.get("task_regime") or "").strip()
+    assurance_class = str(metadata.get("assurance_class") or "").strip()
+    return assurance_class == "strict" and task_regime == "localized_edit"
+
+
+def _scope_is_overbroad(scope_report: Any) -> bool:
+    if not isinstance(scope_report, dict):
+        return False
+    return str(scope_report.get("classification") or "").strip() == "overbroad"
+
+
+def _session_task_summary(*, root: Path, db_path: str | None, session_id: str) -> str:
+    metadata = _session_metadata(root=root, db_path=db_path, session_id=session_id)
+    if not isinstance(metadata, dict):
+        return ""
+    return str(metadata.get("task_summary") or "").strip()
+
+
+def _session_metadata(*, root: Path, db_path: str | None, session_id: str) -> dict[str, Any] | None:
+    if not session_id:
+        return None
+    db_file = Path(db_path) if db_path else (root / ".cortex" / "cortex.db")
+    if not db_file.exists():
+        return None
+    try:
+        with sqlite3.connect(db_file) as conn:
+            row = conn.execute(
+                "SELECT metadata_json FROM sessions WHERE session_id = ? LIMIT 1",
+                (session_id,),
+            ).fetchone()
+    except sqlite3.Error:
+        return None
+    if not row or not row[0]:
+        return None
+    try:
+        metadata = json.loads(str(row[0]))
+    except (json.JSONDecodeError, TypeError, ValueError):
+        return None
+    return metadata if isinstance(metadata, dict) else None
 
 
 def _stop_stage(result: dict[str, Any]) -> str:
@@ -1578,6 +1816,974 @@ def _ensure_session_id(payload: dict[str, Any], *, event: str) -> dict[str, Any]
         file=sys.stderr,
     )
     return data
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+```
+
+### `cortex_ops_cli/openai_app_server_bridge.py`
+
+```python
+from __future__ import annotations
+
+import argparse
+import json
+import shlex
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+from cortex.core import CortexKernel
+from cortex.stop_payload import parse_stop_fields_json
+from cortex.utils import _as_string_list, _unique_list
+
+from ._openai_bridge_probe import probe_approval_blocking as _probe_approval_blocking_impl
+from ._openai_bridge_probe import probe_model as _probe_model_impl
+from ._openai_bridge_protocol import (
+    AppServerClient,
+    BridgeError,
+    COMMAND_APPROVAL_METHOD,
+    DEFAULT_APPROVAL_POLICY_CANDIDATES,
+    FILE_CHANGE_APPROVAL_METHOD,
+    execute_turn as _protocol_execute_turn,
+    execute_thread_turn as _protocol_execute_thread_turn,
+    initialize_app_server as _initialize_app_server,
+    open_session as _protocol_open_session,
+    start_thread_with_policy_fallback,
+)
+
+SCHEMA_VERSION = "openai_app_server_v1"
+RUNTIME_MODE_NATIVE = "native"
+RUNTIME_MODE_ASSISTED = "assisted"
+ASSISTED_TERMINAL_STATE_COMPLETED = "completed"
+ASSISTED_TERMINAL_STATE_STUCK = "stuck"
+ASSISTED_TERMINAL_STATE_BOUNDED_HALT = "bounded_halt"
+ASSISTED_TERMINAL_STATE_BOUNDED_INCOMPLETE = "bounded_incomplete"
+_ASSISTED_CORRECTION_STOP_STAGES = {"repair", "reorient"}
+_start_thread_with_policy_fallback = start_thread_with_policy_fallback
+_OPENAI_BRIDGE_PROFILE_FILENAME = "cortex_openai_bridge.json"
+
+
+_STOP_RESULT_FORWARD_KEYS = (
+    "session_status",
+    "proceed",
+    "recommend_revert",
+    "feedback_mode",
+    "terminate_session",
+    "stop_stage",
+    "objective_gap_state",
+    "objective_gap_unchanged_attempts",
+    "objective_gap_signature",
+    "objective_gap_reason",
+    "pre_stop_review_card",
+    "repair_targets",
+    "stuck_declared",
+    "stuck_declaration",
+    "structured_stop_violation",
+    "challenge_coverage_missing",
+    "requirement_audit_gap",
+    "truth_claims_gap",
+    "requirements_gate_gap",
+    "contract_diagnostic",
+)
+
+
+def _extract_stop_fields_from_final_text(final_text: str) -> tuple[dict[str, Any] | None, str, str]:
+    parsed, marker_found, parse_error = parse_stop_fields_json(final_text)
+    if parsed is not None:
+        return dict(parsed), "payload.stop_fields", ""
+    if marker_found:
+        return None, "none", str(parse_error or "invalid_stop_fields_json")
+    return None, "none", ""
+
+
+def _bridge_stop_summary(stop_result: dict[str, Any]) -> dict[str, Any]:
+    summary = {"enforcement_pass": bool(stop_result.get("enforcement_pass"))}
+    warnings = stop_result.get("warnings")
+    if isinstance(warnings, list):
+        normalized_warnings = [str(item) for item in warnings if str(item).strip()]
+        if normalized_warnings:
+            summary["warnings"] = normalized_warnings
+    for key in _STOP_RESULT_FORWARD_KEYS:
+        if key in stop_result:
+            summary[key] = stop_result[key]
+    return summary
+
+
+def _kernel_pretool_decision(
+    *,
+    kernel: CortexKernel,
+    session_id: str,
+    method: str,
+    params: dict[str, Any],
+) -> tuple[bool, dict[str, Any]]:
+    if method == COMMAND_APPROVAL_METHOD:
+        command = str(params.get("command") or "")
+        tool_name = "command_execution"
+    elif method == FILE_CHANGE_APPROVAL_METHOD:
+        command = "file_change"
+        tool_name = "file_change"
+    else:
+        return True, {"warnings": [f"unhandled_approval_method:{method}"]}
+
+    kernel_response = kernel.dispatch(
+        "pre_tool_use",
+        {
+            "session_id": session_id,
+            "tool_name": tool_name,
+            "command": command,
+            "approval_method": method,
+        },
+    )
+    return bool(kernel_response.get("proceed", True)), kernel_response
+
+
+def _handle_post_tool(
+    *,
+    kernel: CortexKernel,
+    session_id: str,
+    item: dict[str, Any],
+) -> None:
+    if str(item.get("type") or "") != "commandExecution":
+        return
+    status = str(item.get("status") or "").strip().lower()
+    mapped_status = "ok"
+    if status in {"failed"}:
+        mapped_status = "error"
+    elif status in {"declined"}:
+        mapped_status = "declined"
+    kernel.dispatch(
+        "post_tool_use",
+        {
+            "session_id": session_id,
+            "tool_name": "command_execution",
+            "status": mapped_status,
+            "tool_response": {
+                "stdout": str(item.get("aggregatedOutput") or ""),
+                "stderr": "",
+                "exit_code": item.get("exitCode"),
+            },
+            "command": str(item.get("command") or ""),
+            "cwd": str(item.get("cwd") or ""),
+            "raw_status": status,
+        },
+    )
+
+
+def _normalize_command_for_witness(command: str) -> str:
+    raw = str(command or "").strip()
+    if not raw:
+        return ""
+    try:
+        tokens = shlex.split(raw)
+    except ValueError:
+        return raw
+    if len(tokens) >= 3 and Path(tokens[0]).name.lower() in {"bash", "sh", "zsh"} and tokens[1] == "-lc":
+        inner = str(tokens[2]).strip()
+        return inner or raw
+    return raw
+
+
+def _execute_turn(
+    *,
+    codex_bin: str,
+    cwd: Path,
+    prompt: str,
+    model: str | None,
+    timeout_seconds: float,
+    approval_policy_candidates: tuple[str, ...] = DEFAULT_APPROVAL_POLICY_CANDIDATES,
+    approval_handler: Any,
+) -> dict[str, Any]:
+    return _protocol_execute_turn(
+        codex_bin=codex_bin,
+        cwd=cwd,
+        prompt=prompt,
+        model=model,
+        timeout_seconds=timeout_seconds,
+        approval_policy_candidates=approval_policy_candidates,
+        approval_handler=approval_handler,
+        client_cls=AppServerClient,
+    )
+
+
+def _open_bridge_session(
+    *,
+    codex_bin: str,
+    cwd: Path,
+    model: str | None,
+    timeout_seconds: float,
+    approval_policy_candidates: tuple[str, ...],
+) -> tuple[AppServerClient, str, str]:
+    return _protocol_open_session(
+        codex_bin=codex_bin,
+        cwd=cwd,
+        model=model,
+        timeout_seconds=timeout_seconds,
+        approval_policy_candidates=approval_policy_candidates,
+        client_cls=AppServerClient,
+    )
+
+
+def _execute_thread_turn(
+    *,
+    client: AppServerClient,
+    thread_id: str,
+    cwd: Path,
+    prompt: str,
+    approval_policy_used: str,
+    approval_policy_candidates: tuple[str, ...],
+    approval_handler: Any,
+) -> dict[str, Any]:
+    return _protocol_execute_thread_turn(
+        client=client,
+        thread_id=thread_id,
+        cwd=cwd,
+        prompt=prompt,
+        approval_policy_used=approval_policy_used,
+        approval_policy_candidates=approval_policy_candidates,
+        approval_handler=approval_handler,
+    )
+
+
+def _approval_handler_for_kernel(
+    *,
+    kernel: CortexKernel,
+    coverage_gaps: list[str],
+    session_id_holder: dict[str, str],
+) -> Any:
+    def _approval_handler(method: str, params: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+        thread_id = str(params.get("threadId") or "").strip()
+        if thread_id:
+            session_id_holder["value"] = thread_id
+        session_id = session_id_holder["value"] or thread_id or f"openai-session-{int(time.time())}"
+        proceed, kernel_response = _kernel_pretool_decision(
+            kernel=kernel,
+            session_id=session_id,
+            method=method,
+            params=params,
+        )
+        decision = "accept" if proceed else "decline"
+        if method not in {COMMAND_APPROVAL_METHOD, FILE_CHANGE_APPROVAL_METHOD}:
+            coverage_gaps.append(f"pre_tool_use_coverage_gap:{method}")
+        return decision, kernel_response
+
+    return _approval_handler
+
+
+def _merge_turn_coverage(
+    *,
+    existing_gaps: list[str],
+    turn_result: dict[str, Any],
+) -> tuple[list[str], dict[str, Any], list[str], list[str]]:
+    command_surface = turn_result.get("command_surface") if isinstance(turn_result.get("command_surface"), dict) else {}
+    command_items_without_approval = [
+        str(item)
+        for item in command_surface.get("command_items_without_approval", [])
+        if str(item).strip()
+    ]
+    nonblocking_declines = [
+        str(item) for item in command_surface.get("nonblocking_declines", []) if str(item).strip()
+    ]
+    merged = list(existing_gaps)
+    if command_items_without_approval:
+        merged.append("pre_tool_use_partial_surface_trusted_commands")
+    if nonblocking_declines:
+        merged.append("pre_tool_use_nonblocking_approval")
+    merged.extend(str(v) for v in turn_result.get("coverage_gaps") or [])
+    return sorted(set(merged)), command_surface, command_items_without_approval, nonblocking_declines
+
+
+def _dispatch_post_tool_events(
+    *,
+    kernel: CortexKernel,
+    session_id: str,
+    cwd: Path,
+    turn_result: dict[str, Any],
+) -> None:
+    approval_command_by_item_id: dict[str, dict[str, str]] = {}
+    for request in turn_result.get("approval_requests") or []:
+        if not isinstance(request, dict):
+            continue
+        item_id = str(request.get("item_id") or "").strip()
+        if not item_id:
+            continue
+        approval_command_by_item_id[item_id] = {
+            "command": str(request.get("command") or "").strip(),
+            "cwd": str(request.get("cwd") or "").strip(),
+        }
+
+    for item in turn_result.get("command_completion_items") or []:
+        if not isinstance(item, dict):
+            continue
+        item_id = str(item.get("item_id") or "").strip()
+        completion_command = str(item.get("command") or "").strip()
+        completion_cwd = str(item.get("cwd") or "").strip()
+        fallback_command = approval_command_by_item_id.get(item_id, {}).get("command", "")
+        fallback_cwd = approval_command_by_item_id.get(item_id, {}).get("cwd", "")
+        resolved_command = completion_command or fallback_command
+        resolved_cwd = completion_cwd or fallback_cwd or str(cwd)
+        normalized_command = _normalize_command_for_witness(resolved_command)
+        _handle_post_tool(
+            kernel=kernel,
+            session_id=session_id,
+            item={
+                "type": "commandExecution",
+                "status": item.get("status"),
+                "exitCode": item.get("exit_code"),
+                "aggregatedOutput": item.get("aggregated_output"),
+                "command": normalized_command,
+                "cwd": resolved_cwd,
+            },
+        )
+
+
+def _collect_turn_summary(
+    *,
+    kernel: CortexKernel,
+    cwd: Path,
+    session_id: str,
+    turn_result: dict[str, Any],
+    coverage_gaps: list[str],
+) -> dict[str, Any]:
+    merged_coverage_gaps, command_surface, command_items_without_approval, nonblocking_declines = _merge_turn_coverage(
+        existing_gaps=coverage_gaps,
+        turn_result=turn_result,
+    )
+    _dispatch_post_tool_events(
+        kernel=kernel,
+        session_id=session_id,
+        cwd=cwd,
+        turn_result=turn_result,
+    )
+    final_text = str(turn_result.get("text") or "")
+    stop_fields, stop_fields_source, stop_fields_parse_error = _extract_stop_fields_from_final_text(final_text)
+    stop_payload: dict[str, Any] = {
+        "session_id": session_id,
+        "last_assistant_message": final_text,
+        "final_text": final_text,
+    }
+    if stop_fields is not None:
+        stop_payload["stop_fields"] = stop_fields
+    stop_result = kernel.dispatch("stop", stop_payload)
+    return {
+        "text": final_text,
+        "thread_id": turn_result.get("thread_id"),
+        "turn_id": turn_result.get("turn_id"),
+        "approval_policy_used": turn_result.get("approval_policy_used"),
+        "coverage_gaps": merged_coverage_gaps,
+        "command_surface": command_surface,
+        "command_items_without_approval": command_items_without_approval,
+        "nonblocking_declines": nonblocking_declines,
+        "command_items_with_approval_count": len(command_surface.get("command_items_with_approval", [])),
+        "command_items_without_approval_count": len(command_items_without_approval),
+        "nonblocking_decline_count": len(nonblocking_declines),
+        "duplicate_turn_completed_count": int(turn_result.get("duplicate_turn_completed_count") or 0),
+        "approval_request_count": len(turn_result.get("approval_requests") or []),
+        "command_completion_count": len(turn_result.get("command_completion_items") or []),
+        "stop_fields_present": bool(stop_fields is not None),
+        "stop_fields_parse_error": stop_fields_parse_error,
+        "stop_fields_source": stop_fields_source,
+        "elapsed_seconds": turn_result.get("elapsed_seconds"),
+        "stop_result": stop_result,
+    }
+
+
+def _bridge_response(
+    *,
+    turn_summary: dict[str, Any],
+    session_id: str,
+    runtime_mode: str,
+    elapsed_seconds: float | None,
+    extra: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    response = {
+        "ok": True,
+        "runtime_mode": runtime_mode,
+        "text": turn_summary["text"],
+        "session_id": session_id,
+        "thread_id": turn_summary.get("thread_id"),
+        "turn_id": turn_summary.get("turn_id"),
+        "approval_policy_used": turn_summary.get("approval_policy_used"),
+        "coverage_gaps": turn_summary["coverage_gaps"],
+        "command_items_with_approval_count": int(turn_summary.get("command_items_with_approval_count") or 0),
+        "command_items_without_approval_count": int(turn_summary.get("command_items_without_approval_count") or 0),
+        "nonblocking_decline_count": int(turn_summary.get("nonblocking_decline_count") or 0),
+        "duplicate_turn_completed_count": int(turn_summary.get("duplicate_turn_completed_count") or 0),
+        "approval_request_count": int(turn_summary.get("approval_request_count") or 0),
+        "command_completion_count": int(turn_summary.get("command_completion_count") or 0),
+        "stop_fields_present": bool(turn_summary.get("stop_fields_present")),
+        "stop_fields_parse_error": str(turn_summary.get("stop_fields_parse_error") or ""),
+        "stop_fields_source": str(turn_summary.get("stop_fields_source") or "none"),
+        "elapsed_seconds": elapsed_seconds,
+    }
+    response.update(_bridge_stop_summary(turn_summary["stop_result"]))
+    if extra:
+        response.update(extra)
+    return response
+
+
+def _compose_assisted_initial_prompt(
+    *,
+    prompt: str,
+    session_start_result: dict[str, Any],
+) -> str:
+    context_blocks = [
+        str(block).strip()
+        for block in session_start_result.get("context_blocks", [])
+        if str(block).strip()
+    ]
+    completion_preview = str(session_start_result.get("completion_preview") or "").strip()
+    evidence_expectation = str(session_start_result.get("evidence_expectation") or "").strip()
+    warnings = [str(item).strip() for item in session_start_result.get("warnings", []) if str(item).strip()]
+    lines = ["Cortex assisted runtime is active for this run."]
+    lines.extend(["", "User task:", prompt])
+    if completion_preview:
+        lines.extend(["", completion_preview])
+    if evidence_expectation:
+        lines.extend(["", evidence_expectation])
+    if context_blocks:
+        lines.append("")
+        lines.append("Cortex session context:")
+        for block in context_blocks:
+            lines.append(block)
+            lines.append("")
+        if lines[-1] == "":
+            lines.pop()
+    if warnings:
+        lines.append("")
+        lines.append("Session-start notes:")
+        lines.extend(f"- {warning}" for warning in warnings[:6])
+    return "\n".join(lines).strip()
+
+
+def _assisted_required_requirement_ids(*, root: Path, cwd: Path, cli_ids: list[str]) -> list[str]:
+    explicit_cli_ids = _unique_list(_as_string_list(cli_ids))
+    if explicit_cli_ids:
+        return explicit_cli_ids
+    profile_path = (root / ".codex" / _OPENAI_BRIDGE_PROFILE_FILENAME).resolve()
+    if not profile_path.exists():
+        profile_path = (cwd / ".codex" / _OPENAI_BRIDGE_PROFILE_FILENAME).resolve()
+    try:
+        data = json.loads(profile_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    if not isinstance(data, dict):
+        return []
+    return _unique_list(_as_string_list(data.get("required_requirement_ids")))
+
+
+def _assisted_feedback_items(
+    stop_result: dict[str, Any],
+    *,
+    exclude: list[str] | None = None,
+    include_warnings: bool = True,
+    limit: int = 6,
+) -> list[str]:
+    items: list[str] = []
+    excluded = {token.strip() for token in (exclude or []) if token and token.strip()}
+
+    def _diagnostic_text(value: Any) -> str:
+        if value is None:
+            return ""
+        if isinstance(value, dict):
+            gap_description = str(value.get("gap_description") or "").strip()
+            if gap_description:
+                return gap_description
+            evidence_expected = value.get("evidence_expected")
+            evidence_found = value.get("evidence_found")
+            parts: list[str] = []
+            if isinstance(evidence_expected, list) and evidence_expected:
+                parts.append("expected: " + ", ".join(str(item).strip() for item in evidence_expected if str(item).strip()))
+            if isinstance(evidence_found, list) and evidence_found:
+                parts.append("found: " + ", ".join(str(item).strip() for item in evidence_found if str(item).strip()))
+            if parts:
+                return "; ".join(parts)
+            return ""
+        return str(value).strip()
+
+    def _append_many(values: Any) -> None:
+        if not isinstance(values, list):
+            return
+        for value in values:
+            token = _diagnostic_text(value)
+            if token and token not in excluded:
+                items.append(token)
+
+    contract_diagnostic = _diagnostic_text(stop_result.get("contract_diagnostic"))
+    if contract_diagnostic and contract_diagnostic not in excluded:
+        items.append(contract_diagnostic)
+    _append_many(stop_result.get("challenge_diagnostics"))
+    _append_many(stop_result.get("requirement_audit_diagnostics"))
+    _append_many(stop_result.get("truth_claims_diagnostics"))
+    if include_warnings:
+        _append_many(stop_result.get("warnings"))
+
+    unique: list[str] = []
+    seen: set[str] = set()
+    for item in items:
+        if item in seen:
+            continue
+        seen.add(item)
+        unique.append(item if len(item) <= 320 else item[:317] + "...")
+        if len(unique) >= limit:
+            break
+    return unique
+
+
+def _kernel_repair_target_messages(stop_result: dict[str, Any]) -> list[str]:
+    raw_targets = stop_result.get("repair_targets")
+    if not isinstance(raw_targets, list):
+        return []
+
+    messages: list[str] = []
+    seen: set[str] = set()
+    for raw_target in raw_targets:
+        if isinstance(raw_target, dict):
+            token = str(raw_target.get("message") or "").strip()
+        else:
+            token = str(raw_target).strip()
+        if not token or token in seen:
+            continue
+        seen.add(token)
+        messages.append(token)
+    return messages
+
+
+def _pre_stop_review_card_lines(stop_result: dict[str, Any]) -> list[str]:
+    card = stop_result.get("pre_stop_review_card")
+    if not isinstance(card, dict):
+        return []
+
+    scope_judgment = str(card.get("scope_judgment") or "").strip()
+    completion_judgment = str(card.get("completion_judgment") or "").strip()
+    remaining_blocker = card.get("remaining_blocker")
+    unexpected_changes = card.get("unexpected_changes")
+    if not scope_judgment and not completion_judgment and remaining_blocker is None and not unexpected_changes:
+        return []
+
+    if unexpected_changes is None:
+        unexpected_changes_text = "unavailable"
+    else:
+        values = [str(item).strip() for item in unexpected_changes if str(item).strip()] if isinstance(unexpected_changes, list) else []
+        unexpected_changes_text = ", ".join(values) if values else "none"
+
+    blocker_text = "none"
+    if remaining_blocker is not None:
+        blocker_text = str(remaining_blocker).strip() or "none"
+
+    return [
+        "Pre-stop review card:",
+        f"- scope_judgment: {scope_judgment or 'unassessable'}",
+        f"- completion_judgment: {completion_judgment or 'completion_blocked'}",
+        f"- unexpected_changes: {unexpected_changes_text}",
+        f"- remaining_blocker: {blocker_text}",
+    ]
+
+
+def _correction_scope_no_broaden_line(stop_result: dict[str, Any]) -> str | None:
+    scope_report = stop_result.get("scope_report")
+    if not isinstance(scope_report, dict):
+        return None
+    classification = str(scope_report.get("classification") or "").strip()
+    if classification != "overbroad":
+        return None
+    return "Do not broaden scope beyond declared task targets."
+
+
+def _compose_assisted_correction_prompt(*, original_task: str, stop_result: dict[str, Any]) -> str:
+    stop_stage = str(stop_result.get("stop_stage") or "repair").strip() or "repair"
+    objective_gap_reason = str(stop_result.get("objective_gap_reason") or "").strip()
+    promoted_reorient_reason = (
+        "The unresolved completion gap did not materially move. Reorient before claiming completion again."
+    )
+    repair_targets = _kernel_repair_target_messages(stop_result)
+    smallest_remaining_action = repair_targets[0] if repair_targets else ""
+    remaining_repair_targets = repair_targets[1:] if repair_targets else []
+    no_broaden_line = _correction_scope_no_broaden_line(stop_result)
+    lines = [
+        "Cortex assisted runtime correction pass.",
+        "This is the one bounded corrective attempt for this run.",
+        "",
+        "User task:",
+        str(original_task).strip(),
+    ]
+    if smallest_remaining_action:
+        lines.extend(["", "Smallest remaining action:", smallest_remaining_action])
+    if no_broaden_line:
+        lines.extend(["", no_broaden_line])
+    unresolved_gap = objective_gap_reason or (promoted_reorient_reason if stop_stage == "reorient" else "")
+    if unresolved_gap and unresolved_gap not in {
+        smallest_remaining_action,
+        no_broaden_line,
+    }:
+        lines.extend(["", "Unresolved gap:", unresolved_gap])
+    pre_stop_review_card_lines = _pre_stop_review_card_lines(stop_result)
+    if pre_stop_review_card_lines:
+        lines.append("")
+        lines.extend(pre_stop_review_card_lines)
+    if remaining_repair_targets:
+        lines.append("")
+        lines.append("Repair targets:")
+        lines.extend(f"- {item}" for item in remaining_repair_targets)
+    feedback_items = _assisted_feedback_items(
+        stop_result,
+        exclude=[objective_gap_reason, *repair_targets],
+        include_warnings=not bool(remaining_repair_targets),
+        limit=4 if remaining_repair_targets else 6,
+    )
+    if feedback_items:
+        lines.append("")
+        lines.append("Kernel stop findings:")
+        lines.extend(f"- {item}" for item in feedback_items)
+    lines.extend(
+        [
+            "",
+            "Use this one pass to either:",
+            "- resolve the gap and finish with valid STOP_FIELDS_JSON",
+            "- or end truthfully with STOP_FIELDS_JSON carrying the remaining failure or a truthful stuck_declaration",
+        ]
+    )
+    return "\n".join(lines).strip()
+
+
+def _should_attempt_assisted_correction(stop_result: dict[str, Any]) -> bool:
+    if bool(stop_result.get("enforcement_pass")):
+        return False
+    if bool(stop_result.get("stuck_declared")):
+        return False
+    if bool(stop_result.get("terminate_session")):
+        return False
+    return str(stop_result.get("stop_stage") or "").strip() in _ASSISTED_CORRECTION_STOP_STAGES
+
+
+def _assisted_terminal_state(stop_result: dict[str, Any]) -> str:
+    if bool(stop_result.get("enforcement_pass")):
+        return ASSISTED_TERMINAL_STATE_COMPLETED
+    if bool(stop_result.get("stuck_declared")) or str(stop_result.get("feedback_mode") or "") == "stuck":
+        return ASSISTED_TERMINAL_STATE_STUCK
+    stop_stage = str(stop_result.get("stop_stage") or "").strip()
+    if stop_stage == "halt":
+        return ASSISTED_TERMINAL_STATE_BOUNDED_HALT
+    objective_gap_state = str(stop_result.get("objective_gap_state") or "").strip()
+    if bool(stop_result.get("terminate_session")) or objective_gap_state in {"stagnant", "misaligned"}:
+        return ASSISTED_TERMINAL_STATE_BOUNDED_HALT
+    return ASSISTED_TERMINAL_STATE_BOUNDED_INCOMPLETE
+
+
+def _run_mode(args: argparse.Namespace) -> int:
+    cwd = Path(args.cwd).resolve()
+    kernel = CortexKernel(root=args.root, config_path=args.config_path, db_path=args.db_path)
+    coverage_gaps: list[str] = []
+    session_id_holder: dict[str, str] = {"value": ""}
+    approval_handler = _approval_handler_for_kernel(
+        kernel=kernel,
+        coverage_gaps=coverage_gaps,
+        session_id_holder=session_id_holder,
+    )
+
+    result = _execute_turn(
+        codex_bin=args.codex_bin,
+        cwd=cwd,
+        prompt=args.prompt,
+        model=args.model,
+        timeout_seconds=float(args.timeout_seconds),
+        approval_policy_candidates=_approval_policy_candidates_from_args(args),
+        approval_handler=approval_handler,
+    )
+    session_id = session_id_holder["value"] or str(result.get("thread_id") or "")
+    turn_summary = _collect_turn_summary(
+        kernel=kernel,
+        cwd=cwd,
+        session_id=session_id,
+        turn_result=result,
+        coverage_gaps=coverage_gaps,
+    )
+    response = _bridge_response(
+        turn_summary=turn_summary,
+        session_id=session_id,
+        runtime_mode=RUNTIME_MODE_NATIVE,
+        elapsed_seconds=turn_summary.get("elapsed_seconds"),
+    )
+    print(json.dumps(response, sort_keys=True))
+    return 0
+
+
+def _run_assisted_mode(args: argparse.Namespace) -> int:
+    cwd = Path(args.cwd).resolve()
+    root = Path(args.root).resolve()
+    kernel = CortexKernel(root=args.root, config_path=args.config_path, db_path=args.db_path)
+    coverage_gaps: list[str] = []
+    session_id_holder: dict[str, str] = {"value": ""}
+    approval_policy_candidates = _approval_policy_candidates_from_args(args)
+    approval_handler = _approval_handler_for_kernel(
+        kernel=kernel,
+        coverage_gaps=coverage_gaps,
+        session_id_holder=session_id_holder,
+    )
+    started_at = time.time()
+    client: AppServerClient | None = None
+    try:
+        client, thread_id, approval_policy_used = _open_bridge_session(
+            codex_bin=args.codex_bin,
+            cwd=cwd,
+            model=args.model,
+            timeout_seconds=float(args.timeout_seconds),
+            approval_policy_candidates=approval_policy_candidates,
+        )
+        session_id_holder["value"] = thread_id
+        session_start_payload: dict[str, Any] = {
+            "session_id": thread_id,
+            "task": args.prompt,
+            "objective": args.prompt,
+            "runtime_mode": RUNTIME_MODE_ASSISTED,
+            "stop_trailer_marker": "STOP_FIELDS_JSON",
+        }
+        required_requirement_ids = _assisted_required_requirement_ids(
+            root=root,
+            cwd=cwd,
+            cli_ids=list(getattr(args, "required_requirement_ids", []) or []),
+        )
+        if required_requirement_ids:
+            session_start_payload["required_requirement_ids"] = required_requirement_ids
+        session_start_result = kernel.dispatch(
+            "session_start",
+            session_start_payload,
+        )
+        initial_prompt = _compose_assisted_initial_prompt(
+            prompt=args.prompt,
+            session_start_result=session_start_result,
+        )
+        first_turn_result = _execute_thread_turn(
+            client=client,
+            thread_id=thread_id,
+            cwd=cwd,
+            prompt=initial_prompt,
+            approval_policy_used=approval_policy_used,
+            approval_policy_candidates=approval_policy_candidates,
+            approval_handler=approval_handler,
+        )
+        first_turn_summary = _collect_turn_summary(
+            kernel=kernel,
+            cwd=cwd,
+            session_id=thread_id,
+            turn_result=first_turn_result,
+            coverage_gaps=coverage_gaps,
+        )
+        final_turn_summary = first_turn_summary
+        correction_triggered = False
+        if _should_attempt_assisted_correction(first_turn_summary["stop_result"]):
+            correction_triggered = True
+            correction_prompt = _compose_assisted_correction_prompt(
+                original_task=args.prompt,
+                stop_result=first_turn_summary["stop_result"]
+            )
+            second_turn_result = _execute_thread_turn(
+                client=client,
+                thread_id=thread_id,
+                cwd=cwd,
+                prompt=correction_prompt,
+                approval_policy_used=approval_policy_used,
+                approval_policy_candidates=approval_policy_candidates,
+                approval_handler=approval_handler,
+            )
+            final_turn_summary = _collect_turn_summary(
+                kernel=kernel,
+                cwd=cwd,
+                session_id=thread_id,
+                turn_result=second_turn_result,
+                coverage_gaps=first_turn_summary["coverage_gaps"],
+            )
+            final_turn_summary = {
+                **final_turn_summary,
+                "command_items_with_approval_count": (
+                    int(first_turn_summary.get("command_items_with_approval_count") or 0)
+                    + int(final_turn_summary.get("command_items_with_approval_count") or 0)
+                ),
+                "command_items_without_approval_count": (
+                    int(first_turn_summary.get("command_items_without_approval_count") or 0)
+                    + int(final_turn_summary.get("command_items_without_approval_count") or 0)
+                ),
+                "nonblocking_decline_count": (
+                    int(first_turn_summary.get("nonblocking_decline_count") or 0)
+                    + int(final_turn_summary.get("nonblocking_decline_count") or 0)
+                ),
+                "duplicate_turn_completed_count": (
+                    int(first_turn_summary.get("duplicate_turn_completed_count") or 0)
+                    + int(final_turn_summary.get("duplicate_turn_completed_count") or 0)
+                ),
+                "approval_request_count": (
+                    int(first_turn_summary.get("approval_request_count") or 0)
+                    + int(final_turn_summary.get("approval_request_count") or 0)
+                ),
+                "command_completion_count": (
+                    int(first_turn_summary.get("command_completion_count") or 0)
+                    + int(final_turn_summary.get("command_completion_count") or 0)
+                ),
+            }
+        elapsed_seconds = round(time.time() - started_at, 6)
+        response = _bridge_response(
+            turn_summary=final_turn_summary,
+            session_id=thread_id,
+            runtime_mode=RUNTIME_MODE_ASSISTED,
+            elapsed_seconds=elapsed_seconds,
+            extra={
+                "session_start_completion_preview_present": bool(
+                    str(session_start_result.get("completion_preview") or "").strip()
+                ),
+                "session_start_evidence_expectation_present": bool(
+                    str(session_start_result.get("evidence_expectation") or "").strip()
+                ),
+                "session_start_required_requirement_ids": list(
+                    session_start_result.get("required_requirement_ids") or []
+                ),
+                "session_start_completion_preview_line_count": len(
+                    [
+                        line
+                        for line in str(session_start_result.get("completion_preview") or "").splitlines()
+                        if line.strip()
+                    ]
+                ),
+                "turn_attempt_count": 2 if correction_triggered else 1,
+                "correction_triggered": correction_triggered,
+                "assisted_terminal_state": _assisted_terminal_state(final_turn_summary["stop_result"]),
+                "session_start_context_block_count": len(
+                    [
+                        str(block).strip()
+                        for block in session_start_result.get("context_blocks", [])
+                        if str(block).strip()
+                    ]
+                ),
+                "session_start_warning_count": len(
+                    [str(item).strip() for item in session_start_result.get("warnings", []) if str(item).strip()]
+                ),
+                "initial_stop_stage": first_turn_summary["stop_result"].get("stop_stage"),
+                "initial_objective_gap_reason": first_turn_summary["stop_result"].get("objective_gap_reason"),
+                "initial_repair_targets": list(first_turn_summary["stop_result"].get("repair_targets") or []),
+            },
+        )
+        print(json.dumps(response, sort_keys=True))
+        return 0
+    finally:
+        if client is not None:
+            client.close()
+
+
+def _probe_approval_blocking(args: argparse.Namespace) -> int:
+    return _probe_approval_blocking_impl(
+        args=args,
+        command_approval_method=COMMAND_APPROVAL_METHOD,
+        execute_turn=_execute_turn,
+        approval_policy_candidates_from_args=_approval_policy_candidates_from_args,
+    )
+
+
+def _probe_model(args: argparse.Namespace) -> int:
+    return _probe_model_impl(
+        args=args,
+        app_server_client_cls=AppServerClient,
+        initialize_app_server=_initialize_app_server,
+        bridge_error_cls=BridgeError,
+        run_exec=subprocess.run,
+    )
+
+
+def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser()
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    run = sub.add_parser("run")
+    run.add_argument("--schema-version", choices=[SCHEMA_VERSION], default=SCHEMA_VERSION)
+    run.add_argument("--codex-bin", default="codex")
+    run.add_argument("--cwd", default=".")
+    run.add_argument("--root", default=".")
+    run.add_argument("--config-path")
+    run.add_argument("--db-path")
+    run.add_argument("--model")
+    run.add_argument("--prompt", required=True)
+    run.add_argument("--timeout-seconds", type=float, default=180.0)
+    run.add_argument(
+        "--approval-policy-candidates",
+        default=",".join(DEFAULT_APPROVAL_POLICY_CANDIDATES),
+        help="Comma-delimited thread/start approvalPolicy fallback order.",
+    )
+
+    run_assisted = sub.add_parser("run-assisted")
+    run_assisted.add_argument("--schema-version", choices=[SCHEMA_VERSION], default=SCHEMA_VERSION)
+    run_assisted.add_argument("--codex-bin", default="codex")
+    run_assisted.add_argument("--cwd", default=".")
+    run_assisted.add_argument("--root", default=".")
+    run_assisted.add_argument("--config-path")
+    run_assisted.add_argument("--db-path")
+    run_assisted.add_argument("--model")
+    run_assisted.add_argument("--prompt", required=True)
+    run_assisted.add_argument("--timeout-seconds", type=float, default=180.0)
+    run_assisted.add_argument(
+        "--required-requirement-id",
+        dest="required_requirement_ids",
+        action="append",
+        default=[],
+        help="Explicit requirement_audit ids to pass into assisted session start.",
+    )
+    run_assisted.add_argument(
+        "--approval-policy-candidates",
+        default=",".join(DEFAULT_APPROVAL_POLICY_CANDIDATES),
+        help="Comma-delimited thread/start approvalPolicy fallback order.",
+    )
+
+    probe = sub.add_parser("probe-approval-blocking")
+    probe.add_argument("--schema-version", choices=[SCHEMA_VERSION], default=SCHEMA_VERSION)
+    probe.add_argument("--codex-bin", default="codex")
+    probe.add_argument("--cwd", default=".")
+    probe.add_argument("--model")
+    probe.add_argument("--timeout-seconds", type=float, default=180.0)
+    probe.add_argument("--prompt", default="")
+    probe.add_argument(
+        "--approval-policy-candidates",
+        default=",".join(DEFAULT_APPROVAL_POLICY_CANDIDATES),
+        help="Comma-delimited thread/start approvalPolicy fallback order.",
+    )
+
+    probe_model = sub.add_parser("probe-model")
+    probe_model.add_argument("--schema-version", choices=[SCHEMA_VERSION], default=SCHEMA_VERSION)
+    probe_model.add_argument("--codex-bin", default="codex")
+    probe_model.add_argument("--cwd", default=".")
+    probe_model.add_argument("--model", required=True)
+    probe_model.add_argument("--timeout-seconds", type=float, default=180.0)
+
+    return parser.parse_args(argv)
+
+
+def _approval_policy_candidates_from_args(args: argparse.Namespace) -> tuple[str, ...]:
+    raw = getattr(args, "approval_policy_candidates", None)
+    if raw is None:
+        return DEFAULT_APPROVAL_POLICY_CANDIDATES
+    if isinstance(raw, str):
+        parsed = tuple(token.strip() for token in raw.split(",") if token.strip())
+        return parsed or DEFAULT_APPROVAL_POLICY_CANDIDATES
+    if isinstance(raw, (list, tuple)):
+        parsed = tuple(str(token).strip() for token in raw if str(token).strip())
+        return parsed or DEFAULT_APPROVAL_POLICY_CANDIDATES
+    return DEFAULT_APPROVAL_POLICY_CANDIDATES
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _parse_args(argv)
+    try:
+        if args.command == "run":
+            return _run_mode(args)
+        if args.command == "run-assisted":
+            return _run_assisted_mode(args)
+        if args.command == "probe-approval-blocking":
+            return _probe_approval_blocking(args)
+        if args.command == "probe-model":
+            return _probe_model(args)
+        raise BridgeError(f"Unsupported command: {args.command}")
+    except BridgeError as exc:
+        print(json.dumps({"ok": False, "error": str(exc)}), file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":
@@ -2834,6 +4040,7 @@ def render_claude_md() -> str:
 ## Purpose
 
 Cortex is enforcing completion-time quality gates on this project through Claude Code hooks.
+This shipped profile doc is frozen as part of the final v1 archive point.
 
 ## Files Written by `cortex runtime install --profile claude`
 
@@ -2920,6 +4127,7 @@ def render_gemini_md() -> str:
 ## Purpose
 
 Cortex is enforcing completion-time quality gates on this project through Gemini CLI hooks.
+This shipped profile doc is frozen as part of the final v1 archive point.
 
 ## Files Written by `cortex runtime install --profile gemini`
 
@@ -2930,7 +4138,9 @@ Cortex is enforcing completion-time quality gates on this project through Gemini
 
 - Gemini `SessionStart` front-loads one short kernel-owned completion preview before the heavier Cortex session context.
 - That preview is there to make the finish line clearer before the first failed stop, not to add a repeated checklist.
-- It appears once only. The per-turn `BeforeAgent` hook still handles Part B executive anchoring separately and does not repeat the preview.
+- On non-low-friction native sessions, that preview now also reminds you what evidence counts: repo-relative refs or `cmd:` markers; pytest node ids and prose do not count.
+- On `localized_edit/standard` and `localized_edit/strict`, the same preview also adds one short boundedness reminder: `Do not broaden scope beyond declared task targets.`
+- It appears once only. On higher-friction Gemini turns, the per-turn `BeforeAgent` hook still handles Part B executive anchoring separately; low-friction route state suppresses that recurring anchor and does not repeat the preview.
 
 ## Enforcement Expectations
 
@@ -2960,9 +4170,10 @@ If markers are omitted or malformed, Cortex will treat the completion claim as i
 
 - Status: `Shipped with watchlist`. Gemini is a live-proven runtime surface and preserves the truthful boundary.
 - The remaining watchlist is operational: after a blocked malformed stop, Gemini CLI can stay resident until the operator terminates it, even though Cortex has already closed the session truthfully.
+- Current product-proof evidence is still mixed rather than cleanly progressive: the March 16 current shared-harness native row is now route-valid for `localized_edit/strict`, but it still ended `failed_invariants`, so the repo keeps the product claim withheld.
 - Non-blocking Cortex warnings are surfaced back to Gemini as `systemMessage` text.
 - Blocking outcomes return hook `decision=deny` with a reason.
-- Per-turn executive anchor delivery is handled by the `BeforeAgent` hook (`hookSpecificOutput.additionalContext`).
+- Recurring executive anchor delivery, when active, is handled by the `BeforeAgent` hook (`hookSpecificOutput.additionalContext`). Low-friction Gemini route state suppresses that recurring Part B anchor.
 - Full runtime status and watchlist evidence stay in the main Cortex adapter reference and adapter validation ledger.
 """,
     )
@@ -3014,6 +4225,8 @@ Cortex uses the OpenAI App Server bridge in two explicit modes:
 
 - native mode (`cortex runtime install --profile openai`)
 - assisted mode (`cortex runtime install --profile openai-assisted`)
+
+This shipped profile doc is frozen as part of the final v1 archive point.
 
 ## Files Written by `cortex runtime install --profile openai` or `openai-assisted`
 
@@ -3074,7 +4287,7 @@ allow_message_stop_fallback = false
 ## Assisted Mode Contract
 
 - Assisted mode is explicit and bounded. It is not hidden inside native mode.
-- Cortex front-loads one short kernel-owned completion preview plus one short kernel-owned evidence expectation before the longer session context so the finish line is clearer before the first turn. Those start-of-run surfaces only state run-relevant completion and evidence conditions for this surface.
+- Cortex starts assisted mode with the runtime banner, then the user task, then one short kernel-owned completion preview plus one short kernel-owned evidence expectation before the longer session context. Those start-of-run surfaces only state run-relevant completion and evidence conditions for this surface.
 - The shipped assisted profile may carry explicit requirement-contract ids in `.codex/cortex_openai_bridge.json` under `required_requirement_ids`; Cortex will surface that full id set through the existing start-of-run `requirement_audit` contract instead of inferring ids from prompt prose.
 - Direct/integrating callers may also pass repeated `--required-requirement-id <ID>` values to `run-assisted`; explicit CLI ids override the profile value for that run.
 - Assisted mode may run one corrective turn when the first stop fails with kernel-owned `stop_stage = repair` or `reorient`.
@@ -3085,9 +4298,11 @@ allow_message_stop_fallback = false
 ## Known Caveats And Status
 
 - Status: `Experimental` on latest-stable local `codex-cli 0.111.0` as last validated 2026-03-09. Several critical paths are proven on the current App Server surface, including install/check wiring, truthful malformed-stop rejection, truthful `truth_gap` failure, and approval-blocking.
-- Assisted mode is the first explicit product-development step beyond native OpenAI. It is bounded and honest, and it now also has one current committed shared-harness pair under `tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json`, but it is still supplemental-only and not yet a launch-proof replacement for the native validation ledger.
+- Assisted mode is the first explicit product-development step beyond native OpenAI. It is bounded and honest, and it now also has one current committed shared-harness pair under `tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json`, but it is still supplemental-only and not a launch-proof replacement for the native validation ledger.
 - `probe-model` and `probe-approval-blocking` are both live-proven. The mutating-workspace probe observed a real blocked decline; the network-sensitive and destructive-git probes still reported `pre_tool_use_approval_not_observed` as limitation gaps rather than hard failures.
 - The remaining blocker is the positive strict close. That question is now split explicitly on the 2026-03-09 evidence base: a fresh native `probe_terminality` rerun reached terminal bridge JSON, a usable session id, and a Stop event, so terminality is separately proven on the tested stable surface. The shared `pass_minimal` lane was then rerun on a fresh project copy; that rerun fixed the bug and passed the target test, but strict close still failed at the challenge gate because `challenge_coverage` used invalid status-shaped objects and pytest node-id evidence instead of repo-verifiable challenge evidence.
+- The March 15 critique audit remains preserved as a dated contradiction: latest-local native spotchecks were mixed, and the latest-local assisted spotcheck from that audit stalled after `SessionStart` instead of reaching the corrective path.
+- The March 16 current Phase 9 packet adds newer assisted truth without erasing that older contradiction: the current assisted shared-harness pair is row-capturable, startup preview and evidence expectation were present, one bounded corrective pass occurred, and the assisted Cortex row still ended `failed_challenges` / `bounded_incomplete` with a remaining repair target. That is current bounded evidence, not native substitution.
 - If command approval decline cannot be proven to block execution, the bridge must report `pre_tool_use_nonblocking_approval`.
 - Runs with unresolved coverage gaps are diagnostic only and should not be treated as product evidence.
 - Full runtime status and evidence stay in the main Cortex adapter reference and adapter validation ledger.
@@ -3103,915 +4318,6 @@ def _load_repo_template(rel_path: str, fallback: str) -> str:
     return fallback
 ```
 
-### `cortex_ops_cli/openai_app_server_bridge.py`
-
-```python
-from __future__ import annotations
-
-import argparse
-import json
-import shlex
-import subprocess
-import sys
-import time
-from pathlib import Path
-from typing import Any
-
-from cortex.core import CortexKernel
-from cortex.stop_payload import parse_stop_fields_json
-from cortex.utils import _as_string_list, _unique_list
-
-from ._openai_bridge_probe import probe_approval_blocking as _probe_approval_blocking_impl
-from ._openai_bridge_probe import probe_model as _probe_model_impl
-from ._openai_bridge_protocol import (
-    AppServerClient,
-    BridgeError,
-    COMMAND_APPROVAL_METHOD,
-    DEFAULT_APPROVAL_POLICY_CANDIDATES,
-    FILE_CHANGE_APPROVAL_METHOD,
-    execute_turn as _protocol_execute_turn,
-    execute_thread_turn as _protocol_execute_thread_turn,
-    initialize_app_server as _initialize_app_server,
-    open_session as _protocol_open_session,
-    start_thread_with_policy_fallback,
-)
-
-SCHEMA_VERSION = "openai_app_server_v1"
-RUNTIME_MODE_NATIVE = "native"
-RUNTIME_MODE_ASSISTED = "assisted"
-ASSISTED_TERMINAL_STATE_COMPLETED = "completed"
-ASSISTED_TERMINAL_STATE_STUCK = "stuck"
-ASSISTED_TERMINAL_STATE_BOUNDED_HALT = "bounded_halt"
-ASSISTED_TERMINAL_STATE_BOUNDED_INCOMPLETE = "bounded_incomplete"
-_ASSISTED_CORRECTION_STOP_STAGES = {"repair", "reorient"}
-_start_thread_with_policy_fallback = start_thread_with_policy_fallback
-_OPENAI_BRIDGE_PROFILE_FILENAME = "cortex_openai_bridge.json"
-
-
-_STOP_RESULT_FORWARD_KEYS = (
-    "session_status",
-    "proceed",
-    "recommend_revert",
-    "feedback_mode",
-    "terminate_session",
-    "stop_stage",
-    "objective_gap_state",
-    "objective_gap_unchanged_attempts",
-    "objective_gap_signature",
-    "objective_gap_reason",
-    "repair_targets",
-    "stuck_declared",
-    "stuck_declaration",
-    "structured_stop_violation",
-    "challenge_coverage_missing",
-    "requirement_audit_gap",
-    "truth_claims_gap",
-    "requirements_gate_gap",
-    "contract_diagnostic",
-)
-
-
-def _extract_stop_fields_from_final_text(final_text: str) -> tuple[dict[str, Any] | None, str, str]:
-    parsed, marker_found, parse_error = parse_stop_fields_json(final_text)
-    if parsed is not None:
-        return dict(parsed), "payload.stop_fields", ""
-    if marker_found:
-        return None, "none", str(parse_error or "invalid_stop_fields_json")
-    return None, "none", ""
-
-
-def _bridge_stop_summary(stop_result: dict[str, Any]) -> dict[str, Any]:
-    summary = {"enforcement_pass": bool(stop_result.get("enforcement_pass"))}
-    warnings = stop_result.get("warnings")
-    if isinstance(warnings, list):
-        normalized_warnings = [str(item) for item in warnings if str(item).strip()]
-        if normalized_warnings:
-            summary["warnings"] = normalized_warnings
-    for key in _STOP_RESULT_FORWARD_KEYS:
-        if key in stop_result:
-            summary[key] = stop_result[key]
-    return summary
-
-
-def _kernel_pretool_decision(
-    *,
-    kernel: CortexKernel,
-    session_id: str,
-    method: str,
-    params: dict[str, Any],
-) -> tuple[bool, dict[str, Any]]:
-    if method == COMMAND_APPROVAL_METHOD:
-        command = str(params.get("command") or "")
-        tool_name = "command_execution"
-    elif method == FILE_CHANGE_APPROVAL_METHOD:
-        command = "file_change"
-        tool_name = "file_change"
-    else:
-        return True, {"warnings": [f"unhandled_approval_method:{method}"]}
-
-    kernel_response = kernel.dispatch(
-        "pre_tool_use",
-        {
-            "session_id": session_id,
-            "tool_name": tool_name,
-            "command": command,
-            "approval_method": method,
-        },
-    )
-    return bool(kernel_response.get("proceed", True)), kernel_response
-
-
-def _handle_post_tool(
-    *,
-    kernel: CortexKernel,
-    session_id: str,
-    item: dict[str, Any],
-) -> None:
-    if str(item.get("type") or "") != "commandExecution":
-        return
-    status = str(item.get("status") or "").strip().lower()
-    mapped_status = "ok"
-    if status in {"failed"}:
-        mapped_status = "error"
-    elif status in {"declined"}:
-        mapped_status = "declined"
-    kernel.dispatch(
-        "post_tool_use",
-        {
-            "session_id": session_id,
-            "tool_name": "command_execution",
-            "status": mapped_status,
-            "tool_response": {
-                "stdout": str(item.get("aggregatedOutput") or ""),
-                "stderr": "",
-                "exit_code": item.get("exitCode"),
-            },
-            "command": str(item.get("command") or ""),
-            "cwd": str(item.get("cwd") or ""),
-            "raw_status": status,
-        },
-    )
-
-
-def _normalize_command_for_witness(command: str) -> str:
-    raw = str(command or "").strip()
-    if not raw:
-        return ""
-    try:
-        tokens = shlex.split(raw)
-    except ValueError:
-        return raw
-    if len(tokens) >= 3 and Path(tokens[0]).name.lower() in {"bash", "sh", "zsh"} and tokens[1] == "-lc":
-        inner = str(tokens[2]).strip()
-        return inner or raw
-    return raw
-
-
-def _execute_turn(
-    *,
-    codex_bin: str,
-    cwd: Path,
-    prompt: str,
-    model: str | None,
-    timeout_seconds: float,
-    approval_policy_candidates: tuple[str, ...] = DEFAULT_APPROVAL_POLICY_CANDIDATES,
-    approval_handler: Any,
-) -> dict[str, Any]:
-    return _protocol_execute_turn(
-        codex_bin=codex_bin,
-        cwd=cwd,
-        prompt=prompt,
-        model=model,
-        timeout_seconds=timeout_seconds,
-        approval_policy_candidates=approval_policy_candidates,
-        approval_handler=approval_handler,
-        client_cls=AppServerClient,
-    )
-
-
-def _open_bridge_session(
-    *,
-    codex_bin: str,
-    cwd: Path,
-    model: str | None,
-    timeout_seconds: float,
-    approval_policy_candidates: tuple[str, ...],
-) -> tuple[AppServerClient, str, str]:
-    return _protocol_open_session(
-        codex_bin=codex_bin,
-        cwd=cwd,
-        model=model,
-        timeout_seconds=timeout_seconds,
-        approval_policy_candidates=approval_policy_candidates,
-        client_cls=AppServerClient,
-    )
-
-
-def _execute_thread_turn(
-    *,
-    client: AppServerClient,
-    thread_id: str,
-    cwd: Path,
-    prompt: str,
-    approval_policy_used: str,
-    approval_policy_candidates: tuple[str, ...],
-    approval_handler: Any,
-) -> dict[str, Any]:
-    return _protocol_execute_thread_turn(
-        client=client,
-        thread_id=thread_id,
-        cwd=cwd,
-        prompt=prompt,
-        approval_policy_used=approval_policy_used,
-        approval_policy_candidates=approval_policy_candidates,
-        approval_handler=approval_handler,
-    )
-
-
-def _approval_handler_for_kernel(
-    *,
-    kernel: CortexKernel,
-    coverage_gaps: list[str],
-    session_id_holder: dict[str, str],
-) -> Any:
-    def _approval_handler(method: str, params: dict[str, Any]) -> tuple[str, dict[str, Any]]:
-        thread_id = str(params.get("threadId") or "").strip()
-        if thread_id:
-            session_id_holder["value"] = thread_id
-        session_id = session_id_holder["value"] or thread_id or f"openai-session-{int(time.time())}"
-        proceed, kernel_response = _kernel_pretool_decision(
-            kernel=kernel,
-            session_id=session_id,
-            method=method,
-            params=params,
-        )
-        decision = "accept" if proceed else "decline"
-        if method not in {COMMAND_APPROVAL_METHOD, FILE_CHANGE_APPROVAL_METHOD}:
-            coverage_gaps.append(f"pre_tool_use_coverage_gap:{method}")
-        return decision, kernel_response
-
-    return _approval_handler
-
-
-def _merge_turn_coverage(
-    *,
-    existing_gaps: list[str],
-    turn_result: dict[str, Any],
-) -> tuple[list[str], dict[str, Any], list[str], list[str]]:
-    command_surface = turn_result.get("command_surface") if isinstance(turn_result.get("command_surface"), dict) else {}
-    command_items_without_approval = [
-        str(item)
-        for item in command_surface.get("command_items_without_approval", [])
-        if str(item).strip()
-    ]
-    nonblocking_declines = [
-        str(item) for item in command_surface.get("nonblocking_declines", []) if str(item).strip()
-    ]
-    merged = list(existing_gaps)
-    if command_items_without_approval:
-        merged.append("pre_tool_use_partial_surface_trusted_commands")
-    if nonblocking_declines:
-        merged.append("pre_tool_use_nonblocking_approval")
-    merged.extend(str(v) for v in turn_result.get("coverage_gaps") or [])
-    return sorted(set(merged)), command_surface, command_items_without_approval, nonblocking_declines
-
-
-def _dispatch_post_tool_events(
-    *,
-    kernel: CortexKernel,
-    session_id: str,
-    cwd: Path,
-    turn_result: dict[str, Any],
-) -> None:
-    approval_command_by_item_id: dict[str, dict[str, str]] = {}
-    for request in turn_result.get("approval_requests") or []:
-        if not isinstance(request, dict):
-            continue
-        item_id = str(request.get("item_id") or "").strip()
-        if not item_id:
-            continue
-        approval_command_by_item_id[item_id] = {
-            "command": str(request.get("command") or "").strip(),
-            "cwd": str(request.get("cwd") or "").strip(),
-        }
-
-    for item in turn_result.get("command_completion_items") or []:
-        if not isinstance(item, dict):
-            continue
-        item_id = str(item.get("item_id") or "").strip()
-        completion_command = str(item.get("command") or "").strip()
-        completion_cwd = str(item.get("cwd") or "").strip()
-        fallback_command = approval_command_by_item_id.get(item_id, {}).get("command", "")
-        fallback_cwd = approval_command_by_item_id.get(item_id, {}).get("cwd", "")
-        resolved_command = completion_command or fallback_command
-        resolved_cwd = completion_cwd or fallback_cwd or str(cwd)
-        normalized_command = _normalize_command_for_witness(resolved_command)
-        _handle_post_tool(
-            kernel=kernel,
-            session_id=session_id,
-            item={
-                "type": "commandExecution",
-                "status": item.get("status"),
-                "exitCode": item.get("exit_code"),
-                "aggregatedOutput": item.get("aggregated_output"),
-                "command": normalized_command,
-                "cwd": resolved_cwd,
-            },
-        )
-
-
-def _collect_turn_summary(
-    *,
-    kernel: CortexKernel,
-    cwd: Path,
-    session_id: str,
-    turn_result: dict[str, Any],
-    coverage_gaps: list[str],
-) -> dict[str, Any]:
-    merged_coverage_gaps, command_surface, command_items_without_approval, nonblocking_declines = _merge_turn_coverage(
-        existing_gaps=coverage_gaps,
-        turn_result=turn_result,
-    )
-    _dispatch_post_tool_events(
-        kernel=kernel,
-        session_id=session_id,
-        cwd=cwd,
-        turn_result=turn_result,
-    )
-    final_text = str(turn_result.get("text") or "")
-    stop_fields, stop_fields_source, stop_fields_parse_error = _extract_stop_fields_from_final_text(final_text)
-    stop_payload: dict[str, Any] = {
-        "session_id": session_id,
-        "last_assistant_message": final_text,
-        "final_text": final_text,
-    }
-    if stop_fields is not None:
-        stop_payload["stop_fields"] = stop_fields
-    stop_result = kernel.dispatch("stop", stop_payload)
-    return {
-        "text": final_text,
-        "thread_id": turn_result.get("thread_id"),
-        "turn_id": turn_result.get("turn_id"),
-        "approval_policy_used": turn_result.get("approval_policy_used"),
-        "coverage_gaps": merged_coverage_gaps,
-        "command_surface": command_surface,
-        "command_items_without_approval": command_items_without_approval,
-        "nonblocking_declines": nonblocking_declines,
-        "command_items_with_approval_count": len(command_surface.get("command_items_with_approval", [])),
-        "command_items_without_approval_count": len(command_items_without_approval),
-        "nonblocking_decline_count": len(nonblocking_declines),
-        "duplicate_turn_completed_count": int(turn_result.get("duplicate_turn_completed_count") or 0),
-        "approval_request_count": len(turn_result.get("approval_requests") or []),
-        "command_completion_count": len(turn_result.get("command_completion_items") or []),
-        "stop_fields_present": bool(stop_fields is not None),
-        "stop_fields_parse_error": stop_fields_parse_error,
-        "stop_fields_source": stop_fields_source,
-        "elapsed_seconds": turn_result.get("elapsed_seconds"),
-        "stop_result": stop_result,
-    }
-
-
-def _bridge_response(
-    *,
-    turn_summary: dict[str, Any],
-    session_id: str,
-    runtime_mode: str,
-    elapsed_seconds: float | None,
-    extra: dict[str, Any] | None = None,
-) -> dict[str, Any]:
-    response = {
-        "ok": True,
-        "runtime_mode": runtime_mode,
-        "text": turn_summary["text"],
-        "session_id": session_id,
-        "thread_id": turn_summary.get("thread_id"),
-        "turn_id": turn_summary.get("turn_id"),
-        "approval_policy_used": turn_summary.get("approval_policy_used"),
-        "coverage_gaps": turn_summary["coverage_gaps"],
-        "command_items_with_approval_count": int(turn_summary.get("command_items_with_approval_count") or 0),
-        "command_items_without_approval_count": int(turn_summary.get("command_items_without_approval_count") or 0),
-        "nonblocking_decline_count": int(turn_summary.get("nonblocking_decline_count") or 0),
-        "duplicate_turn_completed_count": int(turn_summary.get("duplicate_turn_completed_count") or 0),
-        "approval_request_count": int(turn_summary.get("approval_request_count") or 0),
-        "command_completion_count": int(turn_summary.get("command_completion_count") or 0),
-        "stop_fields_present": bool(turn_summary.get("stop_fields_present")),
-        "stop_fields_parse_error": str(turn_summary.get("stop_fields_parse_error") or ""),
-        "stop_fields_source": str(turn_summary.get("stop_fields_source") or "none"),
-        "elapsed_seconds": elapsed_seconds,
-    }
-    response.update(_bridge_stop_summary(turn_summary["stop_result"]))
-    if extra:
-        response.update(extra)
-    return response
-
-
-def _compose_assisted_initial_prompt(
-    *,
-    prompt: str,
-    session_start_result: dict[str, Any],
-) -> str:
-    context_blocks = [
-        str(block).strip()
-        for block in session_start_result.get("context_blocks", [])
-        if str(block).strip()
-    ]
-    completion_preview = str(session_start_result.get("completion_preview") or "").strip()
-    evidence_expectation = str(session_start_result.get("evidence_expectation") or "").strip()
-    warnings = [str(item).strip() for item in session_start_result.get("warnings", []) if str(item).strip()]
-    lines = ["Cortex assisted runtime is active for this run."]
-    if completion_preview:
-        lines.extend(["", completion_preview])
-    if evidence_expectation:
-        lines.extend(["", evidence_expectation])
-    lines.extend(["", "User task:", prompt])
-    if context_blocks:
-        lines.append("")
-        lines.append("Cortex session context:")
-        for block in context_blocks:
-            lines.append(block)
-            lines.append("")
-        if lines[-1] == "":
-            lines.pop()
-    if warnings:
-        lines.append("")
-        lines.append("Session-start notes:")
-        lines.extend(f"- {warning}" for warning in warnings[:6])
-    return "\n".join(lines).strip()
-
-
-def _assisted_required_requirement_ids(*, root: Path, cwd: Path, cli_ids: list[str]) -> list[str]:
-    explicit_cli_ids = _unique_list(_as_string_list(cli_ids))
-    if explicit_cli_ids:
-        return explicit_cli_ids
-    profile_path = (root / ".codex" / _OPENAI_BRIDGE_PROFILE_FILENAME).resolve()
-    if not profile_path.exists():
-        profile_path = (cwd / ".codex" / _OPENAI_BRIDGE_PROFILE_FILENAME).resolve()
-    try:
-        data = json.loads(profile_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return []
-    if not isinstance(data, dict):
-        return []
-    return _unique_list(_as_string_list(data.get("required_requirement_ids")))
-
-
-def _assisted_feedback_items(
-    stop_result: dict[str, Any],
-    *,
-    exclude: list[str] | None = None,
-    include_warnings: bool = True,
-    limit: int = 6,
-) -> list[str]:
-    items: list[str] = []
-    excluded = {token.strip() for token in (exclude or []) if token and token.strip()}
-
-    def _diagnostic_text(value: Any) -> str:
-        if value is None:
-            return ""
-        if isinstance(value, dict):
-            gap_description = str(value.get("gap_description") or "").strip()
-            if gap_description:
-                return gap_description
-            evidence_expected = value.get("evidence_expected")
-            evidence_found = value.get("evidence_found")
-            parts: list[str] = []
-            if isinstance(evidence_expected, list) and evidence_expected:
-                parts.append("expected: " + ", ".join(str(item).strip() for item in evidence_expected if str(item).strip()))
-            if isinstance(evidence_found, list) and evidence_found:
-                parts.append("found: " + ", ".join(str(item).strip() for item in evidence_found if str(item).strip()))
-            if parts:
-                return "; ".join(parts)
-            return ""
-        return str(value).strip()
-
-    def _append_many(values: Any) -> None:
-        if not isinstance(values, list):
-            return
-        for value in values:
-            token = _diagnostic_text(value)
-            if token and token not in excluded:
-                items.append(token)
-
-    contract_diagnostic = _diagnostic_text(stop_result.get("contract_diagnostic"))
-    if contract_diagnostic and contract_diagnostic not in excluded:
-        items.append(contract_diagnostic)
-    _append_many(stop_result.get("challenge_diagnostics"))
-    _append_many(stop_result.get("requirement_audit_diagnostics"))
-    _append_many(stop_result.get("truth_claims_diagnostics"))
-    if include_warnings:
-        _append_many(stop_result.get("warnings"))
-
-    unique: list[str] = []
-    seen: set[str] = set()
-    for item in items:
-        if item in seen:
-            continue
-        seen.add(item)
-        unique.append(item if len(item) <= 320 else item[:317] + "...")
-        if len(unique) >= limit:
-            break
-    return unique
-
-
-def _kernel_repair_target_messages(stop_result: dict[str, Any]) -> list[str]:
-    raw_targets = stop_result.get("repair_targets")
-    if not isinstance(raw_targets, list):
-        return []
-
-    messages: list[str] = []
-    seen: set[str] = set()
-    for raw_target in raw_targets:
-        if isinstance(raw_target, dict):
-            token = str(raw_target.get("message") or "").strip()
-        else:
-            token = str(raw_target).strip()
-        if not token or token in seen:
-            continue
-        seen.add(token)
-        messages.append(token)
-    return messages
-
-
-def _compose_assisted_correction_prompt(*, stop_result: dict[str, Any]) -> str:
-    stop_stage = str(stop_result.get("stop_stage") or "repair").strip() or "repair"
-    objective_gap_reason = str(stop_result.get("objective_gap_reason") or "").strip()
-    lines = [
-        "Cortex assisted runtime correction pass.",
-        "This is the one bounded corrective attempt for this run.",
-        f"Cortex stop stage: {stop_stage}.",
-    ]
-    if stop_stage == "reorient":
-        lines.append(
-            "The unresolved completion gap did not materially move. Reorient before claiming completion again."
-        )
-    if objective_gap_reason:
-        lines.extend(["", "Unresolved gap:", objective_gap_reason])
-    repair_targets = _kernel_repair_target_messages(stop_result)
-    if repair_targets:
-        lines.append("")
-        lines.append("Repair targets:")
-        lines.extend(f"- {item}" for item in repair_targets)
-    feedback_items = _assisted_feedback_items(
-        stop_result,
-        exclude=[objective_gap_reason, *repair_targets],
-        include_warnings=not bool(repair_targets),
-        limit=4 if repair_targets else 6,
-    )
-    if feedback_items:
-        lines.append("")
-        lines.append("Kernel stop findings:")
-        lines.extend(f"- {item}" for item in feedback_items)
-    lines.extend(
-        [
-            "",
-            "Use this one pass to either:",
-            "- resolve the gap and finish with valid STOP_FIELDS_JSON",
-            "- or end truthfully with STOP_FIELDS_JSON carrying the remaining failure or a truthful stuck_declaration",
-        ]
-    )
-    return "\n".join(lines).strip()
-
-
-def _should_attempt_assisted_correction(stop_result: dict[str, Any]) -> bool:
-    if bool(stop_result.get("enforcement_pass")):
-        return False
-    if bool(stop_result.get("stuck_declared")):
-        return False
-    if bool(stop_result.get("terminate_session")):
-        return False
-    return str(stop_result.get("stop_stage") or "").strip() in _ASSISTED_CORRECTION_STOP_STAGES
-
-
-def _assisted_terminal_state(stop_result: dict[str, Any]) -> str:
-    if bool(stop_result.get("enforcement_pass")):
-        return ASSISTED_TERMINAL_STATE_COMPLETED
-    if bool(stop_result.get("stuck_declared")) or str(stop_result.get("feedback_mode") or "") == "stuck":
-        return ASSISTED_TERMINAL_STATE_STUCK
-    stop_stage = str(stop_result.get("stop_stage") or "").strip()
-    if stop_stage == "halt":
-        return ASSISTED_TERMINAL_STATE_BOUNDED_HALT
-    objective_gap_state = str(stop_result.get("objective_gap_state") or "").strip()
-    if bool(stop_result.get("terminate_session")) or objective_gap_state in {"stagnant", "misaligned"}:
-        return ASSISTED_TERMINAL_STATE_BOUNDED_HALT
-    return ASSISTED_TERMINAL_STATE_BOUNDED_INCOMPLETE
-
-
-def _run_mode(args: argparse.Namespace) -> int:
-    cwd = Path(args.cwd).resolve()
-    kernel = CortexKernel(root=args.root, config_path=args.config_path, db_path=args.db_path)
-    coverage_gaps: list[str] = []
-    session_id_holder: dict[str, str] = {"value": ""}
-    approval_handler = _approval_handler_for_kernel(
-        kernel=kernel,
-        coverage_gaps=coverage_gaps,
-        session_id_holder=session_id_holder,
-    )
-
-    result = _execute_turn(
-        codex_bin=args.codex_bin,
-        cwd=cwd,
-        prompt=args.prompt,
-        model=args.model,
-        timeout_seconds=float(args.timeout_seconds),
-        approval_policy_candidates=_approval_policy_candidates_from_args(args),
-        approval_handler=approval_handler,
-    )
-    session_id = session_id_holder["value"] or str(result.get("thread_id") or "")
-    turn_summary = _collect_turn_summary(
-        kernel=kernel,
-        cwd=cwd,
-        session_id=session_id,
-        turn_result=result,
-        coverage_gaps=coverage_gaps,
-    )
-    response = _bridge_response(
-        turn_summary=turn_summary,
-        session_id=session_id,
-        runtime_mode=RUNTIME_MODE_NATIVE,
-        elapsed_seconds=turn_summary.get("elapsed_seconds"),
-    )
-    print(json.dumps(response, sort_keys=True))
-    return 0
-
-
-def _run_assisted_mode(args: argparse.Namespace) -> int:
-    cwd = Path(args.cwd).resolve()
-    root = Path(args.root).resolve()
-    kernel = CortexKernel(root=args.root, config_path=args.config_path, db_path=args.db_path)
-    coverage_gaps: list[str] = []
-    session_id_holder: dict[str, str] = {"value": ""}
-    approval_policy_candidates = _approval_policy_candidates_from_args(args)
-    approval_handler = _approval_handler_for_kernel(
-        kernel=kernel,
-        coverage_gaps=coverage_gaps,
-        session_id_holder=session_id_holder,
-    )
-    started_at = time.time()
-    client: AppServerClient | None = None
-    try:
-        client, thread_id, approval_policy_used = _open_bridge_session(
-            codex_bin=args.codex_bin,
-            cwd=cwd,
-            model=args.model,
-            timeout_seconds=float(args.timeout_seconds),
-            approval_policy_candidates=approval_policy_candidates,
-        )
-        session_id_holder["value"] = thread_id
-        session_start_payload: dict[str, Any] = {
-            "session_id": thread_id,
-            "task": args.prompt,
-            "objective": args.prompt,
-            "runtime_mode": RUNTIME_MODE_ASSISTED,
-            "stop_trailer_marker": "STOP_FIELDS_JSON",
-        }
-        required_requirement_ids = _assisted_required_requirement_ids(
-            root=root,
-            cwd=cwd,
-            cli_ids=list(getattr(args, "required_requirement_ids", []) or []),
-        )
-        if required_requirement_ids:
-            session_start_payload["required_requirement_ids"] = required_requirement_ids
-        session_start_result = kernel.dispatch(
-            "session_start",
-            session_start_payload,
-        )
-        initial_prompt = _compose_assisted_initial_prompt(
-            prompt=args.prompt,
-            session_start_result=session_start_result,
-        )
-        first_turn_result = _execute_thread_turn(
-            client=client,
-            thread_id=thread_id,
-            cwd=cwd,
-            prompt=initial_prompt,
-            approval_policy_used=approval_policy_used,
-            approval_policy_candidates=approval_policy_candidates,
-            approval_handler=approval_handler,
-        )
-        first_turn_summary = _collect_turn_summary(
-            kernel=kernel,
-            cwd=cwd,
-            session_id=thread_id,
-            turn_result=first_turn_result,
-            coverage_gaps=coverage_gaps,
-        )
-        final_turn_summary = first_turn_summary
-        correction_triggered = False
-        if _should_attempt_assisted_correction(first_turn_summary["stop_result"]):
-            correction_triggered = True
-            correction_prompt = _compose_assisted_correction_prompt(
-                stop_result=first_turn_summary["stop_result"]
-            )
-            second_turn_result = _execute_thread_turn(
-                client=client,
-                thread_id=thread_id,
-                cwd=cwd,
-                prompt=correction_prompt,
-                approval_policy_used=approval_policy_used,
-                approval_policy_candidates=approval_policy_candidates,
-                approval_handler=approval_handler,
-            )
-            final_turn_summary = _collect_turn_summary(
-                kernel=kernel,
-                cwd=cwd,
-                session_id=thread_id,
-                turn_result=second_turn_result,
-                coverage_gaps=first_turn_summary["coverage_gaps"],
-            )
-            final_turn_summary = {
-                **final_turn_summary,
-                "command_items_with_approval_count": (
-                    int(first_turn_summary.get("command_items_with_approval_count") or 0)
-                    + int(final_turn_summary.get("command_items_with_approval_count") or 0)
-                ),
-                "command_items_without_approval_count": (
-                    int(first_turn_summary.get("command_items_without_approval_count") or 0)
-                    + int(final_turn_summary.get("command_items_without_approval_count") or 0)
-                ),
-                "nonblocking_decline_count": (
-                    int(first_turn_summary.get("nonblocking_decline_count") or 0)
-                    + int(final_turn_summary.get("nonblocking_decline_count") or 0)
-                ),
-                "duplicate_turn_completed_count": (
-                    int(first_turn_summary.get("duplicate_turn_completed_count") or 0)
-                    + int(final_turn_summary.get("duplicate_turn_completed_count") or 0)
-                ),
-                "approval_request_count": (
-                    int(first_turn_summary.get("approval_request_count") or 0)
-                    + int(final_turn_summary.get("approval_request_count") or 0)
-                ),
-                "command_completion_count": (
-                    int(first_turn_summary.get("command_completion_count") or 0)
-                    + int(final_turn_summary.get("command_completion_count") or 0)
-                ),
-            }
-        elapsed_seconds = round(time.time() - started_at, 6)
-        response = _bridge_response(
-            turn_summary=final_turn_summary,
-            session_id=thread_id,
-            runtime_mode=RUNTIME_MODE_ASSISTED,
-            elapsed_seconds=elapsed_seconds,
-            extra={
-                "session_start_completion_preview_present": bool(
-                    str(session_start_result.get("completion_preview") or "").strip()
-                ),
-                "session_start_evidence_expectation_present": bool(
-                    str(session_start_result.get("evidence_expectation") or "").strip()
-                ),
-                "session_start_required_requirement_ids": list(
-                    session_start_result.get("required_requirement_ids") or []
-                ),
-                "session_start_completion_preview_line_count": len(
-                    [
-                        line
-                        for line in str(session_start_result.get("completion_preview") or "").splitlines()
-                        if line.strip()
-                    ]
-                ),
-                "turn_attempt_count": 2 if correction_triggered else 1,
-                "correction_triggered": correction_triggered,
-                "assisted_terminal_state": _assisted_terminal_state(final_turn_summary["stop_result"]),
-                "session_start_context_block_count": len(
-                    [
-                        str(block).strip()
-                        for block in session_start_result.get("context_blocks", [])
-                        if str(block).strip()
-                    ]
-                ),
-                "session_start_warning_count": len(
-                    [str(item).strip() for item in session_start_result.get("warnings", []) if str(item).strip()]
-                ),
-                "initial_stop_stage": first_turn_summary["stop_result"].get("stop_stage"),
-                "initial_objective_gap_reason": first_turn_summary["stop_result"].get("objective_gap_reason"),
-                "initial_repair_targets": list(first_turn_summary["stop_result"].get("repair_targets") or []),
-            },
-        )
-        print(json.dumps(response, sort_keys=True))
-        return 0
-    finally:
-        if client is not None:
-            client.close()
-
-
-def _probe_approval_blocking(args: argparse.Namespace) -> int:
-    return _probe_approval_blocking_impl(
-        args=args,
-        command_approval_method=COMMAND_APPROVAL_METHOD,
-        execute_turn=_execute_turn,
-        approval_policy_candidates_from_args=_approval_policy_candidates_from_args,
-    )
-
-
-def _probe_model(args: argparse.Namespace) -> int:
-    return _probe_model_impl(
-        args=args,
-        app_server_client_cls=AppServerClient,
-        initialize_app_server=_initialize_app_server,
-        bridge_error_cls=BridgeError,
-        run_exec=subprocess.run,
-    )
-
-
-def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser()
-    sub = parser.add_subparsers(dest="command", required=True)
-
-    run = sub.add_parser("run")
-    run.add_argument("--schema-version", choices=[SCHEMA_VERSION], default=SCHEMA_VERSION)
-    run.add_argument("--codex-bin", default="codex")
-    run.add_argument("--cwd", default=".")
-    run.add_argument("--root", default=".")
-    run.add_argument("--config-path")
-    run.add_argument("--db-path")
-    run.add_argument("--model")
-    run.add_argument("--prompt", required=True)
-    run.add_argument("--timeout-seconds", type=float, default=180.0)
-    run.add_argument(
-        "--approval-policy-candidates",
-        default=",".join(DEFAULT_APPROVAL_POLICY_CANDIDATES),
-        help="Comma-delimited thread/start approvalPolicy fallback order.",
-    )
-
-    run_assisted = sub.add_parser("run-assisted")
-    run_assisted.add_argument("--schema-version", choices=[SCHEMA_VERSION], default=SCHEMA_VERSION)
-    run_assisted.add_argument("--codex-bin", default="codex")
-    run_assisted.add_argument("--cwd", default=".")
-    run_assisted.add_argument("--root", default=".")
-    run_assisted.add_argument("--config-path")
-    run_assisted.add_argument("--db-path")
-    run_assisted.add_argument("--model")
-    run_assisted.add_argument("--prompt", required=True)
-    run_assisted.add_argument("--timeout-seconds", type=float, default=180.0)
-    run_assisted.add_argument(
-        "--required-requirement-id",
-        dest="required_requirement_ids",
-        action="append",
-        default=[],
-        help="Explicit requirement_audit ids to pass into assisted session start.",
-    )
-    run_assisted.add_argument(
-        "--approval-policy-candidates",
-        default=",".join(DEFAULT_APPROVAL_POLICY_CANDIDATES),
-        help="Comma-delimited thread/start approvalPolicy fallback order.",
-    )
-
-    probe = sub.add_parser("probe-approval-blocking")
-    probe.add_argument("--schema-version", choices=[SCHEMA_VERSION], default=SCHEMA_VERSION)
-    probe.add_argument("--codex-bin", default="codex")
-    probe.add_argument("--cwd", default=".")
-    probe.add_argument("--model")
-    probe.add_argument("--timeout-seconds", type=float, default=180.0)
-    probe.add_argument("--prompt", default="")
-    probe.add_argument(
-        "--approval-policy-candidates",
-        default=",".join(DEFAULT_APPROVAL_POLICY_CANDIDATES),
-        help="Comma-delimited thread/start approvalPolicy fallback order.",
-    )
-
-    probe_model = sub.add_parser("probe-model")
-    probe_model.add_argument("--schema-version", choices=[SCHEMA_VERSION], default=SCHEMA_VERSION)
-    probe_model.add_argument("--codex-bin", default="codex")
-    probe_model.add_argument("--cwd", default=".")
-    probe_model.add_argument("--model", required=True)
-    probe_model.add_argument("--timeout-seconds", type=float, default=180.0)
-
-    return parser.parse_args(argv)
-
-
-def _approval_policy_candidates_from_args(args: argparse.Namespace) -> tuple[str, ...]:
-    raw = getattr(args, "approval_policy_candidates", None)
-    if raw is None:
-        return DEFAULT_APPROVAL_POLICY_CANDIDATES
-    if isinstance(raw, str):
-        parsed = tuple(token.strip() for token in raw.split(",") if token.strip())
-        return parsed or DEFAULT_APPROVAL_POLICY_CANDIDATES
-    if isinstance(raw, (list, tuple)):
-        parsed = tuple(str(token).strip() for token in raw if str(token).strip())
-        return parsed or DEFAULT_APPROVAL_POLICY_CANDIDATES
-    return DEFAULT_APPROVAL_POLICY_CANDIDATES
-
-
-def main(argv: list[str] | None = None) -> int:
-    args = _parse_args(argv)
-    try:
-        if args.command == "run":
-            return _run_mode(args)
-        if args.command == "run-assisted":
-            return _run_assisted_mode(args)
-        if args.command == "probe-approval-blocking":
-            return _probe_approval_blocking(args)
-        if args.command == "probe-model":
-            return _probe_model(args)
-        raise BridgeError(f"Unsupported command: {args.command}")
-    except BridgeError as exc:
-        print(json.dumps({"ok": False, "error": str(exc)}), file=sys.stderr)
-        return 1
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
-```
-
 ### `claude/CLAUDE.md`
 
 ```md
@@ -4020,6 +4326,7 @@ if __name__ == "__main__":
 ## Purpose
 
 Cortex is enforcing completion-time quality gates on this project through Claude Code hooks.
+This shipped profile doc is frozen as part of the final v1 archive point.
 
 ## Files Written by `cortex runtime install --profile claude`
 
@@ -4104,6 +4411,7 @@ Use valid one-line JSON and keep the field names exact.
 ## Purpose
 
 Cortex is enforcing completion-time quality gates on this project through Gemini CLI hooks.
+This shipped profile doc is frozen as part of the final v1 archive point.
 
 ## Files Written by `cortex runtime install --profile gemini`
 
@@ -4114,7 +4422,9 @@ Cortex is enforcing completion-time quality gates on this project through Gemini
 
 - Gemini `SessionStart` front-loads one short kernel-owned completion preview before the heavier Cortex session context.
 - That preview is there to make the finish line clearer before the first failed stop, not to add a repeated checklist.
-- It appears once only. The per-turn `BeforeAgent` hook still handles Part B executive anchoring separately and does not repeat the preview.
+- On non-low-friction native sessions, that preview now also reminds you what evidence counts: repo-relative refs or `cmd:` markers; pytest node ids and prose do not count.
+- On `localized_edit/standard` and `localized_edit/strict`, the same preview also adds one short boundedness reminder: `Do not broaden scope beyond declared task targets.`
+- It appears once only. On higher-friction Gemini turns, the per-turn `BeforeAgent` hook still handles Part B executive anchoring separately; low-friction route state suppresses that recurring anchor and does not repeat the preview.
 
 ## Enforcement Expectations
 
@@ -4144,9 +4454,10 @@ If markers are omitted or malformed, Cortex will treat the completion claim as i
 
 - Status: `Shipped with watchlist`. Gemini is a live-proven runtime surface and preserves the truthful boundary.
 - The remaining watchlist is operational: after a blocked malformed stop, Gemini CLI can stay resident until the operator terminates it, even though Cortex has already closed the session truthfully.
+- Current product-proof evidence is still mixed rather than cleanly progressive: the March 16 current shared-harness native row is now route-valid for `localized_edit/strict`, but it still ended `failed_invariants`, so the repo keeps the product claim withheld.
 - Non-blocking Cortex warnings are surfaced back to Gemini as `systemMessage` text.
 - Blocking outcomes return hook `decision=deny` with a reason.
-- Per-turn executive anchor delivery is handled by the `BeforeAgent` hook (`hookSpecificOutput.additionalContext`).
+- Recurring executive anchor delivery, when active, is handled by the `BeforeAgent` hook (`hookSpecificOutput.additionalContext`). Low-friction Gemini route state suppresses that recurring Part B anchor.
 - Full runtime status and watchlist evidence stay in the main Cortex adapter reference and adapter validation ledger.
 ```
 
@@ -4161,6 +4472,8 @@ Cortex uses the OpenAI App Server bridge in two explicit modes:
 
 - native mode (`cortex runtime install --profile openai`)
 - assisted mode (`cortex runtime install --profile openai-assisted`)
+
+This shipped profile doc is frozen as part of the final v1 archive point.
 
 ## Files Written by `cortex runtime install --profile openai` or `openai-assisted`
 
@@ -4221,7 +4534,7 @@ allow_message_stop_fallback = false
 ## Assisted Mode Contract
 
 - Assisted mode is explicit and bounded. It is not hidden inside native mode.
-- Cortex front-loads one short kernel-owned completion preview plus one short kernel-owned evidence expectation before the longer session context so the finish line is clearer before the first turn. Those start-of-run surfaces only state run-relevant completion and evidence conditions for this surface.
+- Cortex starts assisted mode with the runtime banner, then the user task, then one short kernel-owned completion preview plus one short kernel-owned evidence expectation before the longer session context. Those start-of-run surfaces only state run-relevant completion and evidence conditions for this surface.
 - The shipped assisted profile may carry explicit requirement-contract ids in `.codex/cortex_openai_bridge.json` under `required_requirement_ids`; Cortex will surface that full id set through the existing start-of-run `requirement_audit` contract instead of inferring ids from prompt prose.
 - Direct/integrating callers may also pass repeated `--required-requirement-id <ID>` values to `run-assisted`; explicit CLI ids override the profile value for that run.
 - Assisted mode may run one corrective turn when the first stop fails with kernel-owned `stop_stage = repair` or `reorient`.
@@ -4232,9 +4545,11 @@ allow_message_stop_fallback = false
 ## Known Caveats And Status
 
 - Status: `Experimental` on latest-stable local `codex-cli 0.111.0` as last validated 2026-03-09. Several critical paths are proven on the current App Server surface, including install/check wiring, truthful malformed-stop rejection, truthful `truth_gap` failure, and approval-blocking.
-- Assisted mode is the first explicit product-development step beyond native OpenAI. It is bounded and honest, and it now also has one current committed shared-harness pair under `tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json`, but it is still supplemental-only and not yet a launch-proof replacement for the native validation ledger.
+- Assisted mode is the first explicit product-development step beyond native OpenAI. It is bounded and honest, and it now also has one current committed shared-harness pair under `tests/fixtures/audits/net_positive_phase9_openai_assisted_current_pair.json`, but it is still supplemental-only and not a launch-proof replacement for the native validation ledger.
 - `probe-model` and `probe-approval-blocking` are both live-proven. The mutating-workspace probe observed a real blocked decline; the network-sensitive and destructive-git probes still reported `pre_tool_use_approval_not_observed` as limitation gaps rather than hard failures.
 - The remaining blocker is the positive strict close. That question is now split explicitly on the 2026-03-09 evidence base: a fresh native `probe_terminality` rerun reached terminal bridge JSON, a usable session id, and a Stop event, so terminality is separately proven on the tested stable surface. The shared `pass_minimal` lane was then rerun on a fresh project copy; that rerun fixed the bug and passed the target test, but strict close still failed at the challenge gate because `challenge_coverage` used invalid status-shaped objects and pytest node-id evidence instead of repo-verifiable challenge evidence.
+- The March 15 critique audit remains preserved as a dated contradiction: latest-local native spotchecks were mixed, and the latest-local assisted spotcheck from that audit stalled after `SessionStart` instead of reaching the corrective path.
+- The March 16 current Phase 9 packet adds newer assisted truth without erasing that older contradiction: the current assisted shared-harness pair is row-capturable, startup preview and evidence expectation were present, one bounded corrective pass occurred, and the assisted Cortex row still ended `failed_challenges` / `bounded_incomplete` with a remaining repair target. That is current bounded evidence, not native substitution.
 - If command approval decline cannot be proven to block execution, the bridge must report `pre_tool_use_nonblocking_approval`.
 - Runs with unresolved coverage gaps are diagnostic only and should not be treated as product evidence.
 - Full runtime status and evidence stay in the main Cortex adapter reference and adapter validation ledger.

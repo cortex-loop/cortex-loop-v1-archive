@@ -3,6 +3,7 @@
 ## Purpose
 
 Cortex is enforcing completion-time quality gates on this project through Gemini CLI hooks.
+This shipped profile doc is frozen as part of the final v1 archive point.
 
 ## Files Written by `cortex runtime install --profile gemini`
 

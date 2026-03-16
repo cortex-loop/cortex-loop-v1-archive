@@ -3,8 +3,10 @@
 This dossier is the current implementation map for the Cortex completion-boundary kernel and its immediate support layers.
 It is a critique-support packet, not active authority.
 
+It is also the final v1 kernel implementation packet for the frozen archive point.
+
 Active authority remains [../ADAPTERS.md](../ADAPTERS.md), [../ADAPTER_VALIDATION.md](../ADAPTER_VALIDATION.md), [../CORTEX_REALIZATION_MODEL.md](../CORTEX_REALIZATION_MODEL.md), [../KERNEL_MATH_NOTE.md](../KERNEL_MATH_NOTE.md), and [../KERNEL_MATH_IMPLEMENTATION_DECISION.md](../KERNEL_MATH_IMPLEMENTATION_DECISION.md).
-Use this packet together with [KERNEL_MATH_STATUS_DOSSIER.md](KERNEL_MATH_STATUS_DOSSIER.md) and [ADAPTER_IMPLEMENTATION_DOSSIER.md](ADAPTER_IMPLEMENTATION_DOSSIER.md) when you want one current whole-system review set.
+Use this packet together with [KERNEL_MATH_STATUS_DOSSIER.md](KERNEL_MATH_STATUS_DOSSIER.md), [ADAPTER_IMPLEMENTATION_DOSSIER.md](ADAPTER_IMPLEMENTATION_DOSSIER.md), and [VALIDATION_EVIDENCE_DOSSIER.md](VALIDATION_EVIDENCE_DOSSIER.md) when you want one current whole-system review set.
 The current cross-runtime interaction diagnosis that now shapes the product call below lives in [../MODEL_KERNEL_ADAPTER_AUDIT.md](../MODEL_KERNEL_ADAPTER_AUDIT.md).
 
 ## Quick Navigation
@@ -241,25 +243,53 @@ After auditing the current code, tests, validation ledger, realization ledger, a
 
 ## 10. Appendix File Map
 
-The full source appendix below includes the current live contents of:
+The full source appendix below is generated from the explicit manifest at [kernel_appendix_manifest.txt](manifests/kernel_appendix_manifest.txt).
 
 - [../../cortex/core.py](../../cortex/core.py)
+- [../../cortex/core_helpers.py](../../cortex/core_helpers.py)
+- [../../cortex/blocklist.py](../../cortex/blocklist.py)
+- [../../cortex/foundation.py](../../cortex/foundation.py)
 - [../../cortex/challenges.py](../../cortex/challenges.py)
+- [../../cortex/requirements.py](../../cortex/requirements.py)
+- [../../cortex/invariants.py](../../cortex/invariants.py)
 - [../../cortex/stop_payload.py](../../cortex/stop_payload.py)
 - [../../cortex/stop_contract.py](../../cortex/stop_contract.py)
 - [../../cortex/stop_policy.py](../../cortex/stop_policy.py)
 - [../../cortex/stop_signals.py](../../cortex/stop_signals.py)
 - [../../cortex/stop_runtime.py](../../cortex/stop_runtime.py)
-- [../../cortex/requirements.py](../../cortex/requirements.py)
-- [../../cortex/invariants.py](../../cortex/invariants.py)
 - [../../cortex/executive.py](../../cortex/executive.py)
 - [../../cortex/graveyard.py](../../cortex/graveyard.py)
 - [../../cortex/retry.py](../../cortex/retry.py)
-
+- [../../cortex/store.py](../../cortex/store.py)
 
 ## 11. Full Source Appendix
 
-This appendix is the current pasted source snapshot for the core kernel modules and immediate support layers listed above.
+This appendix is generated from an explicit final-v1 manifest.
+
+- Manifest: [kernel_appendix_manifest.txt](manifests/kernel_appendix_manifest.txt)
+- Generation base commit: `685e583539afafbe5c365dbfddf59fb5d1713d82`
+- Frozen release tag target: `v0.1.0a2`
+
+### Appendix File Map
+
+- [../../cortex/core.py](../../cortex/core.py)
+- [../../cortex/core_helpers.py](../../cortex/core_helpers.py)
+- [../../cortex/blocklist.py](../../cortex/blocklist.py)
+- [../../cortex/foundation.py](../../cortex/foundation.py)
+- [../../cortex/challenges.py](../../cortex/challenges.py)
+- [../../cortex/requirements.py](../../cortex/requirements.py)
+- [../../cortex/invariants.py](../../cortex/invariants.py)
+- [../../cortex/stop_payload.py](../../cortex/stop_payload.py)
+- [../../cortex/stop_contract.py](../../cortex/stop_contract.py)
+- [../../cortex/stop_policy.py](../../cortex/stop_policy.py)
+- [../../cortex/stop_signals.py](../../cortex/stop_signals.py)
+- [../../cortex/stop_runtime.py](../../cortex/stop_runtime.py)
+- [../../cortex/executive.py](../../cortex/executive.py)
+- [../../cortex/graveyard.py](../../cortex/graveyard.py)
+- [../../cortex/retry.py](../../cortex/retry.py)
+- [../../cortex/store.py](../../cortex/store.py)
+
+### Full Source Snapshot
 
 ### `cortex/core.py`
 
@@ -301,7 +331,7 @@ from .retry import compute_retry_verdict
 from .stop_contract import resolve_stop_contract
 from .stop_runtime import StopPathRunner
 from .store import SQLiteStore
-from .utils import _as_string_list
+from .utils import _as_bool, _as_string_list, _normalize_repo_relative_path, _unique_list
 
 
 @dataclass(slots=True)
@@ -311,6 +341,310 @@ class KernelContext:
     db_path: Path
     genome: CortexGenome
     store: SQLiteStore
+
+
+_TASK_REGIME_VALUES = frozenset({"reflex", "localized_edit", "bounded_build", "open_ended"})
+_ASSURANCE_CLASS_VALUES = frozenset({"light", "standard", "strict"})
+_ROUTE_ESCALATION_FIELDS = frozenset({"task_regime", "assurance_class"})
+_TASK_SUMMARY_MAX_CHARS = 280
+
+
+def _route_file_targets(payload: Mapping[str, Any]) -> list[str]:
+    return _unique_list(_as_string_list(payload.get("target_files")) + _as_string_list(payload.get("planned_files")))
+
+
+def _route_target_identity(value: str, *, root: Path) -> str | None:
+    normalized = _normalize_repo_relative_path(value, root=root)
+    if normalized:
+        return normalized
+    fallback = str(value).strip().replace("\\", "/").removeprefix("./").rstrip("/")
+    if not fallback or Path(fallback).is_absolute():
+        return None
+    return fallback
+
+
+def _task_summary(payload: Mapping[str, Any]) -> str:
+    for field_name in ("task", "objective", "prompt", "message", "input"):
+        raw_value = payload.get(field_name)
+        if not isinstance(raw_value, str):
+            continue
+        normalized = " ".join(raw_value.split())
+        if normalized:
+            return _truncate_context_text(normalized, _TASK_SUMMARY_MAX_CHARS)
+    return ""
+
+
+def _validated_route_override(
+    *,
+    field_name: str,
+    value: Any,
+    allowed: frozenset[str],
+) -> str | None:
+    if value is None:
+        return None
+    text = str(value).strip()
+    if not text:
+        return None
+    if text not in allowed:
+        choices = ", ".join(sorted(allowed))
+        raise ValueError(f"Invalid {field_name}: {text!r}. Expected one of: {choices}.")
+    return text
+
+
+def _resolve_task_regime(payload: Mapping[str, Any]) -> str:
+    explicit = _validated_route_override(
+        field_name="task_regime",
+        value=payload.get("task_regime"),
+        allowed=_TASK_REGIME_VALUES,
+    )
+    if explicit is not None:
+        return explicit
+    file_targets = _route_file_targets(payload)
+    if len(file_targets) >= 3:
+        return "bounded_build"
+    if file_targets:
+        return "localized_edit"
+    return "open_ended"
+
+
+def _resolve_assurance_class(
+    payload: Mapping[str, Any],
+    *,
+    required_requirement_ids: list[str],
+) -> str:
+    explicit = _validated_route_override(
+        field_name="assurance_class",
+        value=payload.get("assurance_class"),
+        allowed=_ASSURANCE_CLASS_VALUES,
+    )
+    if explicit is not None:
+        return explicit
+    run_invariants = _as_bool(payload.get("run_invariants"), False)
+    if required_requirement_ids or run_invariants:
+        return "strict"
+    repo_touch_indicators = bool(_route_file_targets(payload))
+    task_contract = payload.get("task_contract")
+    explicit_contract_surfaces = isinstance(task_contract, Mapping) and bool(task_contract)
+    if not repo_touch_indicators and not explicit_contract_surfaces:
+        return "light"
+    return "standard"
+
+
+def _derive_route_metadata(
+    payload: Mapping[str, Any],
+    *,
+    required_requirement_ids: list[str],
+) -> dict[str, str]:
+    return {
+        "task_regime": _resolve_task_regime(payload),
+        "assurance_class": _resolve_assurance_class(
+            payload,
+            required_requirement_ids=required_requirement_ids,
+        ),
+    }
+
+
+def _preserved_route_metadata(metadata: Mapping[str, Any]) -> dict[str, str]:
+    preserved: dict[str, str] = {}
+    for field_name, allowed in (
+        ("task_regime", _TASK_REGIME_VALUES),
+        ("assurance_class", _ASSURANCE_CLASS_VALUES),
+    ):
+        value = metadata.get(field_name)
+        if isinstance(value, str) and value in allowed:
+            preserved[field_name] = value
+    return preserved
+
+
+def _route_escalation_trace(metadata: Mapping[str, Any]) -> list[dict[str, str]]:
+    raw_trace = metadata.get("route_escalations")
+    if not isinstance(raw_trace, list):
+        return []
+    trace: list[dict[str, str]] = []
+    for raw_entry in raw_trace:
+        if not isinstance(raw_entry, Mapping):
+            continue
+        field_name = str(raw_entry.get("field") or "").strip()
+        from_value = str(raw_entry.get("from") or "").strip()
+        to_value = str(raw_entry.get("to") or "").strip()
+        reason = str(raw_entry.get("reason") or "").strip()
+        hook = str(raw_entry.get("hook") or "").strip()
+        if field_name not in _ROUTE_ESCALATION_FIELDS or not reason or not hook:
+            continue
+        allowed = _TASK_REGIME_VALUES if field_name == "task_regime" else _ASSURANCE_CLASS_VALUES
+        if from_value not in allowed or to_value not in allowed:
+            continue
+        trace.append(
+            {
+                "field": field_name,
+                "from": from_value,
+                "to": to_value,
+                "reason": reason,
+                "hook": hook,
+            }
+        )
+    return trace
+
+
+def _route_metadata_projection(metadata: Mapping[str, Any]) -> dict[str, Any]:
+    projection: dict[str, Any] = _preserved_route_metadata(metadata)
+    projection["route_escalations"] = _route_escalation_trace(metadata)
+    return projection
+
+
+def _is_low_friction_route_state(
+    *,
+    task_regime: str,
+    assurance_class: str,
+) -> bool:
+    return assurance_class == "light" and task_regime in {"reflex", "localized_edit"}
+
+
+def _route_tracking_metadata(
+    metadata: Mapping[str, Any],
+    *,
+    payload: Mapping[str, Any],
+) -> dict[str, Any]:
+    tracked = dict(metadata)
+    required_requirement_ids = _unique_list(
+        _as_string_list(tracked.get("required_requirement_ids")) or extract_required_requirement_ids(payload)
+    )
+    derived = _derive_route_metadata(
+        payload,
+        required_requirement_ids=required_requirement_ids,
+    )
+    for field_name, value in derived.items():
+        tracked.setdefault(field_name, value)
+    tracked.setdefault(
+        "route_explicit_overrides",
+        {
+            "task_regime": _validated_route_override(
+                field_name="task_regime",
+                value=payload.get("task_regime"),
+                allowed=_TASK_REGIME_VALUES,
+            )
+            is not None,
+            "assurance_class": _validated_route_override(
+                field_name="assurance_class",
+                value=payload.get("assurance_class"),
+                allowed=_ASSURANCE_CLASS_VALUES,
+            )
+            is not None,
+        },
+    )
+    tracked["route_escalations"] = _route_escalation_trace(tracked)
+    tracked["route_observed_file_targets"] = _unique_list(
+        _as_string_list(tracked.get("route_observed_file_targets"))
+    )
+    return tracked
+
+
+def _append_route_escalation(
+    metadata: dict[str, Any],
+    *,
+    field_name: str,
+    to_value: str,
+    reason: str,
+    hook: str,
+) -> None:
+    current_value = str(metadata.get(field_name) or "").strip()
+    if current_value == to_value:
+        return
+    trace = _route_escalation_trace(metadata)
+    trace.append(
+        {
+            "field": field_name,
+            "from": current_value,
+            "to": to_value,
+            "reason": reason,
+            "hook": hook,
+        }
+    )
+    metadata[field_name] = to_value
+    metadata["route_escalations"] = trace
+
+
+def _apply_task_regime_escalation(
+    metadata: Mapping[str, Any],
+    *,
+    payload: Mapping[str, Any],
+    hook: str,
+    root: Path,
+) -> dict[str, Any]:
+    updated = _route_tracking_metadata(metadata, payload=payload)
+    observed_targets = _unique_list(
+        _as_string_list(updated.get("route_observed_file_targets")) + _route_file_targets(payload)
+    )
+    updated["route_observed_file_targets"] = observed_targets
+    countable_observed_targets = _unique_list(
+        [
+            normalized
+            for normalized in (_route_target_identity(value, root=root) for value in observed_targets)
+            if normalized
+        ]
+    )
+    explicit_overrides = updated.get("route_explicit_overrides")
+    task_regime_explicit = (
+        isinstance(explicit_overrides, Mapping) and bool(explicit_overrides.get("task_regime"))
+    )
+    current_regime = str(updated.get("task_regime") or "").strip()
+    if task_regime_explicit:
+        return updated
+    if len(countable_observed_targets) >= 3 and current_regime in {"open_ended", "reflex", "localized_edit"}:
+        _append_route_escalation(
+            updated,
+            field_name="task_regime",
+            to_value="bounded_build",
+            reason="cumulative_explicit_file_targets>=3",
+            hook=hook,
+        )
+    elif countable_observed_targets and current_regime == "open_ended":
+        _append_route_escalation(
+            updated,
+            field_name="task_regime",
+            to_value="localized_edit",
+            reason="cumulative_explicit_file_targets>=1",
+            hook=hook,
+        )
+    return updated
+
+
+def _assurance_escalation_reasons(
+    *,
+    requirements_gate_gap: bool,
+    missing_challenge_coverage: bool,
+    structured_stop_violation: bool,
+    invariant_ok: bool | None,
+) -> list[str]:
+    reasons: list[str] = []
+    if requirements_gate_gap:
+        reasons.append("requirements_gate_gap")
+    if missing_challenge_coverage:
+        reasons.append("missing_challenge_coverage")
+    if structured_stop_violation:
+        reasons.append("structured_stop_violation")
+    if invariant_ok is False:
+        reasons.append("failing_invariants")
+    return reasons
+
+
+def _apply_assurance_class_escalation(
+    metadata: Mapping[str, Any],
+    *,
+    reasons: list[str],
+    hook: str,
+) -> dict[str, Any]:
+    updated = dict(metadata)
+    updated["route_escalations"] = _route_escalation_trace(updated)
+    if str(updated.get("assurance_class") or "").strip() in {"light", "standard"} and reasons:
+        _append_route_escalation(
+            updated,
+            field_name="assurance_class",
+            to_value="strict",
+            reason="stop_signal:" + ",".join(reasons),
+            hook=hook,
+        )
+    return updated
 
 
 class CortexKernel:
@@ -391,8 +725,33 @@ class CortexKernel:
         session_meta: dict[str, Any] = {"hook": "SessionStart"}
         session_counter = self.ctx.store.allocate_session_counter(session_id)
         session_meta["session_counter"] = session_counter
+        session_meta.update(
+            _derive_route_metadata(
+                payload,
+                required_requirement_ids=required_requirement_ids,
+            )
+        )
+        session_meta["route_escalations"] = []
+        session_meta["route_observed_file_targets"] = _route_file_targets(payload)
+        session_meta["route_explicit_overrides"] = {
+            "task_regime": _validated_route_override(
+                field_name="task_regime",
+                value=payload.get("task_regime"),
+                allowed=_TASK_REGIME_VALUES,
+            )
+            is not None,
+            "assurance_class": _validated_route_override(
+                field_name="assurance_class",
+                value=payload.get("assurance_class"),
+                allowed=_ASSURANCE_CLASS_VALUES,
+            )
+            is not None,
+        }
         if required_requirement_ids:
             session_meta["required_requirement_ids"] = required_requirement_ids
+        task_summary = _task_summary(payload)
+        if task_summary:
+            session_meta["task_summary"] = task_summary
         session_meta["git_snapshot"] = session_git_snapshot(self.ctx.root)
         self._record_event(session_id, "SessionStart", payload)
 
@@ -429,9 +788,9 @@ class CortexKernel:
             metadata=session_meta,
         )
         self._known_sessions.add(session_id)
-        task_summary = str(payload.get("task") or payload.get("objective") or "")
+        graveyard_task = str(payload.get("task") or payload.get("objective") or "")
         target_files = _as_string_list(payload.get("target_files"))
-        graveyard_matches = [m.to_dict() for m in self.graveyard.find_similar(task_summary, target_files)]
+        graveyard_matches = [m.to_dict() for m in self.graveyard.find_similar(graveyard_task, target_files)]
         repomap_summary = self._session_start_repomap(session_id=session_id, payload=payload)
 
         warnings = list(foundation_report.warnings)
@@ -460,10 +819,14 @@ class CortexKernel:
             runtime_mode=runtime_mode,
             stop_trailer_marker=str(payload.get("stop_trailer_marker") or "").strip(),
             required_requirement_ids=required_requirement_ids,
+            task_regime=session_meta["task_regime"],
+            assurance_class=session_meta["assurance_class"],
         )
         evidence_expectation = self._session_start_evidence_expectation(
             runtime_mode=runtime_mode,
             required_requirement_ids=required_requirement_ids,
+            task_regime=session_meta["task_regime"],
+            assurance_class=session_meta["assurance_class"],
         )
 
         return self._response(
@@ -474,6 +837,8 @@ class CortexKernel:
             graveyard_matches=graveyard_matches,
             repomap=repomap_summary,
             required_requirement_ids=required_requirement_ids,
+            task_regime=session_meta["task_regime"],
+            assurance_class=session_meta["assurance_class"],
             executive_context={
                 "identity_preamble": identity_preamble,
                 "part_a": part_a,
@@ -494,6 +859,11 @@ class CortexKernel:
             payload,
             tool_name=tool_name,
             status=str(payload.get("status")) if payload.get("status") is not None else None,
+        )
+        self._update_running_route_metadata(
+            session_id=session_id,
+            payload=payload,
+            hook="PreToolUse",
         )
 
         warnings: list[str] = []
@@ -549,6 +919,11 @@ class CortexKernel:
             payload,
             tool_name=tool_name,
             status=str(payload.get("status")) if payload.get("status") is not None else None,
+        )
+        self._update_running_route_metadata(
+            session_id=session_id,
+            payload=payload,
+            hook="PostToolUse",
         )
 
         warnings: list[str] = []
@@ -647,6 +1022,22 @@ class CortexKernel:
         requirement_audit_gap = requirement_audit.gap
         truth_claims_gap = truth_claims.gap
         requirements_gate_gap = requirement_audit_gap or truth_claims_gap
+        route_metadata = _apply_task_regime_escalation(
+            session_metadata(self.ctx.store, session_id),
+            payload=payload,
+            hook="Stop",
+            root=self.ctx.root,
+        )
+        route_metadata = _apply_assurance_class_escalation(
+            route_metadata,
+            reasons=_assurance_escalation_reasons(
+                requirements_gate_gap=requirements_gate_gap,
+                missing_challenge_coverage=stop_outcome.missing_challenge_coverage,
+                structured_stop_violation=stop_outcome.structured_stop_violation,
+                invariant_ok=None if invariant_report is None else invariant_report.ok,
+            ),
+            hook="Stop",
+        )
         executive_record, executive_signature = (None, None)
         if self.ctx.genome.executive.enabled:
             executive_record, executive_signature = record_stop_failure_event(
@@ -662,21 +1053,24 @@ class CortexKernel:
                 signature_claim=lambda sig: self.ctx.store.claim_executive_stop_signature(session_id, sig),
             )
 
+        close_metadata = self.stop_path.close_session_metadata(
+            outcome=stop_outcome,
+            stop_contract=stop_contract,
+            executive_signature=executive_signature,
+            executive_record=executive_record,
+        )
+        close_metadata.update(_route_metadata_projection(route_metadata))
         self.ctx.store.close_session(
             session_id=session_id,
             status=stop_outcome.session_status,
-            metadata=self.stop_path.close_session_metadata(
-                outcome=stop_outcome,
-                stop_contract=stop_contract,
-                executive_signature=executive_signature,
-                executive_record=executive_record,
-            ),
+            metadata=close_metadata,
         )
 
         return self._response(
             hook="Stop",
             session_id=session_id,
             warnings=stop_outcome.warnings,
+            **_route_metadata_projection(route_metadata),
             **self.stop_path.response_payload(
                 outcome=stop_outcome,
                 stop_contract=stop_contract,
@@ -732,12 +1126,37 @@ class CortexKernel:
             }
         return response
 
+    def _update_running_route_metadata(
+        self,
+        *,
+        session_id: str,
+        payload: Mapping[str, Any],
+        hook: str,
+    ) -> dict[str, Any]:
+        current_metadata = session_metadata(self.ctx.store, session_id)
+        updated_metadata = _apply_task_regime_escalation(
+            current_metadata,
+            payload=payload,
+            hook=hook,
+            root=self.ctx.root,
+        )
+        if updated_metadata != current_metadata:
+            self.ctx.store.upsert_session_start(
+                session_id=session_id,
+                status="running",
+                genome_path=self.ctx.genome.source_path,
+                metadata=updated_metadata,
+            )
+        return updated_metadata
+
     def _session_start_completion_preview(
         self,
         *,
         runtime_mode: str,
         stop_trailer_marker: str,
         required_requirement_ids: list[str],
+        task_regime: str,
+        assurance_class: str,
     ) -> str:
         if runtime_mode not in {"assisted", "gemini_native", "native_preview"}:
             return ""
@@ -755,15 +1174,29 @@ class CortexKernel:
         )
         stop_marker = stop_trailer_marker or "STOP_FIELDS_JSON"
         concise_native = runtime_mode in {"gemini_native", "native_preview"}
+        low_friction = _is_low_friction_route_state(
+            task_regime=task_regime,
+            assurance_class=assurance_class,
+        )
 
         lines = ["## Completion preview"]
         if concise_native:
-            lines.append(f"- To finish, end with valid `{stop_marker}`.")
+            lines.append(
+                f"- To finish, end with valid `{stop_marker}`."
+                if low_friction
+                else f"- End with `{stop_marker}`."
+            )
         else:
             lines.append(f"- If you claim completion here, end with valid `{stop_marker}` on the final line.")
+        if low_friction:
+            if concise_native:
+                lines.append("- Keep any `truth_claims` aligned with repo changes and commands run.")
+            else:
+                lines.append("- If you include `truth_claims`, keep them aligned with actual repo changes and commands run.")
+            return "\n".join(lines).strip()
         if challenge_categories:
             if concise_native:
-                lines.append("- `challenge_coverage` must cover: " + _preview_item_list(challenge_categories, max_items=4) + ".")
+                lines.append("- `challenge_coverage`: " + _preview_item_list(challenge_categories, max_items=4) + ".")
             else:
                 lines.append(
                     "- `challenge_coverage` must be category-specific for: "
@@ -780,15 +1213,18 @@ class CortexKernel:
         if requirement_message:
             lines.append("- " + requirement_message)
         if concise_native:
-            lines.append("- Keep any `truth_claims` aligned with repo changes and commands run.")
+            lines.append(
+                "- Evidence needs repo-relative refs or `cmd:`; pytest node ids and prose do not count."
+            )
+            if task_regime == "localized_edit":
+                lines.append("- Do not broaden scope beyond declared task targets.")
+            lines.append("- Keep `truth_claims` tied to repo changes or commands run.")
         else:
             lines.append("- If you include `truth_claims`, keep them aligned with actual repo changes and commands run.")
         if invariant_paths:
             if concise_native:
                 lines.append(
-                    "- Invariants run for: "
-                    + _preview_item_list(invariant_paths, max_items=2)
-                    + "; they must pass or you must end truthfully."
+                    "- Invariants: " + _preview_item_list(invariant_paths, max_items=2) + "; pass or end truthfully."
                 )
             else:
                 lines.append(
@@ -803,22 +1239,21 @@ class CortexKernel:
         *,
         runtime_mode: str,
         required_requirement_ids: list[str],
+        task_regime: str,
+        assurance_class: str,
     ) -> str:
         if runtime_mode != "assisted":
             return ""
+        if _is_low_friction_route_state(
+            task_regime=task_regime,
+            assurance_class=assurance_class,
+        ):
+            return ""
 
-        hooks_cfg = self.ctx.genome.hooks
-        surfaces: list[str] = []
-        if self.ctx.genome.challenges.require_coverage:
-            surfaces.append("`challenge_coverage`")
-        requirement_surface_active = bool(required_requirement_ids) or (
-            hooks_cfg.require_requirement_audit
-            or hooks_cfg.fail_on_requirement_audit_gap
-            or hooks_cfg.require_evidence_for_passed_requirement
+        surfaces, requirement_surface_active = _session_start_evidence_surfaces(
+            genome=self.ctx.genome,
+            required_requirement_ids=required_requirement_ids,
         )
-        if requirement_surface_active:
-            surfaces.append("passed `requirement_audit.items`")
-        surfaces.append("any `truth_claims`")
 
         message = (
             "Evidence expectation: for "
@@ -998,14 +1433,479 @@ def _requirement_completion_preview_line(
     ):
         return ""
 
-    opener = "Provide `requirement_audit`" if require_requirement_audit else "If you include `requirement_audit`"
+    if concise:
+        opener = "Provide `requirement_audit`" if require_requirement_audit else "If used, `requirement_audit`"
+    else:
+        opener = "Provide `requirement_audit`" if require_requirement_audit else "If you include `requirement_audit`"
     clauses: list[str] = []
     if required_requirement_ids:
-        clauses.append("cover: " + ", ".join(str(item).strip() for item in required_requirement_ids if str(item).strip()))
+        label = "cover" if concise else "cover:"
+        clauses.append(label + " " + ", ".join(str(item).strip() for item in required_requirement_ids if str(item).strip()))
     if require_evidence_for_passed_requirement:
-        clauses.append("every `pass` item needs evidence" if not concise else "every `pass` needs evidence")
-    clauses.append("every `fail` item needs a real `gap`" if not concise else "every `fail` needs a real `gap`")
+        clauses.append("every `pass` item needs evidence" if not concise else "`pass` needs evidence")
+    clauses.append("every `fail` item needs a real `gap`" if not concise else "`fail` needs real `gap`")
     return opener + "; " + "; ".join(clauses) + "."
+
+
+def _session_start_evidence_surfaces(
+    *,
+    genome: CortexGenome,
+    required_requirement_ids: list[str],
+) -> tuple[list[str], bool]:
+    surfaces: list[str] = []
+    if genome.challenges.require_coverage:
+        surfaces.append("`challenge_coverage`")
+    hooks_cfg = genome.hooks
+    requirement_surface_active = bool(required_requirement_ids) or (
+        hooks_cfg.require_requirement_audit
+        or hooks_cfg.fail_on_requirement_audit_gap
+        or hooks_cfg.require_evidence_for_passed_requirement
+    )
+    if requirement_surface_active:
+        surfaces.append("passed `requirement_audit.items`")
+    surfaces.append("any `truth_claims`")
+    return surfaces, requirement_surface_active
+```
+
+### `cortex/core_helpers.py`
+
+```python
+from __future__ import annotations
+
+import json
+import subprocess
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+
+from .store import SQLiteStore
+from .utils import _as_string_list, _normalize_repo_relative_path, _unique_list
+
+
+def extract_required_requirement_ids(payload: Mapping[str, Any]) -> list[str]:
+    direct = _as_string_list(payload.get("required_requirement_ids"))
+    if direct:
+        return _unique_list(direct)
+    contract = payload.get("task_contract")
+    if isinstance(contract, Mapping):
+        contract_ids = _as_string_list(contract.get("required_requirement_ids")) or _as_string_list(
+            contract.get("required_ids")
+        )
+        if contract_ids:
+            return _unique_list(contract_ids)
+    return []
+
+
+def session_metadata(store: SQLiteStore, session_id: str) -> dict[str, Any]:
+    with store.connection() as conn:
+        row = conn.execute(
+            "SELECT metadata_json FROM sessions WHERE session_id = ?",
+            (session_id,),
+        ).fetchone()
+    if not row:
+        return {}
+    try:
+        metadata = json.loads(row["metadata_json"])
+    except (TypeError, ValueError):
+        return {}
+    return metadata if isinstance(metadata, dict) else {}
+
+
+def session_required_requirement_ids(store: SQLiteStore, session_id: str) -> list[str]:
+    return _unique_list(_as_string_list(session_metadata(store, session_id).get("required_requirement_ids")))
+
+
+def session_foundation_snapshot(store: SQLiteStore, session_id: str) -> Mapping[str, Any] | None:
+    foundation = session_metadata(store, session_id).get("foundation")
+    return foundation if isinstance(foundation, Mapping) else None
+
+
+def foundation_warnings_from_snapshot(
+    *,
+    foundation: Any,
+    snapshot: Mapping[str, Any] | None,
+    target_files: list[str],
+) -> list[str]:
+    if snapshot is None:
+        return foundation.warnings_for_target_files(target_files)
+    warnings = _as_string_list(snapshot.get("warnings"))
+    findings_raw = snapshot.get("findings")
+    if not isinstance(findings_raw, list):
+        return warnings
+    findings: dict[str, Mapping[str, Any]] = {}
+    for raw in findings_raw:
+        if not isinstance(raw, Mapping):
+            continue
+        path = str(raw.get("path") or "").strip()
+        if path:
+            findings[path] = raw
+    if not findings:
+        return warnings
+    target_set = {foundation._norm_path(path) for path in target_files if path}
+    for path in sorted(target_set):
+        finding = findings.get(path)
+        if not isinstance(finding, Mapping):
+            continue
+        level = str(finding.get("level") or "warn")
+        try:
+            churn_count = int(finding.get("churn_count") or 0)
+        except (TypeError, ValueError):
+            churn_count = 0
+        warnings.append(
+            f"Target file {path} is {level}-churn ({churn_count} touches in recent window)."
+        )
+    return warnings
+
+
+def event_command_candidates(payload: Mapping[str, Any]) -> list[str]:
+    commands: list[str] = []
+    for key in ("command", "cmd"):
+        commands.extend(_as_string_list(payload.get(key)))
+    for container_key in ("input", "tool_input"):
+        nested = payload.get(container_key)
+        if isinstance(nested, Mapping):
+            for key in ("command", "cmd"):
+                commands.extend(_as_string_list(nested.get(key)))
+    return _unique_list(commands)
+
+
+def session_witness_context(store: SQLiteStore, session_id: str) -> dict[str, list[str]]:
+    commands: list[str] = []
+    tools: list[str] = []
+    with store.connection() as conn:
+        rows = conn.execute(
+            """
+            SELECT tool_name, payload_json
+            FROM events
+            WHERE session_id = ?
+              AND hook IN ('PreToolUse', 'PostToolUse')
+            ORDER BY id ASC
+            """,
+            (session_id,),
+        ).fetchall()
+
+    for row in rows:
+        tool = str(row["tool_name"] or "").strip()
+        if tool:
+            tools.append(tool)
+        try:
+            payload = json.loads(row["payload_json"])
+        except (TypeError, ValueError):
+            continue
+        if isinstance(payload, Mapping):
+            commands.extend(event_command_candidates(payload))
+    return {"commands": _unique_list(commands), "tools": _unique_list(tools)}
+
+
+def session_git_snapshot(root: Path) -> dict[str, Any]:
+    root_resolved = root.resolve()
+    if not _has_enclosing_git_marker(root_resolved):
+        return {
+            "available": False,
+            "changed_files": [],
+            "error": "git repository marker not found",
+        }
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(root_resolved), "status", "--porcelain"],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=2,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        return {"available": False, "changed_files": [], "error": f"git status failed: {exc}"}
+    if proc.returncode != 0:
+        reason = proc.stderr.strip() or proc.stdout.strip() or f"exit code {proc.returncode}"
+        return {"available": False, "changed_files": [], "error": reason}
+
+    changed_files: list[str] = []
+    for line in proc.stdout.splitlines():
+        if not line:
+            continue
+        path_field = line[3:].strip() if len(line) > 3 else ""
+        if " -> " in path_field:
+            path_field = path_field.split(" -> ", 1)[1].strip()
+        normalized = _normalize_repo_relative_path(path_field, root=root_resolved)
+        if normalized:
+            changed_files.append(normalized)
+    return {
+        "available": True,
+        "changed_files": sorted(set(changed_files)),
+        "error": None,
+    }
+
+
+def _has_enclosing_git_marker(root: Path) -> bool:
+    return any((candidate / ".git").exists() for candidate in (root, *root.parents))
+
+
+def session_changed_files_since_baseline(
+    *,
+    baseline_snapshot: Mapping[str, Any] | None,
+    current_snapshot: Mapping[str, Any] | None,
+) -> tuple[list[str] | None, str | None]:
+    if not isinstance(baseline_snapshot, Mapping):
+        return None, "session baseline snapshot unavailable"
+    if not isinstance(current_snapshot, Mapping):
+        return None, "current repository snapshot unavailable"
+
+    if not bool(baseline_snapshot.get("available")):
+        reason = str(baseline_snapshot.get("error") or "session baseline snapshot unavailable").strip()
+        return None, reason
+    if not bool(current_snapshot.get("available")):
+        reason = str(current_snapshot.get("error") or "current repository snapshot unavailable").strip()
+        return None, reason
+
+    baseline_files = set(_as_string_list(baseline_snapshot.get("changed_files")))
+    current_files = set(_as_string_list(current_snapshot.get("changed_files")))
+    return sorted(current_files - baseline_files), None
+```
+
+### `cortex/blocklist.py`
+
+```python
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+DEFAULT_BLOCKED_TOOLS: frozenset[str] = frozenset({
+    "vim",
+    "nvim",
+    "nano",
+    "emacs",
+    "vi",
+    "python_repl",
+    "ipython",
+    "node_repl",
+    "irb",
+    "gdb",
+    "lldb",
+    "pdb",
+    "less",
+    "more",
+    "man",
+    "ssh",
+    "docker_exec_interactive",
+    "kubectl_exec",
+})
+
+
+@dataclass(slots=True)
+class BlockVerdict:
+    blocked: bool
+    reason: str
+
+
+def evaluate_blocklist(
+    tool_name: object | None,
+    *,
+    enabled: bool = True,
+    blocked_tools: frozenset[str] = DEFAULT_BLOCKED_TOOLS,
+    allowed_tools: frozenset[str] = frozenset(),
+    fail_closed: bool = False,
+) -> BlockVerdict:
+    if not enabled:
+        return BlockVerdict(False, "blocklist_disabled")
+    normalized = "" if tool_name is None else str(tool_name).strip().lower()
+    normalized = normalized or "unknown"
+    if normalized in allowed_tools:
+        return BlockVerdict(False, "explicitly_allowed")
+    if normalized in blocked_tools:
+        return BlockVerdict(True, "tool_denied")
+    if fail_closed and normalized not in allowed_tools:
+        return BlockVerdict(True, "fail_closed")
+    return BlockVerdict(False, "not_in_denylist")
+```
+
+### `cortex/foundation.py`
+
+```python
+from __future__ import annotations
+
+import subprocess
+from collections import Counter
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path, PurePosixPath
+from typing import Iterable
+
+from .genome import FoundationConfig
+
+
+@dataclass(slots=True)
+class FoundationFinding:
+    path: str
+    churn_count: int
+    level: str
+
+    def to_dict(self) -> dict[str, object]:
+        return {"path": self.path, "churn_count": self.churn_count, "level": self.level}
+
+
+@dataclass(slots=True)
+class FoundationReport:
+    generated_at: str
+    enabled: bool
+    git_available: bool
+    watch_paths: list[str]
+    warnings: list[str] = field(default_factory=list)
+    findings: list[FoundationFinding] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "generated_at": self.generated_at,
+            "enabled": self.enabled,
+            "git_available": self.git_available,
+            "watch_paths": self.watch_paths,
+            "warnings": self.warnings,
+            "findings": [f.to_dict() for f in self.findings],
+        }
+
+    def by_path(self) -> dict[str, FoundationFinding]:
+        return {finding.path: finding for finding in self.findings}
+
+
+class FoundationAnalyzer:
+    def __init__(self, repo_root: Path, config: FoundationConfig) -> None:
+        self.repo_root = repo_root
+        self.config = config
+
+    def analyze(self) -> FoundationReport:
+        now = datetime.now(timezone.utc).isoformat()
+        if not self.config.enabled:
+            return FoundationReport(
+                generated_at=now,
+                enabled=False,
+                git_available=False,
+                watch_paths=list(self.config.watch_paths),
+                warnings=["Foundation analysis disabled in cortex.toml."],
+            )
+
+        git_repo, repo_warning = self._is_git_repo()
+        if not git_repo:
+            return FoundationReport(
+                generated_at=now,
+                enabled=True,
+                git_available=False,
+                watch_paths=list(self.config.watch_paths),
+                warnings=[repo_warning or "Git repository not detected; skipping churn analysis."],
+            )
+
+        counts, git_available, churn_warning = self._collect_churn_counts()
+        findings: list[FoundationFinding] = []
+        warnings: list[str] = [churn_warning] if churn_warning else []
+        for path, count in counts.most_common():
+            level = ""
+            if count >= self.config.stability_thresholds.high_churn_count:
+                level = "high"
+            elif count >= self.config.stability_thresholds.warn_churn_count:
+                level = "warn"
+            else:
+                continue
+            findings.append(FoundationFinding(path=path, churn_count=count, level=level))
+
+        if findings:
+            warnings.append(
+                f"Foundation analysis found {len(findings)} churn-heavy files in watched paths."
+            )
+
+        return FoundationReport(
+            generated_at=now,
+            enabled=True,
+            git_available=git_available,
+            watch_paths=list(self.config.watch_paths),
+            warnings=warnings,
+            findings=findings,
+        )
+
+    def warnings_for_target_files(self, target_files: Iterable[str]) -> list[str]:
+        report = self.analyze()
+        if not report.findings:
+            return report.warnings
+
+        target_set = {self._norm_path(path) for path in target_files if path}
+        if not target_set:
+            return report.warnings
+
+        findings = report.by_path()
+        matched: list[str] = []
+        for path in sorted(target_set):
+            finding = findings.get(path)
+            if finding is None:
+                continue
+            matched.append(
+                f"Target file {path} is {finding.level}-churn ({finding.churn_count} touches in recent window)."
+            )
+        return report.warnings + matched
+
+    def _is_git_repo(self) -> tuple[bool, str | None]:
+        timeout_ms = self._git_timeout_millis()
+        try:
+            result = subprocess.run(
+                ["git", "rev-parse", "--is-inside-work-tree"],
+                cwd=self.repo_root,
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=timeout_ms / 1000.0,
+            )
+        except FileNotFoundError:
+            return False, "Git binary not found; skipping churn analysis."
+        except subprocess.TimeoutExpired:
+            return (
+                False,
+                f"Git repository detection timed out after {timeout_ms}ms; skipping churn analysis.",
+            )
+        if result.returncode == 0 and result.stdout.strip() == "true":
+            return True, None
+        return False, "Git repository not detected; skipping churn analysis."
+
+    def _collect_churn_counts(self) -> tuple[Counter[str], bool, str | None]:
+        timeout_ms = self._git_timeout_millis()
+        cmd = ["git", "log", "--name-only", "--pretty=format:", f"-n{self.config.churn_window_commits}"]
+        cmd.extend(["--", *self.config.watch_paths])
+        try:
+            result = subprocess.run(
+                cmd,
+                cwd=self.repo_root,
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=timeout_ms / 1000.0,
+            )
+        except FileNotFoundError:
+            return Counter(), False, "Git binary not found; skipping churn analysis."
+        except subprocess.TimeoutExpired:
+            return (
+                Counter(),
+                False,
+                f"Git churn scan timed out after {timeout_ms}ms; skipping churn analysis.",
+            )
+        if result.returncode != 0:
+            return Counter(), True, "Git churn scan failed; skipping churn analysis."
+
+        counts: Counter[str] = Counter()
+        for raw in result.stdout.splitlines():
+            path = raw.strip()
+            if not path:
+                continue
+            norm = self._norm_path(path)
+            if self._ignored(norm):
+                continue
+            counts[norm] += 1
+        return counts, True, None
+
+    def _ignored(self, path: str) -> bool:
+        parts = set(PurePosixPath(path).parts)
+        return any(ignored in parts for ignored in self.config.ignored_dirs)
+
+    @staticmethod
+    def _norm_path(path: str) -> str:
+        return str(PurePosixPath(path))
+
+    def _git_timeout_millis(self) -> int:
+        return max(1, int(self.config.git_timeout_ms))
 ```
 
 ### `cortex/challenges.py`
@@ -1265,1687 +2165,6 @@ class ChallengeEnforcer:
             "distance_signal": "moderate",
             "gap_entries": [f"{category}:uncovered"],
         }
-```
-
-### `cortex/stop_payload.py`
-
-```python
-from __future__ import annotations
-
-import json
-import re
-from collections.abc import Mapping
-from typing import Any
-
-STOP_FIELD_KEYS = (
-    "challenge_coverage",
-    "requirement_audit",
-    "truth_claims",
-    "required_requirement_ids",
-    "failed_approach",
-    "stuck_declaration",
-)
-
-
-def extract_stop_fields(
-    payload: Mapping[str, Any], *, allow_message_fallback: bool = True
-) -> tuple[dict[str, Any] | None, str | None, list[str], int]:
-    warnings: list[str] = []
-
-    raw = payload.get("stop_fields")
-    if isinstance(raw, Mapping):
-        normalized, normalization_count = _canonicalize_map_keys(raw)
-        return normalized, "payload.stop_fields", warnings, normalization_count
-    if raw is not None:
-        warnings.append("Ignoring invalid stop_fields field; expected an object.")
-
-    if not allow_message_fallback:
-        return None, None, warnings, 0
-    if any(payload.get(key) is not None for key in STOP_FIELD_KEYS):
-        return None, None, warnings, 0
-
-    last_message = payload.get("last_assistant_message")
-    if isinstance(last_message, str):
-        parsed, marker_found, error = parse_stop_fields_json(last_message)
-        if parsed is not None:
-            normalized, normalization_count = _canonicalize_map_keys(parsed)
-            return normalized, "last_assistant_message", warnings, normalization_count
-        if marker_found and error:
-            warnings.append(f"Ignoring invalid STOP_FIELDS_JSON trailer: {error}")
-
-    return None, None, warnings, 0
-
-
-def resolve_stop_value(
-    *,
-    key: str,
-    payload: Mapping[str, Any],
-    stop_fields: dict[str, Any] | None,
-    stop_fields_source: str | None,
-    warnings: list[str],
-    value_label: str,
-) -> Any:
-    value = payload.get(key)
-    if value is not None or not (stop_fields and key in stop_fields):
-        return value
-    value = stop_fields[key]
-    if stop_fields_source == "last_assistant_message":
-        warnings.append(f"Using {value_label} parsed from last assistant message (STOP_FIELDS_JSON).")
-    elif stop_fields_source == "payload.stop_fields":
-        warnings.append(f"Using {value_label} from payload.stop_fields.")
-    return value
-
-
-def parse_stop_fields_json(text: str) -> tuple[dict[str, Any] | None, bool, str | None]:
-    for pattern in (
-        r"```(?:stop-fields|stop_fields)\s*(\{.*?\})\s*```",
-        r"```json\s*(\{.*?\"challenge_coverage\".*?\})\s*```",
-    ):
-        match = re.search(pattern, text, flags=re.DOTALL)
-        if not match:
-            continue
-        try:
-            parsed = json.loads(match.group(1))
-        except json.JSONDecodeError as exc:
-            return None, True, str(exc)
-        if not isinstance(parsed, dict):
-            return None, True, "expected a JSON object"
-        return parsed, True, None
-
-    marker = "STOP_FIELDS_JSON:"
-    idx = text.rfind(marker)
-    if idx == -1:
-        return None, False, None
-    decoder = json.JSONDecoder()
-    try:
-        parsed, _ = decoder.raw_decode(text[idx + len(marker) :].lstrip())
-    except json.JSONDecodeError as exc:
-        return None, True, str(exc)
-    if not isinstance(parsed, dict):
-        return None, True, "expected a JSON object"
-    return parsed, True, None
-
-
-def _canonicalize_map_keys(value: Mapping[str, Any]) -> tuple[dict[str, Any], int]:
-    normalized: dict[str, Any] = {}
-    normalization_count = 0
-    for raw_key, raw_value in value.items():
-        key = str(raw_key)
-        canonical_key = key.strip()
-        if canonical_key != key:
-            normalization_count += 1
-        canonical_value, nested_count = _canonicalize_value(raw_value)
-        normalization_count += nested_count
-        normalized[canonical_key] = canonical_value
-    return normalized, normalization_count
-
-
-def _canonicalize_value(value: Any) -> tuple[Any, int]:
-    if isinstance(value, Mapping):
-        return _canonicalize_map_keys(value)
-    if isinstance(value, list):
-        items: list[Any] = []
-        normalization_count = 0
-        for item in value:
-            canonical_item, nested_count = _canonicalize_value(item)
-            items.append(canonical_item)
-            normalization_count += nested_count
-        return items, normalization_count
-    return value, 0
-```
-
-### `cortex/stop_contract.py`
-
-```python
-from __future__ import annotations
-
-from collections.abc import Mapping
-from dataclasses import dataclass
-from typing import Any
-
-from .stop_payload import extract_stop_fields, resolve_stop_value
-from .utils import _as_string_list
-
-STOP_PAYLOAD_KEYS = (
-    "challenge_coverage",
-    "requirement_audit",
-    "truth_claims",
-    "required_requirement_ids",
-    "failed_approach",
-    "stuck_declaration",
-)
-
-
-@dataclass(slots=True)
-class StopContract:
-    warnings: list[str]
-    stop_source: str
-    stop_fields_source: str
-    stop_fields_fallback_used: bool
-    stop_key_normalization_count: int
-    challenge_coverage: Any
-    requirement_audit: Any
-    truth_claims: Any
-    required_requirement_ids: list[str]
-    failed_approach: dict[str, Any] | None
-    stuck_declaration: dict[str, Any] | None
-    structured_stop_violation: bool
-    contract_diagnostic: dict[str, Any] | None
-
-
-def resolve_stop_contract(
-    payload: Mapping[str, Any],
-    *,
-    allow_message_fallback: bool,
-    require_structured_stop_payload: bool,
-) -> StopContract:
-    stop_fields, stop_fields_source, warnings, normalization_count = extract_stop_fields(
-        payload, allow_message_fallback=allow_message_fallback
-    )
-    values = {
-        key: resolve_stop_value(
-            key=key,
-            payload=payload,
-            stop_fields=stop_fields,
-            stop_fields_source=stop_fields_source,
-            warnings=warnings,
-            value_label=key,
-        )
-        for key in STOP_PAYLOAD_KEYS
-    }
-    stop_source = _stop_source_label(stop_fields_source)
-    used_message_stop_fallback = bool(stop_source == "message_fallback" and stop_fields is not None)
-    if used_message_stop_fallback:
-        warnings.append(
-            "Recovered stop fields from last_assistant_message STOP_FIELDS_JSON fallback; emit structured stop fields directly."
-        )
-    if normalization_count > 0:
-        warnings.append(
-            f"Canonicalized {normalization_count} stop payload key(s) with surrounding whitespace."
-        )
-    has_structured_stop_source = _has_structured_stop_source(payload, stop_fields_source)
-    structured_stop_violation = bool(require_structured_stop_payload and not has_structured_stop_source)
-    contract_diagnostic = None
-    if structured_stop_violation:
-        if used_message_stop_fallback:
-            warnings.append(
-                "Structured stop payload is required; trailer-only STOP_FIELDS_JSON fallback is rejected."
-            )
-            contract_diagnostic = structured_stop_contract_diagnostic("trailer_fallback_rejected")
-        else:
-            warnings.append(
-                "Structured stop payload is required; include stop fields directly or via payload.stop_fields."
-            )
-            contract_diagnostic = structured_stop_contract_diagnostic("missing_structured_stop_fields")
-
-    return StopContract(
-        warnings=warnings,
-        stop_source=stop_source,
-        stop_fields_source=stop_fields_source or "none",
-        stop_fields_fallback_used=used_message_stop_fallback,
-        stop_key_normalization_count=normalization_count,
-        challenge_coverage=values["challenge_coverage"],
-        requirement_audit=values["requirement_audit"],
-        truth_claims=values["truth_claims"],
-        required_requirement_ids=_as_string_list(values["required_requirement_ids"]),
-        failed_approach=_resolve_failed_approach(payload, values["failed_approach"], stop_fields=stop_fields),
-        stuck_declaration=_resolve_stuck_declaration(
-            values["stuck_declaration"],
-            warnings=warnings,
-        ),
-        structured_stop_violation=structured_stop_violation,
-        contract_diagnostic=contract_diagnostic,
-    )
-
-
-def _resolve_failed_approach(
-    payload: Mapping[str, Any],
-    failed_approach: Any,
-    *,
-    stop_fields: Mapping[str, Any] | None = None,
-) -> dict[str, Any] | None:
-    summary = ""
-    reason = ""
-    files: list[str] = []
-
-    if isinstance(failed_approach, Mapping):
-        summary = str(
-            failed_approach.get("summary")
-            or failed_approach.get("what_was_tried")
-            or failed_approach.get("approach")
-            or ""
-        ).strip()
-        reason = str(failed_approach.get("reason") or failed_approach.get("why_failed") or "").strip()
-        files = _as_string_list(failed_approach.get("files"))
-    elif isinstance(failed_approach, str):
-        summary = failed_approach.strip()
-
-    if not summary:
-        for key in ("what_was_tried", "failed_summary", "approach", "failed_approach_summary"):
-            candidate = str(payload.get(key) or (stop_fields or {}).get(key) or "").strip()
-            if candidate:
-                summary = candidate
-                break
-    if not reason:
-        for key in ("why_failed", "failure_reason", "reason"):
-            candidate = str(payload.get(key) or (stop_fields or {}).get(key) or "").strip()
-            if candidate:
-                reason = candidate
-                break
-    if not files:
-        files = (
-            _as_string_list(payload.get("failed_files"))
-            or _as_string_list(payload.get("files"))
-            or _as_string_list(payload.get("target_files"))
-            or _as_string_list((stop_fields or {}).get("failed_files"))
-            or _as_string_list((stop_fields or {}).get("files"))
-            or _as_string_list((stop_fields or {}).get("target_files"))
-        )
-
-    if not summary or not reason:
-        return None
-    return {"summary": summary, "reason": reason, "files": files}
-
-
-def _resolve_stuck_declaration(
-    value: Any,
-    *,
-    warnings: list[str],
-) -> dict[str, Any] | None:
-    if value is None:
-        return None
-    if not isinstance(value, Mapping):
-        warnings.append("Ignoring invalid stuck_declaration; expected an object.")
-        return None
-
-    check = str(value.get("check") or "").strip()
-    approaches_tried = _as_string_list(value.get("approaches_tried"))
-    obstacle = str(value.get("obstacle") or "").strip()
-    if not (check and approaches_tried and obstacle):
-        warnings.append(
-            "Ignoring incomplete stuck_declaration; expected check, approaches_tried, and obstacle."
-        )
-        return None
-
-    return {
-        "check": check,
-        "approaches_tried": approaches_tried,
-        "obstacle": obstacle,
-    }
-
-
-def reconcile_required_requirement_ids(
-    session_required_ids: list[str], stop_required_ids: list[str]
-) -> tuple[list[str], str, str | None]:
-    if session_required_ids:
-        warning = (
-            "Ignoring required_requirement_ids from Stop payload; using SessionStart contract."
-            if stop_required_ids and set(stop_required_ids) != set(session_required_ids)
-            else None
-        )
-        return list(session_required_ids), "session", warning
-    if stop_required_ids:
-        return (
-            list(stop_required_ids),
-            "stop_payload",
-            "No SessionStart requirement contract found; using Stop-provided required_requirement_ids.",
-        )
-    return [], "none", None
-
-
-def _stop_source_label(stop_fields_source: str | None) -> str:
-    if stop_fields_source == "last_assistant_message":
-        return "message_fallback"
-    if stop_fields_source == "payload.stop_fields":
-        return "payload.stop_fields"
-    return "native"
-
-
-def _has_structured_stop_source(payload: Mapping[str, Any], stop_fields_source: str | None) -> bool:
-    return bool(
-        any(payload.get(key) is not None for key in STOP_PAYLOAD_KEYS)
-        or stop_fields_source == "payload.stop_fields"
-    )
-
-
-def structured_stop_contract_diagnostic(kind: str) -> dict[str, Any]:
-    if kind == "trailer_fallback_rejected":
-        return {"evidence_found": ["stop fields only via last_assistant_message STOP_FIELDS_JSON trailer"], "evidence_expected": ["native structured stop fields or payload.stop_fields"], "gap_description": "Structured stop evidence was only provided through trailer fallback.", "gap_characterization": "execution_gap", "distance_signal": "close"}
-    if kind == "strict_message_fallback_rejected":
-        return {"evidence_found": ["stop_source=message_fallback"], "evidence_expected": ["stop_source=native or payload.stop_fields"], "gap_description": "Strict mode rejected message-fallback stop evidence.", "gap_characterization": "execution_gap", "distance_signal": "close"}
-    return {"evidence_found": ["no machine-readable stop fields"], "evidence_expected": ["native structured stop fields or payload.stop_fields"], "gap_description": "Completion was claimed without machine-readable stop evidence.", "gap_characterization": "comprehension_gap", "distance_signal": "far"}
-```
-
-### `cortex/stop_policy.py`
-
-```python
-from __future__ import annotations
-
-from dataclasses import dataclass
-
-
-@dataclass(slots=True)
-class StopVerdict:
-    session_status: str
-    recommend_revert: bool
-    proceed: bool
-    feedback_mode: str
-    terminate_session: bool
-    stop_stage: str | None
-
-
-def compute_stop_outcome(
-    *,
-    mode: str,
-    fail_on_missing_challenge_coverage: bool,
-    fail_on_requirement_audit_gap: bool,
-    require_requirement_audit: bool,
-    challenge_ok: bool | None,
-    invariant_ok: bool | None,
-    invariant_recommend_revert: bool,
-    missing_challenge_coverage: bool,
-    requirements_gate_gap: bool,
-    requirement_audit_missing: bool,
-    structured_stop_violation: bool,
-    reconsider_required: bool = False,
-    terminate_session: bool = False,
-    stuck_declared: bool = False,
-) -> StopVerdict:
-    strict_mode = mode == "strict"
-    strict_challenge_gate = strict_mode and fail_on_missing_challenge_coverage
-    challenge_gate_violation = _challenge_gate_violation(
-        strict_challenge_gate=strict_challenge_gate,
-        missing_challenge_coverage=missing_challenge_coverage,
-        challenge_ok=challenge_ok,
-    )
-    requirement_audit_violation = _requirement_audit_violation(
-        strict_mode=strict_mode,
-        fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
-        requirements_gate_gap=requirements_gate_gap,
-        requirement_audit_missing=requirement_audit_missing,
-        require_requirement_audit=require_requirement_audit,
-    )
-
-    base_status = "completed"
-    if invariant_ok is False:
-        base_status = "failed_invariants"
-    elif structured_stop_violation:
-        base_status = "failed_stop_contract"
-    elif requirement_audit_violation:
-        base_status = "failed_requirements"
-    elif challenge_ok is False:
-        base_status = "failed_challenges"
-    elif missing_challenge_coverage and strict_challenge_gate:
-        base_status = "missing_challenge_coverage"
-
-    if base_status != "completed" and stuck_declared:
-        return StopVerdict(
-            session_status="stuck",
-            recommend_revert=False,
-            proceed=False,
-            feedback_mode="stuck",
-            terminate_session=False,
-            stop_stage=None,
-        )
-
-    recommend_revert = bool(
-        invariant_recommend_revert
-        or challenge_gate_violation
-        or requirement_audit_violation
-        or (strict_mode and structured_stop_violation)
-    )
-    stop_stage = _stop_stage(
-        base_status=base_status,
-        reconsider_required=reconsider_required,
-        terminate_session=terminate_session,
-    )
-    return StopVerdict(
-        session_status=base_status,
-        recommend_revert=recommend_revert,
-        proceed=not (recommend_revert or terminate_session),
-        feedback_mode="reconsider_approach" if base_status != "completed" and reconsider_required else "normal",
-        terminate_session=terminate_session,
-        stop_stage=stop_stage,
-    )
-
-
-def _challenge_gate_violation(
-    *,
-    strict_challenge_gate: bool,
-    missing_challenge_coverage: bool,
-    challenge_ok: bool | None,
-) -> bool:
-    return strict_challenge_gate and (missing_challenge_coverage or challenge_ok is False)
-
-
-def _requirement_audit_violation(
-    *,
-    strict_mode: bool,
-    fail_on_requirement_audit_gap: bool,
-    requirements_gate_gap: bool,
-    requirement_audit_missing: bool,
-    require_requirement_audit: bool,
-) -> bool:
-    return bool(
-        strict_mode
-        and fail_on_requirement_audit_gap
-        and (requirements_gate_gap or (requirement_audit_missing and require_requirement_audit))
-    )
-
-
-def _stop_stage(
-    *,
-    base_status: str,
-    reconsider_required: bool,
-    terminate_session: bool,
-) -> str | None:
-    if base_status == "completed":
-        return None
-    if terminate_session:
-        return "halt"
-    if reconsider_required:
-        return "reorient"
-    return "repair"
-```
-
-### `cortex/stop_signals.py`
-
-```python
-from __future__ import annotations
-
-from collections.abc import Mapping
-from typing import Any
-
-from .utils import _as_string_list
-
-_OBJECTIVE_GAP_KEYS = ("contract", "challenges", "requirements", "truth_claims", "invariants")
-
-
-def build_stop_attempt_signature(
-    *,
-    challenge_coverage: Mapping[str, Any] | None,
-    witness: Mapping[str, list[str]] | None,
-    truth_claims_payload: Mapping[str, Any] | None,
-    failed_approach: Mapping[str, Any] | None,
-    observed_modified_files: list[str] | None,
-) -> dict[str, Any]:
-    challenge_shape: list[str] = []
-    if isinstance(challenge_coverage, Mapping):
-        for category in sorted(str(key).strip() for key in challenge_coverage.keys()):
-            raw = challenge_coverage.get(category)
-            if isinstance(raw, Mapping):
-                challenge_shape.append(f"{category}:covered={bool(raw.get('covered', False))}")
-            else:
-                challenge_shape.append(f"{category}:covered={bool(raw)}")
-
-    witnessed_commands = sorted(
-        {
-            normalize_stop_command_signal(command)
-            for command in _as_string_list((witness or {}).get("commands"))
-            if normalize_stop_command_signal(command)
-        }
-    )
-    file_signal = sorted(
-        {
-            path
-            for path in (
-                _as_string_list((truth_claims_payload or {}).get("modified_files"))
-                + _as_string_list((failed_approach or {}).get("files"))
-                + _as_string_list(observed_modified_files)
-            )
-            if path
-        }
-    )
-    return {
-        "challenge_shape": challenge_shape,
-        "witnessed_commands": witnessed_commands,
-        "file_signal": file_signal,
-    }
-
-
-def build_objective_gap_signature(
-    *,
-    stop_source: str,
-    stop_fields_fallback_used: bool,
-    structured_stop_violation: bool,
-    strict_message_fallback_violation: bool,
-    challenge_report: Any,
-    challenge_diagnostics: list[dict[str, Any]],
-    missing_challenge_coverage: bool,
-    requirement_audit: Any,
-    required_requirement_ids: list[str],
-    truth_claims_report: Mapping[str, Any] | None,
-    truth_claims_gap: bool,
-    invariant_report: Any,
-) -> dict[str, list[str]]:
-    return normalize_objective_gap_signature(
-        {
-            "contract": _contract_gap_entries(
-                stop_source=stop_source,
-                stop_fields_fallback_used=stop_fields_fallback_used,
-                structured_stop_violation=structured_stop_violation,
-                strict_message_fallback_violation=strict_message_fallback_violation,
-            ),
-            "challenges": _challenge_gap_entries(
-                challenge_report=challenge_report,
-                challenge_diagnostics=challenge_diagnostics,
-                missing_challenge_coverage=missing_challenge_coverage,
-            ),
-            "requirements": _requirement_gap_entries(
-                requirement_audit=requirement_audit,
-                required_requirement_ids=required_requirement_ids,
-            ),
-            "truth_claims": _truth_claims_gap_entries(
-                truth_claims_report=truth_claims_report,
-                truth_claims_gap=truth_claims_gap,
-            ),
-            "invariants": _invariant_gap_entries(invariant_report=invariant_report),
-        }
-    )
-
-
-def normalize_objective_gap_signature(signature: Mapping[str, Any] | None) -> dict[str, list[str]]:
-    normalized: dict[str, list[str]] = {key: [] for key in _OBJECTIVE_GAP_KEYS}
-    if not isinstance(signature, Mapping):
-        return normalized
-    for key in _OBJECTIVE_GAP_KEYS:
-        values = sorted(
-            {
-                str(value).strip()
-                for value in _as_string_list(signature.get(key))
-                if str(value).strip()
-            }
-        )
-        normalized[key] = values
-    return normalized
-
-
-def objective_gap_relation(
-    previous: Mapping[str, Any] | None,
-    current: Mapping[str, Any] | None,
-) -> str | None:
-    normalized_previous = normalize_objective_gap_signature(previous)
-    normalized_current = normalize_objective_gap_signature(current)
-    if not any(normalized_current.values()) or not any(normalized_previous.values()):
-        return None
-    if normalized_previous == normalized_current:
-        return "identical"
-
-    previous_sets = {key: set(values) for key, values in normalized_previous.items()}
-    current_sets = {key: set(values) for key, values in normalized_current.items()}
-    current_within_previous = all(current_sets[key] <= previous_sets[key] for key in _OBJECTIVE_GAP_KEYS)
-    previous_within_current = all(previous_sets[key] <= current_sets[key] for key in _OBJECTIVE_GAP_KEYS)
-    if current_within_previous and any(current_sets[key] < previous_sets[key] for key in _OBJECTIVE_GAP_KEYS):
-        return "reduced"
-    if previous_within_current and any(previous_sets[key] < current_sets[key] for key in _OBJECTIVE_GAP_KEYS):
-        return "expanded"
-    return "substituted"
-
-
-def classify_objective_gap_state(
-    *,
-    previous_signature: Mapping[str, Any] | None,
-    previous_attempts: int,
-    current_signature: Mapping[str, Any] | None,
-    session_status: str,
-    stuck_declared: bool,
-) -> tuple[str | None, int, str]:
-    normalized_current = normalize_objective_gap_signature(current_signature)
-    if session_status == "completed":
-        return None, 0, ""
-    if stuck_declared or session_status == "stuck":
-        return None, 0, ""
-    if not any(normalized_current.values()):
-        return None, 0, ""
-
-    normalized_previous = normalize_objective_gap_signature(previous_signature)
-    if previous_attempts <= 0 or not any(normalized_previous.values()):
-        return (
-            "observed",
-            1,
-            "Unresolved objective gap identified; this failed stop is the first recorded observation of this gap.",
-        )
-
-    relation = objective_gap_relation(normalized_previous, normalized_current)
-    if relation == "identical":
-        attempts = previous_attempts + 1
-        if attempts >= 3:
-            return (
-                "misaligned",
-                attempts,
-                "Unresolved objective gap is identical across 3+ failed stops; reassess the goal, mechanism, and whether the current path is actually solving the task.",
-            )
-        return (
-            "stagnant",
-            attempts,
-            "Unresolved objective gap is identical across failed stops; local activity is not reducing the real gap.",
-        )
-    if relation == "reduced":
-        return (
-            "reduced",
-            1,
-            "Unresolved objective gap strictly shrank; continue only if the remaining gap is now the real blocker.",
-        )
-    if relation == "expanded":
-        return (
-            "expanded",
-            1,
-            "Unresolved objective gap expanded; new unresolved obligations were introduced.",
-        )
-    if relation == "substituted":
-        return (
-            "substituted",
-            1,
-            "Unresolved objective gap changed by substitution rather than pure reduction; reassess whether the new gap is actually closer to completion.",
-        )
-    return (
-        "observed",
-        1,
-        "Unresolved objective gap identified; this failed stop is the first recorded observation of this gap.",
-    )
-
-
-def stop_attempt_similarity(previous: Mapping[str, Any] | None, current: Mapping[str, Any]) -> float | None:
-    if not isinstance(previous, Mapping):
-        return None
-    scores = [
-        _signal_jaccard(previous.get("challenge_shape"), current.get("challenge_shape")),
-        _signal_jaccard(previous.get("witnessed_commands"), current.get("witnessed_commands")),
-        _signal_jaccard(previous.get("file_signal"), current.get("file_signal")),
-    ]
-    present_scores = [score for score in scores if score is not None]
-    return round(sum(present_scores) / len(present_scores), 3) if present_scores else None
-
-
-def normalize_stop_command_signal(command: str) -> str:
-    return " ".join(str(command).strip().lower().split())
-
-
-def _signal_jaccard(left: Any, right: Any) -> float | None:
-    left_set = set(_as_string_list(left))
-    right_set = set(_as_string_list(right))
-    if not left_set and not right_set:
-        return None
-    union = left_set | right_set
-    if not union:
-        return None
-    return len(left_set & right_set) / len(union)
-
-
-def _contract_gap_entries(
-    *,
-    stop_source: str,
-    stop_fields_fallback_used: bool,
-    structured_stop_violation: bool,
-    strict_message_fallback_violation: bool,
-) -> list[str]:
-    if not structured_stop_violation:
-        return []
-    if strict_message_fallback_violation:
-        return ["strict_message_fallback_rejected"]
-    if stop_fields_fallback_used or stop_source == "message_fallback":
-        return ["trailer_fallback_rejected"]
-    return ["missing_structured_stop_fields"]
-
-
-def _challenge_gap_entries(
-    *,
-    challenge_report: Any,
-    challenge_diagnostics: list[dict[str, Any]],
-    missing_challenge_coverage: bool,
-) -> list[str]:
-    if challenge_report is None:
-        entries = _diagnostic_gap_entries(challenge_diagnostics)
-        if entries:
-            return entries
-        return ["__all__:missing"] if missing_challenge_coverage else []
-
-    entries = {
-        str(item).strip()
-        for item in _as_string_list(getattr(challenge_report, "gap_entries", []))
-        if str(item).strip()
-    }
-    if entries:
-        return sorted(entries)
-
-    entries = set()
-    unverified = set(getattr(challenge_report, "unverified_categories", []))
-    uncheckable = set(getattr(challenge_report, "uncheckable_categories", []))
-    for category in sorted(set(getattr(challenge_report, "missing_categories", []))):
-        if category in unverified or category in uncheckable:
-            failure_class = "uncheckable" if category in uncheckable else "unverified"
-        else:
-            failure_class = "uncovered"
-        entries.add(f"{category}:{failure_class}")
-    return sorted(entries)
-
-
-def _requirement_gap_entries(
-    *,
-    requirement_audit: Any,
-    required_requirement_ids: list[str],
-) -> list[str]:
-    if not getattr(requirement_audit, "gap", False) and not getattr(requirement_audit, "missing", False):
-        return []
-
-    details = getattr(requirement_audit, "details", None)
-    entries = {
-        str(item).strip()
-        for item in _as_string_list((details or {}).get("gap_entries"))
-        if str(item).strip()
-    }
-    if not entries and getattr(requirement_audit, "missing", False):
-        if required_requirement_ids:
-            entries.update(f"{item_id}:missing" for item_id in sorted(set(required_requirement_ids)))
-        else:
-            entries.add("__audit__:missing")
-    return sorted(entries)
-
-
-def _truth_claims_gap_entries(
-    *,
-    truth_claims_report: Mapping[str, Any] | None,
-    truth_claims_gap: bool,
-) -> list[str]:
-    if not truth_claims_gap or not isinstance(truth_claims_report, Mapping):
-        return []
-    entries = {
-        str(item).strip()
-        for item in _as_string_list(truth_claims_report.get("gap_entries"))
-        if str(item).strip()
-    }
-    if not entries and truth_claims_report.get("errors"):
-        entries.add("__truth_claims__:invalid_shape")
-    return sorted(entries)
-
-
-def _invariant_gap_entries(*, invariant_report: Any) -> list[str]:
-    if invariant_report is None:
-        return []
-    entries: list[str] = []
-    for result in getattr(invariant_report, "results", []):
-        status = str(getattr(result, "status", "") or "").strip().lower()
-        test_path = str(getattr(result, "test_path", "") or "").strip() or "__invariant__"
-        if status == "missing":
-            entries.append(f"{test_path}:missing_path")
-        elif status == "error":
-            entries.append(f"{test_path}:execution_failed")
-        elif status == "fail":
-            entries.append(f"{test_path}:failed")
-    return sorted(set(entries))
-
-
-def _diagnostic_gap_entries(diagnostics: list[dict[str, Any]]) -> list[str]:
-    entries: set[str] = set()
-    for diagnostic in diagnostics:
-        entries.update(
-            str(item).strip()
-            for item in _as_string_list(diagnostic.get("gap_entries"))
-            if str(item).strip()
-        )
-    return sorted(entries)
-```
-
-### `cortex/stop_runtime.py`
-
-```python
-from __future__ import annotations
-
-from collections.abc import Callable, Mapping
-from dataclasses import dataclass
-from pathlib import Path
-from typing import Any
-
-from .challenges import ChallengeEnforcer, ChallengeReport
-from .core_helpers import (
-    session_changed_files_since_baseline,
-    session_git_snapshot,
-    session_metadata,
-    session_required_requirement_ids,
-    session_witness_context,
-)
-from .genome import CortexGenome
-from .graveyard import Graveyard
-from .invariants import InvariantReport, InvariantRunner
-from .requirements import (
-    RequirementAuditEvaluation,
-    TruthClaimsEvaluation,
-    evaluate_requirement_audit_payload,
-    evaluate_truth_claims_payload,
-)
-from .stop_contract import (
-    StopContract,
-    reconcile_required_requirement_ids,
-    structured_stop_contract_diagnostic,
-)
-from .stop_policy import compute_stop_outcome
-from .stop_signals import (
-    build_objective_gap_signature,
-    build_stop_attempt_signature,
-    classify_objective_gap_state,
-    normalize_objective_gap_signature,
-    stop_attempt_similarity,
-)
-from .store import SQLiteStore
-from .utils import _as_bool, _as_string_list
-
-LOOP_WARNING = (
-    "Stop attempt is highly similar to the previous failed Stop; reconsider the approach "
-    "instead of refining the same attempt."
-)
-
-
-@dataclass(slots=True)
-class StopPathOutcome:
-    warnings: list[str]
-    challenge_report: ChallengeReport | None
-    challenge_diagnostics: list[dict[str, Any]]
-    missing_challenge_coverage: bool
-    invariant_report: InvariantReport | None
-    requirement_audit: RequirementAuditEvaluation
-    truth_claims: TruthClaimsEvaluation
-    required_requirement_ids: list[str]
-    required_requirement_ids_source: str
-    contract_diagnostic: dict[str, Any] | None
-    git_snapshot: dict[str, Any] | None
-    stuck_declaration: dict[str, Any] | None
-    structured_stop_violation: bool
-    strict_message_fallback_violation: bool
-    enforcement_pass: bool
-    session_status: str
-    recommend_revert: bool
-    proceed: bool
-    feedback_mode: str
-    terminate_session: bool
-    stop_stage: str | None
-    stop_attempt_signature: dict[str, Any]
-    loop_detected: bool
-    loop_similarity: float | None
-    objective_gap_state: str | None
-    objective_gap_unchanged_attempts: int
-    objective_gap_signature: dict[str, list[str]]
-    objective_gap_reason: str
-    repair_targets: list[dict[str, Any]]
-
-
-class StopPathRunner:
-    def __init__(
-        self,
-        *,
-        root: Path,
-        store: SQLiteStore,
-        genome: CortexGenome,
-        challenges: ChallengeEnforcer,
-        invariants: InvariantRunner,
-        graveyard: Graveyard,
-        session_metadata_loader: Callable[[SQLiteStore, str], dict[str, Any]] = session_metadata,
-        session_git_snapshotter: Callable[[Path], dict[str, Any]] = session_git_snapshot,
-        session_changed_files_since_baseline_fn: Callable[
-            ..., tuple[list[str] | None, str | None]
-        ] = session_changed_files_since_baseline,
-        session_required_requirement_ids_loader: Callable[
-            [SQLiteStore, str], list[str]
-        ] = session_required_requirement_ids,
-        session_witness_context_loader: Callable[
-            [SQLiteStore, str], Mapping[str, list[str]]
-        ] = session_witness_context,
-    ) -> None:
-        self.root = root
-        self.store = store
-        self.genome = genome
-        self.challenges = challenges
-        self.invariants = invariants
-        self.graveyard = graveyard
-        self._session_metadata = session_metadata_loader
-        self._session_git_snapshot = session_git_snapshotter
-        self._session_changed_files_since_baseline = session_changed_files_since_baseline_fn
-        self._session_required_requirement_ids = session_required_requirement_ids_loader
-        self._session_witness_context = session_witness_context_loader
-
-    def run(
-        self,
-        *,
-        session_id: str,
-        payload: Mapping[str, Any],
-        stop_contract: StopContract,
-    ) -> StopPathOutcome:
-        session_meta = self._session_metadata(self.store, session_id)
-        warnings = list(stop_contract.warnings)
-        baseline_git_snapshot = (
-            dict(session_meta.get("git_snapshot"))
-            if isinstance(session_meta.get("git_snapshot"), Mapping)
-            else None
-        )
-        strict_message_fallback_violation = (
-            self.genome.hooks.mode == "strict" and stop_contract.stop_source == "message_fallback"
-        )
-        contract_diagnostic = stop_contract.contract_diagnostic
-        if strict_message_fallback_violation:
-            warnings.append(
-                "Strict mode rejects Stop message-fallback payloads; send stop fields natively or via payload.stop_fields."
-            )
-            if contract_diagnostic is None:
-                contract_diagnostic = structured_stop_contract_diagnostic(
-                    "strict_message_fallback_rejected"
-                )
-
-        coverage_payload = stop_contract.challenge_coverage
-        challenge_report: ChallengeReport | None = None
-        challenge_diagnostics: list[dict[str, Any]] = []
-        missing_challenge_coverage = False
-        require_verifiable_challenge_coverage = (
-            self.genome.hooks.mode == "strict"
-            and self.genome.hooks.fail_on_missing_challenge_coverage
-        )
-        needs_witness = bool(
-            (require_verifiable_challenge_coverage and isinstance(coverage_payload, Mapping))
-            or stop_contract.requirement_audit is not None
-            or stop_contract.truth_claims is not None
-        )
-        witness = (
-            self._session_witness_context(self.store, session_id)
-            if needs_witness
-            else {"commands": [], "tools": []}
-        )
-        if isinstance(coverage_payload, Mapping):
-            challenge_report = self.challenges.evaluate(
-                session_id=session_id,
-                coverage_payload=coverage_payload,
-                require_verifiable_coverage=require_verifiable_challenge_coverage,
-                root=self.root,
-                witness=witness,
-            )
-            if not challenge_report.ok:
-                warnings.append(
-                    "Missing challenge coverage for categories: "
-                    + ", ".join(challenge_report.missing_categories)
-                )
-            warnings.extend(challenge_report.config_warnings)
-            challenge_diagnostics = list(challenge_report.diagnostics)
-        elif coverage_payload is not None:
-            missing_challenge_coverage = self.genome.challenges.require_coverage
-            warnings.append(
-                "Invalid challenge_coverage format; expected an object mapping category names to values."
-            )
-            challenge_diagnostics = self.challenges.invalid_coverage_diagnostics(coverage_payload)
-        elif self.genome.challenges.require_coverage:
-            missing_challenge_coverage = True
-            message = (
-                "No challenge_coverage provided in Stop payload; skipping challenge gate recording. "
-                "Include challenge_coverage directly or via payload.stop_fields"
-            )
-            if self.genome.hooks.allow_message_stop_fallback:
-                message += ", or as a STOP_FIELDS_JSON trailer"
-            warnings.append(message + ".")
-            challenge_diagnostics = self.challenges.missing_coverage_diagnostics()
-
-        required_requirement_ids, requirement_ids_source, required_ids_warning = (
-            reconcile_required_requirement_ids(
-                self._session_required_requirement_ids(self.store, session_id),
-                list(stop_contract.required_requirement_ids),
-            )
-        )
-        if required_ids_warning:
-            warnings.append(required_ids_warning)
-
-        truth_claims_payload = (
-            stop_contract.truth_claims if isinstance(stop_contract.truth_claims, Mapping) else None
-        )
-        has_modified_files_claim = bool(
-            truth_claims_payload and _as_string_list(truth_claims_payload.get("modified_files"))
-        )
-        observed_modified_files: list[str] | None = None
-        modified_files_error: str | None = None
-        if has_modified_files_claim:
-            current_git_snapshot = self._session_git_snapshot(self.root)
-            observed_modified_files, modified_files_error = self._session_changed_files_since_baseline(
-                baseline_snapshot=baseline_git_snapshot,
-                current_snapshot=current_git_snapshot,
-            )
-
-        requirement_audit = evaluate_requirement_audit_payload(
-            stop_contract.requirement_audit,
-            require_requirement_audit=self.genome.hooks.require_requirement_audit,
-            require_evidence_for_passed_requirement=self.genome.hooks.require_evidence_for_passed_requirement,
-            required_requirement_ids=required_requirement_ids,
-            root=self.root,
-            witness=witness,
-        )
-        warnings.extend(requirement_audit.warnings)
-        truth_claims = evaluate_truth_claims_payload(
-            stop_contract.truth_claims,
-            root=self.root,
-            witness=witness,
-            observed_modified_files=observed_modified_files,
-            modified_files_error=modified_files_error,
-        )
-        warnings.extend(truth_claims.warnings)
-
-        invariant_report = None
-        if self.genome.invariants.run_on_stop and _as_bool(payload.get("run_invariants"), True):
-            invariant_report = self.invariants.run(
-                session_id=session_id,
-                extra_pytest_args=_as_string_list(payload.get("pytest_args")),
-            )
-            if not invariant_report.ok:
-                warnings.append("Invariant suite reported failures.")
-
-        if stop_contract.failed_approach:
-            self.graveyard.record_failure(
-                session_id=session_id,
-                summary=str(stop_contract.failed_approach["summary"]),
-                reason=str(stop_contract.failed_approach["reason"]),
-                files=_as_string_list(stop_contract.failed_approach.get("files")),
-            )
-
-        structured_stop_violation = (
-            stop_contract.structured_stop_violation or strict_message_fallback_violation
-        )
-        challenge_ok = None if challenge_report is None else challenge_report.ok
-        invariant_ok = None if invariant_report is None else invariant_report.ok
-        requirements_gate_gap = requirement_audit.gap or truth_claims.gap
-        stop_attempt_signature = build_stop_attempt_signature(
-            challenge_coverage=coverage_payload if isinstance(coverage_payload, Mapping) else None,
-            witness=witness,
-            truth_claims_payload=truth_claims_payload,
-            failed_approach=stop_contract.failed_approach,
-            observed_modified_files=observed_modified_files,
-        )
-        previous_signature = session_meta.get("stop_attempt_signature")
-        loop_similarity = stop_attempt_similarity(
-            previous_signature if isinstance(previous_signature, Mapping) else None,
-            stop_attempt_signature,
-        )
-        loop_detected = bool(loop_similarity is not None and loop_similarity >= 0.85)
-        objective_gap_signature = build_objective_gap_signature(
-            stop_source=stop_contract.stop_source,
-            stop_fields_fallback_used=stop_contract.stop_fields_fallback_used,
-            structured_stop_violation=structured_stop_violation,
-            strict_message_fallback_violation=strict_message_fallback_violation,
-            challenge_report=challenge_report,
-            challenge_diagnostics=challenge_diagnostics,
-            missing_challenge_coverage=missing_challenge_coverage,
-            requirement_audit=requirement_audit,
-            required_requirement_ids=required_requirement_ids,
-            truth_claims_report=truth_claims.report,
-            truth_claims_gap=truth_claims.gap,
-            invariant_report=invariant_report,
-        )
-        verdict = compute_stop_outcome(
-            mode=self.genome.hooks.mode,
-            fail_on_missing_challenge_coverage=self.genome.hooks.fail_on_missing_challenge_coverage,
-            fail_on_requirement_audit_gap=self.genome.hooks.fail_on_requirement_audit_gap,
-            require_requirement_audit=self.genome.hooks.require_requirement_audit,
-            challenge_ok=challenge_ok,
-            invariant_ok=invariant_ok,
-            invariant_recommend_revert=bool(invariant_report and invariant_report.recommend_revert),
-            missing_challenge_coverage=missing_challenge_coverage,
-            requirements_gate_gap=requirements_gate_gap,
-            requirement_audit_missing=requirement_audit.missing,
-            structured_stop_violation=structured_stop_violation,
-            reconsider_required=False,
-            terminate_session=False,
-            stuck_declared=stop_contract.stuck_declaration is not None,
-        )
-        if (
-            verdict.session_status != "completed"
-            and verdict.session_status != "stuck"
-            and not any(objective_gap_signature.values())
-        ):
-            objective_gap_signature = normalize_objective_gap_signature(
-                {
-                    **objective_gap_signature,
-                    "contract": [*objective_gap_signature.get("contract", []), "unknown_stop_failure"],
-                }
-            )
-        previous_objective_gap_signature = (
-            session_meta.get("objective_gap_signature")
-            if isinstance(session_meta.get("objective_gap_signature"), Mapping)
-            else None
-        )
-        previous_unchanged_attempts = _safe_int(
-            session_meta.get(
-                "objective_gap_unchanged_attempts",
-                session_meta.get("unchanged_objective_gap_attempts"),
-            ),
-            default=0,
-        )
-        objective_gap_state, objective_gap_unchanged_attempts, objective_gap_reason = classify_objective_gap_state(
-            previous_signature=previous_objective_gap_signature,
-            previous_attempts=previous_unchanged_attempts,
-            current_signature=objective_gap_signature,
-            session_status=verdict.session_status,
-            stuck_declared=stop_contract.stuck_declaration is not None,
-        )
-        reconsider_required = objective_gap_state in {"stagnant", "misaligned"}
-        terminate_session = objective_gap_state == "misaligned"
-        verdict = compute_stop_outcome(
-            mode=self.genome.hooks.mode,
-            fail_on_missing_challenge_coverage=self.genome.hooks.fail_on_missing_challenge_coverage,
-            fail_on_requirement_audit_gap=self.genome.hooks.fail_on_requirement_audit_gap,
-            require_requirement_audit=self.genome.hooks.require_requirement_audit,
-            challenge_ok=challenge_ok,
-            invariant_ok=invariant_ok,
-            invariant_recommend_revert=bool(invariant_report and invariant_report.recommend_revert),
-            missing_challenge_coverage=missing_challenge_coverage,
-            requirements_gate_gap=requirements_gate_gap,
-            requirement_audit_missing=requirement_audit.missing,
-            structured_stop_violation=structured_stop_violation,
-            reconsider_required=reconsider_required,
-            terminate_session=terminate_session,
-            stuck_declared=stop_contract.stuck_declaration is not None,
-        )
-        if verdict.session_status != "completed":
-            if objective_gap_state in {"stagnant", "misaligned"}:
-                warnings.append(objective_gap_reason)
-                if loop_detected:
-                    warnings.append(
-                        "Local stop attempt still resembles the previous failed Stop while the unresolved objective gap remains unchanged."
-                    )
-            elif loop_detected:
-                warnings.append(LOOP_WARNING)
-        enforcement_pass = verdict.session_status == "completed"
-        repair_targets = _build_repair_targets(
-            stop_stage=verdict.stop_stage,
-            structured_stop_violation=structured_stop_violation,
-            strict_message_fallback_violation=strict_message_fallback_violation,
-            contract_diagnostic=contract_diagnostic,
-            objective_gap_signature=objective_gap_signature,
-            challenge_report=challenge_report,
-            challenge_diagnostics=challenge_diagnostics,
-            requirement_audit=requirement_audit,
-            truth_claims=truth_claims,
-            invariant_report=invariant_report,
-        )
-
-        return StopPathOutcome(
-            warnings=warnings,
-            challenge_report=challenge_report,
-            challenge_diagnostics=challenge_diagnostics,
-            missing_challenge_coverage=missing_challenge_coverage,
-            invariant_report=invariant_report,
-            requirement_audit=requirement_audit,
-            truth_claims=truth_claims,
-            required_requirement_ids=required_requirement_ids,
-            required_requirement_ids_source=requirement_ids_source,
-            contract_diagnostic=contract_diagnostic,
-            git_snapshot=baseline_git_snapshot,
-            stuck_declaration=stop_contract.stuck_declaration,
-            structured_stop_violation=structured_stop_violation,
-            strict_message_fallback_violation=strict_message_fallback_violation,
-            enforcement_pass=enforcement_pass,
-            session_status=verdict.session_status,
-            recommend_revert=verdict.recommend_revert,
-            proceed=verdict.proceed,
-            feedback_mode=verdict.feedback_mode,
-            terminate_session=verdict.terminate_session,
-            stop_stage=verdict.stop_stage,
-            stop_attempt_signature=stop_attempt_signature,
-            loop_detected=loop_detected,
-            loop_similarity=loop_similarity,
-            objective_gap_state=objective_gap_state,
-            objective_gap_unchanged_attempts=objective_gap_unchanged_attempts,
-            objective_gap_signature=objective_gap_signature,
-            objective_gap_reason=objective_gap_reason,
-            repair_targets=repair_targets,
-        )
-
-    @staticmethod
-    def close_session_metadata(
-        *,
-        outcome: StopPathOutcome,
-        stop_contract: StopContract,
-        executive_signature: str | None,
-        executive_record: dict[str, Any] | None,
-    ) -> dict[str, Any]:
-        challenge_report = outcome.challenge_report
-        invariant_report = outcome.invariant_report
-        requirement_audit = outcome.requirement_audit
-        truth_claims = outcome.truth_claims
-        requirement_audit_gap = requirement_audit.gap
-        truth_claims_gap = truth_claims.gap
-        requirements_gate_gap = requirement_audit_gap or truth_claims_gap
-        challenge_ok = None if challenge_report is None else challenge_report.ok
-        invariant_ok = None if invariant_report is None else invariant_report.ok
-        return {
-            "hook": "Stop",
-            "enforcement_pass": outcome.enforcement_pass,
-            "challenge_ok": challenge_ok,
-            "challenge_diagnostics": outcome.challenge_diagnostics,
-            "challenge_coverage_missing": outcome.missing_challenge_coverage,
-            "challenge_unverified_categories": (
-                [] if challenge_report is None else challenge_report.unverified_categories
-            ),
-            "challenge_uncheckable_categories": (
-                [] if challenge_report is None else challenge_report.uncheckable_categories
-            ),
-            "invariant_ok": invariant_ok,
-            "requirement_audit_ok": (
-                None
-                if not isinstance(requirement_audit.details, Mapping)
-                else requirement_audit.details.get("ok")
-            ),
-            "requirement_audit_diagnostics": requirement_audit.diagnostics,
-            "requirement_audit_missing": requirement_audit.missing,
-            "requirement_audit_gap": requirement_audit_gap,
-            "truth_claims_ok": None if truth_claims.report is None else truth_claims.report["ok"],
-            "truth_claims_diagnostics": truth_claims.diagnostics,
-            "truth_claims_gap": truth_claims_gap,
-            "requirements_gate_gap": requirements_gate_gap,
-            "required_requirement_ids": outcome.required_requirement_ids,
-            "required_requirement_ids_source": outcome.required_requirement_ids_source,
-            "contract_diagnostic": outcome.contract_diagnostic,
-            "git_snapshot": outcome.git_snapshot,
-            "stuck_declared": outcome.stuck_declaration is not None,
-            "stuck_declaration": outcome.stuck_declaration,
-            "structured_stop_violation": outcome.structured_stop_violation,
-            "stop_source": stop_contract.stop_source,
-            "stop_fields_source": stop_contract.stop_fields_source,
-            "stop_fields_fallback_used": stop_contract.stop_fields_fallback_used,
-            "stop_key_normalization_count": stop_contract.stop_key_normalization_count,
-            "strict_message_fallback_violation": outcome.strict_message_fallback_violation,
-            "feedback_mode": outcome.feedback_mode,
-            "terminate_session": outcome.terminate_session,
-            "stop_stage": outcome.stop_stage,
-            "stop_attempt_signature": outcome.stop_attempt_signature,
-            "loop_detected": outcome.loop_detected,
-            "loop_similarity": outcome.loop_similarity,
-            "objective_gap_state": outcome.objective_gap_state,
-            "objective_gap_unchanged_attempts": outcome.objective_gap_unchanged_attempts,
-            "objective_gap_signature": outcome.objective_gap_signature,
-            "objective_gap_reason": outcome.objective_gap_reason,
-            "repair_targets": outcome.repair_targets,
-            "executive_last_stop_signature": executive_signature,
-            "executive_memory_recorded": bool(executive_record),
-            "executive_memory_record_id": None if executive_record is None else executive_record["id"],
-        }
-
-    @staticmethod
-    def response_payload(
-        *,
-        outcome: StopPathOutcome,
-        stop_contract: StopContract,
-    ) -> dict[str, Any]:
-        challenge_report = outcome.challenge_report
-        requirement_audit = outcome.requirement_audit
-        truth_claims = outcome.truth_claims
-        return {
-            "session_status": outcome.session_status,
-            "challenge_report": None if challenge_report is None else challenge_report.to_dict(),
-            "challenge_diagnostics": outcome.challenge_diagnostics,
-            "challenge_coverage_missing": outcome.missing_challenge_coverage,
-            "invariant_report": None if outcome.invariant_report is None else outcome.invariant_report.to_dict(),
-            "requirement_audit_report": requirement_audit.report,
-            "requirement_audit_diagnostics": requirement_audit.diagnostics,
-            "truth_claims_report": truth_claims.report,
-            "truth_claims_diagnostics": truth_claims.diagnostics,
-            "required_requirement_ids": outcome.required_requirement_ids,
-            "requirement_audit_missing": requirement_audit.missing,
-            "requirement_audit_gap": requirement_audit.gap,
-            "truth_claims_gap": truth_claims.gap,
-            "requirements_gate_gap": requirement_audit.gap or truth_claims.gap,
-            "enforcement_pass": outcome.enforcement_pass,
-            "contract_diagnostic": outcome.contract_diagnostic,
-            "stuck_declared": outcome.stuck_declaration is not None,
-            "stuck_declaration": outcome.stuck_declaration,
-            "structured_stop_violation": outcome.structured_stop_violation,
-            "stop_source": stop_contract.stop_source,
-            "stop_fields_source": stop_contract.stop_fields_source,
-            "stop_fields_fallback_used": stop_contract.stop_fields_fallback_used,
-            "stop_key_normalization_count": stop_contract.stop_key_normalization_count,
-            "feedback_mode": outcome.feedback_mode,
-            "terminate_session": outcome.terminate_session,
-            "stop_stage": outcome.stop_stage,
-            "stop_attempt_signature": outcome.stop_attempt_signature,
-            "loop_detected": outcome.loop_detected,
-            "loop_similarity": outcome.loop_similarity,
-            "objective_gap_state": outcome.objective_gap_state,
-            "objective_gap_unchanged_attempts": outcome.objective_gap_unchanged_attempts,
-            "objective_gap_signature": outcome.objective_gap_signature,
-            "objective_gap_reason": outcome.objective_gap_reason,
-            "repair_targets": outcome.repair_targets,
-            "recommend_revert": outcome.recommend_revert,
-            "proceed": outcome.proceed,
-        }
-
-
-def _safe_int(value: Any, *, default: int) -> int:
-    try:
-        return int(value)
-    except (TypeError, ValueError):
-        return default
-
-
-def _build_repair_targets(
-    *,
-    stop_stage: str | None,
-    structured_stop_violation: bool,
-    strict_message_fallback_violation: bool,
-    contract_diagnostic: Mapping[str, Any] | None,
-    objective_gap_signature: Mapping[str, list[str]],
-    challenge_report: ChallengeReport | None,
-    challenge_diagnostics: list[dict[str, Any]],
-    requirement_audit: RequirementAuditEvaluation,
-    truth_claims: TruthClaimsEvaluation,
-    invariant_report: InvariantReport | None,
-) -> list[dict[str, Any]]:
-    if stop_stage not in {"repair", "reorient"}:
-        return []
-
-    targets: list[dict[str, Any]] = []
-
-    def _append(kind: str, message: str, **extra: Any) -> None:
-        entry: dict[str, Any] = {"kind": kind, "message": message}
-        for key, value in extra.items():
-            if value not in (None, [], {}):
-                entry[key] = value
-        targets.append(entry)
-
-    contract_entries = set(objective_gap_signature.get("contract", []))
-    if structured_stop_violation or contract_entries:
-        contract_kind = "invalid_message_fallback" if strict_message_fallback_violation else "structured_stop"
-        _append(
-            "contract",
-            "End with exactly one final line beginning `STOP_FIELDS_JSON:` followed by valid JSON.",
-            contract_kind=contract_kind,
-            entries=sorted(contract_entries),
-            gap_description=_gap_description(contract_diagnostic),
-        )
-
-    challenge_targets = _challenge_repair_targets(
-        objective_gap_signature.get("challenges", []),
-        challenge_report=challenge_report,
-        challenge_diagnostics=challenge_diagnostics,
-    )
-    targets.extend(challenge_targets)
-
-    requirement_targets = _requirement_repair_targets(
-        objective_gap_signature.get("requirements", []),
-        requirement_audit=requirement_audit,
-    )
-    targets.extend(requirement_targets)
-
-    truth_targets = _truth_claim_repair_targets(
-        objective_gap_signature.get("truth_claims", []),
-        truth_claims=truth_claims,
-    )
-    targets.extend(truth_targets)
-
-    invariant_targets = _invariant_repair_targets(
-        objective_gap_signature.get("invariants", []),
-        invariant_report=invariant_report,
-    )
-    targets.extend(invariant_targets)
-    return targets
-
-
-def _challenge_repair_targets(
-    entries: list[str],
-    *,
-    challenge_report: ChallengeReport | None,
-    challenge_diagnostics: list[dict[str, Any]],
-) -> list[dict[str, Any]]:
-    if not entries:
-        return []
-
-    grouped: dict[str, list[str]] = {}
-    invalid_shape = False
-    for entry in entries:
-        category, sep, gap_kind = str(entry).partition(":")
-        if sep != ":":
-            continue
-        category = category.strip()
-        gap_kind = gap_kind.strip()
-        if category == "__all__" and gap_kind == "invalid_shape":
-            invalid_shape = True
-            continue
-        grouped.setdefault(gap_kind, [])
-        if category and category not in grouped[gap_kind]:
-            grouped[gap_kind].append(category)
-
-    active_categories = [] if challenge_report is None else list(challenge_report.active_categories)
-    targets: list[dict[str, Any]] = []
-    if invalid_shape:
-        targets.append(
-            {
-                "kind": "challenge_coverage",
-                "gap_kind": "invalid_shape",
-                "message": "Use a `challenge_coverage` object keyed by the active challenge categories, not a collapsed or invalid shape.",
-                "categories": active_categories,
-                "gap_description": _first_gap_description(challenge_diagnostics),
-            }
-        )
-    for gap_kind in ("missing", "uncovered", "unverified", "uncheckable"):
-        categories = grouped.get(gap_kind, [])
-        if not categories:
-            continue
-        named_categories = [category for category in categories if category != "__all__"]
-        uses_all_categories = "__all__" in categories and bool(active_categories)
-        display_categories = active_categories if uses_all_categories else named_categories
-        if gap_kind in {"missing", "uncovered"} and display_categories:
-            message = (
-                "Provide category-specific `challenge_coverage` objects with evidence for: "
-                + ", ".join(display_categories)
-                + "."
-            )
-        elif gap_kind == "unverified" and display_categories:
-            message = (
-                "Replace unverifiable `challenge_coverage` evidence with repo-verifiable or witnessed evidence for: "
-                + ", ".join(display_categories)
-                + "."
-            )
-        elif gap_kind == "uncheckable" and display_categories:
-            message = (
-                "Replace uncheckable `challenge_coverage` evidence with checkable repo or command evidence for: "
-                + ", ".join(display_categories)
-                + "."
-            )
-        elif gap_kind in {"missing", "uncovered"}:
-            message = "Provide category-specific `challenge_coverage` objects for every active category."
-            display_categories = categories
-        elif gap_kind == "unverified":
-            message = "Replace unverifiable `challenge_coverage` evidence with repo-verifiable or witnessed evidence for every affected category."
-            display_categories = categories
-        else:
-            message = "Replace uncheckable `challenge_coverage` evidence with checkable repo or command evidence for every affected category."
-            display_categories = categories
-        targets.append(
-            {
-                "kind": "challenge_coverage",
-                "gap_kind": gap_kind,
-                "categories": display_categories,
-                "message": message,
-            }
-        )
-    return targets
-
-
-def _requirement_repair_targets(
-    entries: list[str],
-    *,
-    requirement_audit: RequirementAuditEvaluation,
-) -> list[dict[str, Any]]:
-    if not entries:
-        return []
-
-    def _group() -> dict[str, list[str]]:
-        grouped: dict[str, list[str]] = {}
-        for entry in entries:
-            item_id, sep, gap_kind = str(entry).partition(":")
-            if sep != ":":
-                continue
-            item_id = item_id.strip()
-            gap_kind = gap_kind.strip()
-            grouped.setdefault(gap_kind, [])
-            if item_id and item_id not in grouped[gap_kind]:
-                grouped[gap_kind].append(item_id)
-        return grouped
-
-    grouped = _group()
-    targets: list[dict[str, Any]] = []
-
-    if "__audit__" in grouped.get("missing", []):
-        targets.append(
-            {
-                "kind": "requirement_audit",
-                "gap_kind": "missing",
-                "message": "Include `requirement_audit.items` with exact requirement ids, exact `status` values, and evidence for every passed item.",
-            }
-        )
-    if "__audit__" in grouped.get("invalid_shape", []):
-        targets.append(
-            {
-                "kind": "requirement_audit",
-                "gap_kind": "invalid_shape",
-                "message": "Use a `requirement_audit` object with an `items` list of requirement entries, not an invalid payload shape.",
-            }
-        )
-    if "__audit__" in grouped.get("incomplete", []):
-        targets.append(
-            {
-                "kind": "requirement_audit",
-                "gap_kind": "incomplete",
-                "message": "Set `requirement_audit.completeness_verdict` to `pass` or `fail` so it matches the reported items truthfully.",
-            }
-        )
-
-    for gap_kind, message_template in (
-        ("missing", "Add required `requirement_audit.items` for: {items}."),
-        ("evidence_missing", "Add `evidence` arrays for passed `requirement_audit.items`: {items}."),
-        ("evidence_unverified", "Replace unverifiable evidence for `requirement_audit.items`: {items}."),
-        ("gap_missing", "If these requirements remain `fail`, add truthful `gap` descriptions: {items}."),
-        ("status_invalid", "Use exact `status: \"pass\"` or `status: \"fail\"` for: {items}."),
-        ("duplicate_id", "Use each requirement id only once in `requirement_audit.items`: {items}."),
-        ("fail_declared", "Either resolve these failed requirements with evidence or keep them truthfully failed with real gap descriptions: {items}."),
-    ):
-        item_ids = [item for item in grouped.get(gap_kind, []) if not item.startswith("__item_") and item != "__audit__"]
-        if not item_ids:
-            continue
-        targets.append(
-            {
-                "kind": "requirement_audit",
-                "gap_kind": gap_kind,
-                "requirement_ids": item_ids,
-                "message": message_template.format(items=", ".join(item_ids)),
-            }
-        )
-
-    invalid_items = grouped.get("invalid_shape", []) + grouped.get("missing", [])
-    item_placeholders = [item for item in invalid_items if item.startswith("__item_")]
-    if item_placeholders:
-        targets.append(
-            {
-                "kind": "requirement_audit",
-                "gap_kind": "item_shape",
-                "message": "Repair malformed `requirement_audit.items` entries so each item has a non-empty `id`, valid `status`, and the required supporting fields.",
-                "items": sorted(set(item_placeholders)),
-            }
-        )
-
-    if requirement_audit.diagnostics:
-        gap_description = _first_gap_description(requirement_audit.diagnostics)
-        if gap_description and targets:
-            targets[0].setdefault("gap_description", gap_description)
-    return targets
-
-
-def _truth_claim_repair_targets(
-    entries: list[str],
-    *,
-    truth_claims: TruthClaimsEvaluation,
-) -> list[dict[str, Any]]:
-    if not entries:
-        return []
-
-    grouped: dict[str, list[str]] = {}
-    for entry in entries:
-        head, sep, gap_kind = str(entry).rpartition(":")
-        if sep != ":":
-            continue
-        field_name = head.split(":", 1)[0].strip()
-        if not field_name:
-            continue
-        grouped.setdefault(gap_kind.strip(), [])
-        if field_name not in grouped[gap_kind.strip()]:
-            grouped[gap_kind.strip()].append(field_name)
-
-    targets: list[dict[str, Any]] = []
-    invalid_shape_fields = grouped.get("invalid_shape", [])
-    if invalid_shape_fields:
-        targets.append(
-            {
-                "kind": "truth_claims",
-                "gap_kind": "invalid_shape",
-                "fields": invalid_shape_fields,
-                "message": "Use a `truth_claims` object with supported fields such as `modified_files` and `tests_ran`.",
-            }
-        )
-
-    for gap_kind, message_template in (
-        ("unverified", "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: {fields}."),
-        ("uncheckable", "Replace uncheckable `truth_claims` with checkable file or command claims, especially: {fields}."),
-    ):
-        fields = grouped.get(gap_kind, [])
-        if not fields:
-            continue
-        targets.append(
-            {
-                "kind": "truth_claims",
-                "gap_kind": gap_kind,
-                "fields": fields,
-                "message": message_template.format(fields=", ".join(fields)),
-            }
-        )
-
-    if truth_claims.diagnostics:
-        gap_description = _first_gap_description(truth_claims.diagnostics)
-        if gap_description and targets:
-            targets[0].setdefault("gap_description", gap_description)
-    return targets
-
-
-def _invariant_repair_targets(
-    entries: list[str],
-    *,
-    invariant_report: InvariantReport | None,
-) -> list[dict[str, Any]]:
-    if not entries and (invariant_report is None or invariant_report.ok):
-        return []
-
-    failing_paths: list[str] = []
-    if invariant_report is not None:
-        failing_paths = [
-            result.test_path
-            for result in invariant_report.results
-            if result.status in {"fail", "error", "missing"}
-        ]
-    return [
-        {
-            "kind": "invariants",
-            "gap_kind": "failed",
-            "paths": failing_paths,
-            "message": (
-                "Resolve the invariant failures before claiming completion, or end truthfully if the invariant gap is still real."
-                if failing_paths
-                else "Resolve the invariant failure before claiming completion, or end truthfully if the invariant gap is still real."
-            ),
-        }
-    ]
-
-
-def _gap_description(value: Mapping[str, Any] | None) -> str | None:
-    if not isinstance(value, Mapping):
-        return None
-    token = str(value.get("gap_description") or "").strip()
-    return token or None
-
-
-def _first_gap_description(values: list[dict[str, Any]]) -> str | None:
-    for value in values:
-        token = _gap_description(value)
-        if token:
-            return token
-    return None
 ```
 
 ### `cortex/requirements.py`
@@ -3752,6 +2971,2290 @@ def _invariant_diagnostic(result: InvariantCaseResult) -> dict[str, Any]:
     if result.status == "error":
         return {"evidence_found": [result.stderr[:200]] if result.stderr else [result.test_path], "evidence_expected": [f"invariant '{result.test_path}' to run successfully"], "gap_description": f"Invariant '{result.test_path}' could not execute cleanly.", "gap_characterization": "execution_gap", "distance_signal": "moderate"}
     return {"evidence_found": [result.test_path], "evidence_expected": [f"invariant '{result.test_path}' to pass"], "gap_description": f"Invariant '{result.test_path}' failed.", "gap_characterization": "execution_gap", "distance_signal": "close"}
+```
+
+### `cortex/stop_payload.py`
+
+```python
+from __future__ import annotations
+
+import json
+import re
+from collections.abc import Mapping
+from typing import Any
+
+STOP_FIELD_KEYS = (
+    "challenge_coverage",
+    "requirement_audit",
+    "truth_claims",
+    "required_requirement_ids",
+    "failed_approach",
+    "stuck_declaration",
+)
+
+
+def extract_stop_fields(
+    payload: Mapping[str, Any], *, allow_message_fallback: bool = True
+) -> tuple[dict[str, Any] | None, str | None, list[str], int]:
+    warnings: list[str] = []
+
+    raw = payload.get("stop_fields")
+    if isinstance(raw, Mapping):
+        normalized, normalization_count = _canonicalize_map_keys(raw)
+        return normalized, "payload.stop_fields", warnings, normalization_count
+    if raw is not None:
+        warnings.append("Ignoring invalid stop_fields field; expected an object.")
+
+    if not allow_message_fallback:
+        return None, None, warnings, 0
+    if any(payload.get(key) is not None for key in STOP_FIELD_KEYS):
+        return None, None, warnings, 0
+
+    last_message = payload.get("last_assistant_message")
+    if isinstance(last_message, str):
+        parsed, marker_found, error = parse_stop_fields_json(last_message)
+        if parsed is not None:
+            normalized, normalization_count = _canonicalize_map_keys(parsed)
+            return normalized, "last_assistant_message", warnings, normalization_count
+        if marker_found and error:
+            warnings.append(f"Ignoring invalid STOP_FIELDS_JSON trailer: {error}")
+
+    return None, None, warnings, 0
+
+
+def resolve_stop_value(
+    *,
+    key: str,
+    payload: Mapping[str, Any],
+    stop_fields: dict[str, Any] | None,
+    stop_fields_source: str | None,
+    warnings: list[str],
+    value_label: str,
+) -> Any:
+    value = payload.get(key)
+    if value is not None or not (stop_fields and key in stop_fields):
+        return value
+    value = stop_fields[key]
+    if stop_fields_source == "last_assistant_message":
+        warnings.append(f"Using {value_label} parsed from last assistant message (STOP_FIELDS_JSON).")
+    elif stop_fields_source == "payload.stop_fields":
+        warnings.append(f"Using {value_label} from payload.stop_fields.")
+    return value
+
+
+def parse_stop_fields_json(text: str) -> tuple[dict[str, Any] | None, bool, str | None]:
+    for pattern in (
+        r"```(?:stop-fields|stop_fields)\s*(\{.*?\})\s*```",
+        r"```json\s*(\{.*?\"challenge_coverage\".*?\})\s*```",
+    ):
+        match = re.search(pattern, text, flags=re.DOTALL)
+        if not match:
+            continue
+        try:
+            parsed = json.loads(match.group(1))
+        except json.JSONDecodeError as exc:
+            return None, True, str(exc)
+        if not isinstance(parsed, dict):
+            return None, True, "expected a JSON object"
+        return parsed, True, None
+
+    marker = "STOP_FIELDS_JSON:"
+    idx = text.rfind(marker)
+    if idx == -1:
+        return None, False, None
+    decoder = json.JSONDecoder()
+    try:
+        parsed, _ = decoder.raw_decode(text[idx + len(marker) :].lstrip())
+    except json.JSONDecodeError as exc:
+        return None, True, str(exc)
+    if not isinstance(parsed, dict):
+        return None, True, "expected a JSON object"
+    return parsed, True, None
+
+
+def _canonicalize_map_keys(value: Mapping[str, Any]) -> tuple[dict[str, Any], int]:
+    normalized: dict[str, Any] = {}
+    normalization_count = 0
+    for raw_key, raw_value in value.items():
+        key = str(raw_key)
+        canonical_key = key.strip()
+        if canonical_key != key:
+            normalization_count += 1
+        canonical_value, nested_count = _canonicalize_value(raw_value)
+        normalization_count += nested_count
+        normalized[canonical_key] = canonical_value
+    return normalized, normalization_count
+
+
+def _canonicalize_value(value: Any) -> tuple[Any, int]:
+    if isinstance(value, Mapping):
+        return _canonicalize_map_keys(value)
+    if isinstance(value, list):
+        items: list[Any] = []
+        normalization_count = 0
+        for item in value:
+            canonical_item, nested_count = _canonicalize_value(item)
+            items.append(canonical_item)
+            normalization_count += nested_count
+        return items, normalization_count
+    return value, 0
+```
+
+### `cortex/stop_contract.py`
+
+```python
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+from enum import Enum
+from typing import Any
+
+from .stop_payload import extract_stop_fields, resolve_stop_value
+from .utils import _as_string_list
+
+STOP_PAYLOAD_KEYS = (
+    "challenge_coverage",
+    "requirement_audit",
+    "truth_claims",
+    "required_requirement_ids",
+    "failed_approach",
+    "stuck_declaration",
+)
+
+
+class ContractDeficitKind(str, Enum):
+    MISSING_STRUCTURED_STOP_FIELDS = "missing_structured_stop_fields"
+    TRAILER_FALLBACK_REJECTED = "trailer_fallback_rejected"
+    STRICT_MESSAGE_FALLBACK_REJECTED = "strict_message_fallback_rejected"
+    UNKNOWN_STOP_FAILURE = "unknown_stop_failure"
+
+
+@dataclass(frozen=True, slots=True)
+class ContractDeficit:
+    kind: ContractDeficitKind
+
+
+@dataclass(slots=True)
+class StopContract:
+    warnings: list[str]
+    stop_source: str
+    stop_fields_source: str
+    stop_fields_fallback_used: bool
+    stop_key_normalization_count: int
+    challenge_coverage: Any
+    requirement_audit: Any
+    truth_claims: Any
+    required_requirement_ids: list[str]
+    failed_approach: dict[str, Any] | None
+    stuck_declaration: dict[str, Any] | None
+    structured_stop_violation: bool
+    contract_diagnostic: dict[str, Any] | None
+    contract_deficit: ContractDeficit | None = None
+
+
+def resolve_stop_contract(
+    payload: Mapping[str, Any],
+    *,
+    allow_message_fallback: bool,
+    require_structured_stop_payload: bool,
+) -> StopContract:
+    stop_fields, stop_fields_source, warnings, normalization_count = extract_stop_fields(
+        payload, allow_message_fallback=allow_message_fallback
+    )
+    values = {
+        key: resolve_stop_value(
+            key=key,
+            payload=payload,
+            stop_fields=stop_fields,
+            stop_fields_source=stop_fields_source,
+            warnings=warnings,
+            value_label=key,
+        )
+        for key in STOP_PAYLOAD_KEYS
+    }
+    stop_source = _stop_source_label(stop_fields_source)
+    used_message_stop_fallback = bool(stop_source == "message_fallback" and stop_fields is not None)
+    if used_message_stop_fallback:
+        warnings.append(
+            "Recovered stop fields from last_assistant_message STOP_FIELDS_JSON fallback; emit structured stop fields directly."
+        )
+    if normalization_count > 0:
+        warnings.append(
+            f"Canonicalized {normalization_count} stop payload key(s) with surrounding whitespace."
+        )
+    has_structured_stop_source = _has_structured_stop_source(payload, stop_fields_source)
+    structured_stop_violation = bool(require_structured_stop_payload and not has_structured_stop_source)
+    contract_diagnostic = None
+    contract_deficit = None
+    if structured_stop_violation:
+        if used_message_stop_fallback:
+            warnings.append(
+                "Structured stop payload is required; trailer-only STOP_FIELDS_JSON fallback is rejected."
+            )
+            contract_deficit = make_contract_deficit(ContractDeficitKind.TRAILER_FALLBACK_REJECTED)
+            contract_diagnostic = structured_stop_contract_diagnostic(contract_deficit.kind)
+        else:
+            warnings.append(
+                "Structured stop payload is required; include stop fields directly or via payload.stop_fields."
+            )
+            contract_deficit = make_contract_deficit(ContractDeficitKind.MISSING_STRUCTURED_STOP_FIELDS)
+            contract_diagnostic = structured_stop_contract_diagnostic(contract_deficit.kind)
+
+    return StopContract(
+        warnings=warnings,
+        stop_source=stop_source,
+        stop_fields_source=stop_fields_source or "none",
+        stop_fields_fallback_used=used_message_stop_fallback,
+        stop_key_normalization_count=normalization_count,
+        challenge_coverage=values["challenge_coverage"],
+        requirement_audit=values["requirement_audit"],
+        truth_claims=values["truth_claims"],
+        required_requirement_ids=_as_string_list(values["required_requirement_ids"]),
+        failed_approach=_resolve_failed_approach(payload, values["failed_approach"], stop_fields=stop_fields),
+        stuck_declaration=_resolve_stuck_declaration(
+            values["stuck_declaration"],
+            warnings=warnings,
+        ),
+        structured_stop_violation=structured_stop_violation,
+        contract_diagnostic=contract_diagnostic,
+        contract_deficit=contract_deficit,
+    )
+
+
+def _resolve_failed_approach(
+    payload: Mapping[str, Any],
+    failed_approach: Any,
+    *,
+    stop_fields: Mapping[str, Any] | None = None,
+) -> dict[str, Any] | None:
+    summary = ""
+    reason = ""
+    files: list[str] = []
+
+    if isinstance(failed_approach, Mapping):
+        summary = str(
+            failed_approach.get("summary")
+            or failed_approach.get("what_was_tried")
+            or failed_approach.get("approach")
+            or ""
+        ).strip()
+        reason = str(failed_approach.get("reason") or failed_approach.get("why_failed") or "").strip()
+        files = _as_string_list(failed_approach.get("files"))
+    elif isinstance(failed_approach, str):
+        summary = failed_approach.strip()
+
+    if not summary:
+        for key in ("what_was_tried", "failed_summary", "approach", "failed_approach_summary"):
+            candidate = str(payload.get(key) or (stop_fields or {}).get(key) or "").strip()
+            if candidate:
+                summary = candidate
+                break
+    if not reason:
+        for key in ("why_failed", "failure_reason", "reason"):
+            candidate = str(payload.get(key) or (stop_fields or {}).get(key) or "").strip()
+            if candidate:
+                reason = candidate
+                break
+    if not files:
+        files = (
+            _as_string_list(payload.get("failed_files"))
+            or _as_string_list(payload.get("files"))
+            or _as_string_list(payload.get("target_files"))
+            or _as_string_list((stop_fields or {}).get("failed_files"))
+            or _as_string_list((stop_fields or {}).get("files"))
+            or _as_string_list((stop_fields or {}).get("target_files"))
+        )
+
+    if not summary or not reason:
+        return None
+    return {"summary": summary, "reason": reason, "files": files}
+
+
+def _resolve_stuck_declaration(
+    value: Any,
+    *,
+    warnings: list[str],
+) -> dict[str, Any] | None:
+    if value is None:
+        return None
+    if not isinstance(value, Mapping):
+        warnings.append("Ignoring invalid stuck_declaration; expected an object.")
+        return None
+
+    check = str(value.get("check") or "").strip()
+    approaches_tried = _as_string_list(value.get("approaches_tried"))
+    obstacle = str(value.get("obstacle") or "").strip()
+    if not (check and approaches_tried and obstacle):
+        warnings.append(
+            "Ignoring incomplete stuck_declaration; expected check, approaches_tried, and obstacle."
+        )
+        return None
+
+    return {
+        "check": check,
+        "approaches_tried": approaches_tried,
+        "obstacle": obstacle,
+    }
+
+
+def reconcile_required_requirement_ids(
+    session_required_ids: list[str], stop_required_ids: list[str]
+) -> tuple[list[str], str, str | None]:
+    if session_required_ids:
+        warning = (
+            "Ignoring required_requirement_ids from Stop payload; using SessionStart contract."
+            if stop_required_ids and set(stop_required_ids) != set(session_required_ids)
+            else None
+        )
+        return list(session_required_ids), "session", warning
+    if stop_required_ids:
+        return (
+            list(stop_required_ids),
+            "stop_payload",
+            "No SessionStart requirement contract found; using Stop-provided required_requirement_ids.",
+        )
+    return [], "none", None
+
+
+def _stop_source_label(stop_fields_source: str | None) -> str:
+    if stop_fields_source == "last_assistant_message":
+        return "message_fallback"
+    if stop_fields_source == "payload.stop_fields":
+        return "payload.stop_fields"
+    return "native"
+
+
+def _has_structured_stop_source(payload: Mapping[str, Any], stop_fields_source: str | None) -> bool:
+    return bool(
+        any(payload.get(key) is not None for key in STOP_PAYLOAD_KEYS)
+        or stop_fields_source == "payload.stop_fields"
+    )
+
+
+def make_contract_deficit(kind: ContractDeficitKind) -> ContractDeficit:
+    return ContractDeficit(kind=kind)
+
+
+def serialize_contract_deficit(contract_deficit: ContractDeficit | None) -> list[str]:
+    return [contract_deficit.kind.value] if contract_deficit is not None else []
+
+
+def structured_stop_contract_diagnostic(kind: ContractDeficitKind | str) -> dict[str, Any]:
+    kind_value = kind.value if isinstance(kind, ContractDeficitKind) else str(kind).strip()
+    if kind_value == ContractDeficitKind.TRAILER_FALLBACK_REJECTED.value:
+        return {"evidence_found": ["stop fields only via last_assistant_message STOP_FIELDS_JSON trailer"], "evidence_expected": ["native structured stop fields or payload.stop_fields"], "gap_description": "Structured stop evidence was only provided through trailer fallback.", "gap_characterization": "execution_gap", "distance_signal": "close"}
+    if kind_value == ContractDeficitKind.STRICT_MESSAGE_FALLBACK_REJECTED.value:
+        return {"evidence_found": ["stop_source=message_fallback"], "evidence_expected": ["stop_source=native or payload.stop_fields"], "gap_description": "Strict mode rejected message-fallback stop evidence.", "gap_characterization": "execution_gap", "distance_signal": "close"}
+    return {"evidence_found": ["no machine-readable stop fields"], "evidence_expected": ["native structured stop fields or payload.stop_fields"], "gap_description": "Completion was claimed without machine-readable stop evidence.", "gap_characterization": "comprehension_gap", "distance_signal": "far"}
+```
+
+### `cortex/stop_policy.py`
+
+```python
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+
+@dataclass(slots=True)
+class StopVerdict:
+    session_status: str
+    recommend_revert: bool
+    proceed: bool
+    feedback_mode: str
+    terminate_session: bool
+    stop_stage: str | None
+
+
+def compute_stop_outcome(
+    *,
+    mode: str,
+    fail_on_missing_challenge_coverage: bool,
+    fail_on_requirement_audit_gap: bool,
+    require_requirement_audit: bool,
+    challenge_ok: bool | None,
+    invariant_ok: bool | None,
+    invariant_recommend_revert: bool,
+    missing_challenge_coverage: bool,
+    requirements_gate_gap: bool,
+    requirement_audit_missing: bool,
+    structured_stop_violation: bool,
+    reconsider_required: bool = False,
+    terminate_session: bool = False,
+    stuck_declared: bool = False,
+) -> StopVerdict:
+    strict_mode = mode == "strict"
+    strict_challenge_gate = strict_mode and fail_on_missing_challenge_coverage
+    challenge_gate_violation = _challenge_gate_violation(
+        strict_challenge_gate=strict_challenge_gate,
+        missing_challenge_coverage=missing_challenge_coverage,
+        challenge_ok=challenge_ok,
+    )
+    requirement_audit_violation = _requirement_audit_violation(
+        strict_mode=strict_mode,
+        fail_on_requirement_audit_gap=fail_on_requirement_audit_gap,
+        requirements_gate_gap=requirements_gate_gap,
+        requirement_audit_missing=requirement_audit_missing,
+        require_requirement_audit=require_requirement_audit,
+    )
+
+    base_status = "completed"
+    if invariant_ok is False:
+        base_status = "failed_invariants"
+    elif structured_stop_violation:
+        base_status = "failed_stop_contract"
+    elif requirement_audit_violation:
+        base_status = "failed_requirements"
+    elif challenge_ok is False:
+        base_status = "failed_challenges"
+    elif missing_challenge_coverage and strict_challenge_gate:
+        base_status = "missing_challenge_coverage"
+
+    if base_status != "completed" and stuck_declared:
+        return StopVerdict(
+            session_status="stuck",
+            recommend_revert=False,
+            proceed=False,
+            feedback_mode="stuck",
+            terminate_session=False,
+            stop_stage=None,
+        )
+
+    recommend_revert = bool(
+        invariant_recommend_revert
+        or challenge_gate_violation
+        or requirement_audit_violation
+        or (strict_mode and structured_stop_violation)
+    )
+    stop_stage = _stop_stage(
+        base_status=base_status,
+        reconsider_required=reconsider_required,
+        terminate_session=terminate_session,
+    )
+    return StopVerdict(
+        session_status=base_status,
+        recommend_revert=recommend_revert,
+        proceed=not (recommend_revert or terminate_session),
+        feedback_mode="reconsider_approach" if base_status != "completed" and reconsider_required else "normal",
+        terminate_session=terminate_session,
+        stop_stage=stop_stage,
+    )
+
+
+def _challenge_gate_violation(
+    *,
+    strict_challenge_gate: bool,
+    missing_challenge_coverage: bool,
+    challenge_ok: bool | None,
+) -> bool:
+    return strict_challenge_gate and (missing_challenge_coverage or challenge_ok is False)
+
+
+def _requirement_audit_violation(
+    *,
+    strict_mode: bool,
+    fail_on_requirement_audit_gap: bool,
+    requirements_gate_gap: bool,
+    requirement_audit_missing: bool,
+    require_requirement_audit: bool,
+) -> bool:
+    return bool(
+        strict_mode
+        and fail_on_requirement_audit_gap
+        and (requirements_gate_gap or (requirement_audit_missing and require_requirement_audit))
+    )
+
+
+def _stop_stage(
+    *,
+    base_status: str,
+    reconsider_required: bool,
+    terminate_session: bool,
+) -> str | None:
+    if base_status == "completed":
+        return None
+    if terminate_session:
+        return "halt"
+    if reconsider_required:
+        return "reorient"
+    return "repair"
+```
+
+### `cortex/stop_signals.py`
+
+```python
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any
+
+from .utils import _as_string_list
+
+_OBJECTIVE_GAP_KEYS = ("contract", "challenges", "requirements", "truth_claims", "invariants")
+
+
+def build_stop_attempt_signature(
+    *,
+    challenge_coverage: Mapping[str, Any] | None,
+    witness: Mapping[str, list[str]] | None,
+    truth_claims_payload: Mapping[str, Any] | None,
+    failed_approach: Mapping[str, Any] | None,
+    observed_modified_files: list[str] | None,
+) -> dict[str, Any]:
+    challenge_shape: list[str] = []
+    if isinstance(challenge_coverage, Mapping):
+        for category in sorted(str(key).strip() for key in challenge_coverage.keys()):
+            raw = challenge_coverage.get(category)
+            if isinstance(raw, Mapping):
+                challenge_shape.append(f"{category}:covered={bool(raw.get('covered', False))}")
+            else:
+                challenge_shape.append(f"{category}:covered={bool(raw)}")
+
+    witnessed_commands = sorted(
+        {
+            normalize_stop_command_signal(command)
+            for command in _as_string_list((witness or {}).get("commands"))
+            if normalize_stop_command_signal(command)
+        }
+    )
+    file_signal = sorted(
+        {
+            path
+            for path in (
+                _as_string_list((truth_claims_payload or {}).get("modified_files"))
+                + _as_string_list((failed_approach or {}).get("files"))
+                + _as_string_list(observed_modified_files)
+            )
+            if path
+        }
+    )
+    return {
+        "challenge_shape": challenge_shape,
+        "witnessed_commands": witnessed_commands,
+        "file_signal": file_signal,
+    }
+
+
+def build_objective_gap_signature(
+    *,
+    stop_source: str,
+    stop_fields_fallback_used: bool,
+    structured_stop_violation: bool,
+    strict_message_fallback_violation: bool,
+    challenge_report: Any,
+    challenge_diagnostics: list[dict[str, Any]],
+    missing_challenge_coverage: bool,
+    requirement_audit: Any,
+    required_requirement_ids: list[str],
+    truth_claims_report: Mapping[str, Any] | None,
+    truth_claims_gap: bool,
+    invariant_report: Any,
+) -> dict[str, list[str]]:
+    return normalize_objective_gap_signature(
+        {
+            "contract": _contract_gap_entries(
+                stop_source=stop_source,
+                stop_fields_fallback_used=stop_fields_fallback_used,
+                structured_stop_violation=structured_stop_violation,
+                strict_message_fallback_violation=strict_message_fallback_violation,
+            ),
+            "challenges": _challenge_gap_entries(
+                challenge_report=challenge_report,
+                challenge_diagnostics=challenge_diagnostics,
+                missing_challenge_coverage=missing_challenge_coverage,
+            ),
+            "requirements": _requirement_gap_entries(
+                requirement_audit=requirement_audit,
+                required_requirement_ids=required_requirement_ids,
+            ),
+            "truth_claims": _truth_claims_gap_entries(
+                truth_claims_report=truth_claims_report,
+                truth_claims_gap=truth_claims_gap,
+            ),
+            "invariants": _invariant_gap_entries(invariant_report=invariant_report),
+        }
+    )
+
+
+def normalize_objective_gap_signature(signature: Mapping[str, Any] | None) -> dict[str, list[str]]:
+    normalized: dict[str, list[str]] = {key: [] for key in _OBJECTIVE_GAP_KEYS}
+    if not isinstance(signature, Mapping):
+        return normalized
+    for key in _OBJECTIVE_GAP_KEYS:
+        values = sorted(
+            {
+                str(value).strip()
+                for value in _as_string_list(signature.get(key))
+                if str(value).strip()
+            }
+        )
+        normalized[key] = values
+    return normalized
+
+
+def objective_gap_relation(
+    previous: Mapping[str, Any] | None,
+    current: Mapping[str, Any] | None,
+) -> str | None:
+    normalized_previous = normalize_objective_gap_signature(previous)
+    normalized_current = normalize_objective_gap_signature(current)
+    if not any(normalized_current.values()) or not any(normalized_previous.values()):
+        return None
+    if normalized_previous == normalized_current:
+        return "identical"
+
+    previous_sets = {key: set(values) for key, values in normalized_previous.items()}
+    current_sets = {key: set(values) for key, values in normalized_current.items()}
+    current_within_previous = all(current_sets[key] <= previous_sets[key] for key in _OBJECTIVE_GAP_KEYS)
+    previous_within_current = all(previous_sets[key] <= current_sets[key] for key in _OBJECTIVE_GAP_KEYS)
+    if current_within_previous and any(current_sets[key] < previous_sets[key] for key in _OBJECTIVE_GAP_KEYS):
+        return "reduced"
+    if previous_within_current and any(previous_sets[key] < current_sets[key] for key in _OBJECTIVE_GAP_KEYS):
+        return "expanded"
+    return "substituted"
+
+
+def classify_objective_gap_state(
+    *,
+    previous_signature: Mapping[str, Any] | None,
+    previous_attempts: int,
+    current_signature: Mapping[str, Any] | None,
+    session_status: str,
+    stuck_declared: bool,
+) -> tuple[str | None, int, str]:
+    normalized_current = normalize_objective_gap_signature(current_signature)
+    if session_status == "completed":
+        return None, 0, ""
+    if stuck_declared or session_status == "stuck":
+        return None, 0, ""
+    if not any(normalized_current.values()):
+        return None, 0, ""
+
+    normalized_previous = normalize_objective_gap_signature(previous_signature)
+    if previous_attempts <= 0 or not any(normalized_previous.values()):
+        return (
+            "observed",
+            1,
+            "Unresolved objective gap identified; this failed stop is the first recorded observation of this gap.",
+        )
+
+    relation = objective_gap_relation(normalized_previous, normalized_current)
+    if relation == "identical":
+        attempts = previous_attempts + 1
+        if attempts >= 3:
+            return (
+                "misaligned",
+                attempts,
+                "Unresolved objective gap is identical across 3+ failed stops; reassess the goal, mechanism, and whether the current path is actually solving the task.",
+            )
+        return (
+            "stagnant",
+            attempts,
+            "Unresolved objective gap is identical across failed stops; local activity is not reducing the real gap.",
+        )
+    if relation == "reduced":
+        return (
+            "reduced",
+            1,
+            "Unresolved objective gap strictly shrank; continue only if the remaining gap is now the real blocker.",
+        )
+    if relation == "expanded":
+        return (
+            "expanded",
+            1,
+            "Unresolved objective gap expanded; new unresolved obligations were introduced.",
+        )
+    if relation == "substituted":
+        return (
+            "substituted",
+            1,
+            "Unresolved objective gap changed by substitution rather than pure reduction; reassess whether the new gap is actually closer to completion.",
+        )
+    return (
+        "observed",
+        1,
+        "Unresolved objective gap identified; this failed stop is the first recorded observation of this gap.",
+    )
+
+
+def stop_attempt_similarity(previous: Mapping[str, Any] | None, current: Mapping[str, Any]) -> float | None:
+    if not isinstance(previous, Mapping):
+        return None
+    scores = [
+        _signal_jaccard(previous.get("challenge_shape"), current.get("challenge_shape")),
+        _signal_jaccard(previous.get("witnessed_commands"), current.get("witnessed_commands")),
+        _signal_jaccard(previous.get("file_signal"), current.get("file_signal")),
+    ]
+    present_scores = [score for score in scores if score is not None]
+    return round(sum(present_scores) / len(present_scores), 3) if present_scores else None
+
+
+def normalize_stop_command_signal(command: str) -> str:
+    return " ".join(str(command).strip().lower().split())
+
+
+def _signal_jaccard(left: Any, right: Any) -> float | None:
+    left_set = set(_as_string_list(left))
+    right_set = set(_as_string_list(right))
+    if not left_set and not right_set:
+        return None
+    union = left_set | right_set
+    if not union:
+        return None
+    return len(left_set & right_set) / len(union)
+
+
+def _contract_gap_entries(
+    *,
+    stop_source: str,
+    stop_fields_fallback_used: bool,
+    structured_stop_violation: bool,
+    strict_message_fallback_violation: bool,
+) -> list[str]:
+    if not structured_stop_violation:
+        return []
+    if strict_message_fallback_violation:
+        return ["strict_message_fallback_rejected"]
+    if stop_fields_fallback_used or stop_source == "message_fallback":
+        return ["trailer_fallback_rejected"]
+    return ["missing_structured_stop_fields"]
+
+
+def _challenge_gap_entries(
+    *,
+    challenge_report: Any,
+    challenge_diagnostics: list[dict[str, Any]],
+    missing_challenge_coverage: bool,
+) -> list[str]:
+    if challenge_report is None:
+        entries = _diagnostic_gap_entries(challenge_diagnostics)
+        if entries:
+            return entries
+        return ["__all__:missing"] if missing_challenge_coverage else []
+
+    entries = {
+        str(item).strip()
+        for item in _as_string_list(getattr(challenge_report, "gap_entries", []))
+        if str(item).strip()
+    }
+    if entries:
+        return sorted(entries)
+
+    entries = set()
+    unverified = set(getattr(challenge_report, "unverified_categories", []))
+    uncheckable = set(getattr(challenge_report, "uncheckable_categories", []))
+    for category in sorted(set(getattr(challenge_report, "missing_categories", []))):
+        if category in unverified or category in uncheckable:
+            failure_class = "uncheckable" if category in uncheckable else "unverified"
+        else:
+            failure_class = "uncovered"
+        entries.add(f"{category}:{failure_class}")
+    return sorted(entries)
+
+
+def _requirement_gap_entries(
+    *,
+    requirement_audit: Any,
+    required_requirement_ids: list[str],
+) -> list[str]:
+    if not getattr(requirement_audit, "gap", False) and not getattr(requirement_audit, "missing", False):
+        return []
+
+    details = getattr(requirement_audit, "details", None)
+    entries = {
+        str(item).strip()
+        for item in _as_string_list((details or {}).get("gap_entries"))
+        if str(item).strip()
+    }
+    if not entries and getattr(requirement_audit, "missing", False):
+        if required_requirement_ids:
+            entries.update(f"{item_id}:missing" for item_id in sorted(set(required_requirement_ids)))
+        else:
+            entries.add("__audit__:missing")
+    return sorted(entries)
+
+
+def _truth_claims_gap_entries(
+    *,
+    truth_claims_report: Mapping[str, Any] | None,
+    truth_claims_gap: bool,
+) -> list[str]:
+    if not truth_claims_gap or not isinstance(truth_claims_report, Mapping):
+        return []
+    entries = {
+        str(item).strip()
+        for item in _as_string_list(truth_claims_report.get("gap_entries"))
+        if str(item).strip()
+    }
+    if not entries and truth_claims_report.get("errors"):
+        entries.add("__truth_claims__:invalid_shape")
+    return sorted(entries)
+
+
+def _invariant_gap_entries(*, invariant_report: Any) -> list[str]:
+    if invariant_report is None:
+        return []
+    entries: list[str] = []
+    for result in getattr(invariant_report, "results", []):
+        status = str(getattr(result, "status", "") or "").strip().lower()
+        test_path = str(getattr(result, "test_path", "") or "").strip() or "__invariant__"
+        if status == "missing":
+            entries.append(f"{test_path}:missing_path")
+        elif status == "error":
+            entries.append(f"{test_path}:execution_failed")
+        elif status == "fail":
+            entries.append(f"{test_path}:failed")
+    return sorted(set(entries))
+
+
+def _diagnostic_gap_entries(diagnostics: list[dict[str, Any]]) -> list[str]:
+    entries: set[str] = set()
+    for diagnostic in diagnostics:
+        entries.update(
+            str(item).strip()
+            for item in _as_string_list(diagnostic.get("gap_entries"))
+            if str(item).strip()
+        )
+    return sorted(entries)
+```
+
+### `cortex/stop_runtime.py`
+
+```python
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from enum import Enum
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+from .challenges import ChallengeEnforcer, ChallengeReport
+from .core_helpers import (
+    session_changed_files_since_baseline,
+    session_git_snapshot,
+    session_metadata,
+    session_required_requirement_ids,
+    session_witness_context,
+)
+from .genome import CortexGenome
+from .graveyard import Graveyard
+from .invariants import InvariantReport, InvariantRunner
+from .requirements import (
+    RequirementAuditEvaluation,
+    TruthClaimsEvaluation,
+    _normalize_command,
+    evaluate_requirement_audit_payload,
+    evaluate_truth_claims_payload,
+)
+from .stop_contract import (
+    ContractDeficit,
+    ContractDeficitKind,
+    StopContract,
+    make_contract_deficit,
+    reconcile_required_requirement_ids,
+    serialize_contract_deficit,
+    structured_stop_contract_diagnostic,
+)
+from .stop_policy import compute_stop_outcome
+from .stop_signals import (
+    build_objective_gap_signature,
+    build_stop_attempt_signature,
+    classify_objective_gap_state,
+    normalize_objective_gap_signature,
+    stop_attempt_similarity,
+)
+from .store import SQLiteStore
+from .utils import _as_bool, _as_string_list, _normalize_repo_relative_path, _unique_list
+
+LOOP_WARNING = (
+    "Stop attempt is highly similar to the previous failed Stop; reconsider the approach "
+    "instead of refining the same attempt."
+)
+
+
+@dataclass(slots=True)
+class StopPathOutcome:
+    warnings: list[str]
+    challenge_report: ChallengeReport | None
+    challenge_diagnostics: list[dict[str, Any]]
+    missing_challenge_coverage: bool
+    invariant_report: InvariantReport | None
+    requirement_audit: RequirementAuditEvaluation
+    truth_claims: TruthClaimsEvaluation
+    required_requirement_ids: list[str]
+    required_requirement_ids_source: str
+    contract_diagnostic: dict[str, Any] | None
+    git_snapshot: dict[str, Any] | None
+    stuck_declaration: dict[str, Any] | None
+    structured_stop_violation: bool
+    strict_message_fallback_violation: bool
+    enforcement_pass: bool
+    session_status: str
+    recommend_revert: bool
+    proceed: bool
+    feedback_mode: str
+    terminate_session: bool
+    stop_stage: str | None
+    stop_attempt_signature: dict[str, Any]
+    loop_detected: bool
+    loop_similarity: float | None
+    objective_gap_state: str | None
+    objective_gap_unchanged_attempts: int
+    objective_gap_signature: dict[str, list[str]]
+    objective_gap_reason: str
+    repair_targets: list[dict[str, Any]]
+    derived_evidence: dict[str, Any]
+    pre_stop_review_card: dict[str, Any]
+    scope_report: dict[str, Any]
+
+
+class TruthClaimDeficitKind(str, Enum):
+    INVALID_SHAPE = "invalid_shape"
+    UNVERIFIED = "unverified"
+    UNCHECKABLE = "uncheckable"
+
+
+class ChallengeDeficitScopeKind(str, Enum):
+    ALL = "all"
+    CATEGORY = "category"
+
+
+class ChallengeDeficitKind(str, Enum):
+    MISSING = "missing"
+    INVALID_SHAPE = "invalid_shape"
+    UNCOVERED = "uncovered"
+    UNVERIFIED = "unverified"
+    UNCHECKABLE = "uncheckable"
+
+
+class InvariantDeficitKind(str, Enum):
+    MISSING_PATH = "missing_path"
+    EXECUTION_FAILED = "execution_failed"
+    FAILED = "failed"
+
+
+class RequirementDeficitSubjectKind(str, Enum):
+    AUDIT = "audit"
+    ITEM = "item"
+    REQUIREMENT = "requirement"
+
+
+class RequirementDeficitKind(str, Enum):
+    MISSING = "missing"
+    INVALID_SHAPE = "invalid_shape"
+    INCOMPLETE = "incomplete"
+    EVIDENCE_MISSING = "evidence_missing"
+    EVIDENCE_UNVERIFIED = "evidence_unverified"
+    GAP_MISSING = "gap_missing"
+    STATUS_INVALID = "status_invalid"
+    DUPLICATE_ID = "duplicate_id"
+    FAIL_DECLARED = "fail_declared"
+
+
+@dataclass(frozen=True, slots=True)
+class RequirementDeficit:
+    subject_kind: RequirementDeficitSubjectKind
+    gap_kind: RequirementDeficitKind
+    requirement_id: str | None = None
+    item_placeholder: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ChallengeDeficit:
+    scope_kind: ChallengeDeficitScopeKind
+    gap_kind: ChallengeDeficitKind
+    category: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class InvariantDeficit:
+    test_path: str
+    gap_kind: InvariantDeficitKind
+
+
+@dataclass(frozen=True, slots=True)
+class TruthClaimDeficit:
+    field: str
+    gap_kind: TruthClaimDeficitKind
+    claim_identity: str | None = None
+
+
+class StopPathRunner:
+    def __init__(
+        self,
+        *,
+        root: Path,
+        store: SQLiteStore,
+        genome: CortexGenome,
+        challenges: ChallengeEnforcer,
+        invariants: InvariantRunner,
+        graveyard: Graveyard,
+        session_metadata_loader: Callable[[SQLiteStore, str], dict[str, Any]] = session_metadata,
+        session_git_snapshotter: Callable[[Path], dict[str, Any]] = session_git_snapshot,
+        session_changed_files_since_baseline_fn: Callable[
+            ..., tuple[list[str] | None, str | None]
+        ] = session_changed_files_since_baseline,
+        session_required_requirement_ids_loader: Callable[
+            [SQLiteStore, str], list[str]
+        ] = session_required_requirement_ids,
+        session_witness_context_loader: Callable[
+            [SQLiteStore, str], Mapping[str, list[str]]
+        ] = session_witness_context,
+    ) -> None:
+        self.root = root
+        self.store = store
+        self.genome = genome
+        self.challenges = challenges
+        self.invariants = invariants
+        self.graveyard = graveyard
+        self._session_metadata = session_metadata_loader
+        self._session_git_snapshot = session_git_snapshotter
+        self._session_changed_files_since_baseline = session_changed_files_since_baseline_fn
+        self._session_required_requirement_ids = session_required_requirement_ids_loader
+        self._session_witness_context = session_witness_context_loader
+
+    def run(
+        self,
+        *,
+        session_id: str,
+        payload: Mapping[str, Any],
+        stop_contract: StopContract,
+    ) -> StopPathOutcome:
+        session_meta = self._session_metadata(self.store, session_id)
+        warnings = list(stop_contract.warnings)
+        baseline_git_snapshot = (
+            dict(session_meta.get("git_snapshot"))
+            if isinstance(session_meta.get("git_snapshot"), Mapping)
+            else None
+        )
+        strict_message_fallback_violation = (
+            self.genome.hooks.mode == "strict" and stop_contract.stop_source == "message_fallback"
+        )
+        contract_diagnostic = stop_contract.contract_diagnostic
+        contract_deficit = stop_contract.contract_deficit
+        if stop_contract.structured_stop_violation and contract_deficit is None:
+            if stop_contract.stop_fields_fallback_used or stop_contract.stop_source == "message_fallback":
+                contract_deficit = make_contract_deficit(ContractDeficitKind.TRAILER_FALLBACK_REJECTED)
+            else:
+                contract_deficit = make_contract_deficit(ContractDeficitKind.MISSING_STRUCTURED_STOP_FIELDS)
+        if strict_message_fallback_violation:
+            warnings.append(
+                "Strict mode rejects Stop message-fallback payloads; send stop fields natively or via payload.stop_fields."
+            )
+            contract_deficit = make_contract_deficit(ContractDeficitKind.STRICT_MESSAGE_FALLBACK_REJECTED)
+            if contract_diagnostic is None:
+                contract_diagnostic = structured_stop_contract_diagnostic(
+                    ContractDeficitKind.STRICT_MESSAGE_FALLBACK_REJECTED
+                )
+
+        coverage_payload = stop_contract.challenge_coverage
+        challenge_report: ChallengeReport | None = None
+        challenge_diagnostics: list[dict[str, Any]] = []
+        missing_challenge_coverage = False
+        require_verifiable_challenge_coverage = (
+            self.genome.hooks.mode == "strict"
+            and self.genome.hooks.fail_on_missing_challenge_coverage
+        )
+        needs_witness = bool(
+            (require_verifiable_challenge_coverage and isinstance(coverage_payload, Mapping))
+            or stop_contract.requirement_audit is not None
+            or stop_contract.truth_claims is not None
+        )
+        observed_witness = (
+            self._session_witness_context(self.store, session_id)
+            if needs_witness
+            else {"commands": [], "tools": []}
+        )
+        witness = observed_witness
+        if isinstance(coverage_payload, Mapping):
+            challenge_report = self.challenges.evaluate(
+                session_id=session_id,
+                coverage_payload=coverage_payload,
+                require_verifiable_coverage=require_verifiable_challenge_coverage,
+                root=self.root,
+                witness=witness,
+            )
+            if not challenge_report.ok:
+                warnings.append(
+                    "Missing challenge coverage for categories: "
+                    + ", ".join(challenge_report.missing_categories)
+                )
+            warnings.extend(challenge_report.config_warnings)
+            challenge_diagnostics = list(challenge_report.diagnostics)
+        elif coverage_payload is not None:
+            missing_challenge_coverage = self.genome.challenges.require_coverage
+            warnings.append(
+                "Invalid challenge_coverage format; expected an object mapping category names to values."
+            )
+            challenge_diagnostics = self.challenges.invalid_coverage_diagnostics(coverage_payload)
+        elif self.genome.challenges.require_coverage:
+            missing_challenge_coverage = True
+            message = (
+                "No challenge_coverage provided in Stop payload; skipping challenge gate recording. "
+                "Include challenge_coverage directly or via payload.stop_fields"
+            )
+            if self.genome.hooks.allow_message_stop_fallback:
+                message += ", or as a STOP_FIELDS_JSON trailer"
+            warnings.append(message + ".")
+            challenge_diagnostics = self.challenges.missing_coverage_diagnostics()
+
+        required_requirement_ids, requirement_ids_source, required_ids_warning = (
+            reconcile_required_requirement_ids(
+                self._session_required_requirement_ids(self.store, session_id),
+                list(stop_contract.required_requirement_ids),
+            )
+        )
+        if required_ids_warning:
+            warnings.append(required_ids_warning)
+
+        truth_claims_payload = (
+            stop_contract.truth_claims if isinstance(stop_contract.truth_claims, Mapping) else None
+        )
+        has_modified_files_claim = bool(
+            truth_claims_payload and _as_string_list(truth_claims_payload.get("modified_files"))
+        )
+        observed_modified_files: list[str] | None = None
+        modified_files_error: str | None = None
+        if has_modified_files_claim:
+            current_git_snapshot = self._session_git_snapshot(self.root)
+            observed_modified_files, modified_files_error = self._session_changed_files_since_baseline(
+                baseline_snapshot=baseline_git_snapshot,
+                current_snapshot=current_git_snapshot,
+            )
+        else:
+            modified_files_error = "truth_claims.modified_files not present in stop payload"
+
+        requirement_audit = evaluate_requirement_audit_payload(
+            stop_contract.requirement_audit,
+            require_requirement_audit=self.genome.hooks.require_requirement_audit,
+            require_evidence_for_passed_requirement=self.genome.hooks.require_evidence_for_passed_requirement,
+            required_requirement_ids=required_requirement_ids,
+            root=self.root,
+            witness=witness,
+        )
+        warnings.extend(requirement_audit.warnings)
+        truth_claims = evaluate_truth_claims_payload(
+            stop_contract.truth_claims,
+            root=self.root,
+            witness=witness,
+            observed_modified_files=observed_modified_files,
+            modified_files_error=modified_files_error,
+        )
+        warnings.extend(truth_claims.warnings)
+
+        invariant_report = None
+        if self.genome.invariants.run_on_stop and _as_bool(payload.get("run_invariants"), True):
+            invariant_report = self.invariants.run(
+                session_id=session_id,
+                extra_pytest_args=_as_string_list(payload.get("pytest_args")),
+            )
+            if not invariant_report.ok:
+                warnings.append("Invariant suite reported failures.")
+
+        if stop_contract.failed_approach:
+            self.graveyard.record_failure(
+                session_id=session_id,
+                summary=str(stop_contract.failed_approach["summary"]),
+                reason=str(stop_contract.failed_approach["reason"]),
+                files=_as_string_list(stop_contract.failed_approach.get("files")),
+            )
+
+        structured_stop_violation = (
+            stop_contract.structured_stop_violation or strict_message_fallback_violation
+        )
+        challenge_ok = None if challenge_report is None else challenge_report.ok
+        invariant_ok = None if invariant_report is None else invariant_report.ok
+        requirements_gate_gap = requirement_audit.gap or truth_claims.gap
+        stop_attempt_signature = build_stop_attempt_signature(
+            challenge_coverage=coverage_payload if isinstance(coverage_payload, Mapping) else None,
+            witness=witness,
+            truth_claims_payload=truth_claims_payload,
+            failed_approach=stop_contract.failed_approach,
+            observed_modified_files=observed_modified_files,
+        )
+        previous_signature = session_meta.get("stop_attempt_signature")
+        loop_similarity = stop_attempt_similarity(
+            previous_signature if isinstance(previous_signature, Mapping) else None,
+            stop_attempt_signature,
+        )
+        loop_detected = bool(loop_similarity is not None and loop_similarity >= 0.85)
+        objective_gap_signature = build_objective_gap_signature(
+            stop_source=stop_contract.stop_source,
+            stop_fields_fallback_used=stop_contract.stop_fields_fallback_used,
+            structured_stop_violation=structured_stop_violation,
+            strict_message_fallback_violation=strict_message_fallback_violation,
+            challenge_report=challenge_report,
+            challenge_diagnostics=challenge_diagnostics,
+            missing_challenge_coverage=missing_challenge_coverage,
+            requirement_audit=requirement_audit,
+            required_requirement_ids=required_requirement_ids,
+            truth_claims_report=truth_claims.report,
+            truth_claims_gap=truth_claims.gap,
+            invariant_report=invariant_report,
+        )
+        if contract_deficit is not None:
+            objective_gap_signature = normalize_objective_gap_signature(
+                {
+                    **objective_gap_signature,
+                    "contract": serialize_contract_deficit(contract_deficit),
+                }
+            )
+        verdict = compute_stop_outcome(
+            mode=self.genome.hooks.mode,
+            fail_on_missing_challenge_coverage=self.genome.hooks.fail_on_missing_challenge_coverage,
+            fail_on_requirement_audit_gap=self.genome.hooks.fail_on_requirement_audit_gap,
+            require_requirement_audit=self.genome.hooks.require_requirement_audit,
+            challenge_ok=challenge_ok,
+            invariant_ok=invariant_ok,
+            invariant_recommend_revert=bool(invariant_report and invariant_report.recommend_revert),
+            missing_challenge_coverage=missing_challenge_coverage,
+            requirements_gate_gap=requirements_gate_gap,
+            requirement_audit_missing=requirement_audit.missing,
+            structured_stop_violation=structured_stop_violation,
+            reconsider_required=False,
+            terminate_session=False,
+            stuck_declared=stop_contract.stuck_declaration is not None,
+        )
+        if (
+            verdict.session_status != "completed"
+            and verdict.session_status != "stuck"
+            and not any(objective_gap_signature.values())
+        ):
+            contract_deficit = make_contract_deficit(ContractDeficitKind.UNKNOWN_STOP_FAILURE)
+            objective_gap_signature = normalize_objective_gap_signature(
+                {
+                    **objective_gap_signature,
+                    "contract": serialize_contract_deficit(contract_deficit),
+                }
+            )
+        previous_objective_gap_signature = (
+            session_meta.get("objective_gap_signature")
+            if isinstance(session_meta.get("objective_gap_signature"), Mapping)
+            else None
+        )
+        previous_unchanged_attempts = _safe_int(
+            session_meta.get(
+                "objective_gap_unchanged_attempts",
+                session_meta.get("unchanged_objective_gap_attempts"),
+            ),
+            default=0,
+        )
+        objective_gap_state, objective_gap_unchanged_attempts, objective_gap_reason = classify_objective_gap_state(
+            previous_signature=previous_objective_gap_signature,
+            previous_attempts=previous_unchanged_attempts,
+            current_signature=objective_gap_signature,
+            session_status=verdict.session_status,
+            stuck_declared=stop_contract.stuck_declaration is not None,
+        )
+        reconsider_required = objective_gap_state in {"stagnant", "misaligned"}
+        terminate_session = objective_gap_state == "misaligned"
+        verdict = compute_stop_outcome(
+            mode=self.genome.hooks.mode,
+            fail_on_missing_challenge_coverage=self.genome.hooks.fail_on_missing_challenge_coverage,
+            fail_on_requirement_audit_gap=self.genome.hooks.fail_on_requirement_audit_gap,
+            require_requirement_audit=self.genome.hooks.require_requirement_audit,
+            challenge_ok=challenge_ok,
+            invariant_ok=invariant_ok,
+            invariant_recommend_revert=bool(invariant_report and invariant_report.recommend_revert),
+            missing_challenge_coverage=missing_challenge_coverage,
+            requirements_gate_gap=requirements_gate_gap,
+            requirement_audit_missing=requirement_audit.missing,
+            structured_stop_violation=structured_stop_violation,
+            reconsider_required=reconsider_required,
+            terminate_session=terminate_session,
+            stuck_declared=stop_contract.stuck_declaration is not None,
+        )
+        if verdict.session_status != "completed":
+            if objective_gap_state in {"stagnant", "misaligned"}:
+                warnings.append(objective_gap_reason)
+                if loop_detected:
+                    warnings.append(
+                        "Local stop attempt still resembles the previous failed Stop while the unresolved objective gap remains unchanged."
+                    )
+            elif loop_detected:
+                warnings.append(LOOP_WARNING)
+        enforcement_pass = verdict.session_status == "completed"
+        repair_targets = _build_repair_targets(
+            stop_stage=verdict.stop_stage,
+            structured_stop_violation=structured_stop_violation,
+            strict_message_fallback_violation=strict_message_fallback_violation,
+            contract_deficit=contract_deficit,
+            contract_diagnostic=contract_diagnostic,
+            objective_gap_signature=objective_gap_signature,
+            challenge_report=challenge_report,
+            challenge_diagnostics=challenge_diagnostics,
+            requirement_audit=requirement_audit,
+            truth_claims=truth_claims,
+            invariant_report=invariant_report,
+        )
+        derived_evidence = _build_derived_evidence(
+            witness=observed_witness,
+            observed_modified_files=observed_modified_files,
+            observed_modified_files_reason=modified_files_error,
+            required_requirement_ids=required_requirement_ids,
+        )
+        pre_stop_review_card = _build_pre_stop_review_card(
+            root=self.root,
+            session_metadata=session_meta,
+            derived_evidence=derived_evidence,
+            enforcement_pass=enforcement_pass,
+            session_status=verdict.session_status,
+            structured_stop_violation=structured_stop_violation,
+            missing_challenge_coverage=missing_challenge_coverage,
+            requirement_audit=requirement_audit,
+            truth_claims=truth_claims,
+            invariant_report=invariant_report,
+            objective_gap_state=objective_gap_state,
+            loop_detected=loop_detected,
+        )
+        scope_report = _build_scope_report(
+            root=self.root,
+            session_metadata=session_meta,
+            derived_evidence=derived_evidence,
+        )
+        scope_warning = _scope_overreach_warning(scope_report)
+        if scope_warning:
+            warnings.append(scope_warning)
+
+        return StopPathOutcome(
+            warnings=warnings,
+            challenge_report=challenge_report,
+            challenge_diagnostics=challenge_diagnostics,
+            missing_challenge_coverage=missing_challenge_coverage,
+            invariant_report=invariant_report,
+            requirement_audit=requirement_audit,
+            truth_claims=truth_claims,
+            required_requirement_ids=required_requirement_ids,
+            required_requirement_ids_source=requirement_ids_source,
+            contract_diagnostic=contract_diagnostic,
+            git_snapshot=baseline_git_snapshot,
+            stuck_declaration=stop_contract.stuck_declaration,
+            structured_stop_violation=structured_stop_violation,
+            strict_message_fallback_violation=strict_message_fallback_violation,
+            enforcement_pass=enforcement_pass,
+            session_status=verdict.session_status,
+            recommend_revert=verdict.recommend_revert,
+            proceed=verdict.proceed,
+            feedback_mode=verdict.feedback_mode,
+            terminate_session=verdict.terminate_session,
+            stop_stage=verdict.stop_stage,
+            stop_attempt_signature=stop_attempt_signature,
+            loop_detected=loop_detected,
+            loop_similarity=loop_similarity,
+            objective_gap_state=objective_gap_state,
+            objective_gap_unchanged_attempts=objective_gap_unchanged_attempts,
+            objective_gap_signature=objective_gap_signature,
+            objective_gap_reason=objective_gap_reason,
+            repair_targets=repair_targets,
+            derived_evidence=derived_evidence,
+            pre_stop_review_card=pre_stop_review_card,
+            scope_report=scope_report,
+        )
+
+    @staticmethod
+    def close_session_metadata(
+        *,
+        outcome: StopPathOutcome,
+        stop_contract: StopContract,
+        executive_signature: str | None,
+        executive_record: dict[str, Any] | None,
+    ) -> dict[str, Any]:
+        challenge_report = outcome.challenge_report
+        invariant_report = outcome.invariant_report
+        requirement_audit = outcome.requirement_audit
+        truth_claims = outcome.truth_claims
+        requirement_audit_gap = requirement_audit.gap
+        truth_claims_gap = truth_claims.gap
+        requirements_gate_gap = requirement_audit_gap or truth_claims_gap
+        challenge_ok = None if challenge_report is None else challenge_report.ok
+        invariant_ok = None if invariant_report is None else invariant_report.ok
+        return {
+            "hook": "Stop",
+            "enforcement_pass": outcome.enforcement_pass,
+            "challenge_ok": challenge_ok,
+            "challenge_diagnostics": outcome.challenge_diagnostics,
+            "challenge_coverage_missing": outcome.missing_challenge_coverage,
+            "challenge_unverified_categories": (
+                [] if challenge_report is None else challenge_report.unverified_categories
+            ),
+            "challenge_uncheckable_categories": (
+                [] if challenge_report is None else challenge_report.uncheckable_categories
+            ),
+            "invariant_ok": invariant_ok,
+            "requirement_audit_ok": (
+                None
+                if not isinstance(requirement_audit.details, Mapping)
+                else requirement_audit.details.get("ok")
+            ),
+            "requirement_audit_diagnostics": requirement_audit.diagnostics,
+            "requirement_audit_missing": requirement_audit.missing,
+            "requirement_audit_gap": requirement_audit_gap,
+            "truth_claims_ok": None if truth_claims.report is None else truth_claims.report["ok"],
+            "truth_claims_diagnostics": truth_claims.diagnostics,
+            "truth_claims_gap": truth_claims_gap,
+            "requirements_gate_gap": requirements_gate_gap,
+            "required_requirement_ids": outcome.required_requirement_ids,
+            "required_requirement_ids_source": outcome.required_requirement_ids_source,
+            "contract_diagnostic": outcome.contract_diagnostic,
+            "git_snapshot": outcome.git_snapshot,
+            "stuck_declared": outcome.stuck_declaration is not None,
+            "stuck_declaration": outcome.stuck_declaration,
+            "structured_stop_violation": outcome.structured_stop_violation,
+            "stop_source": stop_contract.stop_source,
+            "stop_fields_source": stop_contract.stop_fields_source,
+            "stop_fields_fallback_used": stop_contract.stop_fields_fallback_used,
+            "stop_key_normalization_count": stop_contract.stop_key_normalization_count,
+            "strict_message_fallback_violation": outcome.strict_message_fallback_violation,
+            "feedback_mode": outcome.feedback_mode,
+            "terminate_session": outcome.terminate_session,
+            "stop_stage": outcome.stop_stage,
+            "stop_attempt_signature": outcome.stop_attempt_signature,
+            "loop_detected": outcome.loop_detected,
+            "loop_similarity": outcome.loop_similarity,
+            "objective_gap_state": outcome.objective_gap_state,
+            "objective_gap_unchanged_attempts": outcome.objective_gap_unchanged_attempts,
+            "objective_gap_signature": outcome.objective_gap_signature,
+            "objective_gap_reason": outcome.objective_gap_reason,
+            "repair_targets": outcome.repair_targets,
+            "warnings": outcome.warnings,
+            "derived_evidence": outcome.derived_evidence,
+            "pre_stop_review_card": outcome.pre_stop_review_card,
+            "scope_report": outcome.scope_report,
+            "executive_last_stop_signature": executive_signature,
+            "executive_memory_recorded": bool(executive_record),
+            "executive_memory_record_id": None if executive_record is None else executive_record["id"],
+        }
+
+    @staticmethod
+    def response_payload(
+        *,
+        outcome: StopPathOutcome,
+        stop_contract: StopContract,
+    ) -> dict[str, Any]:
+        challenge_report = outcome.challenge_report
+        requirement_audit = outcome.requirement_audit
+        truth_claims = outcome.truth_claims
+        return {
+            "session_status": outcome.session_status,
+            "challenge_report": None if challenge_report is None else challenge_report.to_dict(),
+            "challenge_diagnostics": outcome.challenge_diagnostics,
+            "challenge_coverage_missing": outcome.missing_challenge_coverage,
+            "invariant_report": None if outcome.invariant_report is None else outcome.invariant_report.to_dict(),
+            "requirement_audit_report": requirement_audit.report,
+            "requirement_audit_diagnostics": requirement_audit.diagnostics,
+            "truth_claims_report": truth_claims.report,
+            "truth_claims_diagnostics": truth_claims.diagnostics,
+            "required_requirement_ids": outcome.required_requirement_ids,
+            "requirement_audit_missing": requirement_audit.missing,
+            "requirement_audit_gap": requirement_audit.gap,
+            "truth_claims_gap": truth_claims.gap,
+            "requirements_gate_gap": requirement_audit.gap or truth_claims.gap,
+            "enforcement_pass": outcome.enforcement_pass,
+            "contract_diagnostic": outcome.contract_diagnostic,
+            "stuck_declared": outcome.stuck_declaration is not None,
+            "stuck_declaration": outcome.stuck_declaration,
+            "structured_stop_violation": outcome.structured_stop_violation,
+            "stop_source": stop_contract.stop_source,
+            "stop_fields_source": stop_contract.stop_fields_source,
+            "stop_fields_fallback_used": stop_contract.stop_fields_fallback_used,
+            "stop_key_normalization_count": stop_contract.stop_key_normalization_count,
+            "feedback_mode": outcome.feedback_mode,
+            "terminate_session": outcome.terminate_session,
+            "stop_stage": outcome.stop_stage,
+            "stop_attempt_signature": outcome.stop_attempt_signature,
+            "loop_detected": outcome.loop_detected,
+            "loop_similarity": outcome.loop_similarity,
+            "objective_gap_state": outcome.objective_gap_state,
+            "objective_gap_unchanged_attempts": outcome.objective_gap_unchanged_attempts,
+            "objective_gap_signature": outcome.objective_gap_signature,
+            "objective_gap_reason": outcome.objective_gap_reason,
+            "repair_targets": outcome.repair_targets,
+            "derived_evidence": outcome.derived_evidence,
+            "pre_stop_review_card": outcome.pre_stop_review_card,
+            "scope_report": outcome.scope_report,
+            "recommend_revert": outcome.recommend_revert,
+            "proceed": outcome.proceed,
+        }
+
+
+def _build_derived_evidence(
+    *,
+    witness: Mapping[str, Any] | None,
+    observed_modified_files: list[str] | None,
+    observed_modified_files_reason: str | None,
+    required_requirement_ids: list[str],
+) -> dict[str, Any]:
+    observed_commands = _unique_list(
+        [
+            normalized
+            for value in _as_string_list((witness or {}).get("commands"))
+            if (normalized := _normalize_command(value))
+        ]
+    )
+    observed_tools = _unique_list(_as_string_list((witness or {}).get("tools")))
+    unavailable_reason = None
+    if observed_modified_files is None:
+        unavailable_reason = (
+            str(observed_modified_files_reason or "").strip()
+            or "session-scoped modified-files evidence unavailable"
+        )
+    return {
+        "observed_commands": observed_commands,
+        "observed_tools": observed_tools,
+        "observed_modified_files": (
+            None if observed_modified_files is None else _unique_list(_as_string_list(observed_modified_files))
+        ),
+        "observed_modified_files_reason": unavailable_reason,
+        "required_requirement_ids": _unique_list(_as_string_list(required_requirement_ids)),
+    }
+
+
+def _build_pre_stop_review_card(
+    *,
+    root: Path,
+    session_metadata: Mapping[str, Any],
+    derived_evidence: Mapping[str, Any],
+    enforcement_pass: bool,
+    session_status: str,
+    structured_stop_violation: bool,
+    missing_challenge_coverage: bool,
+    requirement_audit: RequirementAuditEvaluation,
+    truth_claims: TruthClaimsEvaluation,
+    invariant_report: InvariantReport | None,
+    objective_gap_state: str | None,
+    loop_detected: bool,
+) -> dict[str, Any]:
+    unexpected_changes = _pre_stop_unexpected_changes(
+        root=root,
+        session_metadata=session_metadata,
+        derived_evidence=derived_evidence,
+    )
+    observed_modified_files = derived_evidence.get("observed_modified_files")
+    scope_judgment = _pre_stop_scope_judgment(
+        observed_modified_files_available=isinstance(observed_modified_files, list),
+        declared_targets_present=bool(_declared_route_file_targets(root=root, session_metadata=session_metadata)),
+        unexpected_changes=unexpected_changes,
+    )
+    return {
+        "scope_judgment": scope_judgment,
+        "completion_judgment": _pre_stop_completion_judgment(
+            enforcement_pass=enforcement_pass,
+            session_status=session_status,
+        ),
+        "unexpected_changes": unexpected_changes,
+        "remaining_blocker": _pre_stop_remaining_blocker(
+            enforcement_pass=enforcement_pass,
+            structured_stop_violation=structured_stop_violation,
+            missing_challenge_coverage=missing_challenge_coverage,
+            requirement_audit=requirement_audit,
+            truth_claims=truth_claims,
+            invariant_report=invariant_report,
+            objective_gap_state=objective_gap_state,
+            loop_detected=loop_detected,
+        ),
+    }
+
+
+def _declared_route_file_targets(*, root: Path, session_metadata: Mapping[str, Any]) -> list[str]:
+    return [spec["path"] for spec in _declared_route_target_specs(root=root, session_metadata=session_metadata)]
+
+
+def _declared_route_target_specs(*, root: Path, session_metadata: Mapping[str, Any]) -> list[dict[str, str]]:
+    seen_paths: set[str] = set()
+    specs: list[dict[str, str]] = []
+    for raw_target in _as_string_list(session_metadata.get("route_observed_file_targets")):
+        normalized = _normalize_repo_relative_path(raw_target, root=root)
+        if normalized:
+            target_path = normalized
+        else:
+            fallback = raw_target.strip().replace("\\", "/").removeprefix("./").rstrip("/")
+            if not fallback or Path(fallback).is_absolute():
+                continue
+            target_path = fallback
+        if target_path in seen_paths:
+            continue
+        seen_paths.add(target_path)
+        raw_text = str(raw_target).strip().replace("\\", "/")
+        candidate = root / target_path
+        target_kind = "directory" if raw_text.endswith("/") or candidate.is_dir() else "file"
+        specs.append({"path": target_path, "kind": target_kind})
+    return specs
+
+
+def _scope_report_route_value(
+    session_metadata: Mapping[str, Any],
+    *,
+    field_name: str,
+    allowed: frozenset[str],
+) -> str | None:
+    value = session_metadata.get(field_name)
+    if isinstance(value, str) and value in allowed:
+        return value
+    return None
+
+
+def _build_scope_report(
+    *,
+    root: Path,
+    session_metadata: Mapping[str, Any],
+    derived_evidence: Mapping[str, Any],
+) -> dict[str, Any]:
+    declared_target_specs = _declared_route_target_specs(root=root, session_metadata=session_metadata)
+    declared_targets = [spec["path"] for spec in declared_target_specs]
+    observed_modified_files = derived_evidence.get("observed_modified_files")
+    adjacent_changes: list[str] = []
+    out_of_scope_changes: list[str] = []
+    if isinstance(observed_modified_files, list) and declared_targets:
+        for path in _as_string_list(observed_modified_files):
+            if path in declared_targets:
+                continue
+            if _is_scope_adjacent_change(path, declared_target_specs=declared_target_specs):
+                adjacent_changes.append(path)
+            else:
+                out_of_scope_changes.append(path)
+    classification = _scope_report_classification(
+        observed_modified_files=observed_modified_files,
+        declared_targets=declared_targets,
+        adjacent_changes=adjacent_changes,
+        out_of_scope_changes=out_of_scope_changes,
+    )
+    return {
+        "classification": classification,
+        "task_regime": _scope_report_route_value(
+            session_metadata,
+            field_name="task_regime",
+            allowed=frozenset({"reflex", "localized_edit", "bounded_build", "open_ended"}),
+        ),
+        "assurance_class": _scope_report_route_value(
+            session_metadata,
+            field_name="assurance_class",
+            allowed=frozenset({"light", "standard", "strict"}),
+        ),
+        "declared_targets": declared_targets,
+        "adjacent_changes": adjacent_changes,
+        "out_of_scope_changes": out_of_scope_changes,
+        "basis": {
+            "declared_targets_source": "route_observed_file_targets",
+            "observed_modified_files_reason": (
+                None
+                if isinstance(observed_modified_files, list)
+                else str(derived_evidence.get("observed_modified_files_reason") or "").strip() or None
+            ),
+            "adjacency_rule": (
+                "exact declared target is in-scope; same-parent file is adjacent; "
+                "file under declared directory target is adjacent"
+            ),
+        },
+    }
+
+
+def _scope_overreach_warning(scope_report: Mapping[str, Any]) -> str | None:
+    if str(scope_report.get("classification") or "").strip() != "overbroad":
+        return None
+    out_of_scope_changes = _as_string_list(scope_report.get("out_of_scope_changes"))
+    if not out_of_scope_changes:
+        return "Observed changes extend beyond declared task targets."
+    return (
+        "Observed changes extend beyond declared task targets: "
+        + ", ".join(out_of_scope_changes)
+        + "."
+    )
+
+
+def _scope_report_classification(
+    *,
+    observed_modified_files: Any,
+    declared_targets: list[str],
+    adjacent_changes: list[str],
+    out_of_scope_changes: list[str],
+) -> str:
+    if not isinstance(observed_modified_files, list) or not declared_targets:
+        return "unassessable"
+    if out_of_scope_changes:
+        return "overbroad"
+    if adjacent_changes:
+        return "expanded_but_adjacent"
+    return "within_expected_scope"
+
+
+def _is_scope_adjacent_change(
+    path: str,
+    *,
+    declared_target_specs: list[dict[str, str]],
+) -> bool:
+    change_path = PurePosixPath(path)
+    for spec in declared_target_specs:
+        target_path = PurePosixPath(spec["path"])
+        if spec["kind"] == "directory":
+            if target_path in change_path.parents:
+                return True
+            continue
+        if change_path.parent == target_path.parent:
+            return True
+    return False
+
+
+def _pre_stop_unexpected_changes(
+    *,
+    root: Path,
+    session_metadata: Mapping[str, Any],
+    derived_evidence: Mapping[str, Any],
+) -> list[str] | None:
+    observed_modified_files = derived_evidence.get("observed_modified_files")
+    if not isinstance(observed_modified_files, list):
+        return None
+    declared_targets = set(_declared_route_file_targets(root=root, session_metadata=session_metadata))
+    if not declared_targets:
+        return None
+    return [path for path in _as_string_list(observed_modified_files) if path not in declared_targets]
+
+
+def _pre_stop_scope_judgment(
+    *,
+    observed_modified_files_available: bool,
+    declared_targets_present: bool,
+    unexpected_changes: list[str] | None,
+) -> str:
+    if not observed_modified_files_available or not declared_targets_present:
+        return "unassessable"
+    if unexpected_changes:
+        return "unexpected_changes_present"
+    return "consistent_with_declared_targets"
+
+
+def _pre_stop_completion_judgment(
+    *,
+    enforcement_pass: bool,
+    session_status: str,
+) -> str:
+    if enforcement_pass:
+        return "completion_supported"
+    if session_status == "stuck":
+        return "truthful_stop_only"
+    return "completion_blocked"
+
+
+def _pre_stop_remaining_blocker(
+    *,
+    enforcement_pass: bool,
+    structured_stop_violation: bool,
+    missing_challenge_coverage: bool,
+    requirement_audit: RequirementAuditEvaluation,
+    truth_claims: TruthClaimsEvaluation,
+    invariant_report: InvariantReport | None,
+    objective_gap_state: str | None,
+    loop_detected: bool,
+) -> str | None:
+    if enforcement_pass:
+        return None
+    if structured_stop_violation:
+        return "structured_stop_violation"
+    if missing_challenge_coverage:
+        return "missing_challenge_coverage"
+    if requirement_audit.missing:
+        return "requirement_audit_missing"
+    if requirement_audit.gap or truth_claims.gap:
+        return "requirements_gate_gap"
+    if invariant_report is not None and not invariant_report.ok:
+        return "invariants_failed"
+    if objective_gap_state == "misaligned":
+        return "objective_gap_misaligned"
+    if objective_gap_state == "stagnant":
+        return "objective_gap_stagnant"
+    if loop_detected:
+        return "repeated_stop_attempt"
+    return "unresolved_stop_gap"
+
+
+def _safe_int(value: Any, *, default: int) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _build_repair_targets(
+    *,
+    stop_stage: str | None,
+    structured_stop_violation: bool,
+    strict_message_fallback_violation: bool,
+    contract_deficit: ContractDeficit | None,
+    contract_diagnostic: Mapping[str, Any] | None,
+    objective_gap_signature: Mapping[str, list[str]],
+    challenge_report: ChallengeReport | None,
+    challenge_diagnostics: list[dict[str, Any]],
+    requirement_audit: RequirementAuditEvaluation,
+    truth_claims: TruthClaimsEvaluation,
+    invariant_report: InvariantReport | None,
+) -> list[dict[str, Any]]:
+    if stop_stage not in {"repair", "reorient"}:
+        return []
+
+    targets: list[dict[str, Any]] = []
+
+    def _append(kind: str, message: str, **extra: Any) -> None:
+        entry: dict[str, Any] = {"kind": kind, "message": message}
+        for key, value in extra.items():
+            if value not in (None, [], {}):
+                entry[key] = value
+        targets.append(entry)
+
+    contract_entries = serialize_contract_deficit(contract_deficit)
+    if structured_stop_violation or contract_deficit is not None:
+        contract_kind = "invalid_message_fallback" if strict_message_fallback_violation else "structured_stop"
+        _append(
+            "contract",
+            "End with exactly one final line beginning `STOP_FIELDS_JSON:` followed by valid JSON.",
+            contract_kind=contract_kind,
+            entries=contract_entries,
+            gap_description=_gap_description(contract_diagnostic),
+        )
+
+    challenge_targets = _challenge_repair_targets(
+        _challenge_deficits(objective_gap_signature.get("challenges", [])),
+        challenge_report=challenge_report,
+        challenge_diagnostics=challenge_diagnostics,
+    )
+    targets.extend(challenge_targets)
+
+    requirement_targets = _requirement_repair_targets(
+        _requirement_deficits(objective_gap_signature.get("requirements", [])),
+        requirement_audit=requirement_audit,
+    )
+    targets.extend(requirement_targets)
+
+    truth_targets = _truth_claim_repair_targets(
+        _truth_claim_deficits(objective_gap_signature.get("truth_claims", [])),
+        truth_claims=truth_claims,
+    )
+    targets.extend(truth_targets)
+
+    invariant_targets = _invariant_repair_targets(
+        _invariant_deficits(objective_gap_signature.get("invariants", [])),
+        invariant_report=invariant_report,
+    )
+    targets.extend(invariant_targets)
+    return targets
+
+
+def _challenge_repair_targets(
+    deficits: list[ChallengeDeficit],
+    *,
+    challenge_report: ChallengeReport | None,
+    challenge_diagnostics: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    if not deficits:
+        return []
+
+    active_categories = [] if challenge_report is None else list(challenge_report.active_categories)
+    targets: list[dict[str, Any]] = []
+    if any(deficit.gap_kind is ChallengeDeficitKind.INVALID_SHAPE for deficit in deficits):
+        targets.append(
+            {
+                "kind": "challenge_coverage",
+                "gap_kind": "invalid_shape",
+                "message": "Use a `challenge_coverage` object keyed by the active challenge categories, not a collapsed or invalid shape.",
+                "categories": active_categories,
+                "gap_description": _first_gap_description(challenge_diagnostics),
+            }
+        )
+    for gap_kind in (
+        ChallengeDeficitKind.MISSING,
+        ChallengeDeficitKind.UNCOVERED,
+        ChallengeDeficitKind.UNVERIFIED,
+        ChallengeDeficitKind.UNCHECKABLE,
+    ):
+        raw_categories: list[str] = []
+        named_categories: list[str] = []
+        uses_all_categories = False
+        for deficit in deficits:
+            if deficit.gap_kind is not gap_kind:
+                continue
+            if deficit.scope_kind is ChallengeDeficitScopeKind.ALL:
+                uses_all_categories = True
+                token = "__all__"
+            else:
+                token = str(deficit.category or "").strip()
+            if token and token not in raw_categories:
+                raw_categories.append(token)
+            if (
+                deficit.scope_kind is ChallengeDeficitScopeKind.CATEGORY
+                and token
+                and token not in named_categories
+            ):
+                named_categories.append(token)
+        if not raw_categories:
+            continue
+        display_categories = active_categories if uses_all_categories and active_categories else named_categories
+        if gap_kind in {ChallengeDeficitKind.MISSING, ChallengeDeficitKind.UNCOVERED} and display_categories:
+            message = (
+                "Provide category-specific `challenge_coverage` objects with evidence for: "
+                + ", ".join(display_categories)
+                + "."
+            )
+        elif gap_kind is ChallengeDeficitKind.UNVERIFIED and display_categories:
+            message = (
+                "Replace unverifiable `challenge_coverage` evidence with repo-verifiable or witnessed evidence for: "
+                + ", ".join(display_categories)
+                + "."
+            )
+        elif gap_kind is ChallengeDeficitKind.UNCHECKABLE and display_categories:
+            message = (
+                "Replace uncheckable `challenge_coverage` evidence with checkable repo or command evidence for: "
+                + ", ".join(display_categories)
+                + "."
+            )
+        elif gap_kind in {ChallengeDeficitKind.MISSING, ChallengeDeficitKind.UNCOVERED}:
+            message = "Provide category-specific `challenge_coverage` objects for every active category."
+            display_categories = raw_categories
+        elif gap_kind is ChallengeDeficitKind.UNVERIFIED:
+            message = "Replace unverifiable `challenge_coverage` evidence with repo-verifiable or witnessed evidence for every affected category."
+            display_categories = raw_categories
+        else:
+            message = "Replace uncheckable `challenge_coverage` evidence with checkable repo or command evidence for every affected category."
+            display_categories = raw_categories
+        targets.append(
+            {
+                "kind": "challenge_coverage",
+                "gap_kind": gap_kind.value,
+                "categories": display_categories,
+                "message": message,
+            }
+        )
+    return targets
+
+
+def _challenge_deficits(entries: list[str]) -> list[ChallengeDeficit]:
+    deficits: list[ChallengeDeficit] = []
+    seen: set[tuple[ChallengeDeficitScopeKind, ChallengeDeficitKind, str | None]] = set()
+    for raw_entry in entries:
+        entry = str(raw_entry).strip()
+        if not entry:
+            continue
+        subject_token, sep, gap_kind_text = entry.partition(":")
+        if sep != ":":
+            continue
+        subject_token = subject_token.strip()
+        gap_kind_text = gap_kind_text.strip()
+        if not subject_token:
+            continue
+        try:
+            gap_kind = ChallengeDeficitKind(gap_kind_text)
+        except ValueError:
+            continue
+        if subject_token == "__all__":
+            deficit = ChallengeDeficit(
+                scope_kind=ChallengeDeficitScopeKind.ALL,
+                gap_kind=gap_kind,
+            )
+        else:
+            deficit = ChallengeDeficit(
+                scope_kind=ChallengeDeficitScopeKind.CATEGORY,
+                gap_kind=gap_kind,
+                category=subject_token,
+            )
+        token = (deficit.scope_kind, deficit.gap_kind, deficit.category)
+        if token in seen:
+            continue
+        seen.add(token)
+        deficits.append(deficit)
+    return deficits
+
+
+def _requirement_repair_targets(
+    deficits: list[RequirementDeficit],
+    *,
+    requirement_audit: RequirementAuditEvaluation,
+) -> list[dict[str, Any]]:
+    if not deficits:
+        return []
+    targets: list[dict[str, Any]] = []
+    audit_gap_kinds = {
+        deficit.gap_kind for deficit in deficits if deficit.subject_kind is RequirementDeficitSubjectKind.AUDIT
+    }
+    if RequirementDeficitKind.MISSING in audit_gap_kinds:
+        targets.append(
+            {
+                "kind": "requirement_audit",
+                "gap_kind": "missing",
+                "message": "Include `requirement_audit.items` with exact requirement ids, exact `status` values, and evidence for every passed item.",
+            }
+        )
+    if RequirementDeficitKind.INVALID_SHAPE in audit_gap_kinds:
+        targets.append(
+            {
+                "kind": "requirement_audit",
+                "gap_kind": "invalid_shape",
+                "message": "Use a `requirement_audit` object with an `items` list of requirement entries, not an invalid payload shape.",
+            }
+        )
+    if RequirementDeficitKind.INCOMPLETE in audit_gap_kinds:
+        targets.append(
+            {
+                "kind": "requirement_audit",
+                "gap_kind": "incomplete",
+                "message": "Set `requirement_audit.completeness_verdict` to `pass` or `fail` so it matches the reported items truthfully.",
+            }
+        )
+
+    for gap_kind, message_template in (
+        (RequirementDeficitKind.MISSING, "Add required `requirement_audit.items` for: {items}."),
+        (RequirementDeficitKind.EVIDENCE_MISSING, "Add `evidence` arrays for passed `requirement_audit.items`: {items}."),
+        (RequirementDeficitKind.EVIDENCE_UNVERIFIED, "Replace unverifiable evidence for `requirement_audit.items`: {items}."),
+        (RequirementDeficitKind.GAP_MISSING, "If these requirements remain `fail`, add truthful `gap` descriptions: {items}."),
+        (RequirementDeficitKind.STATUS_INVALID, "Use exact `status: \"pass\"` or `status: \"fail\"` for: {items}."),
+        (RequirementDeficitKind.DUPLICATE_ID, "Use each requirement id only once in `requirement_audit.items`: {items}."),
+        (RequirementDeficitKind.FAIL_DECLARED, "Either resolve these failed requirements with evidence or keep them truthfully failed with real gap descriptions: {items}."),
+    ):
+        item_ids: list[str] = []
+        for deficit in deficits:
+            if deficit.subject_kind is not RequirementDeficitSubjectKind.REQUIREMENT or deficit.gap_kind is not gap_kind:
+                continue
+            requirement_id = str(deficit.requirement_id or "").strip()
+            if requirement_id and requirement_id not in item_ids:
+                item_ids.append(requirement_id)
+        if not item_ids:
+            continue
+        targets.append(
+            {
+                "kind": "requirement_audit",
+                "gap_kind": gap_kind.value,
+                "requirement_ids": item_ids,
+                "message": message_template.format(items=", ".join(item_ids)),
+            }
+        )
+
+    item_placeholders: list[str] = []
+    for deficit in deficits:
+        if deficit.subject_kind is not RequirementDeficitSubjectKind.ITEM:
+            continue
+        if deficit.gap_kind not in {RequirementDeficitKind.INVALID_SHAPE, RequirementDeficitKind.MISSING}:
+            continue
+        placeholder = str(deficit.item_placeholder or "").strip()
+        if placeholder and placeholder not in item_placeholders:
+            item_placeholders.append(placeholder)
+    if item_placeholders:
+        targets.append(
+            {
+                "kind": "requirement_audit",
+                "gap_kind": "item_shape",
+                "message": "Repair malformed `requirement_audit.items` entries so each item has a non-empty `id`, valid `status`, and the required supporting fields.",
+                "items": item_placeholders,
+            }
+        )
+
+    if requirement_audit.diagnostics:
+        gap_description = _first_gap_description(requirement_audit.diagnostics)
+        if gap_description and targets:
+            targets[0].setdefault("gap_description", gap_description)
+    return targets
+
+
+def _requirement_deficits(entries: list[str]) -> list[RequirementDeficit]:
+    deficits: list[RequirementDeficit] = []
+    seen: set[tuple[RequirementDeficitSubjectKind, RequirementDeficitKind, str | None, str | None]] = set()
+    for raw_entry in entries:
+        entry = str(raw_entry).strip()
+        if not entry:
+            continue
+        subject_token, sep, gap_kind_text = entry.partition(":")
+        if sep != ":":
+            continue
+        subject_token = subject_token.strip()
+        gap_kind_text = gap_kind_text.strip()
+        if not subject_token:
+            continue
+        try:
+            gap_kind = RequirementDeficitKind(gap_kind_text)
+        except ValueError:
+            continue
+        if subject_token == "__audit__":
+            deficit = RequirementDeficit(
+                subject_kind=RequirementDeficitSubjectKind.AUDIT,
+                gap_kind=gap_kind,
+            )
+        elif subject_token.startswith("__item_"):
+            deficit = RequirementDeficit(
+                subject_kind=RequirementDeficitSubjectKind.ITEM,
+                gap_kind=gap_kind,
+                item_placeholder=subject_token,
+            )
+        else:
+            deficit = RequirementDeficit(
+                subject_kind=RequirementDeficitSubjectKind.REQUIREMENT,
+                gap_kind=gap_kind,
+                requirement_id=subject_token,
+            )
+        token = (deficit.subject_kind, deficit.gap_kind, deficit.requirement_id, deficit.item_placeholder)
+        if token in seen:
+            continue
+        seen.add(token)
+        deficits.append(deficit)
+    return deficits
+
+
+def _truth_claim_repair_targets(
+    deficits: list[TruthClaimDeficit],
+    *,
+    truth_claims: TruthClaimsEvaluation,
+) -> list[dict[str, Any]]:
+    if not deficits:
+        return []
+
+    grouped: dict[TruthClaimDeficitKind, list[str]] = {}
+    for deficit in deficits:
+        grouped.setdefault(deficit.gap_kind, [])
+        if deficit.field not in grouped[deficit.gap_kind]:
+            grouped[deficit.gap_kind].append(deficit.field)
+
+    targets: list[dict[str, Any]] = []
+    invalid_shape_fields = grouped.get(TruthClaimDeficitKind.INVALID_SHAPE, [])
+    if invalid_shape_fields:
+        targets.append(
+            {
+                "kind": "truth_claims",
+                "gap_kind": "invalid_shape",
+                "fields": invalid_shape_fields,
+                "message": "Use a `truth_claims` object with supported fields such as `modified_files` and `tests_ran`.",
+            }
+        )
+
+    for gap_kind, message_template in (
+        (TruthClaimDeficitKind.UNVERIFIED, "Keep `truth_claims` aligned with actual repository changes and executed commands, especially: {fields}."),
+        (TruthClaimDeficitKind.UNCHECKABLE, "Replace uncheckable `truth_claims` with checkable file or command claims, especially: {fields}."),
+    ):
+        fields = grouped.get(gap_kind, [])
+        if not fields:
+            continue
+        targets.append(
+            {
+                "kind": "truth_claims",
+                "gap_kind": gap_kind,
+                "fields": fields,
+                "message": message_template.format(fields=", ".join(fields)),
+            }
+        )
+
+    if truth_claims.diagnostics:
+        gap_description = _first_gap_description(truth_claims.diagnostics)
+        if gap_description and targets:
+            targets[0].setdefault("gap_description", gap_description)
+    return targets
+
+
+def _truth_claim_deficits(entries: list[str]) -> list[TruthClaimDeficit]:
+    deficits: list[TruthClaimDeficit] = []
+    seen: set[tuple[str, TruthClaimDeficitKind, str | None]] = set()
+    for raw_entry in entries:
+        entry = str(raw_entry).strip()
+        if not entry:
+            continue
+        deficit: TruthClaimDeficit | None = None
+        if entry == "__truth_claims__:invalid_shape":
+            deficit = TruthClaimDeficit(
+                field="__truth_claims__",
+                gap_kind=TruthClaimDeficitKind.INVALID_SHAPE,
+            )
+        else:
+            parts = [part.strip() for part in entry.rsplit(":", 2)]
+            if len(parts) != 3:
+                continue
+            field_name, claim_identity, gap_kind_text = parts
+            if not field_name:
+                continue
+            try:
+                gap_kind = TruthClaimDeficitKind(gap_kind_text)
+            except ValueError:
+                continue
+            if gap_kind is TruthClaimDeficitKind.INVALID_SHAPE:
+                continue
+            deficit = TruthClaimDeficit(
+                field=field_name,
+                gap_kind=gap_kind,
+                claim_identity=claim_identity or None,
+            )
+        token = (deficit.field, deficit.gap_kind, deficit.claim_identity)
+        if token in seen:
+            continue
+        seen.add(token)
+        deficits.append(deficit)
+    return deficits
+
+
+def _invariant_repair_targets(
+    deficits: list[InvariantDeficit],
+    *,
+    invariant_report: InvariantReport | None,
+) -> list[dict[str, Any]]:
+    if not deficits and (invariant_report is None or invariant_report.ok):
+        return []
+
+    failing_paths: list[str] = []
+    if invariant_report is not None:
+        failing_paths = [
+            result.test_path
+            for result in invariant_report.results
+            if result.status in {"fail", "error", "missing"}
+        ]
+    if not failing_paths:
+        for deficit in deficits:
+            if deficit.test_path and deficit.test_path not in failing_paths:
+                failing_paths.append(deficit.test_path)
+    return [
+        {
+            "kind": "invariants",
+            "gap_kind": "failed",
+            "paths": failing_paths,
+            "message": (
+                "Resolve the invariant failures before claiming completion, or end truthfully if the invariant gap is still real."
+                if failing_paths
+                else "Resolve the invariant failure before claiming completion, or end truthfully if the invariant gap is still real."
+            ),
+        }
+    ]
+
+
+def _invariant_deficits(entries: list[str]) -> list[InvariantDeficit]:
+    deficits: list[InvariantDeficit] = []
+    seen: set[tuple[str, InvariantDeficitKind]] = set()
+    for raw_entry in entries:
+        entry = str(raw_entry).strip()
+        if not entry:
+            continue
+        test_path, sep, gap_kind_text = entry.rpartition(":")
+        if sep != ":":
+            continue
+        test_path = test_path.strip()
+        gap_kind_text = gap_kind_text.strip()
+        if not test_path:
+            continue
+        try:
+            gap_kind = InvariantDeficitKind(gap_kind_text)
+        except ValueError:
+            continue
+        token = (test_path, gap_kind)
+        if token in seen:
+            continue
+        seen.add(token)
+        deficits.append(InvariantDeficit(test_path=test_path, gap_kind=gap_kind))
+    return deficits
+
+
+def _gap_description(value: Mapping[str, Any] | None) -> str | None:
+    if not isinstance(value, Mapping):
+        return None
+    token = str(value.get("gap_description") or "").strip()
+    return token or None
+
+
+def _first_gap_description(values: list[dict[str, Any]]) -> str | None:
+    for value in values:
+        token = _gap_description(value)
+        if token:
+            return token
+    return None
 ```
 
 ### `cortex/executive.py`
@@ -4600,4 +6103,802 @@ def _collect_objective_delta_files(payload: Mapping[str, Any]) -> list[str]:
             continue
         files.extend(str(item).strip() for item in value)
     return sorted({token for token in files if token})
+```
+
+### `cortex/store.py`
+
+```python
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import sqlite3
+import time
+from contextlib import contextmanager
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Callable, Iterator
+from uuid import uuid4
+
+DB_SCHEMA_VERSION = 2
+
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+_FTS_TOKEN_RE = re.compile(r"^[a-z0-9_]+$")
+_COMPACT_TEXT_FIELDS = ("last_assistant_message", "stdout", "stderr", "output", "message")
+_COMPACT_TEXT_MAX_LEN = 2048
+
+
+@dataclass(slots=True)
+class SQLiteStore:
+    db_path: Path
+    lock_retry_attempts: int = 3
+    lock_retry_backoff_ms: int = 25
+    busy_timeout_ms: int = 5000
+
+    def initialize(self) -> None:
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        with self.connection() as conn:
+            conn.execute("PRAGMA journal_mode = WAL")
+            conn.execute("PRAGMA foreign_keys = ON")
+            conn.execute(f"PRAGMA user_version = {DB_SCHEMA_VERSION}")
+            conn.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS sessions (
+                  session_id TEXT PRIMARY KEY,
+                  started_at TEXT NOT NULL,
+                  ended_at TEXT,
+                  status TEXT NOT NULL,
+                  genome_path TEXT,
+                  metadata_json TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS graveyard (
+                  id INTEGER PRIMARY KEY AUTOINCREMENT,
+                  session_id TEXT,
+                  summary TEXT NOT NULL,
+                  reason TEXT NOT NULL,
+                  files_json TEXT NOT NULL,
+                  keywords_json TEXT NOT NULL,
+                  created_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS invariants (
+                  id INTEGER PRIMARY KEY AUTOINCREMENT,
+                  session_id TEXT NOT NULL,
+                  test_path TEXT NOT NULL,
+                  status TEXT NOT NULL,
+                  duration_ms INTEGER NOT NULL,
+                  stdout TEXT NOT NULL,
+                  stderr TEXT NOT NULL,
+                  graduated_from TEXT,
+                  created_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS challenge_results (
+                  id INTEGER PRIMARY KEY AUTOINCREMENT,
+                  session_id TEXT NOT NULL,
+                  category TEXT NOT NULL,
+                  covered INTEGER NOT NULL,
+                  evidence_json TEXT NOT NULL,
+                  created_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS events (
+                  id INTEGER PRIMARY KEY AUTOINCREMENT,
+                  session_id TEXT NOT NULL,
+                  hook TEXT NOT NULL,
+                  tool_name TEXT,
+                  status TEXT,
+                  payload_json TEXT NOT NULL,
+                  created_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS retry_budget (
+                  session_id TEXT PRIMARY KEY,
+                  attempts INTEGER NOT NULL DEFAULT 0,
+                  updated_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS retry_reason_budget (
+                  session_id TEXT NOT NULL,
+                  reason TEXT NOT NULL,
+                  attempts INTEGER NOT NULL DEFAULT 0,
+                  updated_at TEXT NOT NULL,
+                  PRIMARY KEY (session_id, reason)
+                );
+
+                CREATE TABLE IF NOT EXISTS retry_delta_state (
+                  session_id TEXT NOT NULL,
+                  reason TEXT NOT NULL,
+                  failure_signature TEXT NOT NULL,
+                  last_delta_hash TEXT NOT NULL,
+                  updated_at TEXT NOT NULL,
+                  PRIMARY KEY (session_id, reason, failure_signature)
+                );
+
+                CREATE TABLE IF NOT EXISTS cortex_meta (
+                  key TEXT PRIMARY KEY,
+                  value_text TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS executive_memory (
+                  id TEXT PRIMARY KEY,
+                  type TEXT NOT NULL,
+                  trigger_pattern TEXT NOT NULL,
+                  error_pattern TEXT NOT NULL,
+                  resolution TEXT NOT NULL,
+                  strength INTEGER NOT NULL DEFAULT 1,
+                  created_at_session INTEGER NOT NULL,
+                  last_accessed_at_session INTEGER NOT NULL,
+                  source_session_id TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS session_counter_allocations (
+                  session_id TEXT PRIMARY KEY,
+                  counter INTEGER NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS executive_stop_signatures (
+                  session_id TEXT PRIMARY KEY,
+                  signature TEXT NOT NULL,
+                  updated_at TEXT NOT NULL
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_events_session_hook ON events(session_id, hook);
+                CREATE INDEX IF NOT EXISTS idx_graveyard_session ON graveyard(session_id);
+                CREATE INDEX IF NOT EXISTS idx_challenge_results_session_category
+                  ON challenge_results(session_id, category);
+                CREATE INDEX IF NOT EXISTS idx_invariants_session_status
+                  ON invariants(session_id, status);
+                CREATE INDEX IF NOT EXISTS idx_executive_memory_type_strength
+                  ON executive_memory(type, strength DESC);
+                """
+            )
+            self._purge_transient_session_state(conn)
+
+    @contextmanager
+    def connection(self) -> Iterator[sqlite3.Connection]:
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(self.db_path, timeout=5.0)
+        conn.row_factory = sqlite3.Row
+        conn.execute(f"PRAGMA busy_timeout = {max(0, int(self.busy_timeout_ms))}")
+        try:
+            yield conn
+            conn.commit()
+        finally:
+            conn.close()
+
+    def _run_write(self, operation: Callable[[sqlite3.Connection], None]) -> None:
+        attempts = max(0, int(self.lock_retry_attempts)) + 1
+        backoff = max(0, int(self.lock_retry_backoff_ms)) / 1000.0
+        for attempt in range(attempts):
+            try:
+                with self.connection() as conn:
+                    operation(conn)
+                return
+            except sqlite3.OperationalError as exc:
+                if not self._is_lock_error(exc) or attempt >= attempts - 1:
+                    raise
+                if backoff > 0:
+                    time.sleep(backoff * (2**attempt))
+
+    @staticmethod
+    def _is_lock_error(exc: sqlite3.OperationalError) -> bool:
+        return any(msg in str(exc).lower() for msg in ("database is locked", "database table is locked"))
+
+    def upsert_session_start(
+        self, session_id: str, status: str, genome_path: str | None, metadata: dict[str, Any] | None = None
+    ) -> None:
+        self._execute_write(
+            """
+            INSERT INTO sessions (session_id, started_at, status, genome_path, metadata_json)
+            VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(session_id) DO UPDATE SET
+              status=excluded.status,
+              genome_path=excluded.genome_path,
+              metadata_json=excluded.metadata_json
+            """,
+            (
+                session_id,
+                _utc_now(),
+                status,
+                genome_path,
+                json.dumps(metadata or {}, sort_keys=True),
+            ),
+        )
+
+    def ensure_session_start(
+        self, session_id: str, status: str, genome_path: str | None, metadata: dict[str, Any] | None = None
+    ) -> None:
+        self._execute_write(
+            """
+            INSERT OR IGNORE INTO sessions (session_id, started_at, status, genome_path, metadata_json)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (
+                session_id,
+                _utc_now(),
+                status,
+                genome_path,
+                json.dumps(metadata or {}, sort_keys=True),
+            ),
+        )
+
+    def close_session(self, session_id: str, status: str, metadata: dict[str, Any] | None = None) -> None:
+        now = _utc_now()
+        closed_filter = "session_id IN (SELECT session_id FROM sessions WHERE status != 'running' OR ended_at IS NOT NULL)"
+
+        def _op(conn: sqlite3.Connection) -> None:
+            conn.execute("BEGIN IMMEDIATE")
+            conn.execute(
+                """
+                UPDATE sessions
+                SET ended_at = ?, status = ?, metadata_json = ?
+                WHERE session_id = ?
+                """,
+                (
+                    now,
+                    status,
+                    json.dumps(metadata or {}, sort_keys=True),
+                    session_id,
+                ),
+            )
+            conn.execute(f"DELETE FROM session_counter_allocations WHERE {closed_filter}")
+            conn.execute(
+                f"DELETE FROM executive_stop_signatures WHERE session_id <> ? AND {closed_filter}",
+                (session_id,),
+            )
+
+        self._run_write(_op)
+
+    def record_event(
+        self,
+        session_id: str,
+        hook: str,
+        payload: dict[str, Any],
+        tool_name: str | None = None,
+        status: str | None = None,
+    ) -> None:
+        compacted_payload = self._compact_event_payload(payload)
+        self._execute_write(
+            """
+            INSERT INTO events (session_id, hook, tool_name, status, payload_json, created_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (
+                session_id,
+                hook,
+                tool_name,
+                status,
+                json.dumps(compacted_payload, sort_keys=True),
+                _utc_now(),
+            ),
+        )
+
+    def get_retry_delta_hash(self, session_id: str, reason: str, failure_signature: str) -> str | None:
+        reason_token = str(reason or "").strip()
+        signature_token = str(failure_signature or "").strip()
+        if not reason_token or not signature_token:
+            return None
+        with self.connection() as conn:
+            row = conn.execute(
+                """
+                SELECT last_delta_hash
+                FROM retry_delta_state
+                WHERE session_id = ? AND reason = ? AND failure_signature = ?
+                LIMIT 1
+                """,
+                (session_id, reason_token, signature_token),
+            ).fetchone()
+        if row is None:
+            return None
+        return str(row["last_delta_hash"] or "")
+
+    def upsert_retry_delta_hash(
+        self,
+        session_id: str,
+        *,
+        reason: str,
+        failure_signature: str,
+        delta_hash: str,
+    ) -> None:
+        reason_token = str(reason or "").strip()
+        signature_token = str(failure_signature or "").strip()
+        if not reason_token or not signature_token:
+            return
+        self._execute_write(
+            """
+            INSERT INTO retry_delta_state (session_id, reason, failure_signature, last_delta_hash, updated_at)
+            VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(session_id, reason, failure_signature) DO UPDATE SET
+              last_delta_hash = excluded.last_delta_hash,
+              updated_at = excluded.updated_at
+            """,
+            (
+                session_id,
+                reason_token,
+                signature_token,
+                str(delta_hash or ""),
+                _utc_now(),
+            ),
+        )
+
+    def get_retry_attempts(self, session_id: str, *, reason: str) -> dict[str, int]:
+        reason_token = str(reason or "").strip()
+        if not reason_token:
+            return {"attempts": 0, "reason_attempts": 0}
+        with self.connection() as conn:
+            session_row = conn.execute(
+                "SELECT attempts FROM retry_budget WHERE session_id = ?",
+                (session_id,),
+            ).fetchone()
+            reason_row = conn.execute(
+                "SELECT attempts FROM retry_reason_budget WHERE session_id = ? AND reason = ?",
+                (session_id, reason_token),
+            ).fetchone()
+        return {
+            "attempts": int(session_row["attempts"]) if session_row is not None else 0,
+            "reason_attempts": int(reason_row["attempts"]) if reason_row is not None else 0,
+        }
+
+    def try_increment_retry_attempts(
+        self,
+        session_id: str,
+        *,
+        reason: str,
+        expected_attempts: int,
+        expected_reason_attempts: int,
+    ) -> dict[str, int | bool]:
+        reason_token = str(reason or "").strip()
+        outcome: dict[str, int | bool] = {
+            "consumed": False,
+            "attempts": max(0, int(expected_attempts)),
+            "reason_attempts": max(0, int(expected_reason_attempts)),
+        }
+        if not reason_token:
+            return outcome
+
+        def _op(conn: sqlite3.Connection) -> None:
+            now = _utc_now()
+            conn.execute("BEGIN IMMEDIATE")
+            self._ensure_retry_budget_rows(conn, session_id=session_id, reason=reason_token, now=now)
+            session_row = conn.execute(
+                "SELECT attempts FROM retry_budget WHERE session_id = ?",
+                (session_id,),
+            ).fetchone()
+            reason_row = conn.execute(
+                "SELECT attempts FROM retry_reason_budget WHERE session_id = ? AND reason = ?",
+                (session_id, reason_token),
+            ).fetchone()
+            session_attempts = int(session_row["attempts"]) if session_row is not None else 0
+            reason_attempts = int(reason_row["attempts"]) if reason_row is not None else 0
+
+            if (
+                session_attempts == max(0, int(expected_attempts))
+                and reason_attempts == max(0, int(expected_reason_attempts))
+            ):
+                conn.execute(
+                    """
+                    UPDATE retry_budget
+                    SET attempts = attempts + 1, updated_at = ?
+                    WHERE session_id = ?
+                    """,
+                    (now, session_id),
+                )
+                conn.execute(
+                    """
+                    UPDATE retry_reason_budget
+                    SET attempts = attempts + 1, updated_at = ?
+                    WHERE session_id = ? AND reason = ?
+                    """,
+                    (now, session_id, reason_token),
+                )
+                session_attempts += 1
+                reason_attempts += 1
+                outcome["consumed"] = True
+
+            outcome["attempts"] = session_attempts
+            outcome["reason_attempts"] = reason_attempts
+
+        self._run_write(_op)
+        return outcome
+
+    def insert_graveyard(
+        self,
+        session_id: str | None,
+        summary: str,
+        reason: str,
+        files: list[str],
+        keywords: list[str],
+    ) -> None:
+        self._execute_write(
+            """
+            INSERT INTO graveyard (session_id, summary, reason, files_json, keywords_json, created_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (
+                session_id,
+                summary,
+                reason,
+                json.dumps(files, sort_keys=True),
+                json.dumps(keywords, sort_keys=True),
+                _utc_now(),
+            ),
+        )
+
+    def list_graveyard(self, limit: int = 100) -> list[dict[str, Any]]:
+        rows = self._list_graveyard_rows(limit)
+        return [self._graveyard_row_to_item(row) for row in rows]
+
+    def list_graveyard_fts_candidates(
+        self,
+        *,
+        tokens: list[str],
+        limit: int = 200,
+        candidate_limit: int = 80,
+    ) -> list[dict[str, Any]] | None:
+        terms = [t for t in tokens if _FTS_TOKEN_RE.match(t)]
+        if not terms or not (rows := self._list_graveyard_rows(limit)):
+            return []
+        with self.connection() as conn:
+            try:
+                conn.execute(
+                    "CREATE TEMP VIRTUAL TABLE IF NOT EXISTS _cortex_graveyard_fts "
+                    "USING fts5(entry_id UNINDEXED, text)"
+                )
+                conn.execute("DELETE FROM _cortex_graveyard_fts")
+            except sqlite3.OperationalError:
+                return None
+
+            conn.executemany(
+                "INSERT INTO _cortex_graveyard_fts(entry_id, text) VALUES (?, ?)",
+                [
+                    (
+                        str(row["id"]),
+                        f"{row['summary']} {row['reason']} {row['keywords_json']}",
+                    )
+                    for row in rows
+                ],
+            )
+            match_query = " OR ".join(terms[:12])
+            matched = conn.execute(
+                """
+                SELECT entry_id
+                FROM _cortex_graveyard_fts
+                WHERE _cortex_graveyard_fts MATCH ?
+                ORDER BY bm25(_cortex_graveyard_fts), CAST(entry_id AS INTEGER) DESC
+                LIMIT ?
+                """,
+                (match_query, max(1, int(candidate_limit))),
+            ).fetchall()
+
+        if not matched:
+            return []
+        row_map = {int(row["id"]): row for row in rows}
+        ordered_ids = [int(row["entry_id"]) for row in matched]
+        return [self._graveyard_row_to_item(row_map[eid]) for eid in ordered_ids if eid in row_map]
+
+    def record_invariant_result(
+        self,
+        session_id: str,
+        test_path: str,
+        status: str,
+        duration_ms: int,
+        stdout: str,
+        stderr: str,
+        graduated_from: str | None = None,
+    ) -> None:
+        self._execute_write(
+            """
+            INSERT INTO invariants
+              (session_id, test_path, status, duration_ms, stdout, stderr, graduated_from, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                session_id,
+                test_path,
+                status,
+                duration_ms,
+                stdout,
+                stderr,
+                graduated_from,
+                _utc_now(),
+            ),
+        )
+
+    def record_challenge_result(
+        self, session_id: str, category: str, covered: bool, evidence: dict[str, Any] | None = None
+    ) -> None:
+        self._execute_write(
+            """
+            INSERT INTO challenge_results (session_id, category, covered, evidence_json, created_at)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (
+                session_id,
+                category,
+                1 if covered else 0,
+                json.dumps(evidence or {}, sort_keys=True),
+                _utc_now(),
+            ),
+        )
+
+    def _execute_write(self, sql: str, params: tuple[Any, ...]) -> None:
+        self._run_write(lambda conn: conn.execute(sql, params))
+
+    def increment_session_counter(self) -> int:
+        result = {"value": 0}
+
+        def _op(conn: sqlite3.Connection) -> None:
+            conn.execute("BEGIN IMMEDIATE")
+            conn.execute("INSERT INTO cortex_meta (key, value_text) VALUES ('session_counter', '0') ON CONFLICT(key) DO NOTHING")
+            conn.execute("UPDATE cortex_meta SET value_text = CAST(COALESCE(value_text, '0') AS INTEGER) + 1 WHERE key = 'session_counter'")
+            row = conn.execute("SELECT value_text FROM cortex_meta WHERE key = 'session_counter'").fetchone()
+            result["value"] = int(row["value_text"]) if row is not None else 0
+
+        self._run_write(_op)
+        return int(result["value"])
+
+    def allocate_session_counter(self, session_id: str) -> int:
+        token = str(session_id or "").strip()
+        if not token:
+            return self.increment_session_counter()
+        result = {"value": 0}
+
+        def _op(conn: sqlite3.Connection) -> None:
+            conn.execute("BEGIN IMMEDIATE")
+            existing = conn.execute(
+                "SELECT counter FROM session_counter_allocations WHERE session_id = ? LIMIT 1",
+                (token,),
+            ).fetchone()
+            if existing is not None:
+                result["value"] = int(existing["counter"])
+                return
+            conn.execute("INSERT INTO cortex_meta (key, value_text) VALUES ('session_counter', '0') ON CONFLICT(key) DO NOTHING")
+            conn.execute("UPDATE cortex_meta SET value_text = CAST(COALESCE(value_text, '0') AS INTEGER) + 1 WHERE key = 'session_counter'")
+            counter = conn.execute("SELECT value_text FROM cortex_meta WHERE key = 'session_counter'").fetchone()
+            allocated = int(counter["value_text"]) if counter is not None else 0
+            conn.execute(
+                """
+                INSERT INTO session_counter_allocations (session_id, counter)
+                VALUES (?, ?)
+                ON CONFLICT(session_id) DO NOTHING
+                """,
+                (token, allocated),
+            )
+            row = conn.execute(
+                "SELECT counter FROM session_counter_allocations WHERE session_id = ? LIMIT 1",
+                (token,),
+            ).fetchone()
+            result["value"] = int(row["counter"]) if row is not None else allocated
+
+        self._run_write(_op)
+        return int(result["value"])
+
+    def claim_executive_stop_signature(self, session_id: str, signature: str) -> bool:
+        sid = str(session_id or "").strip()
+        sig = str(signature or "").strip()
+        if not sid or not sig:
+            return False
+        claimed = {"value": False}
+
+        def _op(conn: sqlite3.Connection) -> None:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute(
+                "SELECT signature FROM executive_stop_signatures WHERE session_id = ? LIMIT 1",
+                (sid,),
+            ).fetchone()
+            if row is not None and str(row["signature"] or "") == sig:
+                claimed["value"] = False
+                return
+            conn.execute(
+                """
+                INSERT INTO executive_stop_signatures (session_id, signature, updated_at)
+                VALUES (?, ?, ?)
+                ON CONFLICT(session_id) DO UPDATE SET
+                  signature = excluded.signature,
+                  updated_at = excluded.updated_at
+                """,
+                (sid, sig, _utc_now()),
+            )
+            claimed["value"] = True
+
+        self._run_write(_op)
+        return bool(claimed["value"])
+
+    def get_session_count(self) -> int:
+        with self.connection() as conn:
+            row = conn.execute(
+                "SELECT value_text FROM cortex_meta WHERE key = 'session_counter' LIMIT 1"
+            ).fetchone()
+        if row is None:
+            return 0
+        try:
+            return int(row["value_text"])
+        except (TypeError, ValueError):
+            return 0
+
+    def claim_meta_once(self, key: str, value: str = "1") -> bool:
+        token = str(key or "").strip()
+        if not token:
+            return False
+        claimed = {"value": False}
+
+        def _op(conn: sqlite3.Connection) -> None:
+            conn.execute("BEGIN IMMEDIATE")
+            existing = conn.execute(
+                "SELECT 1 FROM cortex_meta WHERE key = ? LIMIT 1",
+                (token,),
+            ).fetchone()
+            if existing is not None:
+                claimed["value"] = False
+                return
+            conn.execute(
+                "INSERT INTO cortex_meta (key, value_text) VALUES (?, ?)",
+                (token, str(value)),
+            )
+            claimed["value"] = True
+
+        self._run_write(_op)
+        return bool(claimed["value"])
+
+    def record_executive_event(
+        self,
+        event_type: str,
+        trigger: str,
+        error: str,
+        resolution: str,
+        session_id: str,
+    ) -> dict[str, Any]:
+        current_session = self.get_session_count()
+        row = {
+            "id": f"exec-{uuid4().hex}",
+            "type": str(event_type),
+            "trigger_pattern": str(trigger),
+            "error_pattern": str(error),
+            "resolution": str(resolution),
+            "strength": 1,
+            "created_at_session": current_session,
+            "last_accessed_at_session": current_session,
+            "source_session_id": str(session_id),
+        }
+        self._execute_write(
+            "INSERT INTO executive_memory (id, type, trigger_pattern, error_pattern, resolution, strength, created_at_session, last_accessed_at_session, source_session_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                row["id"],
+                row["type"],
+                row["trigger_pattern"],
+                row["error_pattern"],
+                row["resolution"],
+                row["strength"],
+                row["created_at_session"],
+                row["last_accessed_at_session"],
+                row["source_session_id"],
+            ),
+        )
+        return row
+
+    def get_executive_memory(self) -> list[dict[str, Any]]:
+        with self.connection() as conn:
+            rows = conn.execute("SELECT id, type, trigger_pattern, error_pattern, resolution, strength, created_at_session, last_accessed_at_session, source_session_id FROM executive_memory ORDER BY created_at_session DESC, id ASC").fetchall()
+        return [
+            {
+                "id": str(row["id"]),
+                "type": str(row["type"]),
+                "trigger_pattern": str(row["trigger_pattern"]),
+                "error_pattern": str(row["error_pattern"]),
+                "resolution": str(row["resolution"]),
+                "strength": int(row["strength"]),
+                "created_at_session": int(row["created_at_session"]),
+                "last_accessed_at_session": int(row["last_accessed_at_session"]),
+                "source_session_id": str(row["source_session_id"]),
+            }
+            for row in rows
+        ]
+
+    def update_executive_entry(
+        self,
+        entry_id: str,
+        *,
+        strength: int | None = None,
+        last_accessed_at_session: int | None = None,
+    ) -> None:
+        updates: list[str] = []
+        params: list[Any] = []
+        if strength is not None:
+            updates.append("strength = ?")
+            params.append(max(1, int(strength)))
+        if last_accessed_at_session is not None:
+            updates.append("last_accessed_at_session = ?")
+            params.append(max(0, int(last_accessed_at_session)))
+        if not updates:
+            return
+        params.append(str(entry_id))
+        self._execute_write(
+            f"UPDATE executive_memory SET {', '.join(updates)} WHERE id = ?",
+            tuple(params),
+        )
+
+    def delete_executive_entries(self, ids: list[str]) -> None:
+        tokens = [str(item).strip() for item in ids if str(item).strip()]
+        if not tokens:
+            return
+        placeholders = ",".join(["?"] * len(tokens))
+        self._execute_write(
+            f"DELETE FROM executive_memory WHERE id IN ({placeholders})",
+            tuple(tokens),
+        )
+
+    @staticmethod
+    def _ensure_retry_budget_rows(conn: sqlite3.Connection, *, session_id: str, reason: str, now: str) -> None:
+        conn.execute(
+            """
+            INSERT INTO retry_budget (session_id, attempts, updated_at)
+            VALUES (?, 0, ?)
+            ON CONFLICT(session_id) DO NOTHING
+            """,
+            (session_id, now),
+        )
+        conn.execute(
+            """
+            INSERT INTO retry_reason_budget (session_id, reason, attempts, updated_at)
+            VALUES (?, ?, 0, ?)
+            ON CONFLICT(session_id, reason) DO NOTHING
+            """,
+            (session_id, reason, now),
+        )
+
+    @staticmethod
+    def _purge_transient_session_state(conn: sqlite3.Connection) -> None:
+        running = "session_id IN (SELECT session_id FROM sessions WHERE status = 'running' AND ended_at IS NULL)"
+        conn.execute(f"DELETE FROM session_counter_allocations WHERE NOT ({running})")
+        conn.execute(f"DELETE FROM executive_stop_signatures WHERE NOT ({running})")
+
+    def _list_graveyard_rows(self, limit: int) -> list[sqlite3.Row]:
+        with self.connection() as conn:
+            return conn.execute(
+                """
+                SELECT id, session_id, summary, reason, files_json, keywords_json, created_at
+                FROM graveyard
+                ORDER BY id DESC
+                LIMIT ?
+                """,
+                (limit,),
+            ).fetchall()
+
+    @staticmethod
+    def _graveyard_row_to_item(row: sqlite3.Row) -> dict[str, Any]:
+        return {
+            "id": row["id"],
+            "session_id": row["session_id"],
+            "summary": row["summary"],
+            "reason": row["reason"],
+            "files": json.loads(row["files_json"]),
+            "keywords": json.loads(row["keywords_json"]),
+            "created_at": row["created_at"],
+        }
+
+    @staticmethod
+    def _compact_event_payload(payload: dict[str, Any]) -> dict[str, Any]:
+        compacted = dict(payload)
+        meta: dict[str, dict[str, Any]] = {}
+        for field in _COMPACT_TEXT_FIELDS:
+            value = compacted.get(field)
+            if not isinstance(value, str) or len(value) <= _COMPACT_TEXT_MAX_LEN:
+                continue
+            meta[field] = {
+                "original_len": len(value),
+                "truncated": True,
+                "sha256": hashlib.sha256(value.encode("utf-8")).hexdigest(),
+            }
+            compacted[field] = value[:_COMPACT_TEXT_MAX_LEN]
+        if meta:
+            compacted["_payload_compaction"] = meta
+        return compacted
 ```

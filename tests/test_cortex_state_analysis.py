@@ -46,6 +46,7 @@ def test_cortex_state_analysis_doc_and_artifact_agree_on_high_level_verdict() ->
     payload = json.loads(ARTIFACT.read_text(encoding="utf-8"))
 
     assert payload["current_system_verdict"]["summary"] in text
+    assert "final v1 state snapshot for the truthful-withheld endpoint" in text
     assert "repo-backed proof that it improves artifact quality over the raw model" in text
     assert "Kernel-Wide Anti-Patterns" in text
     assert "Adapter-Specific Anti-Patterns" in text

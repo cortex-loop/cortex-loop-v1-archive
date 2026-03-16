@@ -76,6 +76,8 @@ cortex runtime install --profile openai-assisted
 - Cortex は truthful completion boundary に強いです。
 - それでも repo は raw model に対する net-positive product claim をまだ truthfully withhold しています。
 
+この導線が指している package line は、final archival v1 の `cortex-loop 0.1.0a2` です。
+
 状態ラベル:
 
 - `Shipped`: 共有ハーネスで live-proven。残る注意点は非クリティカルです。

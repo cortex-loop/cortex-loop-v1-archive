@@ -60,6 +60,7 @@ Runtime proof path:
 Current site-facing product truth:
 - Cortex is strong on truthful completion boundaries.
 - The repo still does not claim net-positive product proof over the raw model.
+- This repo state is the final archival v1 reference point for that truthful-withheld endpoint.
 
 ## Installation
 

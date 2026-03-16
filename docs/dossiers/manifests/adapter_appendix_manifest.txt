@@ -1,0 +1,17 @@
+# Final v1 adapter appendix manifest
+cortex/adapters.py
+cortex/hooks/_shared.py
+cortex/hooks/session_start.py
+cortex/hooks/pre_tool_use.py
+cortex/hooks/post_tool_use.py
+cortex/hooks/post_tool_use_failure.py
+cortex/hooks/stop.py
+cortex/hooks/instructions_loaded.py
+cortex_ops_cli/gemini_hooks.py
+cortex_ops_cli/openai_app_server_bridge.py
+cortex_ops_cli/_openai_bridge_protocol.py
+cortex_ops_cli/_runtime_profiles.py
+cortex_ops_cli/_runtime_profile_templates.py
+claude/CLAUDE.md
+gemini/GEMINI.md
+openai/OPENAI.md

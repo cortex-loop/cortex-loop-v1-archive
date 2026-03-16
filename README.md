@@ -29,6 +29,9 @@ but the repo still does not earn a net-positive product claim over the raw
 model. Phase 9 is landed at a truthful-withheld endpoint rather than an earned
 product-proof win.
 
+This repo state is also the final archival v1 reference point for the
+enforcement-layer line. The archival package target is `cortex-loop 0.1.0a2`.
+
 ## Quickstart
 
 Default public install:

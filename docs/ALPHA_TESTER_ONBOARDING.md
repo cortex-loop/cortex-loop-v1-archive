@@ -77,6 +77,9 @@ Current product-proof boundary:
 - Cortex is strong on truthful completion boundaries.
 - The repo still truthfully withholds a net-positive product claim over the raw model.
 
+This onboarding path now targets the frozen final v1 package line:
+`cortex-loop 0.1.0a2`.
+
 Full runtime status and evidence:
 
 - [ADAPTERS.md](ADAPTERS.md)

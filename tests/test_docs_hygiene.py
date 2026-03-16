@@ -439,6 +439,7 @@ def test_active_docs_define_distinct_roles() -> None:
     assert "[dossiers/ADAPTER_IMPLEMENTATION_DOSSIER.md](dossiers/ADAPTER_IMPLEMENTATION_DOSSIER.md)" in docs_index
     assert "[dossiers/KERNEL_IMPLEMENTATION_DOSSIER.md](dossiers/KERNEL_IMPLEMENTATION_DOSSIER.md)" in docs_index
     assert "[dossiers/KERNEL_MATH_STATUS_DOSSIER.md](dossiers/KERNEL_MATH_STATUS_DOSSIER.md)" in docs_index
+    assert "[dossiers/VALIDATION_EVIDENCE_DOSSIER.md](dossiers/VALIDATION_EVIDENCE_DOSSIER.md)" in docs_index
 
 
 def test_dossier_folder_is_indexed_but_non_authoritative() -> None:
@@ -459,14 +460,16 @@ def test_dossier_folder_is_indexed_but_non_authoritative() -> None:
     assert "[ADAPTER_IMPLEMENTATION_DOSSIER.md](ADAPTER_IMPLEMENTATION_DOSSIER.md)" in dossier_index
     assert "[KERNEL_IMPLEMENTATION_DOSSIER.md](KERNEL_IMPLEMENTATION_DOSSIER.md)" in dossier_index
     assert "[KERNEL_MATH_STATUS_DOSSIER.md](KERNEL_MATH_STATUS_DOSSIER.md)" in dossier_index
+    assert "[VALIDATION_EVIDENCE_DOSSIER.md](VALIDATION_EVIDENCE_DOSSIER.md)" in dossier_index
 
 
-def test_dossier_folder_contains_four_canonical_dossiers() -> None:
+def test_dossier_folder_contains_five_canonical_dossiers() -> None:
     dossier_dir = ROOT / "docs" / "dossiers"
     assert (dossier_dir / "CORTEX_STATE_ANALYSIS.md").is_file()
     assert (dossier_dir / "ADAPTER_IMPLEMENTATION_DOSSIER.md").is_file()
     assert (dossier_dir / "KERNEL_IMPLEMENTATION_DOSSIER.md").is_file()
     assert (dossier_dir / "KERNEL_MATH_STATUS_DOSSIER.md").is_file()
+    assert (dossier_dir / "VALIDATION_EVIDENCE_DOSSIER.md").is_file()
 
 
 def test_claude_phase_b_latest_surface_addendum_is_reflected_in_authority_docs() -> None:
@@ -509,11 +512,11 @@ def test_install_authority_teaches_staged_install_truth() -> None:
     install = (ROOT / "docs" / "INSTALL.md").read_text(encoding="utf-8")
 
     assert "[INSTALL.md](INSTALL.md)" in docs_index
-    assert "As of 2026-03-07, `cortex-loop 0.1.0a1` is published on PyPI." in install
+    assert "As of 2026-03-16, `cortex-loop 0.1.0a2` is the published final archival v1 release on PyPI." in install
     assert "`python3 -m pip index versions --pre cortex-loop`" in install
-    assert "`https://pypi.org/project/cortex-loop/0.1.0a1/`" in install
+    assert "`https://pypi.org/project/cortex-loop/0.1.0a2/`" in install
     assert "Local-artifact proof: complete." in install
-    assert "Live-index proof: complete on 2026-03-07 for `cortex-loop 0.1.0a1`." in install
+    assert "Live-index proof: complete on 2026-03-16 for `cortex-loop 0.1.0a2`." in install
     assert "pipx install cortex-loop" in install
     assert "uv tool install cortex-loop" in install
     assert "pipx inject cortex-loop pytest" in install
@@ -718,9 +721,10 @@ def test_release_truth_and_publish_policy_are_explicit() -> None:
     workflow = (ROOT / "REPO_WORKFLOW.md").read_text(encoding="utf-8")
     security = (ROOT / "SECURITY.md").read_text(encoding="utf-8")
 
-    assert "0.1.0a1` pre-1.0 package line" in changelog
+    assert "0.1.0a2` pre-1.0 package line" in changelog
     assert "Historical repository tag `v0.1.0-alpha.1` is archival provenance" in changelog
     assert "`Unreleased` holds merged development work" in changelog
+    assert "Final archival v1 enforcement-layer release." in changelog
     assert "GitHub Release is generated from the matching version section" in changelog
     assert "GitHub repo home finalized at `cortex-loop/cortex-loop`" in install
     assert "PyPI publication runs through `.github/workflows/publish.yml`" in install

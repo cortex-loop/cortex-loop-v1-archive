@@ -7,14 +7,15 @@ posture, update and uninstall commands, and the install proof record.
 
 ## Current Package Availability
 
-As of 2026-03-07, `cortex-loop 0.1.0a1` is published on PyPI.
+As of 2026-03-16, `cortex-loop 0.1.0a2` is the published final archival v1 release on PyPI.
 
 Current checks:
 
-- `python3 -m pip index versions --pre cortex-loop` returns `0.1.0a1`
-- `https://pypi.org/project/cortex-loop/0.1.0a1/` resolves to the live project page
+- `python3 -m pip index versions --pre cortex-loop` returns `0.1.0a2`
+- `https://pypi.org/project/cortex-loop/0.1.0a2/` resolves to the live project page
 
 `README.md` and `START_HERE.md` now promote the public install path.
+This package version is the frozen v1 archive point for the enforcement-layer line, not an earned product-proof win over raw models.
 
 ## Public Install Posture
 
@@ -89,7 +90,7 @@ python -m pip install . pytest
   directories, validates `cortex --version`, `cortex-loop --version`,
   `cortex init`, `cortex runtime install --profile claude`, trusted-host
   `cortex check`, and uninstall cleanup.
-- Live-index proof: complete on 2026-03-07 for `cortex-loop 0.1.0a1`.
+- Live-index proof: complete on 2026-03-16 for `cortex-loop 0.1.0a2`.
   Verified commands:
   - `pipx install cortex-loop`
   - `pipx inject cortex-loop pytest`
@@ -104,6 +105,16 @@ python -m pip install . pytest
   - `uv tool install --with pytest cortex-loop`
   - `uv tool upgrade cortex-loop`
   - `uv tool uninstall cortex-loop`
+
+## Final V1 Archive Note
+
+`cortex-loop 0.1.0a2` is the final archival v1 enforcement-layer release.
+It preserves the current March 16 repo truth:
+
+- Phase 8 remains `blocked`
+- Phase 9 is `landed`
+- Phase 10 remains `blocked`
+- the product claim remains `withheld_not_yet_earned`
 
 ## Release Controls In Force
 

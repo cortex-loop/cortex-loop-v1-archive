@@ -61,6 +61,9 @@ the repo still lacks repo-backed proof that Cortex beats the raw model on
 artifact quality, and current launch copy must say that directly without
 flattening the mixed Claude/Gemini/OpenAI evidence.
 
+This checked-out repo state is the final archival v1 reference point for that
+truthful-withheld endpoint. The final v1 package target is `cortex-loop 0.1.0a2`.
+
 ## Launch Question
 
 Launch is not:

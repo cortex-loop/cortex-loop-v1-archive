@@ -7,6 +7,9 @@ Implementation-map detail for the current shipped adapter code lives in [dossier
 Cross-runtime interaction diagnosis and current mixed latest-local evidence live in [MODEL_KERNEL_ADAPTER_AUDIT.md](MODEL_KERNEL_ADAPTER_AUDIT.md).
 Committed provenance for the current status claims lives under [../tests/fixtures/adapter_validation/claude/PROVENANCE.json](../tests/fixtures/adapter_validation/claude/PROVENANCE.json), [../tests/fixtures/adapter_validation/gemini/PROVENANCE.json](../tests/fixtures/adapter_validation/gemini/PROVENANCE.json), and [../tests/fixtures/adapter_validation/openai/PROVENANCE.json](../tests/fixtures/adapter_validation/openai/PROVENANCE.json).
 
+This checked-out status surface is the final archival v1 runtime reference point.
+It preserves the truthful-withheld endpoint without turning it into an earned product claim.
+
 Kernel rule:
 - `cortex/` enforcement modules are runtime-agnostic.
 - Runtime-specific payload normalization belongs in `cortex/adapters.py`.

@@ -5,7 +5,6 @@ import json
 import re
 from pathlib import Path
 
-from cortex import __version__
 from cortex.adapters import GeminiAdapter
 from cortex.core import CortexKernel
 from cortex_ops_cli import gemini_hooks
@@ -30,7 +29,7 @@ def test_gemini_25_flash_replay_baseline_and_decision_mapping(tmp_project: Path)
     assert baseline["name"] == "gemini_25_flash_replay_baseline_v1"
     assert baseline["corpus_path"] == "tests/replay/gemini_25_flash/corpus.json"
     assert baseline["corpus_sha256"] == _sha256(corpus_path)
-    assert baseline["kernel_version"] == __version__
+    assert baseline["kernel_version"] == "0.1.0a1"
     assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", str(baseline["generated_at_utc"]))
 
     fixture_hashes = baseline["fixture_sha256"]

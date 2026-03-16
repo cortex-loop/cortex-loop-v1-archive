@@ -6,14 +6,15 @@
 
 ## 現在の package availability
 
-2026-03-07 時点で、`cortex-loop 0.1.0a1` は PyPI に公開されています。
+2026-03-16 時点で、`cortex-loop 0.1.0a2` は PyPI 上の final archival v1 release です。
 
 現在の確認結果:
 
-- `python3 -m pip index versions --pre cortex-loop` は `0.1.0a1` を返します
-- `https://pypi.org/project/cortex-loop/0.1.0a1/` は live project page として解決します
+- `python3 -m pip index versions --pre cortex-loop` は `0.1.0a2` を返します
+- `https://pypi.org/project/cortex-loop/0.1.0a2/` は live project page として解決します
 
 `README.md` と `START_HERE.md` は、すでに public install path を案内しています。
+この package version は enforcement-layer line の frozen v1 archive point であり、raw model に対する earned product-proof win を意味しません。
 
 ## 公開 install posture
 
@@ -87,7 +88,7 @@ python -m pip install . pytest
 ## Proof status
 
 - Local-artifact proof: 完了済み。[../../tests/test_install_surfaces.py](../../tests/test_install_surfaces.py) で local wheel を build し、isolated tool directories で `pipx` と `uv tool` を検証しています。`cortex --version`, `cortex-loop --version`, `cortex init`, `cortex runtime install --profile claude`, trusted-host `cortex check`, uninstall cleanup まで含みます。
-- Live-index proof: `cortex-loop 0.1.0a1` に対して 2026-03-07 に完了済み。検証したコマンドは:
+- Live-index proof: `cortex-loop 0.1.0a2` に対して 2026-03-16 に完了済み。検証したコマンドは:
   - `pipx install cortex-loop`
   - `pipx inject cortex-loop pytest`
   - `cortex --version`
@@ -101,6 +102,16 @@ python -m pip install . pytest
   - `uv tool install --with pytest cortex-loop`
   - `uv tool upgrade cortex-loop`
   - `uv tool uninstall cortex-loop`
+
+## Final V1 archive note
+
+`cortex-loop 0.1.0a2` は final archival v1 enforcement-layer release です。
+March 16 時点の repo truth はそのまま保存されます:
+
+- Phase 8 は `blocked`
+- Phase 9 は `landed`
+- Phase 10 は `blocked`
+- product claim は `withheld_not_yet_earned`
 
 ## 有効な release controls
 

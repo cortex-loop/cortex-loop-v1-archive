@@ -3,10 +3,13 @@
 This dossier is the concise whole-system state snapshot for Cortex.
 It is a critique-support packet, not an authority surface. Active status and release truth still live in [../ADAPTERS.md](../ADAPTERS.md), [../ADAPTER_VALIDATION.md](../ADAPTER_VALIDATION.md), and [../CORTEX_REALIZATION_MODEL.md](../CORTEX_REALIZATION_MODEL.md).
 
+This is the final v1 state snapshot for the truthful-withheld endpoint.
+Use this first when a new human or agent needs the shortest faithful read of frozen v1.
+
 This document is intentionally synthesis-first:
 
 - it summarizes current product state rather than restating full implementation details
-- it points back to the three implementation dossiers for code-depth review
+- it points back to the other four canonical dossiers for code-depth and evidence review
 - it keeps every nontrivial claim either directly backed, explicitly inferred, or explicitly mixed
 
 The machine-readable companion artifact is [../../tests/fixtures/audits/cortex_state_analysis.json](../../tests/fixtures/audits/cortex_state_analysis.json).
@@ -26,8 +29,9 @@ Current state summarized here is grounded in:
   - [ADAPTER_IMPLEMENTATION_DOSSIER.md](ADAPTER_IMPLEMENTATION_DOSSIER.md)
   - [KERNEL_IMPLEMENTATION_DOSSIER.md](KERNEL_IMPLEMENTATION_DOSSIER.md)
   - [KERNEL_MATH_STATUS_DOSSIER.md](KERNEL_MATH_STATUS_DOSSIER.md)
+  - [VALIDATION_EVIDENCE_DOSSIER.md](VALIDATION_EVIDENCE_DOSSIER.md)
 
-This dossier also includes one fresh committed supplemental live comparison between current Cortex and the published PyPI `0.1.0a1` release. That comparison is included only as sanitized supporting evidence and is not treated as a release authority surface.
+This dossier also includes one fresh committed supplemental live comparison between current Cortex and the older published PyPI `0.1.0a1` release. The final archival v1 package target is `0.1.0a2`; the older release comparison remains historical support evidence and is not treated as a release authority surface.
 
 ## 1. Executive Verdict
 

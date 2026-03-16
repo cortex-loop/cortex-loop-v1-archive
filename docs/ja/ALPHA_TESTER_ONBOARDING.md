@@ -77,6 +77,8 @@ cortex check
 - Cortex は truthful completion boundary に強いです。
 - repo は raw model に対する net-positive product claim をまだ truthfully withhold しています。
 
+この onboarding path は、frozen final v1 package line `cortex-loop 0.1.0a2` を前提にしています。
+
 ## 次に何をするか
 
 最初の truthful `cortex check` のあとで、次の分岐として自然なのは:

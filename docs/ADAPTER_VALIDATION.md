@@ -9,6 +9,9 @@ Adapters are not the product. Cortex is a completion-boundary enforcement kernel
 This contract exists only to prove that shipped runtime surfaces preserve the
 kernel's truthful stop behavior in a fresh project.
 
+This readiness ledger is also part of the frozen v1 archive point.
+It remains distinct from the March 16 current product-proof packet and does not get silently overwritten by it.
+
 ## Shared Release Contract
 
 An adapter is only release-ready for `0.1` if all of the following are true:

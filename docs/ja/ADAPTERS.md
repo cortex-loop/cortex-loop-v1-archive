@@ -30,6 +30,7 @@ Kernel rule:
 - Cortex は truthful completion boundary に強いです。
 - ただし repo はまだ raw model に対する net-positive product claim を earned していません。
 - Phase 9 は 2026-03-16 の truthful-withheld endpoint で `landed` しました。
+- この checked-out status surface は final archival v1 runtime reference point です。
 
 ## Status Labels
 

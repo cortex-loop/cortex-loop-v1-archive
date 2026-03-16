@@ -20,13 +20,16 @@
       "date": "2026-03-15",
       "kind": "single isolated current-vs-pypi matrix",
       "included_because": "sanitized and committed in the same change",
-      "authority_limit": "supplemental only; not a release-readiness ledger"
+      "authority_limit": "supplemental only; not a release-readiness ledger",
+      "comparison_release_baseline": "0.1.0a1",
+      "final_archive_release_target": "0.1.0a2"
     }
   },
   "supporting_docs": [
     "docs/dossiers/ADAPTER_IMPLEMENTATION_DOSSIER.md",
     "docs/dossiers/KERNEL_IMPLEMENTATION_DOSSIER.md",
     "docs/dossiers/KERNEL_MATH_STATUS_DOSSIER.md",
+    "docs/dossiers/VALIDATION_EVIDENCE_DOSSIER.md",
     "docs/CLAUDE_BOUNDEDNESS_POSTMORTEM.md",
     "docs/MODEL_KERNEL_ADAPTER_AUDIT.md"
   ],
@@ -38,7 +41,7 @@
     "id": "strong_boundary_enforcement_unproven_product_superiority",
     "tag": "observed",
     "summary": "Cortex is strong on truthful completion-boundary enforcement and strongest on Claude native, but still lacks repo-backed proof that it improves artifact quality over the raw model.",
-    "rationale": "Current implementation, current Phase 9 proof artifacts, and historical critique packets support strong truthful stop behavior and a truthful-withheld product endpoint rather than a broad product win.",
+    "rationale": "Current implementation, current Phase 9 proof artifacts, the final v1 evidence dossier, and historical critique packets support strong truthful stop behavior and a truthful-withheld product endpoint rather than a broad product win.",
     "refs": [
       "docs/MASTER_PLAN.md",
       "docs/dossiers/KERNEL_IMPLEMENTATION_DOSSIER.md",
@@ -267,14 +270,15 @@
     }
   ],
   "release_comparison": {
-    "id": "current_vs_pypi_0_1_0a1",
+    "id": "current_vs_historical_pypi_0_1_0a1",
     "tag": "live",
     "comparison_window": "2026-03-15 isolated local matrix",
     "runtime_versions": {
       "claude_code": "2.1.76",
       "gemini_cli": "0.33.1",
       "codex_cli": "0.111.0",
-      "cortex_release": "0.1.0a1"
+      "comparison_release_baseline": "0.1.0a1",
+      "final_archive_release_target": "0.1.0a2"
     },
     "scenarios": [
       "claude_pass_minimal",

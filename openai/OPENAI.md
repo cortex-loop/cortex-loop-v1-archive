@@ -7,6 +7,8 @@ Cortex uses the OpenAI App Server bridge in two explicit modes:
 - native mode (`cortex runtime install --profile openai`)
 - assisted mode (`cortex runtime install --profile openai-assisted`)
 
+This shipped profile doc is frozen as part of the final v1 archive point.
+
 ## Files Written by `cortex runtime install --profile openai` or `openai-assisted`
 
 - `.codex/cortex_openai_bridge.json`

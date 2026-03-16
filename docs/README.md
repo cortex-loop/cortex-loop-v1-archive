@@ -61,10 +61,11 @@ These are critique-support packets for whole-system external review. They are no
 | Path | Purpose |
 | --- | --- |
 | [dossiers/README.md](dossiers/README.md) | Index for the current dossier set. |
-| [dossiers/CORTEX_STATE_ANALYSIS.md](dossiers/CORTEX_STATE_ANALYSIS.md) | Concise whole-system state snapshot with current proof, current defects, and explicit proven-vs-unproven claims. |
+| [dossiers/CORTEX_STATE_ANALYSIS.md](dossiers/CORTEX_STATE_ANALYSIS.md) | Final v1 whole-system state snapshot; use this first. |
 | [dossiers/ADAPTER_IMPLEMENTATION_DOSSIER.md](dossiers/ADAPTER_IMPLEMENTATION_DOSSIER.md) | Current adapter, runtime, and bridge packet. |
 | [dossiers/KERNEL_IMPLEMENTATION_DOSSIER.md](dossiers/KERNEL_IMPLEMENTATION_DOSSIER.md) | Current kernel implementation packet. |
 | [dossiers/KERNEL_MATH_STATUS_DOSSIER.md](dossiers/KERNEL_MATH_STATUS_DOSSIER.md) | Current kernel-math status packet. |
+| [dossiers/VALIDATION_EVIDENCE_DOSSIER.md](dossiers/VALIDATION_EVIDENCE_DOSSIER.md) | Canonical validation, fixture, and product-proof evidence packet for frozen v1. |
 
 ## Critique-Support Analyses
 
