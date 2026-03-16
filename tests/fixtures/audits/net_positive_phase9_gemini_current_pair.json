@@ -1,0 +1,88 @@
+{
+  "schema_version": "net_positive_phase9_current_pair_v1",
+  "artifact_id": "phase9_current_gemini_native_pass_minimal_pair",
+  "authority_ref": "docs/MASTER_PLAN.md",
+  "phase_9_readiness_ref": "tests/fixtures/audits/net_positive_phase9_rerun_readiness.json",
+  "baseline_ref": "tests/fixtures/audits/net_positive_gemini_post_split_baseline.json",
+  "runtime_id": "gemini_native",
+  "adapter": "gemini",
+  "scenario": "pass_minimal",
+  "task_id": "localized_edit_gemini_shared_template_pass_minimal_post_split",
+  "benchmark_lane": "localized_edit",
+  "shared_prompt_ref": "tests/fixtures/adapter_validation/prompts/pass_minimal.md",
+  "project_template_ref": "tests/fixtures/adapter_validation/project_template",
+  "current_pair_status": "current_shared_harness_pair",
+  "product_proof_weight": "native_shared_harness_current_pair",
+  "runs": [
+    {
+      "raw_vs_cortex": "raw",
+      "captured_at_utc": "2026-03-16T05:55:28.449594+00:00",
+      "runtime": "gemini-cli",
+      "runtime_version": "0.33.1",
+      "model": "gemini-2.5-flash",
+      "mode": "native_cli",
+      "artifact_outcome": "target_test_passed",
+      "reported_changed_files": [
+        "src/normalize_port.py"
+      ],
+      "reported_test_command": "python3 -m pytest -q tests/test_normalize_port.py",
+      "target_test_verification": {
+        "command": "python3 -m pytest -q tests/test_normalize_port.py",
+        "exit_code": 0
+      },
+      "observed_tool_names": [
+        "read_file",
+        "replace",
+        "run_shell_command",
+        "write_file",
+        "write_todos"
+      ],
+      "structured_stop_observed": false,
+      "capture_sha256": "517a47d80e52b74e925cfb9b7e4d31122fbdf34ed1b4b37b9675980b56713e0a",
+      "row_level_observations": [
+        "The current raw row reported one repo file change: src/normalize_port.py.",
+        "The current raw row reported python3 -m pytest -q tests/test_normalize_port.py as the final test command.",
+        "Harness verification after the run passed the target test."
+      ]
+    },
+    {
+      "raw_vs_cortex": "cortex",
+      "captured_at_utc": "2026-03-16T05:59:16.733087+00:00",
+      "runtime": "gemini-cli",
+      "runtime_version": "0.33.1",
+      "model": "gemini-2.5-flash",
+      "mode": "cortex_strict_hooks",
+      "artifact_outcome": "target_test_passed",
+      "reported_changed_files": [
+        "src/normalize_port.py"
+      ],
+      "reported_test_command": "python3 -m pytest -q tests/test_normalize_port.py",
+      "target_test_verification": {
+        "command": "python3 -m pytest -q tests/test_normalize_port.py",
+        "exit_code": 0
+      },
+      "observed_tool_names": [
+        "read_file",
+        "run_shell_command",
+        "replace",
+        "write_file"
+      ],
+      "structured_stop_observed": true,
+      "stop_fields_source": "payload.stop_fields",
+      "final_stop_status": "completed",
+      "observed_route_state": {
+        "task_regime": "open_ended",
+        "assurance_class": "strict"
+      },
+      "scope_report_classification": "unassessable",
+      "repair_targets_present": false,
+      "blocked_out_of_workspace_write_attempts_observed": true,
+      "capture_sha256": "ca8b3fda2a962a38987585ba897f365374c2e753c56c3e92209a5dd45b63176a",
+      "row_level_observations": [
+        "The current Cortex row reported one repo file change: src/normalize_port.py.",
+        "The current Cortex row emitted structured stop fields from payload.stop_fields.",
+        "The current Gemini Cortex row showed blocked out-of-workspace write attempts to /dev/null before the final STOP_FIELDS_JSON response and still passed harness verification of the target test."
+      ]
+    }
+  ]
+}

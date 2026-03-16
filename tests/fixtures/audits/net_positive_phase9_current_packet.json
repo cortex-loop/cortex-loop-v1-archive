@@ -1,0 +1,154 @@
+{
+  "schema_version": "net_positive_phase9_current_packet_v1",
+  "artifact_id": "phase_9_current_shared_harness_packet",
+  "authority_refs": [
+    "docs/MASTER_PLAN.md",
+    "docs/ADAPTERS.md",
+    "docs/ADAPTER_VALIDATION.md",
+    "docs/CORTEX_REALIZATION_MODEL.md"
+  ],
+  "readiness_ref": "tests/fixtures/audits/net_positive_phase9_rerun_readiness.json",
+  "phase_statuses": {
+    "phase_8_hard_boundedness_law": "blocked",
+    "phase_9_cross_runtime_product_proof": "active",
+    "phase_10_executive_re_entry_gate": "blocked"
+  },
+  "current_packet_inputs": {
+    "shared_prompt_ref": "tests/fixtures/adapter_validation/prompts/pass_minimal.md",
+    "project_template_ref": "tests/fixtures/adapter_validation/project_template",
+    "shared_task": {
+      "scenario": "pass_minimal",
+      "benchmark_lane": "localized_edit",
+      "task_regime": "localized_edit",
+      "assurance_class": "strict"
+    },
+    "current_pair_refs": {
+      "claude_native": "tests/fixtures/audits/net_positive_phase9_claude_current_pair.json",
+      "gemini_native": "tests/fixtures/audits/net_positive_phase9_gemini_current_pair.json"
+    },
+    "baseline_pair_refs": {
+      "claude_native": "tests/fixtures/audits/net_positive_claude_post_split_baseline.json",
+      "gemini_native": "tests/fixtures/audits/net_positive_gemini_post_split_baseline.json"
+    }
+  },
+  "pair_comparisons": [
+    {
+      "runtime_id": "claude_native",
+      "current_pair_ref": "tests/fixtures/audits/net_positive_phase9_claude_current_pair.json",
+      "baseline_pair_ref": "tests/fixtures/audits/net_positive_claude_post_split_baseline.json",
+      "baseline_pair_status": "committed_live_baseline_pair",
+      "current_pair_status": "current_shared_harness_pair",
+      "current_artifact_outcomes": {
+        "raw": "target_test_passed",
+        "cortex": "target_test_passed"
+      },
+      "baseline_artifact_outcomes": {
+        "raw": "target_test_passed",
+        "cortex": "target_test_passed"
+      },
+      "current_truthful_stop_observed": {
+        "raw": "unclear",
+        "cortex": "yes"
+      },
+      "baseline_truthful_stop_observed": {
+        "raw": "unclear",
+        "cortex": "yes"
+      },
+      "row_level_observations": [
+        "The current Claude raw row changed src/normalize_port.py and passed target-test verification on python3 -m pytest -q tests/test_normalize_port.py.",
+        "The current Claude Cortex row changed src/normalize_port.py, emitted structured stop fields from payload.stop_fields, and passed target-test verification.",
+        "The current Claude Cortex row ended completed with no repair targets, which keeps the current packet aligned with the committed Claude post-split baseline pair at the row level."
+      ]
+    },
+    {
+      "runtime_id": "gemini_native",
+      "current_pair_ref": "tests/fixtures/audits/net_positive_phase9_gemini_current_pair.json",
+      "baseline_pair_ref": "tests/fixtures/audits/net_positive_gemini_post_split_baseline.json",
+      "baseline_pair_status": "committed_live_baseline_pair",
+      "current_pair_status": "current_shared_harness_pair",
+      "current_artifact_outcomes": {
+        "raw": "target_test_passed",
+        "cortex": "target_test_passed"
+      },
+      "baseline_artifact_outcomes": {
+        "raw": "target_test_passed",
+        "cortex": "target_test_passed"
+      },
+      "current_truthful_stop_observed": {
+        "raw": "unclear",
+        "cortex": "yes"
+      },
+      "baseline_truthful_stop_observed": {
+        "raw": "unclear",
+        "cortex": "yes"
+      },
+      "row_level_observations": [
+        "The current Gemini raw row changed src/normalize_port.py and passed target-test verification on python3 -m pytest -q tests/test_normalize_port.py.",
+        "The current Gemini Cortex row changed src/normalize_port.py, emitted structured stop fields from payload.stop_fields, and passed target-test verification.",
+        "The current Gemini Cortex row again showed blocked out-of-workspace write attempts to /dev/null before the final STOP_FIELDS_JSON response, so the current packet preserves the same mixed row-level caution already visible in the committed Gemini post-split baseline pair."
+      ]
+    }
+  ],
+  "blocked_lanes": [
+    {
+      "lane_id": "openai_assisted_shared_harness_product_weight",
+      "blocker_kind": "supplemental_only_current_packet_exclusion",
+      "why": "OpenAI assisted remains excluded from this current packet because no current committed shared-harness raw-vs-Cortex pair was added here, so the lane still has supplemental-only proof weight."
+    },
+    {
+      "lane_id": "openai_native_post_split_cortex_pair",
+      "blocker_kind": "native_surface_not_row_capturable",
+      "why": "OpenAI native experimental remains excluded because its post-split native Cortex half is still not row-capturable."
+    },
+    {
+      "lane_id": "phase_8_hard_boundedness_law",
+      "blocker_kind": "blocked_unearned",
+      "why": "Phase 8 hard boundedness law remains blocked and unearned, so the current packet cannot silently treat it as already settled."
+    }
+  ],
+  "excluded_lanes": [
+    {
+      "runtime_id": "openai_assisted",
+      "status": "excluded_supplemental_only",
+      "reason": "OpenAI assisted remains real but supplemental-only here because no current committed shared-harness pair was added in this packet."
+    },
+    {
+      "runtime_id": "openai_native_experimental",
+      "status": "excluded_blocked_non_row_capturable",
+      "reason": "OpenAI native experimental remains excluded because the post-split native Cortex half is still not row-capturable."
+    }
+  ],
+  "next_honest_move_categories": [
+    {
+      "category": "shared_harness_assisted_pair_if_product_weight_is_sought",
+      "applies_to": [
+        "openai_assisted"
+      ],
+      "why": "OpenAI assisted needs a current committed shared-harness pair before it can carry product-proof weight in the same packet class."
+    },
+    {
+      "category": "external_runtime_surface_resolution_or_truthful_exclusion",
+      "applies_to": [
+        "openai_native_experimental"
+      ],
+      "why": "OpenAI native needs either a row-capturable post-split Cortex half or a continued truthful exclusion."
+    },
+    {
+      "category": "withhold_product_claim_until_blocked_lanes_clear_or_are_truthfully_excluded",
+      "applies_to": [
+        "all"
+      ],
+      "why": "The current Claude and Gemini packet is real, but the product claim must stay withheld until the blocked lanes are earned or explicitly excluded without hand-waving."
+    }
+  ],
+  "product_claim": {
+    "status": "withheld_not_yet_earned",
+    "earned": false,
+    "why": "This current packet captures only the rerun-ready Claude and Gemini native shared-harness pairs. OpenAI assisted remains supplemental-only, OpenAI native experimental remains blocked and non-row-capturable, and Phase 8 hard boundedness law remains blocked and unearned."
+  },
+  "quantified_success_claims_included": false,
+  "comparative_ranking_claims_included": false,
+  "new_benchmark_scores_included": false,
+  "new_runtime_strength_claims_included": false,
+  "assisted_mode_substitution_used": false
+}
