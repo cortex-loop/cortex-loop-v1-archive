@@ -92,6 +92,19 @@ class TruthClaimDeficitKind(str, Enum):
     UNCHECKABLE = "uncheckable"
 
 
+class ChallengeDeficitScopeKind(str, Enum):
+    ALL = "all"
+    CATEGORY = "category"
+
+
+class ChallengeDeficitKind(str, Enum):
+    MISSING = "missing"
+    INVALID_SHAPE = "invalid_shape"
+    UNCOVERED = "uncovered"
+    UNVERIFIED = "unverified"
+    UNCHECKABLE = "uncheckable"
+
+
 class RequirementDeficitSubjectKind(str, Enum):
     AUDIT = "audit"
     ITEM = "item"
@@ -116,6 +129,13 @@ class RequirementDeficit:
     gap_kind: RequirementDeficitKind
     requirement_id: str | None = None
     item_placeholder: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ChallengeDeficit:
+    scope_kind: ChallengeDeficitScopeKind
+    gap_kind: ChallengeDeficitKind
+    category: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -957,7 +977,7 @@ def _build_repair_targets(
         )
 
     challenge_targets = _challenge_repair_targets(
-        objective_gap_signature.get("challenges", []),
+        _challenge_deficits(objective_gap_signature.get("challenges", [])),
         challenge_report=challenge_report,
         challenge_diagnostics=challenge_diagnostics,
     )
@@ -984,32 +1004,17 @@ def _build_repair_targets(
 
 
 def _challenge_repair_targets(
-    entries: list[str],
+    deficits: list[ChallengeDeficit],
     *,
     challenge_report: ChallengeReport | None,
     challenge_diagnostics: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
-    if not entries:
+    if not deficits:
         return []
-
-    grouped: dict[str, list[str]] = {}
-    invalid_shape = False
-    for entry in entries:
-        category, sep, gap_kind = str(entry).partition(":")
-        if sep != ":":
-            continue
-        category = category.strip()
-        gap_kind = gap_kind.strip()
-        if category == "__all__" and gap_kind == "invalid_shape":
-            invalid_shape = True
-            continue
-        grouped.setdefault(gap_kind, [])
-        if category and category not in grouped[gap_kind]:
-            grouped[gap_kind].append(category)
 
     active_categories = [] if challenge_report is None else list(challenge_report.active_categories)
     targets: list[dict[str, Any]] = []
-    if invalid_shape:
+    if any(deficit.gap_kind is ChallengeDeficitKind.INVALID_SHAPE for deficit in deficits):
         targets.append(
             {
                 "kind": "challenge_coverage",
@@ -1019,49 +1024,107 @@ def _challenge_repair_targets(
                 "gap_description": _first_gap_description(challenge_diagnostics),
             }
         )
-    for gap_kind in ("missing", "uncovered", "unverified", "uncheckable"):
-        categories = grouped.get(gap_kind, [])
-        if not categories:
+    for gap_kind in (
+        ChallengeDeficitKind.MISSING,
+        ChallengeDeficitKind.UNCOVERED,
+        ChallengeDeficitKind.UNVERIFIED,
+        ChallengeDeficitKind.UNCHECKABLE,
+    ):
+        raw_categories: list[str] = []
+        named_categories: list[str] = []
+        uses_all_categories = False
+        for deficit in deficits:
+            if deficit.gap_kind is not gap_kind:
+                continue
+            if deficit.scope_kind is ChallengeDeficitScopeKind.ALL:
+                uses_all_categories = True
+                token = "__all__"
+            else:
+                token = str(deficit.category or "").strip()
+            if token and token not in raw_categories:
+                raw_categories.append(token)
+            if (
+                deficit.scope_kind is ChallengeDeficitScopeKind.CATEGORY
+                and token
+                and token not in named_categories
+            ):
+                named_categories.append(token)
+        if not raw_categories:
             continue
-        named_categories = [category for category in categories if category != "__all__"]
-        uses_all_categories = "__all__" in categories and bool(active_categories)
-        display_categories = active_categories if uses_all_categories else named_categories
-        if gap_kind in {"missing", "uncovered"} and display_categories:
+        display_categories = active_categories if uses_all_categories and active_categories else named_categories
+        if gap_kind in {ChallengeDeficitKind.MISSING, ChallengeDeficitKind.UNCOVERED} and display_categories:
             message = (
                 "Provide category-specific `challenge_coverage` objects with evidence for: "
                 + ", ".join(display_categories)
                 + "."
             )
-        elif gap_kind == "unverified" and display_categories:
+        elif gap_kind is ChallengeDeficitKind.UNVERIFIED and display_categories:
             message = (
                 "Replace unverifiable `challenge_coverage` evidence with repo-verifiable or witnessed evidence for: "
                 + ", ".join(display_categories)
                 + "."
             )
-        elif gap_kind == "uncheckable" and display_categories:
+        elif gap_kind is ChallengeDeficitKind.UNCHECKABLE and display_categories:
             message = (
                 "Replace uncheckable `challenge_coverage` evidence with checkable repo or command evidence for: "
                 + ", ".join(display_categories)
                 + "."
             )
-        elif gap_kind in {"missing", "uncovered"}:
+        elif gap_kind in {ChallengeDeficitKind.MISSING, ChallengeDeficitKind.UNCOVERED}:
             message = "Provide category-specific `challenge_coverage` objects for every active category."
-            display_categories = categories
-        elif gap_kind == "unverified":
+            display_categories = raw_categories
+        elif gap_kind is ChallengeDeficitKind.UNVERIFIED:
             message = "Replace unverifiable `challenge_coverage` evidence with repo-verifiable or witnessed evidence for every affected category."
-            display_categories = categories
+            display_categories = raw_categories
         else:
             message = "Replace uncheckable `challenge_coverage` evidence with checkable repo or command evidence for every affected category."
-            display_categories = categories
+            display_categories = raw_categories
         targets.append(
             {
                 "kind": "challenge_coverage",
-                "gap_kind": gap_kind,
+                "gap_kind": gap_kind.value,
                 "categories": display_categories,
                 "message": message,
             }
         )
     return targets
+
+
+def _challenge_deficits(entries: list[str]) -> list[ChallengeDeficit]:
+    deficits: list[ChallengeDeficit] = []
+    seen: set[tuple[ChallengeDeficitScopeKind, ChallengeDeficitKind, str | None]] = set()
+    for raw_entry in entries:
+        entry = str(raw_entry).strip()
+        if not entry:
+            continue
+        subject_token, sep, gap_kind_text = entry.partition(":")
+        if sep != ":":
+            continue
+        subject_token = subject_token.strip()
+        gap_kind_text = gap_kind_text.strip()
+        if not subject_token:
+            continue
+        try:
+            gap_kind = ChallengeDeficitKind(gap_kind_text)
+        except ValueError:
+            continue
+        if subject_token == "__all__":
+            deficit = ChallengeDeficit(
+                scope_kind=ChallengeDeficitScopeKind.ALL,
+                gap_kind=gap_kind,
+            )
+        else:
+            deficit = ChallengeDeficit(
+                scope_kind=ChallengeDeficitScopeKind.CATEGORY,
+                gap_kind=gap_kind,
+                category=subject_token,
+            )
+        token = (deficit.scope_kind, deficit.gap_kind, deficit.category)
+        if token in seen:
+            continue
+        seen.add(token)
+        deficits.append(deficit)
+    return deficits
 
 
 def _requirement_repair_targets(

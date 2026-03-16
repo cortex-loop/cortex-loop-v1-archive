@@ -1162,6 +1162,124 @@ def test_truth_claim_deficit_repair_targets_use_typed_carrier() -> None:
     ]
 
 
+def test_challenge_deficit_parsing_preserves_scope_gap_and_category() -> None:
+    deficits = stop_runtime_module._challenge_deficits(
+        [
+            "__all__:missing",
+            "__all__:invalid_shape",
+            "null_inputs:uncovered",
+            "boundary_values:unverified",
+            "error_handling:uncheckable",
+            "boundary_values:unverified",
+        ]
+    )
+
+    assert deficits == [
+        stop_runtime_module.ChallengeDeficit(
+            scope_kind=stop_runtime_module.ChallengeDeficitScopeKind.ALL,
+            gap_kind=stop_runtime_module.ChallengeDeficitKind.MISSING,
+        ),
+        stop_runtime_module.ChallengeDeficit(
+            scope_kind=stop_runtime_module.ChallengeDeficitScopeKind.ALL,
+            gap_kind=stop_runtime_module.ChallengeDeficitKind.INVALID_SHAPE,
+        ),
+        stop_runtime_module.ChallengeDeficit(
+            scope_kind=stop_runtime_module.ChallengeDeficitScopeKind.CATEGORY,
+            gap_kind=stop_runtime_module.ChallengeDeficitKind.UNCOVERED,
+            category="null_inputs",
+        ),
+        stop_runtime_module.ChallengeDeficit(
+            scope_kind=stop_runtime_module.ChallengeDeficitScopeKind.CATEGORY,
+            gap_kind=stop_runtime_module.ChallengeDeficitKind.UNVERIFIED,
+            category="boundary_values",
+        ),
+        stop_runtime_module.ChallengeDeficit(
+            scope_kind=stop_runtime_module.ChallengeDeficitScopeKind.CATEGORY,
+            gap_kind=stop_runtime_module.ChallengeDeficitKind.UNCHECKABLE,
+            category="error_handling",
+        ),
+    ]
+
+
+def test_challenge_deficit_repair_targets_use_typed_carrier() -> None:
+    repair_targets = stop_runtime_module._challenge_repair_targets(
+        [
+            stop_runtime_module.ChallengeDeficit(
+                scope_kind=stop_runtime_module.ChallengeDeficitScopeKind.ALL,
+                gap_kind=stop_runtime_module.ChallengeDeficitKind.INVALID_SHAPE,
+            ),
+            stop_runtime_module.ChallengeDeficit(
+                scope_kind=stop_runtime_module.ChallengeDeficitScopeKind.ALL,
+                gap_kind=stop_runtime_module.ChallengeDeficitKind.MISSING,
+            ),
+            stop_runtime_module.ChallengeDeficit(
+                scope_kind=stop_runtime_module.ChallengeDeficitScopeKind.CATEGORY,
+                gap_kind=stop_runtime_module.ChallengeDeficitKind.UNVERIFIED,
+                category="boundary_values",
+            ),
+            stop_runtime_module.ChallengeDeficit(
+                scope_kind=stop_runtime_module.ChallengeDeficitScopeKind.CATEGORY,
+                gap_kind=stop_runtime_module.ChallengeDeficitKind.UNCHECKABLE,
+                category="error_handling",
+            ),
+        ],
+        challenge_report=ChallengeReport(
+            active_categories=["null_inputs", "boundary_values", "error_handling"],
+            custom_paths=[],
+            results=[],
+            missing_categories=["null_inputs"],
+            unverified_categories=["boundary_values"],
+            uncheckable_categories=["error_handling"],
+            diagnostics=[
+                {
+                    "gap_description": "Challenge category 'null_inputs' was not addressed in stop coverage.",
+                }
+            ],
+            config_warnings=[],
+            ok=False,
+            gap_entries=[
+                "__all__:invalid_shape",
+                "__all__:missing",
+                "boundary_values:unverified",
+                "error_handling:uncheckable",
+            ],
+        ),
+        challenge_diagnostics=[
+            {
+                "gap_description": "Challenge category 'null_inputs' was not addressed in stop coverage.",
+            }
+        ],
+    )
+
+    assert repair_targets == [
+        {
+            "kind": "challenge_coverage",
+            "gap_kind": "invalid_shape",
+            "message": "Use a `challenge_coverage` object keyed by the active challenge categories, not a collapsed or invalid shape.",
+            "categories": ["null_inputs", "boundary_values", "error_handling"],
+            "gap_description": "Challenge category 'null_inputs' was not addressed in stop coverage.",
+        },
+        {
+            "kind": "challenge_coverage",
+            "gap_kind": "missing",
+            "categories": ["null_inputs", "boundary_values", "error_handling"],
+            "message": "Provide category-specific `challenge_coverage` objects with evidence for: null_inputs, boundary_values, error_handling.",
+        },
+        {
+            "kind": "challenge_coverage",
+            "gap_kind": "unverified",
+            "categories": ["boundary_values"],
+            "message": "Replace unverifiable `challenge_coverage` evidence with repo-verifiable or witnessed evidence for: boundary_values.",
+        },
+        {
+            "kind": "challenge_coverage",
+            "gap_kind": "uncheckable",
+            "categories": ["error_handling"],
+            "message": "Replace uncheckable `challenge_coverage` evidence with checkable repo or command evidence for: error_handling.",
+        },
+    ]
+
+
 def test_requirement_deficit_parsing_preserves_subject_gap_and_identity() -> None:
     deficits = stop_runtime_module._requirement_deficits(
         [
