@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import site
 import shutil
 import subprocess
 from pathlib import Path
@@ -114,6 +115,7 @@ def test_cortex_loop_alias_binary_executes_version() -> None:
     repo_root = Path(__file__).resolve().parents[1]
     script_name = "cortex-loop.exe" if sys.platform.startswith("win") else "cortex-loop"
     script_dirs = [
+        Path(site.getuserbase()) / ("Scripts" if sys.platform.startswith("win") else "bin"),
         Path(sysconfig.get_path("scripts") or ""),
         Path(sys.executable).resolve().parent,
     ]
@@ -126,32 +128,61 @@ def test_cortex_loop_alias_binary_executes_version() -> None:
         discovered = shutil.which("cortex-loop")
         return discovered if discovered is not None else ""
 
-    binary = _resolve_binary()
-    if not binary:
-        install = subprocess.run(
-            [sys.executable, "-m", "pip", "install", "-e", str(repo_root)],
+    def _install_editable() -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "pip",
+                "install",
+                "--user",
+                "--break-system-packages",
+                "--force-reinstall",
+                "-e",
+                str(repo_root),
+            ],
             capture_output=True,
             text=True,
             check=False,
         )
+
+    binary = _resolve_binary()
+    if not binary:
+        install = _install_editable()
         binary = _resolve_binary()
         if not binary:
             pytest.fail(
                 "expected installed cortex-loop console script in interpreter scripts path or PATH after `pip install -e .`; "
                 f"pip_exit={install.returncode}"
             )
+
     result = subprocess.run(
         [binary, "--version"],
         capture_output=True,
         text=True,
         check=False,
     )
+    expected = f"cortex {cortex_cli.__version__}"
+    if result.returncode == 0 and result.stdout.strip() != expected:
+        install = _install_editable()
+        binary = _resolve_binary()
+        if not binary:
+            pytest.fail(
+                "expected installed cortex-loop console script in interpreter scripts path or PATH after reinstall; "
+                f"pip_exit={install.returncode}"
+            )
+        result = subprocess.run(
+            [binary, "--version"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
     if result.returncode != 0:
         pytest.fail(
             "cortex-loop --version failed: "
             f"exit={result.returncode} stdout={result.stdout!r} stderr={result.stderr!r}"
         )
-    assert result.stdout.strip() == f"cortex {cortex_cli.__version__}"
+    assert result.stdout.strip() == expected
 
 
 def test_init_creates_turnkey_files(tmp_path: Path, capsys) -> None:
